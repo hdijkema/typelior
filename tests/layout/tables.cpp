@@ -105,6 +105,57 @@ int main(int argc, char** argv) {
             }
         }
         manifest << "]}\n"; require(bool(manifest), "Cannot write table geometry");
+        Document nested;
+        ObjectId outer_id = 0, inner_id = 0;
+        nested.edit("Nested table output", [&](Edit& edit) {
+            edit.set_page({7200, 4800, 480, 480, 480, 480}); edit.insert({1, 0}, "Nested table");
+            outer_id = edit.insert_table(body_story, 1, 1, 2);
+            const auto outer = find_table(edit.state(), outer_id);
+            const auto first = find_story(edit.state(), outer.cells[0]).blocks.front().id;
+            edit.insert({first, 0}, "Outer before"); edit.append_paragraph(outer.cells[0], "Outer after");
+            const auto sibling = find_story(edit.state(), outer.cells[1]).blocks.front().id;
+            edit.insert({sibling, 0}, "Outer right");
+            inner_id = edit.insert_table(outer.cells[0], 1, 1, 2);
+            const auto inner = find_table(edit.state(), inner_id);
+            for (std::size_t column = 0; column < 2; ++column)
+                edit.insert({find_story(edit.state(), inner.cells[column]).blocks.front().id, 0}, column ? "Inside right" : "Inside left");
+        });
+        const auto nest = layout_document(nested.snapshot(), fonts);
+        require(nest.pages.size() == 1 && nest.pages[0].cells.size() == 4 && nest.issues.empty(), "Nested table flow lost cells or overflowed");
+        const auto parent = nest.pages[0].cells.front();
+        std::ofstream nested_manifest(directory / "nested.json"); nested_manifest << "{\"cells\":[";
+        bool nested_comma = false;
+        for (const auto& cell : nest.pages[0].cells) {
+            if (cell.table == inner_id) {
+                require(cell.left >= parent.left + parent.padding && cell.left + cell.width <= parent.left + parent.width - parent.padding + .001 &&
+                    cell.top >= parent.top + parent.padding && cell.top + cell.height <= parent.top + parent.height - parent.padding + .001,
+                    "Nested geometry escaped the parent content box");
+                const auto hit = hit_test(nest, 0, cell.left + cell.padding, cell.top + cell.padding);
+                require(paragraph_story(*nested.snapshot(), hit.at.paragraph) == cell.story, "Outer cell stole an inner hit");
+            }
+            if (nested_comma) nested_manifest << ',';
+            nested_comma = true;
+            nested_manifest << '[' << cell.left / 20 << ',' << cell.top / 20 << ',' << cell.width / 20 << ',' << cell.height / 20 << ']';
+        }
+        nested_manifest << "]}\n"; require(bool(nested_manifest), "Cannot write nested geometry");
+        renderer.write_pdf(nest, directory / "nested.pdf");
+        const auto nested_rgb = renderer.rasterize(nest, 0, 0, 0, 480, 320, 96. / 1440);
+        std::ofstream nested_ppm(directory / "nested-direct.ppm", std::ios::binary); nested_ppm << "P6\n480 320\n255\n";
+        nested_ppm.write(reinterpret_cast<const char*>(nested_rgb.rgb.data()), static_cast<std::streamsize>(nested_rgb.rgb.size()));
+        require(bool(nested_ppm), "Cannot write nested raster");
+        Document deep;
+        deep.edit("Excessive raw topology depth", [](Edit& edit) {
+            edit.set_page({30000, 30000, 480, 480, 480, 480});
+            auto story = body_story;
+            for (int i = 0; i < 17; ++i) {
+                const auto table = edit.insert_table(story, 0, 1, 1);
+                story = find_table(edit.state(), table).cells.front();
+            }
+        });
+        bool depth_rejected = false;
+        try { (void)layout_document(deep.snapshot(), fonts); }
+        catch (const std::invalid_argument& error) { depth_rejected = std::string_view(error.what()).find("16 levels") != std::string_view::npos; }
+        require(depth_rejected, "Raw nested topology bypassed the layout depth limit");
         document.edit("Unsupported oversized row", [&](Edit& edit) { edit.insert({first, 0}, std::string(150, '\n')); });
         rejected = false;
         try { (void)layout_document(document.snapshot(), fonts); } catch (const std::invalid_argument&) { rejected = true; }

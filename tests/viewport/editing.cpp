@@ -145,6 +145,13 @@ int main(int argc, char** argv) {
         try { left->insert_table_row(true); } catch (const std::logic_error&) { rejected_row = true; }
         try { left->insert_table_column(true); } catch (const std::logic_error&) { rejected_column = true; }
         require(rejected_row && rejected_column && document->snapshot() == locked, "Read-only table growth changed state");
+        left->editable(true);
+        const auto nested_id = left->insert_table(1, 2); left->insert_text("inside");
+        require(document->snapshot()->tables.size() == 2 && find_table(*document->snapshot(), nested_id).columns == 2,
+            "View nested insertion did not retain parent topology");
+        left->remove_table(); key(*right, 'z', {}, FL_CTRL);
+        require(find_paragraph(*document->snapshot(), left->selected_paragraph()).text == "inside" && document->snapshot()->tables.size() == 2,
+            "Cross-window nested removal undo lost inner text/caret");
         first.hide(); second.hide();
         std::cout << "PASS native UTF-8/composition adapter, keyboard, clipboard, paragraph breaks and cross-window undo\n";
         return 0;

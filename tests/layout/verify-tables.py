@@ -53,11 +53,38 @@ def verify(directory):
                 # A 0.5 pt stroke at 96 dpi can straddle two partially covered
                 # pixels in Cairo; require visible ink, not a fully black pixel.
                 assert image.convert("L").crop((cx - 2, cy - 2, cx + 3, cy + 3)).getextrema()[0] < 200
-    report = {"pages": len(reader.pages), "cells_checked": 24, "text_and_fonts": True,
+    nested = PdfReader(directory / "nested.pdf")
+    assert len(nested.pages) == 1
+    nested_text = nested.pages[0].extract_text()
+    for reference in nested.pages[0]["/Resources"]["/Font"].get_object().values():
+        font = reference.get_object()
+        assert "/ToUnicode" in font
+        face = font["/DescendantFonts"][0].get_object() if "/DescendantFonts" in font else font
+        assert any(key in face["/FontDescriptor"] for key in ("/FontFile", "/FontFile2", "/FontFile3"))
+    for label in ("Nested table", "Outer before", "Outer after", "Outer right", "Inside left", "Inside right"):
+        assert label in nested_text, (label, nested_text)
+    subprocess.run(["pdftoppm", "-r", "96", "-png", str(directory / "nested.pdf"), str(directory / "nested")],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    nested_direct = Image.open(directory / "nested-direct.ppm").convert("RGB")
+    nested_pdf = Image.open(directory / "nested-1.png").convert("RGB")
+    assert nested_direct.size == nested_pdf.size == (480, 320)
+    nested_cells = json.loads((directory / "nested.json").read_text(encoding="utf-8"))["cells"]
+    assert len(nested_cells) == 4
+    for x, y, width, height in nested_cells:
+        crop = (math.floor((x + 2) * 96 / 72), math.floor((y + 2) * 96 / 72),
+                math.ceil((x + width - 2) * 96 / 72), math.ceil((y + height - 2) * 96 / 72))
+        a, b = [ImageChops.invert(image.crop(crop)).convert("L").point(lambda p: 255 if p > 64 else 0).getbbox()
+                for image in (nested_direct, nested_pdf)]
+        assert a and b and max(abs(i - j) for i, j in zip(a, b)) <= 2, ("nested", crop, a, b)
+        for image in (nested_direct, nested_pdf):
+            for px, py in ((x, y + height / 2), (x + width / 2, y)):
+                cx, cy = round(px * 96 / 72), round(py * 96 / 72)
+                assert image.convert("L").crop((cx - 2, cy - 2, cx + 3, cy + 3)).getextrema()[0] < 200
+    report = {"pages": len(reader.pages), "cells_checked": 24, "nested_cells_checked": 4, "text_and_fonts": True,
               "independent_cell_text_envelopes_and_borders": True, "tolerance_device_pixels": 2,
               "limits": "Equal columns, unsplit rows, synthetic Latin/combining fixture; no Word parity or tagged table PDF claim."}
     (directory / "verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print("PASS independent table PDF: text/fonts and 24 cell ink/border regions")
+    print("PASS independent table PDF: text/fonts, 24 outer and 4 nested cell regions")
 
 
 if __name__ == "__main__":

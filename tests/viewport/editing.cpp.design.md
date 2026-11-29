@@ -35,3 +35,9 @@ Public view row/column insertion changes canonical dimensions. Undo from the oth
 window restores the original cell caret. Both wrappers reject a read-only view
 without publishing a revision. Synthetic data and process-local clipboard policy
 remain unchanged; no physical system clipboard qualification is claimed.
+
+## Native nested ownership
+
+The actual view inserts a nested table and inner text. Removing the inner table
+and undoing from the other view must restore the inner caret/text and two owners.
+No keyboard/clipboard buffer flattening or second widget model is used.

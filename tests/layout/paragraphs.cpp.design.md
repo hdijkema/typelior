@@ -34,3 +34,9 @@ after namespace extraction; persisted checkpoint fields/encoding are unchanged.
 A basic 1x1 table now lays out successfully. The rejection scenario inserts a nested
 table into its cell instead, confirming that unsupported nested flow still fails
 explicitly. Existing body pagination/geometry assertions remain unchanged.
+
+## Updated nested boundary
+
+The former nested rejection now requires successful two-cell geometry. Rejection
+is tested with an explicit page break inside the inner cell instead, maintaining
+the unsupported-cell-break contract without treating supported nesting as an error.

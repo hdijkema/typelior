@@ -218,7 +218,13 @@ void scenarios(const FontFace& face, const FontFace& latin_only, const FontFace&
     Document rich;
     rich.edit("Basic table layout", [](Edit& e) { e.insert_table(body_story, 1, 1, 1); });
     require(layout_document(rich.snapshot(), fonts).pages.front().cells.size() == 1, "Basic table has no canonical geometry");
-    rich.edit("Unsupported nested table", [](Edit& e) { e.insert_table(e.state().tables.front().cells.front(), 0, 1, 1); });
+    rich.edit("Nested table", [](Edit& e) { e.insert_table(e.state().tables.front().cells.front(), 0, 1, 1); });
+    require(layout_document(rich.snapshot(), fonts).pages.front().cells.size() == 2, "Nested table has no canonical geometry");
+    rich.edit("Unsupported cell page break", [](Edit& e) {
+        const auto cell = e.state().tables.back().cells.front();
+        const auto paragraph = find_story(e.state(), cell).blocks.front().id;
+        auto style = find_paragraph(e.state(), paragraph).style; style.layout.page_break_before = true; e.set_style(paragraph, style);
+    });
     rejects<std::invalid_argument>([&] { layout_document(rich.snapshot(), fonts); });
     Document overflow;
     overflow.edit("Oversized glyph", [&](Edit& e) {

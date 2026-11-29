@@ -247,3 +247,13 @@ Layout recomputes row placement/equal widths; existing grid damage removes stale
 Recovery retains the same v1 fields. Tests cover model, native/read-only/cross-window
 undo, partial/full paint, width recomputation, actual ribbon callbacks and 3x3 recovery.
 Deletion/merges/custom widths and nested table authoring/layout remain later work.
+
+## Nested tables (2026-11-30)
+
+The same Insert/Table dialog/helper now targets body or cell story. Canonical
+TextEditor/row/delete commands preserve the nearest owner and parent-caret undo.
+Recursive table_rows measurement passes padded content width down and total height
+up, placing whole outer rows through existing pagination. Deepest rectangles drive
+hits; unchanged Cairo/native damage handles nested clipping/grid. Independent nested
+PDF/raster and actual app captures qualify the new path, with explicit 16-level,
+page-fit and same-story selection limits. Recovery still uses existing v1 fields.

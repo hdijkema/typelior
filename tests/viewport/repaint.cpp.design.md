@@ -51,3 +51,9 @@ After cell text growth, the test inserts a row, compares partial/full output, un
 and compares again, then repeats for a column. The latter changes every equal column
 width and wraps cell text, exercising old grid removal, new text geometry and exact
 restoration alongside retained raster tiles.
+
+## Nested row growth/undo repaint
+
+Inside the large-font outer fixture, an inner table and text increase parent row
+height. Partial rendering must match a forced full paint before and after undoing
+inner text/insertion. Canonical nested boxes share the existing grid damage path.

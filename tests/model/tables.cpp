@@ -111,6 +111,42 @@ int main() {
         ObjectId wide = 0;
         bounded.edit("Wide table", [&](Edit& edit) { wide = edit.insert_table(body_story, 1, 1, 64); });
         rejects([&] { bounded.edit("Excess column", [&](Edit& edit) { edit.insert_table_column(wide, 64); }); });
+        auto nested = std::make_shared<Document>();
+        TextEditor inside(nested);
+        const auto outer_id = inside.insert_table(1, 1);
+        inside.insert("outer text");
+        const auto outer_paragraph = inside.selection().last.position.paragraph;
+        inside.select({{{outer_paragraph, 5}}, {{outer_paragraph, 5}}});
+        const auto inner_id = inside.insert_table(1, 2);
+        const auto inner_cells = find_table(*nested->snapshot(), inner_id).cells;
+        require(nested->snapshot()->tables.size() == 2 && nested->undo() && nested->snapshot()->tables.size() == 1 &&
+            inside.selection().last.position.paragraph == outer_paragraph && inside.selection().last.position.byte_offset == 5,
+            "Nested insertion undo escaped the parent cell");
+        nested->redo(); inside.insert("inner");
+        require(paragraph_story(*nested->snapshot(), inside.selection().last.position.paragraph) == inner_cells[0], "Nested typing escaped the inner cell");
+        inside.insert_table_row(true);
+        require(find_table(*nested->snapshot(), inner_id).rows == 2 && find_table(*nested->snapshot(), outer_id).rows == 1,
+            "Nested row insertion modified the outer table");
+        nested->undo();
+        inside.move_cell(-1);
+        require(inside.selection().last.position.paragraph == outer_paragraph && inside.selection().last.position.byte_offset == 5,
+            "Nested first-cell Shift+Tab escaped the parent prefix");
+        const auto inner_first = find_story(*nested->snapshot(), inner_cells[0]).blocks.front().id;
+        inside.select({{{inner_first, 5}}, {{inner_first, 5}}});
+        inside.move_cell(1); inside.move_cell(1);
+        require(paragraph_story(*nested->snapshot(), inside.selection().last.position.paragraph) == find_table(*nested->snapshot(), outer_id).cells[0],
+            "Nested last-cell Tab escaped the parent story");
+        inside.select({{{inner_first, 5}}, {{inner_first, 5}}});
+        inside.remove_table();
+        require(nested->snapshot()->tables.size() == 1 && find_table(*nested->snapshot(), outer_id).cells.size() == 1,
+            "Inner deletion removed the parent table");
+        nested->undo();
+        require(find_table(*nested->snapshot(), inner_id).cells == inner_cells, "Inner undo lost stable topology");
+        auto deep = std::make_shared<Document>(); TextEditor depths(deep);
+        for (int i = 0; i < 16; ++i) depths.insert_table(1, 1);
+        const auto depth_limit = deep->snapshot();
+        rejects([&] { depths.insert_table(1, 1); });
+        require(deep->snapshot() == depth_limit, "Excessive nested insertion changed state");
         std::cout << "PASS table insertion/editing, story boundaries, Tab exits, checkpoint isolation and exact structural undo\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

@@ -257,3 +257,27 @@ PDF 7/7, native editing/repaint/screen-PDF 4/4, source and installed app 12/12 e
 Contextual Rows/Columns controls were visually inspected in the actual app capture.
 The pre-extraction recovery fixture remains byte-identical. No new C++ compiler
 warnings were found; the prior MSBuild intermediate-path warnings remain.
+
+## Nested tables delivered (2026-11-30)
+
+Insert/Table now works inside a cell. Inner typing, row/column tools, deletion and
+shared history target the inner owner, with exact undo to the parent caret and
+Tab exits into parent prefix/suffix. The editor rejects a seventeenth table level.
+
+Canonical measurement recursively uses parent content widths, stacks inner rows
+and expands the containing outer row. The outer row paginates intact; overly tall
+rows, narrow columns, cell page breaks and excessive depth reject explicitly.
+Deepest-cell hit testing prevents parent cells from taking inner clicks. Existing
+Cairo clipping/grid and native dirty-region rendering use the same rectangles.
+
+The nested fixture independently verifies text and four cell ink envelopes in PDF
+versus direct raster. Model/native tests cover inner ownership and undo, while
+the actual app exercises insert/type/remove/undo and offers a nested capture.
+A grown 3x3 store with an inner 1x1 table reopens with both texts/owners retained.
+No stored field/schema or v1 payload changes. Merges, custom widths, row/column
+deletion, row splitting and rich table-wide text selection remain later work.
+
+Windows Release checks pass: headless 6/6, layout/independent PDF 7/7, native
+editing/repaint/screen-PDF 4/4 and source/installed app 12/12 each. The nested PDF
+and actual nested Typelior capture were visually inspected. No new C++ compiler
+warnings were found; the old MSBuild intermediate-path warnings remain.

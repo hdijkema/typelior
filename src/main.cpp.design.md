@@ -114,3 +114,13 @@ The actual app smoke invokes all four ribbon callbacks, checks new dimensions,
 types in the new cell, undoes text and structure, and requires the original caret
 and four-cell geometry. Optional table-tools capture shows the contextual groups.
 Nested tables, row/column deletion, merges and authored column widths remain open.
+
+## Nested table workflow
+
+Insert/Table is enabled for a collapsed body or cell selection. The same dimensions
+dialog/helper inserts inside the active story. Table tools continues following the
+nearest owning table, so inner row/column/delete commands do not target its parent.
+The smoke inserts an inner 1x2 table, types, checks six canonical rectangles, deletes
+only the inner owner and undoes removal/text/insertion back to the parent caret.
+Optional .nested.png captures the actual nested viewport before undo. No stored
+field or SQLite payload version changes; existing topology already represented it.

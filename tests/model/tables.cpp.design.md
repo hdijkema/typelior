@@ -23,3 +23,11 @@ A late registered caret in an inserted row undoes to its corresponding neighbor.
 An imported checkpoint independently retains expanded membership/new-cell text.
 Invalid index rejects without state publication; a 64-column table rejects more.
 The original insert/remove/cell boundary scenarios remain separate.
+
+## Nested authoring/history
+
+An outer cell paragraph splits around a 1x2 inner table. Undo restores the exact
+parent byte caret; redo retains inner IDs. Inner typing and row insertion stay in
+the inner owner. First/last-cell Tab exits target the parent prefix/suffix, and
+inner delete/undo preserves the outer table. Sixteen levels are accepted by the
+headless editor; a seventeenth rejects without publishing state.

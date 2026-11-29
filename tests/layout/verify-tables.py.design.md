@@ -10,3 +10,11 @@ No engine/layout API is imported. This catches missing fonts/text, wrong cell
 positions, missing borders and screen/PDF divergence; it does not establish Word
 equivalence, logical tagged-PDF table semantics or advanced table behavior. Native
 GUI capture and editing have separate tests. Failures propagate to CTest.
+
+## Independent nested output
+
+In addition to the original 24-cell/two-page proof, pypdf reads nested.pdf and
+requires the six parent/inner labels. Poppler independently renders the page;
+four canonical cell crops compare direct/PDF ink envelopes within two device pixels.
+The report records nested_cells_checked=4. These are actual production renderer
+artifacts, not a PDF drawn by the verifier. No Word or user data is used.

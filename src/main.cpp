@@ -482,7 +482,12 @@ void Application::status() {
         if (command == undo) enabled = document_->can_undo();
         if (command == redo) enabled = document_->can_redo();
         if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right) enabled = in_table;
-        if (command == table_insert) enabled = !in_table;
+        if (command == table_insert) {
+#ifdef TYPELIOR_PAGED_PREVIEW
+            const auto range = active_->selection();
+            enabled = range.first.position.paragraph == range.last.position.paragraph && range.first.position.byte_offset == range.last.position.byte_offset;
+#endif
+        }
         if (command == toggle_dark) static_cast<Fl_Button*>(widget)->value(dark_);
         if (enabled != bool(widget->active())) { if (enabled) widget->activate(); else widget->deactivate(); }
     }
@@ -722,6 +727,22 @@ int Application::run(bool smoke, const char* capture) {
             if (active_->selected_paragraph() != original_cell || left_->layout()->pages[0].cells.size() != 4)
                 throw std::runtime_error("Ribbon row/column undo lost original caret or geometry");
         }
+        insert_table(1, 2); active_->insert_text("Inner table"); wait_layout();
+        if (document_->snapshot()->tables.size() != 2 || left_->layout()->pages[0].cells.size() != 6)
+            throw std::runtime_error("App nested table did not reach canonical geometry");
+#ifdef TYPELIOR_TEST_CAPTURE
+        if (capture) {
+            Fl::check();
+            std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_, 0, 0, window_.w(), window_.h()));
+            if (!image || fl_write_png((std::string(capture) + ".nested.png").c_str(), image.get()) != 0)
+                throw std::runtime_error("Cannot capture nested table workspace");
+        }
+#endif
+        execute(table_remove);
+        if (document_->snapshot()->tables.size() != 1) throw std::runtime_error("Nested deletion removed the outer table");
+        execute(undo); execute(undo); execute(undo); wait_layout();
+        if (document_->snapshot()->tables.size() != 1 || active_->selected_paragraph() != original_cell)
+            throw std::runtime_error("Nested table history escaped the parent cell");
 #ifdef TYPELIOR_TEST_CAPTURE
         if (capture) {
             Fl::check();

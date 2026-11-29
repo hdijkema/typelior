@@ -47,3 +47,10 @@ The edited-table fixture now inserts a row and column before flushing, expanding
 2x2 to 3x3. It then reopens, edits the original cell by its retained paragraph ID
 and flushes again. This verifies stable identities through membership changes and
 existing v1 encoding. The separate frozen pre-extraction bytes remain unchanged.
+
+## Nested recovery
+
+The grown 3x3 fixture now also inserts a 1x1 inner table and Nested recovery text.
+After reopening/editing/flushing, both table identities, outer membership, original
+cell text and inner text must remain. Existing v1 topology encoding already stores
+these relationships, so no schema/version or frozen-fixture change is needed.

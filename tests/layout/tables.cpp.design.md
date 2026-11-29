@@ -19,3 +19,12 @@ contain 36 cells at 2080-twip equal widths, retaining original right-cell conten
 Undo restores exact original grid geometry on every page. The exported PDF fixture
 remains the original reviewed 12x2 result, so independent output assertions retain
 their meaning instead of changing expected text/pagination to fit a new result.
+
+## Nested canonical/PDF fixture
+
+An outer 1x2 row contains a 1x2 inner table between Outer before/after paragraphs,
+beside Outer right. Four canonical cell rectangles must fit, with the two inner
+boxes inside the padded parent and deepest-story hits. Produces nested.pdf,
+nested-direct.ppm and nested.json. The independent verifier creates nested-1.png
+and checks text plus four raster envelopes. A raw 17-level topology with a large
+page must reject specifically for the 16-level layout guard, not page overflow.

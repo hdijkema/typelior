@@ -124,6 +124,7 @@ int main(int argc, char** argv) {
         table_editor.insert("caf\xC3\xA9\ncell");
         const auto cell = table_editor.selection().last.position;
         table_editor.insert_table_row(true); table_editor.insert_table_column(true);
+        const auto nested_id = table_editor.insert_table(1, 1); table_editor.insert("Nested recovery");
         { RecoveryStore store(table_path, editable); store.flush(); }
         const auto table_checkpoint = read_recovery(table_path);
         require(table_checkpoint.has_value(), "Editable table checkpoint did not load");
@@ -131,7 +132,12 @@ int main(int argc, char** argv) {
         TextEditor reopened(table_restored); reopened.select({{cell}, {cell}}); reopened.insert("!");
         { RecoveryStore store(table_path, table_restored, table_checkpoint->head_sequence); store.flush(); }
         const auto table_saved = read_recovery(table_path);
+        require(table_saved.has_value(), "Grown nested table checkpoint did not reopen");
+        const auto restored_inner = find_story(*table_saved->checkpoint.state,
+            find_table(*table_saved->checkpoint.state, nested_id).cells.front()).blocks.front().id;
         require(table_saved && find_table(*table_saved->checkpoint.state, table_id).cells.size() == 9 &&
+            table_saved->checkpoint.state->tables.size() == 2 && find_table(*table_saved->checkpoint.state, nested_id).cells.size() == 1 &&
+            find_paragraph(*table_saved->checkpoint.state, restored_inner).text == "Nested recovery" &&
             find_paragraph(*table_saved->checkpoint.state, cell.paragraph).text == "cell!", "Recovered table editing did not survive another SQLite publication");
         // Only documents with pixel resources use v2. Keep prior v1 bytes exact.
         const auto image_path = directory / "image-resource.sqlite";

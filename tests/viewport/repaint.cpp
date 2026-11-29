@@ -209,6 +209,10 @@ int main(int argc, char** argv) {
         ready(*session); view->refresh(); compare_full(window);
         document->undo();
         ready(*session); view->refresh(); compare_full(window);
+        view->insert_table(1, 1); view->insert_text("Nested");
+        ready(*session); view->refresh(); compare_full(window);
+        document->undo(); document->undo();
+        ready(*session); view->refresh(); compare_full(window);
         view->select_all(); compare_full(window);
         view->editor().select({view->selection().first, view->selection().first});
         view->remove_table();
