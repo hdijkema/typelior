@@ -27,6 +27,12 @@ this test producer and is maintained once in writer/src/render.cpp. Geometry.jso
 PPM interchange, pinned four-page counts and the independent verifier are retained.
 This now qualifies the same production renderer used by the native widget.
 
+Before writing the unchanged output artifacts, the test raises one glyph outside
+its nominal line and measures PageRenderer::ink_bounds. Every nonwhite pixel in a
+96 dpi raster must lie within the measured outlines plus two device pixels.
+An empty line must report no ink. This specifically guards incremental damage
+against missing accents/overhangs; it does not alter the canonical PDF fixture.
+
 ## Independent engine boundary
 
 Headless types/operations now come directly from turjan-docengine through turjan

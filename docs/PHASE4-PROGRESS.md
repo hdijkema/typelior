@@ -73,3 +73,24 @@ fixture/manifest is bundled for repeatability; no real recovery/patient file is 
 It remains schema/payload v1 with the same identities and allocator frontier.
 Namespace/ABI changes require rebuilt binaries, not a stored-data conversion.
 Step 4.1's existing platform/input qualification remains open.
+
+## Typing repaint corrected (2026-11-29)
+
+Published page pictures/tiles stay visible during background layout; stale hit
+geometry remains disabled. New results invalidate measured old/new glyph ink and
+intersecting tiles only. Caret/selection use separate rectangular damage, and idle
+polling/offscreen edits no longer repaint the visible canvas. See
+[ADR-034](../../fltk-writer/docs/adr/034-incremental-repaint.md).
+
+The Windows installed-package viewport suite now passes 4/4, including the new
+native repaint scenario. Its short first-line insertion paints 1,808 of 622,336
+logical pixels (about 0.3%) and retains 1,632,768 of 1,829,376 cached RGB bytes
+before replacement tiles are drawn. These are fixture observations, not general
+latency/long-document targets. Pending exposure is pixel-identical to the old
+page; partial rendering equals a forced full paint after wrap/delete/history,
+large glyphs, page dimensions and selection. Offscreen/idle changes cause no
+canvas repaint, and timer cursor blinking stays local.
+
+Canonical layout/PDF remains 5/5, including an actual-outline bound check with
+a deliberately raised glyph. Source and installed Typelior remain 9/9 each. Input-platform
+qualification and incremental background shaping/pagination remain open.

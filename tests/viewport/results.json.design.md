@@ -6,3 +6,8 @@ reviewable milestone record, not an executable test or substitute for regenerate
 artifacts. Regenerate/check using the commands in README.md and update the record
 only after successful verification. Device scale 1.0, three actual PDF pages and
 55 checked first-page line regions describe this fixture, not all deployments.
+
+The separate repaint_qualification entry records the later 2026-11-29 suites and
+observed real window clip/cache values from native-repaint. Top-level counts keep
+their original phase 3.2 baseline. Pixel equivalence and no-op/blink checks do not
+claim incremental pagination or general latency targets.

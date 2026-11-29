@@ -15,6 +15,24 @@
     "installed_application": "5/5",
     "core_only_full_sdk_consumer": "1/1"
   },
+  "repaint_qualification": {
+    "date": "2026-11-29",
+    "platform": "Windows x64, MSVC 19.44, Release",
+    "installed_viewport_suite": "4/4",
+    "canonical_layout_pdf_suite": "5/5",
+    "source_application_suite": "9/9",
+    "installed_application_suite": "9/9",
+    "typing_clip_area_logical_pixels": 1808,
+    "canvas_area_logical_pixels": 622336,
+    "cached_rgb_bytes_before": 1829376,
+    "retained_rgb_bytes_before_repaint": 1632768,
+    "pending_pixels_preserved": true,
+    "partial_equals_forced_full_pixels": true,
+    "offscreen_and_idle_no_paint": true,
+    "caret_blink_local_damage": true,
+    "incremental_pagination": false,
+    "limits": "Synthetic short-edit observations; not general latency or long-document performance targets. Earlier top-level counts retain the phase 3.2 baseline."
+  },
   "native_scenarios": [
     "pre-cancelled layout",
     "latest revision publication after rapid edits",

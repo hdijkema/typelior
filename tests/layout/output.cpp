@@ -38,6 +38,27 @@ int main(int argc, char** argv) {
         const auto& page = layout.document->page;
         const double width = page.width / 20., height = page.height / 20.;
         PageRenderer renderer;
+        // Bounds must follow actual positioned outlines, even when an accent is
+        // deliberately raised outside the nominal line box. Check raster pixels,
+        // not only agreement with layout's declared ascent/height.
+        auto raised = layout;
+        raised.pages[0].lines.resize(1);
+        raised.pages[0].lines[0].runs.front().shaped.glyphs.front().offset_y += 480;
+        const auto ink = renderer.ink_bounds(raised.pages[0].lines[0]);
+        require(ink.has_value(), "Visible glyphs have no ink bounds");
+        const auto bounded = renderer.rasterize(raised, 0, 0, 0, 800, 400, 96. / 1440);
+        bool visible = false;
+        for (int y = 0; y < bounded.height; ++y) for (int x = 0; x < bounded.width; ++x) {
+            const auto pixel = (std::size_t(y) * bounded.width + x) * 3;
+            if (bounded.rgb[pixel] == 255 && bounded.rgb[pixel + 1] == 255 && bounded.rgb[pixel + 2] == 255) continue;
+            visible = true;
+            require(x >= std::floor(ink->x * 96 / 1440.) - 2 && x <= std::ceil((ink->x + ink->width) * 96 / 1440.) + 2 &&
+                    y >= std::floor(ink->y * 96 / 1440.) - 2 && y <= std::ceil((ink->y + ink->height) * 96 / 1440.) + 2,
+                    "Actual glyph ink escaped the measured bounds");
+        }
+        require(visible, "Ink bound fixture raster is empty");
+        auto empty = raised.pages[0].lines[0]; empty.runs.clear();
+        require(!renderer.ink_bounds(empty), "Empty line should not dirty paper");
         renderer.write_pdf(layout, output / "layout.pdf");
         const auto image = renderer.rasterize(layout, 0, 0, 0, static_cast<int>(std::ceil(width * 150 / 72)),
             static_cast<int>(std::ceil(height * 150 / 72)), 150. / 1440);

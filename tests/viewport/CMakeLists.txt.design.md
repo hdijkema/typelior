@@ -13,6 +13,12 @@ Its display-required test supplies only the checked-in pinned regular font and
 uses process-local clipboard 0. The existing viewport and independent screen/PDF
 fixture remain separate, so native input does not replace geometry qualification.
 
+The separate native-repaint executable consumes installed widget/renderer packages,
+uses only the pinned font and tests actual window damage/pixels. It checks retained
+pending pages, partial typing/cache reuse, offscreen/idle no-ops and cursor overlays;
+final partial pixels must equal a full repaint after reflow/history/page changes.
+It uses no file artifacts, user state or system clipboard and has a finite timeout.
+
 ## Independent engine boundary
 
 Headless types/operations now come directly from turjan-docengine through turjan

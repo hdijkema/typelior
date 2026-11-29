@@ -26,4 +26,11 @@ line boxes within three device pixels. Its `verification.json`, `screen-page.png
 and `pdf-page.png` remain alongside the capture. This qualifies an initial Windows
 body-text fixture; it makes no Word equivalence or long-document performance claim.
 
+The native-repaint test additionally records actual window clips and compares
+partial rendering to a forced full repaint pixel for pixel. It covers retained
+pending pages with stale hits disabled, local typing/tile reuse, offscreen and idle
+no-ops, blinking/selection, wrapping/deletion/history and glyph/page dimensions.
+Images stay in memory and no user clipboard/recovery files participate. This is
+incremental painting; the engine still performs complete background layout.
+
 Recorded [results](results.json) identify the actual platform and qualified scope.
