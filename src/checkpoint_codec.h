@@ -7,6 +7,7 @@ namespace typelior {
 // goal: Serialize one coherent host checkpoint without using C++ object layout.
 // result: Versioned little-endian bytes preserving current model fields and ID
 //         frontier. Decode validates the whole graph before returning ownership.
+//         Image-free states keep exact v1 encoding; owned pixels require v2.
 // internals: Explicit bounded field codec, UTF-8 and Document restore validation;
 //            no GUI, database, history stack or live selection is serialized.
 std::vector<unsigned char> encode_checkpoint(const turjan::DocumentCheckpoint& checkpoint);

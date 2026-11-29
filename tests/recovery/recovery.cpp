@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "recovery.h"
 #include <turjan/text_editor.h>
+#include <algorithm>
+#include <array>
 #include <sqlite3.h>
 #include <chrono>
 #include <fstream>
@@ -130,6 +132,41 @@ int main(int argc, char** argv) {
         const auto table_saved = read_recovery(table_path);
         require(table_saved && find_table(*table_saved->checkpoint.state, table_id).cells.size() == 4 &&
             find_paragraph(*table_saved->checkpoint.state, cell.paragraph).text == "cell!", "Recovered table editing did not survive another SQLite publication");
+        // Only documents with pixel resources use v2. Keep prior v1 bytes exact.
+        const auto image_path = directory / "image-resource.sqlite";
+        auto illustrated = std::make_shared<Document>();
+        const std::array<std::uint8_t, 8> rgba{255, 0, 0, 255, 0, 128, 255, 64};
+        ObjectId image_id = 0;
+        illustrated->edit("Synthetic image resource", [&](Edit& edit) {
+            const auto anchor = edit.add_bookmark("pixels", {{{1, 0}}, {{1, 0}}});
+            image_id = edit.add_image(anchor, {20, 30, 720, 360}, 2, 1, rgba);
+        });
+        const auto image_payload = encode_checkpoint(illustrated->checkpoint());
+        const auto version_offset = 8 + std::string_view("TypeliorCheckpoint").size();
+        require(image_payload[version_offset] == 2 && encode_checkpoint(original)[version_offset] == 1,
+            "Image resource version changed ordinary checkpoint encoding");
+        require(encode_checkpoint(decode_checkpoint(image_payload)) == image_payload, "Image resource codec lost exact bytes");
+        { RecoveryStore store(image_path, illustrated); store.flush(); }
+        const auto image_saved = read_recovery(image_path);
+        require(image_saved.has_value(), "Image recovery did not reopen");
+        const auto& image_object = find_object(*image_saved->checkpoint.state, image_id);
+        require(image_object.geometry == FrameGeometry{20, 30, 720, 360} && image_object.image &&
+            image_object.image->width() == 2 && image_object.image->height() == 1 &&
+            std::equal(image_object.image->pixels().begin(), image_object.image->pixels().end(), rgba.begin()),
+            "SQLite recovery lost image dimensions, alpha or authored geometry");
+        auto truncated_pixels = image_payload; truncated_pixels.pop_back();
+        rejected = false;
+        try { (void)decode_checkpoint(truncated_pixels); } catch (const std::invalid_argument&) { rejected = true; }
+        require(rejected, "Truncated image pixel array was accepted");
+        auto unknown_version = image_payload; unknown_version[version_offset] = 99;
+        rejected = false;
+        try { (void)decode_checkpoint(unknown_version); } catch (const std::invalid_argument&) { rejected = true; }
+        require(rejected, "Unknown image payload version was accepted");
+        auto without_image = std::make_shared<Document>(image_saved->checkpoint);
+        without_image->edit("Remove recovered image", [&](Edit& edit) { edit.remove_anchored_object(image_id); });
+        require(encode_checkpoint(without_image->checkpoint())[version_offset] == 1, "Image-free checkpoint did not retain v1 writer compatibility");
+        without_image->undo();
+        require(encode_checkpoint(without_image->checkpoint())[version_offset] == 2, "Image undo did not restore persisted resource");
         std::cout << "PASS full graph codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

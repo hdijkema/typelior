@@ -35,3 +35,9 @@ typelior-table-model-tests links only turjan::core. Its typelior-editable-tables
 CTest runs synthetic story-local edits, structural history and invalid-context
 checks with the same bounded timeout. No font, display, file or clipboard is needed.
 The standalone headless suite now contains five tests.
+
+## Image resource contract
+
+typelior-image-model-tests adds a sixth standalone core-only CTest,
+typelior-image-resources. It checks decoded RGBA ownership, alpha, history/snapshot
+lifetime, deep checkpoint import and bounds without GUI, codecs, files or fonts.

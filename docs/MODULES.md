@@ -8,7 +8,8 @@
 | [generate.py](../tests/reference/generate.py) | Synthetic Word reference input packages | [design](../tests/reference/generate.py.design.md) |
 
 The [development guide](DEVELOPMENT.md) describes ownership and the complete command
-path. Engine implementation and headless contract tests remain in fltk-writer.
+path. Engine implementation lives in turjan-docengine; native adapters live in
+fltk-writer and application-level headless/integration scenarios live here.
 
 Optional [Word capture](../tests/reference/capture-word.ps1) has an adjacent
 [design](../tests/reference/capture-word.ps1.design.md); it is separate from mandatory tests.
@@ -105,3 +106,17 @@ APIs and record why graph topology must join canonical document history.
 
 [Recovery architecture](RECOVERY.md) explains the normal working document and
 SQLite publication, retention, validation and exact storage/qualification limits.
+
+Initial rich-content scenarios:
+
+- [Editable tables](../tests/model/tables.cpp),
+  [design](../tests/model/tables.cpp.design.md): story boundaries, cell commands and history.
+- [Table layout/PDF producer](../tests/layout/tables.cpp),
+  [design](../tests/layout/tables.cpp.design.md), plus
+  [independent verification](../tests/layout/verify-tables.py),
+  [design](../tests/layout/verify-tables.py.design.md).
+- [Owned image resources](../tests/model/images.cpp),
+  [design](../tests/model/images.cpp.design.md): decoded pixel ownership, history and import.
+
+Native editing/repaint, isolated recovery and app smoke also cover the table slice.
+Image resource persistence is tested headlessly; image layout/input are still open.

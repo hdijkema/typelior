@@ -205,3 +205,12 @@ v1 Table/story graph unchanged. Images and rich whole-table selection remain ope
 Qualification now includes tests/model/tables.cpp, tests/layout/tables.cpp with
 verify-tables.py, native editing/repaint scenarios, app smoke and isolated SQLite
 roundtrip. See [phase 4 evidence](PHASE4-PROGRESS.md) and the shared roadmap.
+
+## Image resource foundation
+
+The core now owns optional decoded RGBA8 pixels on anchored image objects. Ordinary
+snapshots/history share immutable pixels; independent recovery import copies them.
+The app codec reads v1/v2, writing v2 only when resources exist, while SQLite schema
+and image-free v1 bytes remain unchanged. This resource step precedes image layout,
+file dialogs and clipboard insertion; none of those are enabled yet.
+See [ADR-036](../../fltk-writer/docs/adr/036-owned-image-resources.md).

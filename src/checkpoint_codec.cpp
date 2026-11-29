@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "checkpoint_codec.h"
+#include <algorithm>
 #include <bit>
 #include <iomanip>
 #include <sstream>
@@ -13,6 +14,12 @@ struct Encoder {
     void number(std::uint64_t value) { for (int i = 0; i < 8; ++i) { bytes.push_back(static_cast<unsigned char>(value & 255)); value >>= 8; } }
     void integer(std::int32_t value) { number(std::bit_cast<std::uint32_t>(value)); }
     void text(std::string_view value) { number(value.size()); bytes.insert(bytes.end(), value.begin(), value.end()); }
+    // Pixel payloads are binary, independently bounded from UTF-8 strings.
+    void blob(std::span<const std::uint8_t> value) {
+        if (bytes.size() > maximum_bytes - 8 || value.size() > maximum_bytes - 8 - bytes.size())
+            throw std::length_error("Checkpoint exceeds 64 MiB");
+        number(value.size()); bytes.insert(bytes.end(), value.begin(), value.end());
+    }
     void anchor(Anchor value) { number(value.position.paragraph); number(value.position.byte_offset); number(static_cast<unsigned>(value.affinity)); }
 };
 struct Decoder {
@@ -40,6 +47,19 @@ struct Decoder {
         return static_cast<unsigned>(value);
     }
     bool flag() { return kind(1) != 0; }
+    std::uint32_t dimension() {
+        const auto value = number();
+        if (!value || value > 8192) throw std::invalid_argument("Invalid checkpoint image dimension");
+        return static_cast<std::uint32_t>(value);
+    }
+    // Return a borrowed bounded byte span; ImageData copies it before publication.
+    std::span<const std::uint8_t> blob() {
+        const auto size = number();
+        if (size > bytes.size() - offset) throw std::invalid_argument("Truncated checkpoint image pixels");
+        const auto value = bytes.subspan(offset, static_cast<std::size_t>(size));
+        offset += static_cast<std::size_t>(size);
+        return value;
+    }
     std::string text() {
         const auto size = number();
         if (size > 8 * 1024 * 1024 || size > bytes.size() - offset) throw std::invalid_argument("Invalid checkpoint string");
@@ -58,9 +78,10 @@ struct Decoder {
 // Fields are explicit and ordered. Snapshots are immutable throughout worker IO.
 std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoint) {
     if (!checkpoint.state) throw std::invalid_argument("Missing checkpoint");
-    Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(1); e.number(checkpoint.next_id);
     const auto& s = *checkpoint.state;
+    const auto images = std::count_if(s.objects.begin(), s.objects.end(), [](const auto& object) { return bool(object.image); });
+    Encoder e;
+    e.text("TypeliorCheckpoint"); e.number(images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -96,6 +117,12 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     for (const auto& b : s.bookmarks) { e.number(b.id); e.text(b.name); e.anchor(b.range.first); e.anchor(b.range.last); }
     e.number(s.fields.size());
     for (const auto& f : s.fields) { e.number(f.id); e.number(static_cast<unsigned>(f.kind)); e.anchor(f.at); e.number(f.target); }
+    if (images) {
+        e.number(images);
+        for (const auto& object : s.objects) if (object.image) {
+            e.number(object.id); e.number(object.image->width()); e.number(object.image->height()); e.blob(object.image->pixels());
+        }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -105,7 +132,9 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
 DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     if (bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     Decoder d{bytes};
-    if (d.text() != "TypeliorCheckpoint" || d.number() != 1) throw std::invalid_argument("Unsupported checkpoint format");
+    if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
+    const auto version = d.number();
+    if (version != 1 && version != 2) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -146,6 +175,15 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     for (auto count = d.count(); count; --count) {
         Field f{d.number(), static_cast<FieldKind>(d.kind(3)), d.anchor(), d.number()};
         s->fields.push_back(f);
+    }
+    if (version == 2) for (auto count = d.count(); count; --count) {
+        const auto id = d.number();
+        const auto object = std::find_if(s->objects.begin(), s->objects.end(), [&](const auto& value) { return value.id == id; });
+        if (object == s->objects.end() || object->kind != AnchoredKind::image || object->image)
+            throw std::invalid_argument("Invalid or duplicate checkpoint image owner");
+        const auto width = d.dimension();
+        const auto height = d.dimension();
+        object->image = std::make_shared<const ImageData>(width, height, d.blob());
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");
     Document validated({s, next_id});

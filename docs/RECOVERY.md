@@ -23,8 +23,9 @@ Secondary windows inside Typelior share the same Document/store and need no
 additional writer. The adapter rejects a foreign nonempty SQLite database.
 
 Payload schema v1 uses explicit little-endian values and UTF-8 strings, preserving
-all current canonical text, styles/page values, IDs, stories/tables/frames,
-bookmarks and fields. It excludes undo stacks, transient selections, fonts and
+canonical text, styles/page values, IDs, stories/tables/frames,
+bookmarks and fields. Owned image pixels use the conditional v2 extension below.
+Both versions exclude undo stacks, transient selections, fonts and
 widgets. Limits are 64 MiB per payload, 8 MiB per string and 100,000 entries per
 list. Decode rejects unsupported/truncated/trailing data and validates the full
 graph/frontier before publishing a new Document. FNV-1a detects accidental payload
@@ -66,3 +67,19 @@ there is no migration or format-version increment. Isolated recovery checks reop
 an edited 2x2 table with multiple cell paragraphs and UTF-8 text, modify it and
 publish another CAS checkpoint. The frozen pre-extraction payload still matches
 exact bytes. Derived cell geometry, caret, UI and undo stacks are not persisted.
+
+## Image resources and payload v2
+
+Decoded RGBA image resources require additional persisted fields. The SQLite
+application ID, table schema/user_version=1, WAL and CAS policy remain unchanged.
+Payload v1 still writes exact prior bytes for states without owned image pixels;
+the reader also accepts payload v2, which appends object-ID/dimensions/RGBA records
+after the original registries. The old synthetic checkpoint still roundtrips
+byte-for-byte. Removing the last resource emits v1 again; undo restores v2.
+
+This is backward read compatibility, not forward compatibility: old app binaries
+cannot read v2 and their recovery logic may select an older v1 checkpoint. Do not
+use mixed app versions against a recovery store. No real recovery store is migrated
+or read by qualification. Raw RGBA counts toward the existing 64 MiB total payload
+limit, including metadata; exceeding it reports a save error. Compression/original
+encoded bytes and a larger-resource policy remain future work.

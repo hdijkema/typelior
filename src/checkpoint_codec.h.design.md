@@ -7,7 +7,8 @@ invalid enums/UTF-8/styles/topology and an unsafe ID frontier before returning a
 validated checkpoint. The format is for Typelior recovery, not DOCX or ZC4.
 
 Current model fields are preserved explicitly, including stories, tables, frames,
-bookmarks and fields even though their layout is still unsupported. Transient
+bookmarks and fields. Basic table layout is available; frames/fields/image layout
+remain unsupported. Transient
 selections, in-memory undo stacks, font bytes and widget state are excluded. The
 checksum is unkeyed FNV-1a for corruption detection, not authentication/encryption.
 See RECOVERY.md for schema, publication and limits.
@@ -18,3 +19,13 @@ Headless types/operations now come directly from turjan-docengine through turjan
 headers/namespace/targets. Native widgets remain in fltk_writer. There is one
 canonical engine, with no duplicated model or payload schema. Rebuild consumers
 after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+## Image resource version boundary
+
+The writer emits the exact existing v1 layout when no object owns pixels, including
+legacy metadata-only images. Documents with image pixels use payload v2: unchanged
+base registries followed by object-ID/dimensions/binary-RGBA records. The reader
+accepts both and validates full independent ownership through Document import.
+SQLite application ID, schema version and transaction/CAS behavior are unchanged.
+Payload v2 is not readable by old v1-only app binaries; do not mix app versions
+against a recovery store, whose old reader may fall back to an older checkpoint.

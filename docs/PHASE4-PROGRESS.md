@@ -191,3 +191,27 @@ Limits: equal columns only, whole rows only, no merged/nested table layout or
 cross-cell/whole-document rich selection. Oversized rows and cell page-break-before
 reject. Dialog dimensions are 1..16 (core API 1..64). Inline image resources/layout/
 paste remain the next part of this slice. Steps 4.1 and 6.1 remain in progress.
+
+## Owned image resource foundation (2026-11-29)
+
+The first image substep adds bounded owned RGBA8 resources to canonical anchored
+images, with copied caller buffers, shared immutable snapshot/history allocations,
+structural deletion/undo and independent deep checkpoint import. No native surface,
+GUI pointer or external file reference is stored. Pixel and twip dimensions remain
+distinct. Core remains free of image codec and SQLite dependencies.
+
+Typelior reads prior v1 checkpoints and conditionally emits payload v2 only for
+objects with pixels; SQLite schema/CAS policy and image-free v1 bytes are unchanged.
+Old binaries cannot read v2; mixed-version recovery use is not supported. The
+existing 64 MiB total cap includes raw pixels. Compression and encoded source
+preservation are still open decisions.
+
+Qualification is limited to resources/history/isolated recovery. Inline image line
+flow, painting, authoring UI and clipboard negotiation are still pending; object
+layout continues to reject instead of hiding unsupported image content.
+
+Windows Release results after rebuilding ABI consumers: headless model 6/6,
+canonical layout/PDF 7/7, native viewport/input/repaint/PDF 4/4, source app 12/12
+and installed app 12/12. The engine's own document contract also passes 1/1.
+The frozen v1 checkpoint remains byte-identical; no new C++ compiler warnings
+were found in these build logs (existing MSBuild intermediate-path warnings remain).

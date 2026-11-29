@@ -31,3 +31,12 @@ the store, edits the restored final paragraph and flushes with the recovered CAS
 sequence. It checks all four cells and exact final text. Tables/stories already
 belong to payload v1; no schema/encoding change is introduced. The frozen 1,389-byte
 pre-extraction fixture continues to verify exact compatibility.
+
+## Pixel resource persistence
+
+An isolated image-resource.sqlite fixture stores a two-pixel RGBA image containing
+partial alpha and nondefault twip geometry, reopens it and compares exact dimensions,
+bytes and geometry. Codec checks verify conditional v2, exact re-encoding, truncated
+pixels/unknown-version rejection and v1 again after resource removal (v2 after undo).
+The existing full graph and frozen pre-extraction fixture remain exact v1. No image
+layout or native clipboard support is implied by this resource roundtrip.
