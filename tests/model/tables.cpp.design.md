@@ -14,3 +14,12 @@ GUI, real recovery store or native clipboard are involved.
 Late-created cell selections also undo table insertion to its parent boundary,
 then redo with stable identities. This covers inverse append maps for carets with
 no original pre-insertion registration, separately from exact original-caret undo.
+
+## Row/column growth
+
+An independent labeled 2x2 table grows to 3x2 then 3x3. Assertions retain original
+row-major IDs/text, corresponding new-cell caret and original caret after undo.
+A late registered caret in an inserted row undoes to its corresponding neighbor.
+An imported checkpoint independently retains expanded membership/new-cell text.
+Invalid index rejects without state publication; a 64-column table rejects more.
+The original insert/remove/cell boundary scenarios remain separate.

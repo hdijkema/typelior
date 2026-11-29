@@ -114,7 +114,7 @@ public:
     ~Application() { Fl::remove_timeout(poll, this); }
     int run(bool smoke, const char* capture);
 private:
-    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, undo, redo, copy, cut, paste, all, table_insert, table_remove, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
+    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
@@ -219,6 +219,10 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     menu->add("&View/New &window", FL_CTRL + FL_SHIFT + 'n', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(new_shared_window); }, this);
     menu->add("&Insert/&Table...", FL_CTRL + FL_SHIFT + 't', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(table_insert); }, this);
     menu->add("&Table/&Delete table", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(table_remove); }, this);
+    menu->add("&Table/Insert row &above", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(row_above); }, this);
+    menu->add("&Table/Insert row &below", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(row_below); }, this);
+    menu->add("&Table/Insert column &left", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(column_left); }, this);
+    menu->add("&Table/Insert column &right", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(column_right); }, this);
 #endif
     menu->add("&File/Keep latest recovery only", 0, [](Fl_Widget*, void* p) {
         auto& app = *static_cast<Application*>(p);
@@ -285,6 +289,12 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     table_page_ = &ribbon_->add_page("Table &tools");
     auto& table_actions = table_page_->add_group("Table", 168);
     button(table_actions, "Delete table", table_remove, 0, 0, 150, 72, typelior::icons::remove_table);
+    auto& rows = table_page_->add_group("Rows", 186);
+    button(rows, "Insert above", row_above, 0, 0, 168, 32);
+    button(rows, "Insert below", row_below, 0, 38, 168, 32);
+    auto& columns = table_page_->add_group("Columns", 186);
+    button(columns, "Insert left", column_left, 0, 0, 168, 32);
+    button(columns, "Insert right", column_right, 0, 38, 168, 32);
     ribbon_->available(*table_page_, false);
 #endif
     menu->add("&View/Collapse &ribbon", FL_CTRL + FL_F + 1, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(toggle_ribbon); }, this);
@@ -471,7 +481,7 @@ void Application::status() {
         bool enabled = true;
         if (command == undo) enabled = document_->can_undo();
         if (command == redo) enabled = document_->can_redo();
-        if (command == table_remove) enabled = in_table;
+        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right) enabled = in_table;
         if (command == table_insert) enabled = !in_table;
         if (command == toggle_dark) static_cast<Fl_Button*>(widget)->value(dark_);
         if (enabled != bool(widget->active())) { if (enabled) widget->activate(); else widget->deactivate(); }
@@ -516,6 +526,8 @@ void Application::execute(Command command) {
             return;
         }
         if (command == table_remove) { active_->remove_table(); active_->focus_editor(); return; }
+        if (command == row_above || command == row_below) { active_->insert_table_row(command == row_below); active_->focus_editor(); return; }
+        if (command == column_left || command == column_right) { active_->insert_table_column(command == column_right); active_->focus_editor(); return; }
         if (command == copy) { active_->copy_selection(); return; }
         if (command == cut) { active_->cut_selection(); return; }
         if (command == paste) { active_->paste(); return; }
@@ -699,6 +711,25 @@ int Application::run(bool smoke, const char* capture) {
         if (!ribbon_->available(*table_page_)) throw std::runtime_error("Cell selection did not expose table tools");
         auto* home_page = ribbon_->selected();
         ribbon_->select(*table_page_);
+        const auto original_cell = active_->selected_paragraph();
+        for (const auto command : {row_above, row_below, column_left, column_right}) {
+            for (const auto& [widget, action] : command_buttons_) if (action == command) widget->do_callback();
+            const auto grown = find_table(*document_->snapshot(), table_id);
+            const bool row = command == row_above || command == row_below;
+            if (grown.rows != (row ? 3u : 2u) || grown.columns != (row ? 2u : 3u))
+                throw std::runtime_error("Ribbon row/column command did not grow the table");
+            active_->insert_text("new cell"); execute(undo); execute(undo); wait_layout();
+            if (active_->selected_paragraph() != original_cell || left_->layout()->pages[0].cells.size() != 4)
+                throw std::runtime_error("Ribbon row/column undo lost original caret or geometry");
+        }
+#ifdef TYPELIOR_TEST_CAPTURE
+        if (capture) {
+            Fl::check();
+            std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_, 0, 0, window_.w(), window_.h()));
+            if (!image || fl_write_png((std::string(capture) + ".table-tools.png").c_str(), image.get()) != 0)
+                throw std::runtime_error("Cannot capture contextual table tools");
+        }
+#endif
         for (const auto& [widget, command] : command_buttons_) if (command == table_remove) widget->do_callback();
         wait_layout();
         if (!document_->snapshot()->tables.empty()) throw std::runtime_error("App table removal did not commit");

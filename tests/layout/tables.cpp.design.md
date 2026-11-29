@@ -11,3 +11,11 @@ manifest for an independent Poppler/Python check. Paths/font are command inputs;
 no OS fonts or GUI participate. An oversized row rejects explicitly rather than
 silently dropping text. This qualifies the initial equal-column, unsplit-row profile,
 not nested/merged tables, authored column widths, repeated headers or Word parity.
+
+## Column recomputation
+
+The synthetic 12x2 table temporarily inserts a middle column. Canonical output must
+contain 36 cells at 2080-twip equal widths, retaining original right-cell content.
+Undo restores exact original grid geometry on every page. The exported PDF fixture
+remains the original reviewed 12x2 result, so independent output assertions retain
+their meaning instead of changing expected text/pagination to fit a new result.

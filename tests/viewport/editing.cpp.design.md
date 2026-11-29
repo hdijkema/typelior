@@ -28,3 +28,10 @@ types across Tab/Shift+Tab navigation, uses Enter and Ctrl+A inside one cell and
 copies/pastes text through process-local clipboard 0 into another cell/view.
 Physical Down must stay in the same column. Remove/undo restores the cell caret.
 No native system clipboard, user document or normal app recovery is accessed.
+
+## Native row/column commands
+
+Public view row/column insertion changes canonical dimensions. Undo from the other
+window restores the original cell caret. Both wrappers reject a read-only view
+without publishing a revision. Synthetic data and process-local clipboard policy
+remain unchanged; no physical system clipboard qualification is claimed.

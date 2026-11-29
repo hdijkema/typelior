@@ -40,3 +40,10 @@ bytes and geometry. Codec checks verify conditional v2, exact re-encoding, trunc
 pixels/unknown-version rejection and v1 again after resource removal (v2 after undo).
 The existing full graph and frozen pre-extraction fixture remain exact v1. No image
 layout or native clipboard support is implied by this resource roundtrip.
+
+## Grown table recovery
+
+The edited-table fixture now inserts a row and column before flushing, expanding
+2x2 to 3x3. It then reopens, edits the original cell by its retained paragraph ID
+and flushes again. This verifies stable identities through membership changes and
+existing v1 encoding. The separate frozen pre-extraction bytes remain unchanged.

@@ -237,3 +237,23 @@ qualification and the recorded intermittent caret observation also remain open.
 
 Source and independently installed Typelior suites both pass 12/12. Installed
 ribbon discovery is exercised through its exported CMake target, not source files.
+
+## Table row/column insertion (2026-11-30)
+
+Table tools and Table menu now insert rows above/below and columns left/right.
+Surviving cell/story/paragraph IDs and content remain unchanged. New cells inherit
+adjacent paragraph formatting, and the corresponding new cell receives the caret.
+Each command undoes atomically to the original selection; late-created carets use
+neighbor inverse maps. Existing v1 checkpoint encoding is unchanged.
+
+Qualification covers headless identity/order/history/bounds, cross-window and
+read-only view wrappers, partial/full grid paint after changed equal widths, actual
+four ribbon callbacks plus typing/undo, and a grown 3x3 SQLite recovery roundtrip.
+Nested table layout/editing, row/column deletion, merges and custom widths remain
+open. This does not complete Word table parity.
+
+Windows Release checks pass: installed headless 6/6, canonical layout/independent
+PDF 7/7, native editing/repaint/screen-PDF 4/4, source and installed app 12/12 each.
+Contextual Rows/Columns controls were visually inspected in the actual app capture.
+The pre-extraction recovery fixture remains byte-identical. No new C++ compiler
+warnings were found; the prior MSBuild intermediate-path warnings remain.

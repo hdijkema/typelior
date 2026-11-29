@@ -123,6 +123,7 @@ int main(int argc, char** argv) {
         const auto table_id = table_editor.insert_table(2, 2);
         table_editor.insert("caf\xC3\xA9\ncell");
         const auto cell = table_editor.selection().last.position;
+        table_editor.insert_table_row(true); table_editor.insert_table_column(true);
         { RecoveryStore store(table_path, editable); store.flush(); }
         const auto table_checkpoint = read_recovery(table_path);
         require(table_checkpoint.has_value(), "Editable table checkpoint did not load");
@@ -130,7 +131,7 @@ int main(int argc, char** argv) {
         TextEditor reopened(table_restored); reopened.select({{cell}, {cell}}); reopened.insert("!");
         { RecoveryStore store(table_path, table_restored, table_checkpoint->head_sequence); store.flush(); }
         const auto table_saved = read_recovery(table_path);
-        require(table_saved && find_table(*table_saved->checkpoint.state, table_id).cells.size() == 4 &&
+        require(table_saved && find_table(*table_saved->checkpoint.state, table_id).cells.size() == 9 &&
             find_paragraph(*table_saved->checkpoint.state, cell.paragraph).text == "cell!", "Recovered table editing did not survive another SQLite publication");
         // Only documents with pixel resources use v2. Keep prior v1 bytes exact.
         const auto image_path = directory / "image-resource.sqlite";

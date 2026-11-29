@@ -72,6 +72,19 @@ int main(int argc, char** argv) {
         require(restored.pages.size() == layout.pages.size(), "Undo changed table page count");
         for (std::size_t page = 0; page < layout.pages.size(); ++page)
             require(restored.pages[page].cells == layout.pages[page].cells, "Undo did not restore exact cell geometry");
+        document.edit("Insert column", [&](Edit& edit) { edit.insert_table_column(id, 1); });
+        const auto wider = layout_document(document.snapshot(), fonts);
+        std::size_t wider_cells = 0;
+        for (const auto& page : wider.pages) for (const auto& cell : page.cells) {
+            ++wider_cells;
+            require(cell.width == 2080, "Inserted column did not recompute canonical equal widths");
+        }
+        require(wider_cells == 36 && find_paragraph(*document.snapshot(), second).text.starts_with("R0 right"),
+            "Column growth lost original cell content/geometry");
+        document.undo();
+        const auto unexpanded = layout_document(document.snapshot(), fonts);
+        for (std::size_t page = 0; page < layout.pages.size(); ++page)
+            require(unexpanded.pages[page].cells == layout.pages[page].cells, "Column undo did not restore exact grid geometry");
         const auto directory = std::filesystem::path(argv[2]);
         std::filesystem::create_directories(directory);
         PageRenderer renderer;

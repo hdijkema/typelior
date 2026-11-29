@@ -201,6 +201,14 @@ int main(int argc, char** argv) {
         require(!view->layout()->pages[0].cells.empty(), "Inserted table has no visible grid");
         view->insert_text("Cell\nSecond");
         ready(*session); view->refresh(); compare_full(window);
+        view->insert_table_row(true);
+        ready(*session); view->refresh(); compare_full(window);
+        document->undo();
+        ready(*session); view->refresh(); compare_full(window);
+        view->insert_table_column(false);
+        ready(*session); view->refresh(); compare_full(window);
+        document->undo();
+        ready(*session); view->refresh(); compare_full(window);
         view->select_all(); compare_full(window);
         view->editor().select({view->selection().first, view->selection().first});
         view->remove_table();

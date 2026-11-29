@@ -44,3 +44,10 @@ actual local paint and bounds its clip, while external OS exposure can repaint
 the window independently. A regression that requests whole-window redraw on every
 blink still fails because no qualifying local blink paint appears. Tests require
 a Windows display and must not run concurrently with other native suites.
+
+## Inserted row/column repaint
+
+After cell text growth, the test inserts a row, compares partial/full output, undoes
+and compares again, then repeats for a column. The latter changes every equal column
+width and wraps cell text, exercising old grid removal, new text geometry and exact
+restoration alongside retained raster tiles.

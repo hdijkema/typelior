@@ -100,3 +100,17 @@ button. App/tests use isolated synthetic data and do not read normal user recove
 Character formatting remains whole-paragraph; ribbon UI is not evidence of new
 engine features. Context selection is offered without automatically stealing the
 current page on every cell entry.
+
+## Table tools: insert rows and columns
+
+Rows/Columns groups provide Insert above/below and Insert left/right. Table menu
+items map to the same execute commands. Those call the active view's headless
+wrappers and return focus to the editor. Status enables them only inside a cell;
+the core additionally validates dimension/index bounds. No action replaces selected
+text or rewrites existing cell IDs. Each insertion and new-cell typing can be undone
+independently.
+
+The actual app smoke invokes all four ribbon callbacks, checks new dimensions,
+types in the new cell, undoes text and structure, and requires the original caret
+and four-cell geometry. Optional table-tools capture shows the contextual groups.
+Nested tables, row/column deletion, merges and authored column widths remain open.

@@ -131,6 +131,20 @@ int main(int argc, char** argv) {
         left->remove_table(); key(*left, 'z', {}, FL_CTRL);
         require(!document->snapshot()->tables.empty() && paragraph_story(*document->snapshot(), left->selection().last.position.paragraph) == table.cells[2],
             "Native table removal undo lost the cell caret");
+        const auto cell_caret = left->selection().last.position;
+        left->insert_table_row(true);
+        require(find_table(*document->snapshot(), table_id).rows == 3, "View row insertion did not delegate to canonical structure");
+        key(*right, 'z', {}, FL_CTRL);
+        require(left->selection().last.position.paragraph == cell_caret.paragraph, "Cross-window row undo lost editor caret");
+        left->insert_table_column(false);
+        require(find_table(*document->snapshot(), table_id).columns == 3, "View column insertion did not delegate to canonical structure");
+        key(*right, 'z', {}, FL_CTRL);
+        left->editable(false);
+        const auto locked = document->snapshot();
+        bool rejected_row = false, rejected_column = false;
+        try { left->insert_table_row(true); } catch (const std::logic_error&) { rejected_row = true; }
+        try { left->insert_table_column(true); } catch (const std::logic_error&) { rejected_column = true; }
+        require(rejected_row && rejected_column && document->snapshot() == locked, "Read-only table growth changed state");
         first.hide(); second.hide();
         std::cout << "PASS native UTF-8/composition adapter, keyboard, clipboard, paragraph breaks and cross-window undo\n";
         return 0;

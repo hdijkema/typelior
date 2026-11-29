@@ -235,3 +235,15 @@ TYPELIOR_USE_INSTALLED_RIBBON can independently select source/installed consumpt
 [reuse decision](../../fltk-ribbon/docs/adr/001-native-composition.md) describe ownership.
 Key tips, full accessibility qualification, galleries and richer table commands
 remain open; native ribbon introduction does not complete step 4.1.
+
+## Table row/column insertion (2026-11-30)
+
+Contextual Table tools now provides Rows/Columns groups; Table menu actions share
+execute commands. Public view wrappers call TextEditor, which resolves the selected
+cell's canonical row/column, performs one atomic Edit band insertion and enters the
+corresponding new cell with original undo registration retained. Primitive edits
+allocate only new cells, inherit neighboring styles and preserve all existing IDs.
+Layout recomputes row placement/equal widths; existing grid damage removes stale ink.
+Recovery retains the same v1 fields. Tests cover model, native/read-only/cross-window
+undo, partial/full paint, width recomputation, actual ribbon callbacks and 3x3 recovery.
+Deletion/merges/custom widths and nested table authoring/layout remain later work.

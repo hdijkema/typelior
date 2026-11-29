@@ -65,6 +65,52 @@ int main() {
         rejects([&] { editor.insert_table(0, 1); }); rejects([&] { editor.insert_table(65, 1); });
         rejects([&] { editor.remove_table(); });
         require(document->snapshot() == unchanged, "Invalid table commands published changes");
+        // A separate authored table qualifies growth without coupling to UI/layout.
+        auto bands = std::make_shared<Document>();
+        TextEditor grow(bands), late(bands);
+        const auto grown_id = grow.insert_table(2, 2);
+        const auto old_cells = find_table(*bands->snapshot(), grown_id).cells;
+        for (const auto* text : {"a", "b", "c", "d"}) { grow.insert(text); if (std::string_view(text) != "d") grow.move_cell(1); }
+        const auto old_caret = grow.selection().last.position;
+        bands->edit("Neighbor formatting", [&](Edit& edit) {
+            auto style = find_paragraph(edit.state(), old_caret.paragraph).style;
+            style.character.bold = true; style.layout.alignment = Alignment::center; style.layout.page_break_before = true;
+            edit.set_style(old_caret.paragraph, style);
+        });
+        grow.insert_table_row(false);
+        const auto added_row = find_table(*bands->snapshot(), grown_id);
+        require(added_row.rows == 3 && added_row.columns == 2 && added_row.cells[0] == old_cells[0] &&
+            added_row.cells[1] == old_cells[1] && added_row.cells[4] == old_cells[2] && added_row.cells[5] == old_cells[3],
+            "Row insertion changed surviving cell identities/order");
+        require(paragraph_story(*bands->snapshot(), grow.selection().last.position.paragraph) == added_row.cells[3], "Row insertion entered the wrong column");
+        const auto inherited = find_paragraph(*bands->snapshot(), grow.selection().last.position.paragraph).style;
+        require(inherited.character.bold && inherited.layout.alignment == Alignment::center && !inherited.layout.page_break_before,
+            "Inserted cell did not inherit formatting without explicit page break");
+        const auto inserted_first = find_story(*bands->snapshot(), added_row.cells[2]).blocks.front().id;
+        late.select({{{inserted_first, 0}}, {{inserted_first, 0}}});
+        bands->undo();
+        require(grow.selection().last.position.paragraph == old_caret.paragraph && grow.selection().last.position.byte_offset == old_caret.byte_offset,
+            "Row undo lost original caret");
+        require(paragraph_story(*bands->snapshot(), late.selection().last.position.paragraph) == old_cells[2], "Late row caret undo lost neighbor fallback");
+        bands->redo();
+        grow.insert_table_column(false);
+        const auto added_column = find_table(*bands->snapshot(), grown_id);
+        require(added_column.columns == 3 && added_column.rows == 3 && added_column.cells[0] == old_cells[0] &&
+            added_column.cells[2] == old_cells[1] && added_column.cells[6] == old_cells[2] && added_column.cells[8] == old_cells[3],
+            "Column insertion changed surviving cell identities/order");
+        grow.insert("new");
+        Document cloned(bands->checkpoint());
+        require(find_table(*cloned.snapshot(), grown_id).cells == added_column.cells &&
+            find_paragraph(*cloned.snapshot(), grow.selection().last.position.paragraph).text == "new", "Grown table did not survive checkpoint import");
+        const auto before_invalid = bands->snapshot();
+        bool invalid_index = false;
+        try { bands->edit("Invalid index", [&](Edit& edit) { edit.insert_table_row(grown_id, 100); }); }
+        catch (const std::out_of_range&) { invalid_index = true; }
+        require(invalid_index && bands->snapshot() == before_invalid, "Invalid row index changed state");
+        Document bounded;
+        ObjectId wide = 0;
+        bounded.edit("Wide table", [&](Edit& edit) { wide = edit.insert_table(body_story, 1, 1, 64); });
+        rejects([&] { bounded.edit("Excess column", [&](Edit& edit) { edit.insert_table_column(wide, 64); }); });
         std::cout << "PASS table insertion/editing, story boundaries, Tab exits, checkpoint isolation and exact structural undo\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
