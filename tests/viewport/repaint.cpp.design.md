@@ -20,6 +20,13 @@ blink must damage less than a twentieth of the canvas; selection/collapse also
 must match a full paint. Output records observed area/cache values, not a general
 latency or long-document performance claim.
 
+check_selection samples the interior of actual logical selection boxes and requires
+both themed background pixels and contrasting glyph interiors. Blue light/dark
+accents exercise white text, and a custom pale accent exercises dark text. Palette
+changes must preserve canonical layout and remain within the shared 16 MiB cache.
+Selection clearing is compared against a full paint to catch colored residue.
+
 All fonts are explicit checked-in test inputs. No native clipboard, user recovery
-store, patient document or Word process is accessed. Captures remain in memory.
+store, patient document or Word process is accessed. The caller supplies an explicit
+capture prefix; light/dark/pale PNGs are written under the test build directory.
 Failures are exceptions reported to stderr/CTest; deadline overruns fail the test.

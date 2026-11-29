@@ -94,3 +94,25 @@ canvas repaint, and timer cursor blinking stays local.
 Canonical layout/PDF remains 5/5, including an actual-outline bound check with
 a deliberately raised glyph. Source and installed Typelior remain 9/9 each. Input-platform
 qualification and incremental background shaping/pagination remain open.
+
+## Themed selection and paragraph alignment (2026-11-29)
+
+Selections now fill their logical boxes with the FLTK widget selection color and
+contrasting glyphs. Office light uses #0066cc, dark uses #4774a8; a pale custom
+accent automatically uses dark glyphs. Cairo paints exact positioned glyphs with a
+temporary palette; both tile variants share the 16 MiB RGB LRU. Canonical layout,
+authored styles and ordinary raster/PDF colors remain unchanged. Light/dark/pale
+native captures were inspected in addition to actual interior pixel checks and
+partial/full equivalence after selecting/clearing.
+
+Left/center/right/justified toolbar/menu commands apply to all selected body
+paragraphs in one transaction. Reversed ranges and a selection ending at the next
+paragraph's start are handled explicitly. The smoke scenario invokes real buttons,
+checks paragraph targets/atomic undo and centered canonical glyph geometry, plus
+the actual CSS accents reaching the writer. Character-format commands retain the
+initial active-whole-paragraph scope.
+
+Windows Release checks pass: native viewport/input/repaint/screen-PDF 4/4, canonical
+layout/PDF 5/5, source and installed Typelior 9/9 each. Semantic hyperlinks and native
+image clipboard insertion are still planned, now explicit in roadmap 4.2 and 6.1.
+Real OS input qualification, rich layout and representative performance remain open.

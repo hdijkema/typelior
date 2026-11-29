@@ -17,7 +17,8 @@ The separate native-repaint executable consumes installed widget/renderer packag
 uses only the pinned font and tests actual window damage/pixels. It checks retained
 pending pages, partial typing/cache reuse, offscreen/idle no-ops and cursor overlays;
 final partial pixels must equal a full repaint after reflow/history/page changes.
-It uses no file artifacts, user state or system clipboard and has a finite timeout.
+It supplies a build-directory prefix for light/dark/pale selection PNG captures,
+links FLTK images for encoding, uses no user state/system clipboard and has a finite timeout.
 
 ## Independent engine boundary
 

@@ -57,6 +57,18 @@ int main(int argc, char** argv) {
                     "Actual glyph ink escaped the measured bounds");
         }
         require(visible, "Ink bound fixture raster is empty");
+        const RasterPalette selected{{0, 102. / 255, 204. / 255}, {1, 1, 1}};
+        const auto colored = renderer.rasterize(raised, 0, 0, 0, 800, 400, 96. / 1440, selected);
+        require(colored.rgb[0] == 0 && colored.rgb[1] == 102 && colored.rgb[2] == 204, "Explicit raster paper palette was ignored");
+        bool white_ink = false;
+        for (std::size_t pixel = 0; pixel < colored.rgb.size(); pixel += 3)
+            if (colored.rgb[pixel] == 255 && colored.rgb[pixel + 1] == 255 && colored.rgb[pixel + 2] == 255) white_ink = true;
+        require(white_ink, "Explicit raster ink palette was ignored");
+        auto invalid = selected; invalid.ink[0] = 2;
+        bool rejected = false;
+        try { (void)renderer.rasterize(raised, 0, 0, 0, 800, 400, 96. / 1440, invalid); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        require(rejected, "Out-of-range raster palette was silently accepted");
         auto empty = raised.pages[0].lines[0]; empty.runs.clear();
         require(!renderer.ink_bounds(empty), "Empty line should not dirty paper");
         renderer.write_pdf(layout, output / "layout.pdf");

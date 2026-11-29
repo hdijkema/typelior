@@ -32,6 +32,8 @@ its nominal line and measures PageRenderer::ink_bounds. Every nonwhite pixel in 
 96 dpi raster must lie within the measured outlines plus two device pixels.
 An empty line must report no ink. This specifically guards incremental damage
 against missing accents/overhangs; it does not alter the canonical PDF fixture.
+The explicit temporary raster palette must produce blue paper/white ink and reject
+out-of-range RGB components. Normal raster/PDF artifacts keep their original colors.
 
 ## Independent engine boundary
 

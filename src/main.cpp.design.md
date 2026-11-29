@@ -23,6 +23,15 @@ Commands use the active view and Document::edit/history. Only the affected autho
 style group's provenance becomes direct. Button states derive from current style;
 UI font and workspace changes never alter authored typography.
 
+Alignment now applies left/center/right/justified to every body paragraph touched
+by the active selection in one atomic transaction. selected_paragraphs follows body
+block order, handles reversed ranges and excludes an ending paragraph when its
+endpoint is byte zero; a caret targets its own paragraph. Crossing a table rejects
+before mutation. Target IDs are sorted for binary membership checks during the
+snapshot paragraph traversal. Other initial character-format buttons retain their
+existing active-whole-paragraph scope. Alignment buttons reflect the caret's style;
+mixed-selection style inspection remains later work. Menu shortcuts are Ctrl+L/E/R/J.
+
 Presentation applies compiled light/dark fltk-css to all windows. retranslate copies
 host-provided label/menu strings into existing widgets and updates pending-layout
 messages. The callback can wrap gettext; full catalogs/runtime distribution are not
@@ -33,6 +42,8 @@ commands stay on the GUI thread; layout/storage workers receive immutable data.
 --smoke bypasses default recovery and seeds synthetic multi-page content. It checks
 commands, the actual Bold toolbar callback/font, shared extra-window layout,
 theme/layout identity, temporary label translation and deferred window deletion.
+It also invokes actual alignment buttons, verifies multiple/reversed/boundary
+paragraph targets and atomic undo, and checks centered canonical line geometry.
 Native-test builds optionally capture PNG and expose --recovery-smoke with an
 explicit test path. The restart test uses that path twice and independently checks
 transaction interruption/reopen. Production startup never seeds demo paragraphs.

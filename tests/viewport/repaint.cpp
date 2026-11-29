@@ -3,9 +3,11 @@
 #include <turjan/render.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Double_Window.H>
+#include <FL/Fl_PNG_Image.H>
 #include <FL/fl_draw.H>
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -69,11 +71,39 @@ void compare_full(DamageWindow& window) {
     const auto full = capture(window);
     require(equal(*partial, *full), "Partial repaint differs from complete current rendering");
 }
+
+// Inspect actual themed selection pixels, not only equality with the same full
+// paint implementation. Solid selection paper and contrasting ink must both exist.
+void check_selection(Fl_Paged_Writer_View& view, DamageWindow& window, const std::string& capture_path) {
+    const auto boxes = selection_boxes(*view.layout(), view.selection());
+    require(!boxes.empty(), "Expected selected glyph geometry");
+    const auto& box = boxes.front();
+    const auto page = view.page_rectangle(box.page);
+    const auto image = capture(window);
+    const double density = double(image->data_w()) / window.canvas->w();
+    const double scale = view.zoom() * 96 / 1440.;
+    const int left = std::max(0, static_cast<int>(std::ceil((page.x + box.x * scale - window.canvas->x()) * density)) + 1);
+    const int top = std::max(0, static_cast<int>(std::ceil((page.y + box.y * scale - window.canvas->y()) * density)) + 1);
+    const int right = std::min(image->data_w(), static_cast<int>(std::floor((page.x + (box.x + box.width) * scale - window.canvas->x()) * density)) - 1);
+    const int bottom = std::min(image->data_h(), static_cast<int>(std::floor((page.y + (box.y + box.height) * scale - window.canvas->y()) * density)) - 1);
+    const int stride = image->ld() ? image->ld() : image->data_w() * 3;
+    unsigned char br, bg, bb, fr, fg, fb;
+    Fl::get_color(view.selection_color(), br, bg, bb);
+    Fl::get_color(fl_contrast(FL_WHITE, view.selection_color()), fr, fg, fb);
+    int background = 0, foreground = 0;
+    for (int y = top; y < bottom; ++y) for (int x = left; x < right; ++x) {
+        const auto* pixel = reinterpret_cast<const unsigned char*>(image->data()[0]) + y * stride + x * 3;
+        if (pixel[0] == br && pixel[1] == bg && pixel[2] == bb) ++background;
+        if (pixel[0] == fr && pixel[1] == fg && pixel[2] == fb) ++foreground;
+    }
+    require(background > 100 && foreground > 5, "Selection does not contain themed background and contrasting glyphs");
+    require(fl_write_png(capture_path.c_str(), image.get()) == 0, "Cannot save selection capture");
+}
 }
 
 int main(int argc, char** argv) {
     try {
-        require(argc == 2, "Supply explicit pinned font");
+        require(argc == 3, "Supply explicit pinned font and capture path prefix");
         std::ifstream file(argv[1], std::ios::binary);
         std::vector<unsigned char> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
         auto document = std::make_shared<Document>();
@@ -85,6 +115,7 @@ int main(int argc, char** argv) {
         ready(*session);
         DamageWindow window(940, 760, "Incremental repaint contracts");
         auto* view = new Fl_Paged_Writer_View(17, 13, 900, 720, session);
+        view->selection_color(fl_rgb_color(0, 102, 204));
         window.end(); window.canvas = view->child(0);
         window.show(); view->refresh(); Fl::check();
         Fl::focus(nullptr); window.canvas->handle(FL_UNFOCUS); Fl::flush();
@@ -148,7 +179,15 @@ int main(int argc, char** argv) {
         require(window.paints > 0 && window.largest_area < window.canvas->w() * window.canvas->h() / 20,
             "Caret blink repainted more than its local overlay");
         compare_full(window);
-        view->select_all(); compare_full(window);
+        const auto canonical = session->result();
+        view->select_all(); compare_full(window); check_selection(*view, window, std::string(argv[2]) + "-light.png");
+        view->dark_workspace(true); view->selection_color(fl_rgb_color(71, 116, 168));
+        view->refresh(); compare_full(window); check_selection(*view, window, std::string(argv[2]) + "-dark.png");
+        // A custom pale selection must choose dark text instead of forcing white.
+        view->selection_color(fl_rgb_color(201, 222, 245));
+        view->refresh(); compare_full(window); check_selection(*view, window, std::string(argv[2]) + "-pale.png");
+        require(view->cached_bytes() <= 16 * 1024 * 1024, "Selection palette exceeded the shared raster cache limit");
+        require(session->result() == canonical, "Selection colors changed canonical layout");
         view->select({{{1, 0}}, {{1, 0}}}); compare_full(window);
         window.hide();
         std::cout << "Typing damage " << typing_area << '/' << window.canvas->w() * window.canvas->h()

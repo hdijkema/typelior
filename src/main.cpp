@@ -9,6 +9,7 @@
 #include "fonts.h"
 #endif
 #include <chrono>
+#include <cmath>
 #include <algorithm>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
@@ -36,6 +37,28 @@ std::filesystem::path utf8_path(const char* value) {
     return std::filesystem::path(std::u8string(text.begin(), text.end()));
 }
 
+// Return body paragraphs touched by a logical range, in authored block order.
+// Reversed selections work; an end at the next paragraph's start excludes it.
+// A caret still targets its paragraph. Unsupported nonparagraph blocks reject.
+static std::vector<ParagraphId> selected_paragraphs(const Snapshot& state, TextRange range) {
+    const auto& blocks = find_story(*state, body_story).blocks;
+    auto locate = [&](Position at) {
+        return std::find(blocks.begin(), blocks.end(), Block{BlockKind::paragraph, at.paragraph});
+    };
+    auto first = locate(range.first.position), last = locate(range.last.position);
+    if (first == blocks.end() || last == blocks.end()) throw std::invalid_argument("Selection is outside the body");
+    if (first > last || (first == last && range.first.position.byte_offset > range.last.position.byte_offset)) {
+        std::swap(first, last); std::swap(range.first, range.last);
+    }
+    if (first != last && range.last.position.byte_offset == 0) --last;
+    std::vector<ParagraphId> result;
+    for (auto block = first; block <= last; ++block) {
+        if (block->kind != BlockKind::paragraph) throw std::invalid_argument("Paragraph formatting cannot cross tables");
+        result.push_back(block->id);
+    }
+    return result;
+}
+
 // goal: Host writer's public engine/widget APIs in the first Typelior preview.
 // pre: Construct/run/destroy on the FLTK owner thread; tests supply isolated storage.
 // result: Shared document inspection and commands, with independent view selection.
@@ -48,7 +71,7 @@ public:
     ~Application() { Fl::remove_timeout(poll, this); }
     int run(bool smoke, const char* capture);
 private:
-    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, undo, redo, copy, cut, paste, all };
+    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, undo, redo, copy, cut, paste, all };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
@@ -77,6 +100,7 @@ private:
     Fl_Menu_Bar* menu_ = nullptr;
     bool dark_ = false;
     std::vector<std::pair<Fl_Widget*, Command>> toolbar_commands_;
+    std::vector<std::pair<Fl_Button*, Alignment>> alignment_buttons_;
     Fl_Button* bold_button_ = nullptr;
     Fl_Button* italic_button_ = nullptr;
     std::string command_text_ = "New text ";
@@ -138,6 +162,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     menu->add("&Format/Align &left", FL_CTRL + 'l', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(align_left); }, this);
     menu->add("&Format/Align &center", FL_CTRL + 'e', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(align_center); }, this);
     menu->add("&Format/Align &right", FL_CTRL + 'r', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(align_right); }, this);
+    menu->add("&Format/&Justify", FL_CTRL + 'j', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(align_justify); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
     menu->add("&Edit/Cu&t", FL_CTRL + 'x', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(cut); }, this);
     menu->add("&Edit/&Copy", FL_CTRL + 'c', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(copy); }, this);
@@ -173,7 +198,13 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     italic_button_->labelfont(FL_HELVETICA_ITALIC); italic_button_->tooltip("Whole-paragraph italic");
     button("A-", 40, smaller); button("A+", 40, larger);
     toolbar->separator();
-    button("Left", 58, align_left); button("Center", 66, align_center); button("Right", 58, align_right);
+    for (const auto& item : {std::pair{align_left, Alignment::left}, {align_center, Alignment::center},
+                            {align_right, Alignment::right}, {align_justify, Alignment::justified}}) {
+        const char* label = item.first == align_left ? "Left" : item.first == align_center ? "Center" : item.first == align_right ? "Right" : "Justify";
+        auto* widget = button(label, item.first == align_left || item.first == align_right ? 58 : 66, item.first);
+        widget->type(FL_TOGGLE_BUTTON);
+        alignment_buttons_.push_back({widget, item.second});
+    }
     auto* title = new Fl_Box(800, 38, 280, 32, "Liberation Serif | Paragraph formatting");
     title->align(FL_ALIGN_RIGHT | FL_ALIGN_INSIDE);
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -326,6 +357,7 @@ void Application::status() {
         message += " | " + p->style.character.family + " " + size.str() + " pt";
         bold_button_->value(p->style.character.bold);
         italic_button_->value(p->style.character.italic);
+        for (const auto& [widget, alignment] : alignment_buttons_) widget->value(p->style.layout.alignment == alignment);
         break;
     }
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -363,12 +395,18 @@ void Application::execute(Command command) {
 #else
         const auto id = left_->selected_paragraph();
 #endif
+        const bool alignment = command == align_left || command == align_center || command == align_right || command == align_justify;
+        std::vector<ParagraphId> targets{id};
+#ifdef TYPELIOR_PAGED_PREVIEW
+        if (alignment) targets = selected_paragraphs(document_->snapshot(), active_->selection());
+#endif
+        std::sort(targets.begin(), targets.end());
         document_->edit(command == append || command == prefix ? "Insert text" : "Paragraph formatting", [&](Edit& edit) {
             if (command == append) edit.append_paragraph(command_text_);
             else if (command == prefix) edit.insert({id, 0}, command_text_);
             else {
                 for (const auto& p : document_->snapshot()->paragraphs) {
-                    if (p->id != id) continue;
+                    if (!std::binary_search(targets.begin(), targets.end(), p->id)) continue;
                     auto style = p->style;
                     if (command == bold) style.character.bold = !style.character.bold;
                     if (command == italic) style.character.italic = !style.character.italic;
@@ -377,11 +415,11 @@ void Application::execute(Command command) {
                     if (command == align_left) style.layout.alignment = Alignment::left;
                     if (command == align_center) style.layout.alignment = Alignment::center;
                     if (command == align_right) style.layout.alignment = Alignment::right;
+                    if (command == align_justify) style.layout.alignment = Alignment::justified;
                     if (command == bold || command == italic || command == larger || command == smaller)
                         style.character_origin = StyleOrigin::direct;
-                    if (command == align_left || command == align_center || command == align_right) style.layout_origin = StyleOrigin::direct;
-                    edit.set_style(id, style);
-                    break;
+                    if (alignment) style.layout_origin = StyleOrigin::direct;
+                    edit.set_style(p->id, style);
                 }
             }
         });
@@ -432,18 +470,52 @@ int Application::run(bool smoke, const char* capture) {
         if (!document_->snapshot()->paragraphs[0]->style.character.bold)
             throw std::runtime_error("Redo did not restore formatting");
 #ifdef TYPELIOR_PAGED_PREVIEW
-        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-        while (!session_->result() && session_->error().empty() && std::chrono::steady_clock::now() < deadline) Fl::wait(.01);
-        left_->refresh();
+        auto wait_layout = [&] {
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+            while (!session_->result() && session_->error().empty() && std::chrono::steady_clock::now() < deadline) Fl::wait(.01);
+            left_->refresh();
+            if (!left_->layout()) throw std::runtime_error("Application layout did not finish: " + session_->error());
+        };
+        wait_layout();
         if (!left_->layout() || left_->layout()->pages.size() < 2)
             throw std::runtime_error("Paginated preview did not publish shared current layout: " + session_->error());
+        const auto second = find_story(*document_->snapshot(), body_story).blocks[1].id;
+        left_->select({{{1, 0}}, {{second, 5}}});
+        alignment_buttons_[1].first->do_callback();
+        if (find_paragraph(*document_->snapshot(), 1).style.layout.alignment != Alignment::center ||
+            find_paragraph(*document_->snapshot(), second).style.layout.alignment != Alignment::center)
+            throw std::runtime_error("Center toolbar did not format all selected paragraphs");
+        wait_layout();
+        const auto& centered = left_->layout()->pages[0].lines[0];
+        const auto& page = document_->snapshot()->page;
+        const double expected_left = page.margin_left + (page.width - page.margin_left - page.margin_right - centered.width) / 2.;
+        if (std::abs(centered.left - expected_left) > .01) throw std::runtime_error("Center command did not reach canonical geometry");
+        // Reversed selection ending at paragraph start must exclude that paragraph.
+        left_->select({{{second, 0}}, {{1, 0}}});
+        alignment_buttons_[2].first->do_callback();
+        if (find_paragraph(*document_->snapshot(), 1).style.layout.alignment != Alignment::right ||
+            find_paragraph(*document_->snapshot(), second).style.layout.alignment != Alignment::center)
+            throw std::runtime_error("Alignment mishandled reversed paragraph-start boundary");
+        execute(undo); execute(undo);
+        if (find_paragraph(*document_->snapshot(), 1).style.layout.alignment != Alignment::left ||
+            find_paragraph(*document_->snapshot(), second).style.layout.alignment != Alignment::left)
+            throw std::runtime_error("Multi-paragraph alignment did not undo atomically");
+        wait_layout(); left_->select({{{second, 5}}, {{1, 0}}});
+        alignment_buttons_[3].first->do_callback();
+        if (find_paragraph(*document_->snapshot(), 1).style.layout.alignment != Alignment::justified ||
+            find_paragraph(*document_->snapshot(), second).style.layout.alignment != Alignment::justified)
+            throw std::runtime_error("Justify toolbar did not format all selected paragraphs");
+        execute(undo); wait_layout(); left_->select({{{1, 0}}, {{1, 0}}});
         const auto geometry = session_->result();
         new_window();
         if (extra_windows_.size() != 1 || extra_windows_[0].view->session() != session_)
             throw std::runtime_error("Secondary window did not share the document session");
         extra_windows_[0].view->refresh();
         if (extra_windows_[0].view->layout() != left_->layout()) throw std::runtime_error("Secondary window layout differs");
-        theme(true); theme(false);
+        theme(true);
+        if (left_->selection_color() != fl_rgb_color(71, 116, 168)) throw std::runtime_error("Dark CSS selection accent did not reach the writer");
+        theme(false);
+        if (left_->selection_color() != fl_rgb_color(0, 102, 204)) throw std::runtime_error("Light CSS selection accent did not reach the writer");
         extra_windows_[0].window->do_callback(); Fl::check();
         if (!extra_windows_.empty()) throw std::runtime_error("Secondary window ownership was not released");
         if (session_->result() != geometry) throw std::runtime_error("UI theme changed authored layout");

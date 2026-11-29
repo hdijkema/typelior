@@ -30,6 +30,9 @@
     "partial_equals_forced_full_pixels": true,
     "offscreen_and_idle_no_paint": true,
     "caret_blink_local_damage": true,
+    "themed_filled_selection": true,
+    "selected_glyph_contrast": ["white on light blue theme", "white on dark blue theme", "dark on custom pale accent"],
+    "selection_captures": ["selection-light.png", "selection-dark.png", "selection-pale.png"],
     "incremental_pagination": false,
     "limits": "Synthetic short-edit observations; not general latency or long-document performance targets. Earlier top-level counts retain the phase 3.2 baseline."
   },
