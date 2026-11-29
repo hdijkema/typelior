@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <fltk_writer/text_editor.h>
+#include <turjan/text_editor.h>
 #include <iostream>
 
-using namespace fltk_writer;
+using namespace turjan;
 namespace {
 void require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
 template<class Action> void rejects(Action action) {

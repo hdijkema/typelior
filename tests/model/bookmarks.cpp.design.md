@@ -21,3 +21,10 @@ belong here. There are no real documents, clocks, patient records or network cal
 
 Unicode/reversed-range scenarios test extraction across paragraphs without
 corrupting UTF-8, invalid byte endpoint rejection and unknown affinity rejection.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

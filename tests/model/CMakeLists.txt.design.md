@@ -16,3 +16,10 @@ The additional typelior-text-editing target links only writer core. It qualifies
 grouped text commands, grapheme boundaries, multi-paragraph replacements, stale
 composition rejection and checkpoint frontier through public APIs. Standalone
 configuration remains headless and independently consumes installed core.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

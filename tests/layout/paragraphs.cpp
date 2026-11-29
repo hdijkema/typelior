@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <fltk_writer/layout.h>
+#include <turjan/layout.h>
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -7,7 +7,7 @@
 #include <iterator>
 #include <stdexcept>
 
-using namespace fltk_writer;
+using namespace turjan;
 namespace {
 void require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
 template<class Exception, class Action> void rejects(Action action) {

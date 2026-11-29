@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <fltk_writer/document.h>
+#include <turjan/document.h>
 #include <hb.h>
 #include <hb-ot.h>
 #include <ft2build.h>
@@ -80,7 +80,7 @@ Font::~Font() {
 // fallback and line breaking are deliberately not guessed by this experiment.
 std::vector<Glyph> shape(Font& font, const std::string& text, hb_direction_t direction,
                          hb_script_t script, const char* language, const char* feature = nullptr) {
-    fltk_writer::grapheme_boundaries(text); // Reject malformed UTF-8 before shaping.
+    turjan::grapheme_boundaries(text); // Reject malformed UTF-8 before shaping.
     std::unique_ptr<hb_buffer_t, decltype(&hb_buffer_destroy)> buffer(hb_buffer_create(), hb_buffer_destroy);
     hb_buffer_set_cluster_level(buffer.get(), HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES);
     hb_buffer_set_direction(buffer.get(), direction);

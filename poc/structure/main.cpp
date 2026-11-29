@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <fltk_writer/fields.h>
+#include <turjan/fields.h>
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-using namespace fltk_writer;
+using namespace turjan;
 using Id = std::uint64_t;
 
 void require(bool value, const char* message) {

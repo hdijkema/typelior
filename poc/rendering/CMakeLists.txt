@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-rendering-probe LANGUAGES CXX)
-find_package(fltk-writer 0.1 CONFIG REQUIRED COMPONENTS core)
+find_package(turjan-docengine 0.1 CONFIG REQUIRED COMPONENTS core)
 find_package(harfbuzz CONFIG REQUIRED)
 find_package(freetype 2.15 CONFIG REQUIRED)
 set(CAIRO_ROOT "" CACHE PATH "Explicit static Cairo SDK built for this experiment")
@@ -26,7 +26,7 @@ set_target_properties(probe-cairo PROPERTIES IMPORTED_LOCATION "${CAIRO_ARCHIVE}
 add_executable(typelior-rendering-probe main.cpp)
 target_compile_features(typelior-rendering-probe PRIVATE cxx_std_20)
 target_link_libraries(typelior-rendering-probe PRIVATE
-    fltk-writer::core harfbuzz::harfbuzz probe-cairo)
+    turjan::core harfbuzz::harfbuzz probe-cairo)
 if(MSVC)
     target_compile_options(typelior-rendering-probe PRIVATE /W4 /utf-8)
 endif()

@@ -159,3 +159,19 @@ complete catalogs/gettext runtime distribution are not bundled. Full fltk-ribbon
 integration, DOCX/save-as and multiple persistent documents remain later work.
 The planned independent engine repository is a structural follow-up, not yet a
 completed relocation. Existing ZC4/Anathrion data/encryption is untouched.
+
+## Independent Turjan++ engine (2026-11-29)
+
+The engine now resides at ../../turjan-docengine from the Typelior checkout.
+Headless model/recovery/shaping/layout consumers request turjan-docengine and use
+turjan headers/namespace/targets directly. fltk-writer owns native widgets and
+finds the engine checkout or SDK. The current independent engine SDK is
+C:/devel/zc5/turjan-docengine/build/install-full; the widget SDK is
+C:/devel/zc5/FLTK/fltk-writer/build/install-ui. Installed app builds require both
+prefixes (or their respective DIR settings), plus external library SDKs.
+
+Namespace/repository extraction changes no SQLite payload fields/version. An
+optional TYPELIOR_PREVIOUS_CHECKPOINT plus TYPELIOR_PREVIOUS_PAYLOAD regression
+reopens a synthetic pre-extraction file and compares exact re-encoded bytes.
+Do not point that test at real data. The shared roadmap remains in fltk-writer;
+source/ABI consumers must rebuild. Step 4.1's platform qualification stays open.

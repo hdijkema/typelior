@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
-#include <fltk_writer/document.h>
+#include <turjan/document.h>
 #include <span>
 
 namespace typelior {
@@ -9,7 +9,7 @@ namespace typelior {
 //         frontier. Decode validates the whole graph before returning ownership.
 // internals: Explicit bounded field codec, UTF-8 and Document restore validation;
 //            no GUI, database, history stack or live selection is serialized.
-std::vector<unsigned char> encode_checkpoint(const fltk_writer::DocumentCheckpoint& checkpoint);
-fltk_writer::DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes);
+std::vector<unsigned char> encode_checkpoint(const turjan::DocumentCheckpoint& checkpoint);
+turjan::DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes);
 std::string checkpoint_checksum(std::span<const unsigned char> bytes); // FNV-1a, corruption check, not authentication.
 } // namespace typelior

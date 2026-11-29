@@ -10,3 +10,15 @@ resuming after fallback. Foreign schema and truncated payloads reject.
 No application data is used. This test closes an uncommitted connection; the actual
 abrupt-process interruption and application restart are separately exercised by
 application.py. OS disk-full/power-loss tests and encrypted persistence remain open.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+The optional --previous-checkpoint mode opens a preserved synthetic SQLite file
+read-only and compares re-encoded canonical payload against exact bytes captured
+with the pre-extraction binaries. This checks namespace/repository migration
+compatibility without rewriting the fixture or accessing normal recovery data.

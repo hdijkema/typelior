@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <fltk_writer/fields.h>
+#include <turjan/fields.h>
 #include <iostream>
 #include <stdexcept>
 
-using namespace fltk_writer;
+using namespace turjan;
 
 void require(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);

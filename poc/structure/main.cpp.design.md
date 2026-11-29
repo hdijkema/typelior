@@ -25,3 +25,10 @@ table editing, notes, wrapping, overflow, spans or automatic layout. Stage 3 mus
 integrate typed ordered story blocks into the canonical snapshot before rich-object
 layout; neither a parallel app text model nor flattened sentinel paragraphs is
 acceptable. No source from another engine is translated or copied by this probe.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

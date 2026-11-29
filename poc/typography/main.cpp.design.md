@@ -27,3 +27,10 @@ FT/HB already implement the generic font and shaping algorithms; none is copied.
 CTest runs on the explicit hash-pinned Liberation Serif file. The source font is
 not redistributed. Invalid arguments/errors return nonzero even in Release builds.
 No filesystem output, GUI, network, Word, PDF writer or performance claim is involved.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

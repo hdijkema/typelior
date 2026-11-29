@@ -1,0 +1,10 @@
+{
+  "writer_commit": "fd40cc7adc310e42e8829e568985f06e34f20eb3",
+  "typelior_commit": "cd4044483d41fcc631c32119d8224fdd1b9a71aa",
+  "payload_sha256": "f403a36b91cd21bdbd19d31876d35a3399694494dccfe51b94e6f63b642f3ebc",
+  "bytes": 1389,
+  "fixture": "Synthetic model data produced by tests/recovery before namespace/repository extraction; no user data.",
+  "sqlite_sha256": "783b23103721dbf7ea57867f69dd37532cf2e767e34b4ce38e0b45acbe7f00fc",
+  "captured_sqlite_sha256": "39644b4b2608b5f59d28d1e4282e2a79f15d3b91d4ea6372ba8617785bb017d4",
+  "distribution_journal_mode": "delete; only SQLite journal header changed after capture; canonical payload/schema unchanged"
+}

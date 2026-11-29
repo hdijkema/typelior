@@ -21,3 +21,10 @@ Word geometry or production editor input; see writer's basic profile contract.
 Unsupported Unicode LS/PS-style break controls and discretionary soft hyphens reject
 without rewriting the snapshot. Repeated full geometry and geometry after undo
 are compared, not merely page counts.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

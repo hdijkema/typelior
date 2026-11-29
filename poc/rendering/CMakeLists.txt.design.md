@@ -14,3 +14,10 @@ using Pillow/pypdf and Poppler; fixture ordering regenerates the PDF even when o
 the verification test is selected. The verifier does not need Word or a display.
 Artifact paths are isolated under this build directory. Each producer/reader has
 a timeout; a generated PDF alone is not a passing visual/semantic qualification.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

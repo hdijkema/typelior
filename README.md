@@ -31,10 +31,11 @@ still to be built.
 - [Word comparison targets](docs/QUALITY.md)
 - [Optional reference corpus](tests/reference/README.md)
 
-Application workflows/integration/reference tests live here; reusable headless
-engine and FLTK widgets currently have separate targets in fltk-writer. A separate
-engine repository/package is the proposed next structural change, after this
-working checkpoint. No Word executable or network is required for normal builds.
+Application workflows/integration/reference tests live here. The standalone
+[Turjan++ engine](../../turjan-docengine/README.md) owns canonical state/commands/
+layout; fltk-writer owns native widgets. Typelior's headless consumers link turjan
+packages directly, and native code uses the widget package. Source and installed
+modes remain supported. No Word process or network is required for normal builds.
 
 New maintained sources grant LGPL-3.0-or-later. The original root GPLv2 LICENSE is
 retained; [license inventory](LICENSES/README.md) describes source/dependency scope.

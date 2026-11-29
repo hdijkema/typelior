@@ -15,3 +15,10 @@ contracts. Two worker calls share one immutable font and compare owned output.
 These tests do not exercise paragraph itemization/fallback, rich styles, ligature
 caret subdivision, line breaking, PDF, layout or representative performance. All
 checks remain active in Release through explicit exceptions; no Word/GUI required.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

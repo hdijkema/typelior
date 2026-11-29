@@ -19,3 +19,10 @@ find_package therefore omits a version argument and the executable rejects runti
 versions other than the exact HB/FT pins. Passing CMAKE_INSTALL_INCLUDEDIR=include
 when building HB avoids its first-configure GNUInstallDirs ordering problem, which
 otherwise exports /harfbuzz as the include path. No upstream source is modified.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

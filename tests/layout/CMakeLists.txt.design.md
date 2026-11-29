@@ -17,3 +17,10 @@ When CAIRO_ROOT is supplied, request the installed writer renderer component
 rather than defining a local Cairo archive target. The producer links only that
 public renderer API. This keeps static dependencies/export discovery under test
 and removes a duplicate test-only backend while preserving independent PDF checks.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

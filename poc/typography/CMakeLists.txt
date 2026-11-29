@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(typelior-typography-probe LANGUAGES CXX)
 
 # Separate opt-in headless probe: these dependencies are not app/core defaults yet.
-find_package(fltk-writer 0.1 CONFIG REQUIRED COMPONENTS core)
+find_package(turjan-docengine 0.1 CONFIG REQUIRED COMPONENTS core)
 # This upstream CMake install has no package version file; main checks the pins.
 find_package(harfbuzz CONFIG REQUIRED)
 find_package(freetype 2.15 CONFIG REQUIRED)
@@ -20,7 +20,7 @@ endif()
 add_executable(typelior-typography-probe main.cpp)
 target_compile_features(typelior-typography-probe PRIVATE cxx_std_20)
 target_link_libraries(typelior-typography-probe PRIVATE
-    fltk-writer::core harfbuzz::harfbuzz Freetype::Freetype)
+    turjan::core harfbuzz::harfbuzz Freetype::Freetype)
 if(MSVC)
     target_compile_options(typelior-typography-probe PRIVATE /W4 /utf-8)
 endif()

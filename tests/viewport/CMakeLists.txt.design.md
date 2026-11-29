@@ -12,3 +12,10 @@ Step 4.1 adds a separate native-editing executable over installed paged-view.
 Its display-required test supplies only the checked-in pinned regular font and
 uses process-local clipboard 0. The existing viewport and independent screen/PDF
 fixture remain separate, so native input does not replace geometry qualification.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

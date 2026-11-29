@@ -6,7 +6,7 @@
 
 namespace typelior {
 struct RecoveredDocument {
-    fltk_writer::DocumentCheckpoint checkpoint;
+    turjan::DocumentCheckpoint checkpoint;
     std::int64_t sequence;
     std::int64_t head_sequence;
     std::size_t rejected_newer = 0;
@@ -23,7 +23,7 @@ std::optional<RecoveredDocument> read_recovery(const std::filesystem::path& path
 //            checkpoint. Destruction drains/joins. Errors remain observable.
 class RecoveryStore {
 public:
-    RecoveryStore(std::filesystem::path path, std::shared_ptr<fltk_writer::Document> document,
+    RecoveryStore(std::filesystem::path path, std::shared_ptr<turjan::Document> document,
                   std::int64_t expected_sequence = 0, std::size_t keep = 8);
     ~RecoveryStore();
     RecoveryStore(const RecoveryStore&) = delete;
@@ -35,6 +35,6 @@ public:
 private:
     struct Data;
     std::unique_ptr<Data> data_;
-    fltk_writer::Connection connection_;
+    turjan::Connection connection_;
 };
 } // namespace typelior

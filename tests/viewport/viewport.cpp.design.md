@@ -13,3 +13,10 @@ zoom DPI and window dimensions; verification is in verify-screen.py. All outputs
 are explicit temporary/build paths. The optional screenshot does not touch user
 documents/settings. Assertions test behavior, not private cache implementation.
 A two-second cooperative-shutdown fixture is not a general latency benchmark.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

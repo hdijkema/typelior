@@ -71,7 +71,7 @@ void initialize(Database& database) {
 
 // Sequence CAS and payload publish share one transaction. Older workers/processes
 // cannot silently replace a checkpoint based on a different recovered head.
-std::int64_t save(Database& database, const fltk_writer::DocumentCheckpoint& checkpoint, std::int64_t expected) {
+std::int64_t save(Database& database, const turjan::DocumentCheckpoint& checkpoint, std::int64_t expected) {
     const auto bytes = encode_checkpoint(checkpoint);
     const auto checksum = checkpoint_checksum(bytes);
     Transaction transaction(database);
@@ -127,10 +127,10 @@ std::optional<RecoveredDocument> read_recovery(const std::filesystem::path& path
 
 struct RecoveryStore::Data {
     std::filesystem::path path;
-    std::shared_ptr<fltk_writer::Document> document;
+    std::shared_ptr<turjan::Document> document;
     mutable std::mutex mutex;
     std::condition_variable condition;
-    std::optional<fltk_writer::DocumentCheckpoint> pending;
+    std::optional<turjan::DocumentCheckpoint> pending;
     std::optional<std::uint64_t> saved;
     std::string failure;
     std::int64_t expected;
@@ -151,7 +151,7 @@ struct RecoveryStore::Data {
             if (!path.parent_path().empty()) std::filesystem::create_directories(path.parent_path());
             Database database(path, true); initialize(database);
             for (;;) {
-                std::optional<fltk_writer::DocumentCheckpoint> checkpoint;
+                std::optional<turjan::DocumentCheckpoint> checkpoint;
                 std::size_t retention;
                 std::uint64_t serial;
                 {
@@ -182,12 +182,12 @@ struct RecoveryStore::Data {
 };
 
 // Register coherent owner-thread captures before starting the private IO worker.
-RecoveryStore::RecoveryStore(std::filesystem::path path, std::shared_ptr<fltk_writer::Document> document,
+RecoveryStore::RecoveryStore(std::filesystem::path path, std::shared_ptr<turjan::Document> document,
                              std::int64_t expected_sequence, std::size_t keep) : data_(std::make_unique<Data>()) {
     if (!document || path.empty() || !keep || keep > 1000 || expected_sequence < 0)
         throw std::invalid_argument("Invalid recovery session parameters");
     data_->path = std::move(path); data_->document = std::move(document); data_->expected = expected_sequence; data_->keep = keep;
-    connection_ = data_->document->observe([](void* context, const fltk_writer::Change&) noexcept {
+    connection_ = data_->document->observe([](void* context, const turjan::Change&) noexcept {
         static_cast<Data*>(context)->request();
     }, data_.get());
     data_->request();

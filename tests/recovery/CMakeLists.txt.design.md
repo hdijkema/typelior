@@ -5,3 +5,18 @@ Reuse Recovery.cmake for the exact SQLite/codec implementation. Build one synthe
 recovery executable with explicit build artifact directory and a finite timeout.
 The parent application includes the same scenario; standalone configuration proves
 that the storage adapter does not need FLTK/layout/Cairo or source-tree aliases.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+Optional explicit pre-extraction SQLite/payload fixture paths add a separate
+byte-preservation regression. No existing production file is inferred or loaded.
+
+The immutable pre-extraction fixture is now bundled as synthetic test data and
+enabled by default. SHA256 values from its manifest are checked during configure;
+explicit paths remain overrideable. The distributed SQLite backup uses DELETE
+journal mode so read-only tests do not create source-tree WAL/SHM sidecars.

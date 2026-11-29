@@ -49,6 +49,27 @@ OS interactions. Disk-full/power-loss hardware fault injection, other platforms,
 clean-machine packaging, mixed character runs and DOCX/save-as remain later work.
 
 Current architecture: [editing](../../fltk-writer/docs/EDITING.md) and
-[host recovery](RECOVERY.md). The standalone engine repository is the next structural
-step; the current package targets remain the pre-extraction baseline until that
-migration is tested. No Word parity or representative performance claim is made.
+[host recovery](RECOVERY.md). The independent engine repository migration is now qualified below; the
+pre-extraction evidence above remains its documented baseline. No Word parity or representative performance claim is made.
+
+## Engine extraction qualified (2026-11-29)
+
+Canonical engine implementation now lives in turjan-docengine with turjan headers,
+namespace and separate core/shaping/layout/renderer exports. fltk-writer owns only
+widgets and source-compatibility forwards; Typelior headless modules consume the
+engine directly. [ADR-033](../../fltk-writer/docs/adr/033-independent-engine.md)
+records the tested baseline and migration boundaries.
+
+Post-extraction Windows Release results: minimal engine 1/1; full engine 1/1;
+isolated core consumer from full SDK 1/1; independent widgets against installed
+engine 2/2; legacy core/view consumers 1/1 each; headless model 3/3; shaping 1/1;
+layout/PDF 5/5; native viewport/input 3/3; source and installed Typelior 9/9 each.
+The moved standalone libunibreak wrapper also passes 6/6. Configuration counts are
+separate suites, not a sum of independent features.
+
+The added ninth application test reads the preserved synthetic SQLite checkpoint
+and compares all 1,389 canonical bytes captured before extraction. The immutable
+fixture/manifest is bundled for repeatability; no real recovery/patient file is used.
+It remains schema/payload v1 with the same identities and allocator frontier.
+Namespace/ABI changes require rebuilt binaries, not a stored-data conversion.
+Step 4.1's existing platform/input qualification remains open.

@@ -7,3 +7,10 @@ involved. LayoutSession shares these immutable faces between worker and renderer
 Fonts stay under SIL-OFL-1.1; resources/fonts includes upstream license/authors and
 exact hashes. This is preview content policy, not the generic component's font
 selection API. Missing script coverage rejects explicitly; CJK is not bundled.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

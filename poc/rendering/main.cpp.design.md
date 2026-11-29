@@ -29,3 +29,10 @@ Visually reviewed pages show legible Latin/combining/Hebrew text and footers.
 Full RTL extraction, tagged output/accessibility and representative typography
 remain qualification work; Poppler inserts layout spaces/bidi marks into the RTL
 sample even though the characters/order and visual output are preserved.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

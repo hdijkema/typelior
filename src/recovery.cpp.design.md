@@ -23,3 +23,10 @@ older valid records and reporting that explicitly. Tests cover independent reope
 interrupted transactions, stale processes, corruption fallback and foreign files.
 Actual application restart also runs in an isolated subprocess test. Hardware power
 loss, disk-full/fault injection, encryption and release migration remain unqualified.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

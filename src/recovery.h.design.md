@@ -16,3 +16,10 @@ A sequence mismatch rejects stale concurrent writers. retain keeps 1..1000 recen
 complete records after a newer commit. Destruction disconnects, drains and joins;
 explicit flush is needed to surface final failures before closing a UI. Storage is
 local plaintext SQLite. Encryption/clinical compatibility belongs to the host app.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <fltk_writer/fields.h>
+#include <turjan/fields.h>
 #include <cairo.h>
 #include <cairo-ft.h>
 #include <cairo-pdf.h>
@@ -87,7 +87,7 @@ Font::Font(const char* file) {
 // Form one directed run once. Clusters are stored in logical UTF-8 order while
 // glyphs stay in visual order; Cairo's BACKWARD flag associates RTL text correctly.
 Line shape(Font& font, std::string text, double size, double x, double y, bool rtl = false) {
-    fltk_writer::grapheme_boundaries(text);
+    turjan::grapheme_boundaries(text);
     std::unique_ptr<hb_buffer_t, decltype(&hb_buffer_destroy)> buffer(hb_buffer_create(), hb_buffer_destroy);
     hb_buffer_set_direction(buffer.get(), rtl ? HB_DIRECTION_RTL : HB_DIRECTION_LTR);
     hb_buffer_set_script(buffer.get(), rtl ? HB_SCRIPT_HEBREW : HB_SCRIPT_LATIN);
@@ -188,22 +188,22 @@ void write_ppm(cairo_surface_t* surface, const std::filesystem::path& path) {
 int main(int argc, char** argv) {
     try {
         require(argc == 3, "Usage: rendering-probe font output-directory");
-        require(std::string(fltk_writer::unicode_version()) == "18.0.0", "Unicode version mismatch");
+        require(std::string(turjan::unicode_version()) == "18.0.0", "Unicode version mismatch");
         Font font(argv[1]);
         require(cairo_font_face_status(font.cairo.get()) == CAIRO_STATUS_SUCCESS, "Cairo font face failed");
         std::filesystem::path directory(argv[2]);
         std::filesystem::create_directories(directory);
-        fltk_writer::Document document;
-        fltk_writer::FieldId page_field = 0, total_field = 0;
-        document.edit("Synthetic page fields", [&](fltk_writer::Edit& edit) {
-            page_field = edit.add_field(fltk_writer::FieldKind::page, {{1, 0}});
-            total_field = edit.add_field(fltk_writer::FieldKind::num_pages, {{1, 0}});
+        turjan::Document document;
+        turjan::FieldId page_field = 0, total_field = 0;
+        document.edit("Synthetic page fields", [&](turjan::Edit& edit) {
+            page_field = edit.add_field(turjan::FieldKind::page, {{1, 0}});
+            total_field = edit.add_field(turjan::FieldKind::num_pages, {{1, 0}});
         });
         const auto snapshot = document.snapshot();
-        fltk_writer::FieldLayout layout{snapshot->revision, 2, {1, 1}, {}};
+        turjan::FieldLayout layout{snapshot->revision, 2, {1, 1}, {}};
         auto footer = [&] {
-            return "Page " + fltk_writer::evaluate_field(*snapshot, page_field, &layout).text + " of " +
-                fltk_writer::evaluate_field(*snapshot, total_field, &layout).text;
+            return "Page " + turjan::evaluate_field(*snapshot, page_field, &layout).text + " of " +
+                turjan::evaluate_field(*snapshot, total_field, &layout).text;
         };
         std::vector<Line> lines;
         lines.push_back(shape(font, "Typelior - positioned PDF reference", 18, 54, 65));

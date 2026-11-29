@@ -21,3 +21,10 @@ cycles, wrong cell count and own-story frame attachment. A background reader
 validates published snapshots while the owner inserts tables and runs undo/redo.
 Explicit exceptions make assertions effective in Release; the CTest has a timeout.
 These are model/history tests, not evidence of rich-object layout or a table editor.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

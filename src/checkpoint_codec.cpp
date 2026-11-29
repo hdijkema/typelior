@@ -5,7 +5,7 @@
 #include <sstream>
 
 namespace typelior {
-using namespace fltk_writer;
+using namespace turjan;
 namespace {
 constexpr std::size_t maximum_bytes = 64 * 1024 * 1024;
 struct Encoder {

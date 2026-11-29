@@ -14,3 +14,10 @@ a checkpoint escapes. Unsupported future fields require a new schema version.
 FNV-1a has deterministic wraparound uint64 arithmetic. It catches accidental payload
 damage but provides no authenticity/security promise. Typelior's recovery scenarios
 roundtrip the complete current graph and reject truncation/corrupt latest records.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

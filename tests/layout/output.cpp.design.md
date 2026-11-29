@@ -26,3 +26,10 @@ PDF and owned RGB output. The old private Cairo/FT bridge has been removed from
 this test producer and is maintained once in writer/src/render.cpp. Geometry.json,
 PPM interchange, pinned four-page counts and the independent verifier are retained.
 This now qualifies the same production renderer used by the native widget.
+
+## Independent engine boundary
+
+Headless types/operations now come directly from turjan-docengine through turjan
+headers/namespace/targets. Native widgets remain in fltk_writer. There is one
+canonical engine, with no duplicated model or payload schema. Rebuild consumers
+after namespace extraction; persisted checkpoint fields/encoding are unchanged.

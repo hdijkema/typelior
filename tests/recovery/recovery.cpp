@@ -5,7 +5,7 @@
 #include <fstream>
 #include <iostream>
 
-using namespace fltk_writer;
+using namespace turjan;
 using namespace typelior;
 namespace {
 void require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
@@ -38,6 +38,16 @@ int checkpoint_count(const std::filesystem::path& path) {
 // simulate abandoned transactions rather than testing against application data.
 int main(int argc, char** argv) {
     try {
+        if (argc == 4 && std::string_view(argv[1]) == "--previous-checkpoint") {
+            const auto recovered = read_recovery(std::filesystem::path(argv[2]));
+            require(recovered.has_value(), "Pre-extraction checkpoint did not load");
+            std::ifstream input(argv[3], std::ios::binary);
+            const std::vector<unsigned char> previous{std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+            require(!previous.empty() && encode_checkpoint(recovered->checkpoint) == previous,
+                    "Engine extraction changed checkpoint bytes or lost authored fields");
+            std::cout << "PASS pre-extraction SQLite checkpoint preserves exact canonical payload\n";
+            return 0;
+        }
         require(argc == 2, "Supply isolated artifact directory");
         const auto directory = std::filesystem::path(argv[1]) / std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
         std::filesystem::create_directories(directory);
