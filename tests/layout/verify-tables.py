@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
+"""Independently render/check canonical table PDF against direct cell rasters."""
+import argparse
+import json
+import math
+import re
+import subprocess
+from pathlib import Path
+
+from PIL import Image, ImageChops
+from pypdf import PdfReader
+
+
+def verify(directory):
+    """Check embedded text/fonts and table/cell ink using Poppler, not engine helpers."""
+    geometry = json.loads((directory / "geometry.json").read_text(encoding="utf-8"))
+    pdf = directory / "tables.pdf"
+    reader = PdfReader(pdf)
+    assert len(reader.pages) == geometry["pages"] >= 2
+    assert len(geometry["cells"]) == 24
+    text = "\n".join(page.extract_text() for page in reader.pages)
+    assert "Table before" in text and "Table after" in text and "café" in text
+    for row in range(12):
+        for column in ("left", "right"):
+            assert re.search(rf"R{row}\s+{column}\b", text), (row, column, text)
+    for page in reader.pages:
+        assert abs(float(page.mediabox.width) - geometry["width_pt"]) < .01
+        assert abs(float(page.mediabox.height) - geometry["height_pt"]) < .01
+        for reference in page["/Resources"]["/Font"].get_object().values():
+            font = reference.get_object()
+            assert "/ToUnicode" in font
+            face = font["/DescendantFonts"][0].get_object() if "/DescendantFonts" in font else font
+            assert any(key in face["/FontDescriptor"] for key in ("/FontFile", "/FontFile2", "/FontFile3"))
+    subprocess.run(["pdftoppm", "-r", "96", "-png", str(pdf), str(directory / "page")],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    paths = sorted(directory.glob("page-*.png"), key=lambda path: int(path.stem.rsplit("-", 1)[1]))
+    assert len(paths) == len(reader.pages)
+    direct = [Image.open(directory / f"direct-{i + 1}.ppm").convert("RGB") for i in range(len(paths))]
+    rendered = [Image.open(path).convert("RGB") for path in paths]
+    for a, b in zip(direct, rendered):
+        assert a.size == b.size == (480, 320)
+    for page, x, y, width, height in geometry["cells"]:
+        # Exclude borders from text-envelope comparison, then separately require
+        # visible grid strokes at the top/left physical cell boundaries.
+        crop = (math.floor((x + 2) * 96 / 72), math.floor((y + 2) * 96 / 72),
+                math.ceil((x + width - 2) * 96 / 72), math.ceil((y + height - 2) * 96 / 72))
+        a, b = [ImageChops.invert(image.crop(crop)).convert("L").point(lambda p: 255 if p > 64 else 0).getbbox()
+                for image in (direct[page], rendered[page])]
+        assert a and b and max(abs(i - j) for i, j in zip(a, b)) <= 2, (page, crop, a, b)
+        for image in (direct[page], rendered[page]):
+            for px, py in ((x, y + height / 2), (x + width / 2, y)):
+                cx, cy = round(px * 96 / 72), round(py * 96 / 72)
+                # A 0.5 pt stroke at 96 dpi can straddle two partially covered
+                # pixels in Cairo; require visible ink, not a fully black pixel.
+                assert image.convert("L").crop((cx - 2, cy - 2, cx + 3, cy + 3)).getextrema()[0] < 200
+    report = {"pages": len(reader.pages), "cells_checked": 24, "text_and_fonts": True,
+              "independent_cell_text_envelopes_and_borders": True, "tolerance_device_pixels": 2,
+              "limits": "Equal columns, unsplit rows, synthetic Latin/combining fixture; no Word parity or tagged table PDF claim."}
+    (directory / "verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print("PASS independent table PDF: text/fonts and 24 cell ink/border regions")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory", type=Path)
+    verify(parser.parse_args().directory)

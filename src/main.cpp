@@ -11,9 +11,12 @@
 #include <chrono>
 #include <cmath>
 #include <algorithm>
+#include <charconv>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
+#include <FL/Fl_Int_Input.H>
+#include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Double_Window.H>
 #include <fltk_toolbar.h>
 #include <FL/Fl_Menu_Bar.H>
@@ -41,12 +44,14 @@ std::filesystem::path utf8_path(const char* value) {
 // Reversed selections work; an end at the next paragraph's start excludes it.
 // A caret still targets its paragraph. Unsupported nonparagraph blocks reject.
 static std::vector<ParagraphId> selected_paragraphs(const Snapshot& state, TextRange range) {
-    const auto& blocks = find_story(*state, body_story).blocks;
+    const auto owner = paragraph_story(*state, range.first.position.paragraph);
+    if (owner != paragraph_story(*state, range.last.position.paragraph)) throw std::invalid_argument("Selection cannot cross stories/cells");
+    const auto& blocks = find_story(*state, owner).blocks;
     auto locate = [&](Position at) {
         return std::find(blocks.begin(), blocks.end(), Block{BlockKind::paragraph, at.paragraph});
     };
     auto first = locate(range.first.position), last = locate(range.last.position);
-    if (first == blocks.end() || last == blocks.end()) throw std::invalid_argument("Selection is outside the body");
+    if (first == blocks.end() || last == blocks.end()) throw std::invalid_argument("Selection is outside the text story");
     if (first > last || (first == last && range.first.position.byte_offset > range.last.position.byte_offset)) {
         std::swap(first, last); std::swap(range.first, range.last);
     }
@@ -58,6 +63,42 @@ static std::vector<ParagraphId> selected_paragraphs(const Snapshot& state, TextR
     }
     return result;
 }
+
+#ifdef TYPELIOR_PAGED_PREVIEW
+// Reuse ordinary modal FLTK controls. Only validated dimensions leave the dialog;
+// cancellation changes neither document nor selection, and labels are owned copies.
+static std::optional<std::pair<std::size_t, std::size_t>> table_dimensions(typelior::Presentation& presentation, bool dark) {
+    Fl_Double_Window dialog(370, 180);
+    dialog.copy_label(presentation.tr("Insert table").c_str());
+    auto* rows = new Fl_Int_Input(120, 25, 215, 28);
+    rows->copy_label(presentation.tr("Rows").c_str()); rows->value("2");
+    auto* columns = new Fl_Int_Input(120, 65, 215, 28);
+    columns->copy_label(presentation.tr("Columns").c_str()); columns->value("2");
+    auto* insert = new Fl_Return_Button(145, 125, 90, 30);
+    insert->copy_label(presentation.tr("Insert").c_str());
+    auto* cancel = new Fl_Button(245, 125, 90, 30);
+    cancel->copy_label(presentation.tr("Cancel").c_str()); cancel->shortcut(FL_Escape);
+    int action = 0;
+    insert->callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 1; }, &action);
+    cancel->callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 2; }, &action);
+    dialog.callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 2; }, &action);
+    dialog.end(); dialog.set_modal(); presentation.apply(dialog, dark); dialog.show();
+    auto number = [](const char* text) -> std::optional<std::size_t> {
+        const std::string_view value(text);
+        std::size_t result = 0;
+        const auto parsed = std::from_chars(value.data(), value.data() + value.size(), result);
+        if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size() || !result || result > 16) return {};
+        return result;
+    };
+    for (;;) {
+        while (!action) Fl::wait();
+        if (action == 2) return {};
+        const auto r = number(rows->value()), c = number(columns->value());
+        if (r && c) return std::pair{*r, *c};
+        fl_alert("%s", presentation.tr("Enter 1 to 16 rows and columns.").c_str()); action = 0;
+    }
+}
+#endif
 
 // goal: Host writer's public engine/widget APIs in the first Typelior preview.
 // pre: Construct/run/destroy on the FLTK owner thread; tests supply isolated storage.
@@ -71,12 +112,13 @@ public:
     ~Application() { Fl::remove_timeout(poll, this); }
     int run(bool smoke, const char* capture);
 private:
-    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, undo, redo, copy, cut, paste, all };
+    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, undo, redo, copy, cut, paste, all, table_insert, table_remove };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
 #ifdef TYPELIOR_PAGED_PREVIEW
     void new_window();
+    void insert_table(std::size_t rows, std::size_t columns);
 #endif
     void execute(Command command);
     void selection();
@@ -169,6 +211,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     menu->add("&Edit/&Paste", FL_CTRL + 'v', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(paste); }, this);
     menu->add("&Edit/Select &all", FL_CTRL + 'a', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(all); }, this);
     menu->add("&View/New &window", FL_CTRL + FL_SHIFT + 'n', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->new_window(); }, this);
+    menu->add("&Insert/&Table...", FL_CTRL + FL_SHIFT + 't', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(table_insert); }, this);
+    menu->add("&Table/&Delete table", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(table_remove); }, this);
 #endif
     menu->add("&File/Keep latest recovery only", 0, [](Fl_Widget*, void* p) {
         auto& app = *static_cast<Application*>(p);
@@ -295,6 +339,12 @@ void Application::retranslate() {
 }
 
 #ifdef TYPELIOR_PAGED_PREVIEW
+// Host action shared by the dialog and smoke path. The widget owns caret reveal;
+// the engine owns the atomic table split/insert, cell styles and history.
+void Application::insert_table(std::size_t rows, std::size_t columns) {
+    active_->insert_table(rows, columns); active_->focus_editor();
+}
+
 // A secondary window shares document/layout/history and owns only its own widgets.
 void Application::new_window() {
     auto window = std::make_unique<Fl_Double_Window>(800, 750, "Typelior | Shared document");
@@ -386,6 +436,11 @@ void Application::execute(Command command) {
         if (command == undo) { document_->undo(); return; }
         if (command == redo) { document_->redo(); return; }
 #ifdef TYPELIOR_PAGED_PREVIEW
+        if (command == table_insert) {
+            if (const auto dimensions = table_dimensions(presentation_, dark_)) insert_table(dimensions->first, dimensions->second);
+            return;
+        }
+        if (command == table_remove) { active_->remove_table(); active_->focus_editor(); return; }
         if (command == copy) { active_->copy_selection(); return; }
         if (command == cut) { active_->cut_selection(); return; }
         if (command == paste) { active_->paste(); return; }
@@ -540,6 +595,26 @@ int Application::run(bool smoke, const char* capture) {
         if (actual.bytes().size() != expected.bytes().size() ||
             !std::equal(actual.bytes().begin(), actual.bytes().end(), expected.bytes().begin()))
             throw std::runtime_error("Bold command did not reach canonical glyph font");
+        const auto end = find_paragraph(*document_->snapshot(), 1).text.size();
+        left_->select({{{1, end}}, {{1, end}}}); insert_table(2, 2);
+        const auto table_id = document_->snapshot()->tables.back().id;
+        const auto cell_stories = find_table(*document_->snapshot(), table_id).cells;
+        for (const auto* text : {"Name", "Value", "Alpha", "123"}) {
+            active_->insert_text(text);
+            if (std::string_view(text) != "123") active_->editor().move_cell(1);
+        }
+        execute(align_center); wait_layout();
+        if (left_->layout()->pages[0].cells.size() != 4 ||
+            paragraph_story(*document_->snapshot(), active_->selected_paragraph()) != cell_stories.back())
+            throw std::runtime_error("App table insertion/cell editing did not reach canonical geometry");
+        execute(table_remove); wait_layout();
+        if (!document_->snapshot()->tables.empty()) throw std::runtime_error("App table removal did not commit");
+        execute(undo);
+        const auto undo_caret = active_->selected_paragraph();
+        wait_layout();
+        if (document_->snapshot()->tables.empty() || find_paragraph(*document_->snapshot(), active_->selected_paragraph()).text != "123")
+            throw std::runtime_error("App table undo lost cell text/caret: " + std::to_string(active_->selected_paragraph()) +
+                " immediate=" + std::to_string(undo_caret) + " text=" + find_paragraph(*document_->snapshot(), active_->selected_paragraph()).text);
 #endif
 #ifdef TYPELIOR_TEST_CAPTURE
         if (capture) {

@@ -24,3 +24,11 @@ Headless types/operations now come directly from turjan-docengine through turjan
 headers/namespace/targets. Native widgets remain in fltk_writer. There is one
 canonical engine, with no duplicated model or payload schema. Rebuild consumers
 after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+## Table geometry and independent output
+
+When the renderer is enabled, typelior-table-layout produces a synthetic multi-page
+table PDF, per-page direct RGB and geometry.json under build/layout/tables. A separate
+typelior-table-pdf-independent CTest uses the explicit verifier Python, Pillow,
+pypdf and Poppler. The table_pdf fixture orders production before verification.
+The full layout suite now contains seven tests; no Word session is required.

@@ -22,3 +22,12 @@ The optional --previous-checkpoint mode opens a preserved synthetic SQLite file
 read-only and compares re-encoded canonical payload against exact bytes captured
 with the pre-extraction binaries. This checks namespace/repository migration
 compatibility without rewriting the fixture or accessing normal recovery data.
+
+## Edited table checkpoint recovery
+
+An isolated editable-table.sqlite scenario inserts a 2x2 table through TextEditor,
+edits a cell into two paragraphs including UTF-8 cafe-accent text, flushes and reopens
+the store, edits the restored final paragraph and flushes with the recovered CAS
+sequence. It checks all four cells and exact final text. Tables/stories already
+belong to payload v1; no schema/encoding change is introduced. The frozen 1,389-byte
+pre-extraction fixture continues to verify exact compatibility.

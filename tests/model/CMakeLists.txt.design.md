@@ -28,3 +28,10 @@ Headless types/operations now come directly from turjan-docengine through turjan
 headers/namespace/targets. Native widgets remain in fltk_writer. There is one
 canonical engine, with no duplicated model or payload schema. Rebuild consumers
 after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+## Editable table contract
+
+typelior-table-model-tests links only turjan::core. Its typelior-editable-tables
+CTest runs synthetic story-local edits, structural history and invalid-context
+checks with the same bounded timeout. No font, display, file or clipboard is needed.
+The standalone headless suite now contains five tests.

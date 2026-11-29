@@ -55,3 +55,19 @@ Current limits are recorded in writer/docs/EDITING.md: initial body paragraph
 formatting, plain clipboard, incomplete platform IME/clipboard qualification,
 no complete character-run editing or DOCX IO. fltk-ribbon is design-only; the
 initial shell uses the already implemented toolbar component.
+
+## Initial table workflow
+
+Insert/Table (Ctrl+Shift+T) opens an ordinary modal FLTK dialog with translated,
+copied labels and integer Rows/Columns fields. from_chars validates 1..16 each;
+cancel/Escape closes without a document edit. This uses existing controls, not a
+new reusable widget. Application::insert_table delegates to the active paged view
+and focuses it; Table/Delete table delegates reversible canonical removal.
+
+selected_paragraphs accepts either body or one table-cell story, preserving
+selection endpoint exclusion and atomic alignment behavior. Cross-story formatting
+rejects; whole-paragraph character formatting remains the current scope.
+The synthetic smoke inserts/fills a 2x2 table, centers its last cell, checks canonical
+boxes and removes/undoes the table with caret/content assertions. Optional final
+light capture includes it. The earlier dark capture precedes this insertion.
+Normal startup never seeds a sample table or bypasses the recovery policy.

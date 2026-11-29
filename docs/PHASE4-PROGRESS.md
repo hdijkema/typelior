@@ -160,3 +160,34 @@ Next larger priority is the first editable-table and inline-image slice, buildin
 on canonical structure. Cell layout/editing and image resources/paste are still
 planned. Advanced table splitting, floating images and text wrap follow that slice;
 it need not wait for every remaining 4.1 keyboard/platform or typography task.
+
+## First editable rectangular tables (2026-11-29)
+
+Insert/Table and Table/Delete table are usable through the actual app. Body caret
+insertion splits before the suffix and enters the first cell; text/Enter and plain
+clipboard projections stay in one cell story. Tab/Shift+Tab navigate row-major,
+vertical movement retains the physical column and alignment works within the
+selected cell. Structural edits undo atomically and preserve registered ranges.
+
+Canonical layout now measures equal columns with automatic row heights, 5.4 pt
+padding and 0.5 pt grid. Whole rows paginate together. RGB and embedded-font PDF
+reuse those boxes and exact glyph geometry; changed grids participate in existing
+tile damage. The two-page 12x2 PDF and native shell captures were visually inspected.
+
+Windows Release results: standalone headless 5/5, layout/independent PDF 7/7,
+native viewport/input/repaint/PDF 4/4, source and installed app 11/11 each. The
+existing frozen 1,389-byte recovery payload remains byte-identical. An additional
+isolated edited-table store reopens, edits and flushes successfully. No user
+document, recovery database, system clipboard or Word session is used.
+
+Qualification observation: an early app-smoke run once failed its cell-caret
+assertion after table removal/undo. Added immediate/after-layout caret diagnostics;
+no underlying cause has been established. The current source smoke passed eight
+consecutive runs and installed smoke forty consecutive runs, plus both final full
+app suites. Keep this observation open if it recurs; passing repeats are not an
+explanation or proof that a timing defect was fixed.
+
+Limits: equal columns only, whole rows only, no merged/nested table layout or
+cross-cell/whole-document rich selection. Oversized rows and cell page-break-before
+reject. Dialog dimensions are 1..16 (core API 1..64). Inline image resources/layout/
+paste remain the next part of this slice. Steps 4.1 and 6.1 remain in progress.

@@ -22,6 +22,7 @@ struct DamageWindow : Fl_Double_Window {
     Fl_Widget* canvas = nullptr;
     bool recording = false;
     int largest_area = 0, paints = 0;
+    int local_largest_area = 0, local_paints = 0;
     // Record the real window paint clip, including any accidental full damage
     // propagated by a child. Tests compare the resulting pixels as well.
     void draw() override {
@@ -30,10 +31,16 @@ struct DamageWindow : Fl_Double_Window {
             fl_clip_box(canvas->x(), canvas->y(), canvas->w(), canvas->h(), x, y, width, height);
             largest_area = std::max(largest_area, width * height);
             ++paints;
+            // OS exposure/activation can request a whole-window repaint while
+            // waiting for a timer. Measure an actual child-driven blink separately.
+            if (!(damage() & FL_DAMAGE_ALL)) {
+                local_largest_area = std::max(local_largest_area, width * height);
+                ++local_paints;
+            }
         }
         Fl_Double_Window::draw();
     }
-    void record() { largest_area = 0; paints = 0; recording = true; }
+    void record() { largest_area = 0; paints = 0; local_largest_area = 0; local_paints = 0; recording = true; }
 };
 
 // Wait for the real worker without running GUI timeouts: the test controls the
@@ -175,8 +182,8 @@ int main(int argc, char** argv) {
         view->focus_editor(); view->refresh(); Fl::flush();
         window.record();
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
-        while (!window.paints && std::chrono::steady_clock::now() < deadline) Fl::wait(.005);
-        require(window.paints > 0 && window.largest_area < window.canvas->w() * window.canvas->h() / 20,
+        while (!window.local_paints && std::chrono::steady_clock::now() < deadline) Fl::wait(.005);
+        require(window.local_paints > 0 && window.local_largest_area < window.canvas->w() * window.canvas->h() / 20,
             "Caret blink repainted more than its local overlay");
         compare_full(window);
         const auto canonical = session->result();
@@ -189,6 +196,17 @@ int main(int argc, char** argv) {
         require(view->cached_bytes() <= 16 * 1024 * 1024, "Selection palette exceeded the shared raster cache limit");
         require(session->result() == canonical, "Selection colors changed canonical layout");
         view->select({{{1, 0}}, {{1, 0}}}); compare_full(window);
+        view->insert_table(2, 2);
+        ready(*session); view->refresh(); compare_full(window);
+        require(!view->layout()->pages[0].cells.empty(), "Inserted table has no visible grid");
+        view->insert_text("Cell\nSecond");
+        ready(*session); view->refresh(); compare_full(window);
+        view->select_all(); compare_full(window);
+        view->editor().select({view->selection().first, view->selection().first});
+        view->remove_table();
+        ready(*session); view->refresh(); compare_full(window);
+        document->undo();
+        ready(*session); view->refresh(); compare_full(window);
         window.hide();
         std::cout << "Typing damage " << typing_area << '/' << window.canvas->w() * window.canvas->h()
                   << " logical pixels; retained RGB " << retained_bytes << '/' << cached << " bytes\n";

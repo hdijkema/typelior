@@ -36,3 +36,12 @@ are written under the explicit build directory. No user clipboard/recovery files
 incremental painting; the engine still performs complete background layout.
 
 Recorded [results](results.json) identify the actual platform and qualified scope.
+
+## Initial tables
+
+The existing four-test suite now covers table host insertion, Tab/Shift+Tab, Enter,
+cell-local Ctrl+A, process-local text clipboard 0, column-preserving Down and
+remove/undo. Repaint compares partial/full images after grid insertion, row growth,
+selection, removal and history. Blink checks distinguish external whole-window
+exposure from required local child paints. Run native suites sequentially on a
+Windows display; mandatory tests never touch system clipboard or normal recovery.

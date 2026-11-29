@@ -216,7 +216,9 @@ void scenarios(const FontFace& face, const FontFace& latin_only, const FontFace&
     rejects<std::invalid_argument>([&] { layout_document(pagination.snapshot(), {}); });
     rejects<std::out_of_range>([&] { hit_test(layout, layout.pages.size(), 0, 0); });
     Document rich;
-    rich.edit("Unsupported table layout", [](Edit& e) { e.insert_table(body_story, 1, 1, 1); });
+    rich.edit("Basic table layout", [](Edit& e) { e.insert_table(body_story, 1, 1, 1); });
+    require(layout_document(rich.snapshot(), fonts).pages.front().cells.size() == 1, "Basic table has no canonical geometry");
+    rich.edit("Unsupported nested table", [](Edit& e) { e.insert_table(e.state().tables.front().cells.front(), 0, 1, 1); });
     rejects<std::invalid_argument>([&] { layout_document(rich.snapshot(), fonts); });
     Document overflow;
     overflow.edit("Oversized glyph", [&](Edit& e) {

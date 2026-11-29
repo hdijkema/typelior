@@ -83,3 +83,12 @@ complex font/script behavior remain separate qualification campaigns.
 
 The [basic profile contract](../../../fltk-writer/docs/LAYOUT.md) describes supported
 behavior and explicit rejections. No GUI, patient records or Word session is used.
+
+## Editable table geometry and PDF
+
+With renderer/verifier inputs enabled the suite now has seven tests. The two added
+tests produce build/layout/tables/tables.pdf, direct-N.ppm and geometry.json, then
+independently render page-N.png with Poppler and check pypdf text/font embedding,
+cell text bounds and thin grid visibility. The synthetic 12x2 fixture spans two
+pages; table row growth/undo and unsupported oversized/nested cases are explicit.
+The original four-page body proof remains a separate regression.

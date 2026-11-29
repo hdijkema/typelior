@@ -30,3 +30,17 @@ All fonts are explicit checked-in test inputs. No native clipboard, user recover
 store, patient document or Word process is accessed. The caller supplies an explicit
 capture prefix; light/dark/pale PNGs are written under the test build directory.
 Failures are exceptions reported to stderr/CTest; deadline overruns fail the test.
+
+## Table paint and exposure accounting
+
+Partial paints are compared to forced full captures after table insertion, growing
+a row with LF text, selecting a cell, removing the table and undoing. This catches
+stale grid pixels separately from glyph damage. The existing large-font profile
+also exercises conservative clipping/outline damage.
+
+DamageWindow records ordinary paint area and separately child-driven paint area
+when the window does not carry FL_DAMAGE_ALL. The blink assertion requires an
+actual local paint and bounds its clip, while external OS exposure can repaint
+the window independently. A regression that requests whole-window redraw on every
+blink still fails because no qualifying local blink paint appears. Tests require
+a Windows display and must not run concurrently with other native suites.

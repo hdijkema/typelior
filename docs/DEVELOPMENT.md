@@ -191,3 +191,17 @@ Ctrl+Backspace/Delete invokes erase_word with paragraph-clamped spans or one
 separator join at an edge, exact selection deletion and one atomic undo step.
 Original caret/reference metadata is retained; table/document barriers are no-op
 without a new revision/history. The separate word-deletion scenario is core-only.
+
+## First editable table workflow
+
+Insert/Table (Ctrl+Shift+T) asks for 1..16 rows/columns using existing FLTK controls.
+On Insert, the active paged view delegates to TextEditor::insert_table; one atomic
+split/table edit enters the first cell. Typing/Enter stay in that cell story,
+Tab/Shift+Tab navigate, alignment formats touched paragraphs in one story, and
+Table/Delete table is undoable. Background layout measures complete equal-column
+rows; rendering and PDF use its exact rectangles. Recovery serializes the existing
+v1 Table/story graph unchanged. Images and rich whole-table selection remain open.
+
+Qualification now includes tests/model/tables.cpp, tests/layout/tables.cpp with
+verify-tables.py, native editing/repaint scenarios, app smoke and isolated SQLite
+roundtrip. See [phase 4 evidence](PHASE4-PROGRESS.md) and the shared roadmap.

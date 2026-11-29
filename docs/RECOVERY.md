@@ -58,3 +58,11 @@ and encryption are untouched.
 Tests use only generated paths. See [source design](../src/recovery.cpp.design.md),
 [codec design](../src/checkpoint_codec.cpp.design.md) and
 [SQLite decision](../../fltk-writer/docs/adr/032-sqlite-recovery.md).
+
+## Edited tables
+
+The first cell editor reuses v1's existing Table/cell-story/paragraph encoding;
+there is no migration or format-version increment. Isolated recovery checks reopen
+an edited 2x2 table with multiple cell paragraphs and UTF-8 text, modify it and
+publish another CAS checkpoint. The frozen pre-extraction payload still matches
+exact bytes. Derived cell geometry, caret, UI and undo stacks are not persisted.

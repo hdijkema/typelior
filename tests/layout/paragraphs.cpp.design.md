@@ -28,3 +28,9 @@ Headless types/operations now come directly from turjan-docengine through turjan
 headers/namespace/targets. Native widgets remain in fltk_writer. There is one
 canonical engine, with no duplicated model or payload schema. Rebuild consumers
 after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+## Updated topology boundary
+
+A basic 1x1 table now lays out successfully. The rejection scenario inserts a nested
+table into its cell instead, confirming that unsupported nested flow still fails
+explicitly. Existing body pagination/geometry assertions remain unchanged.

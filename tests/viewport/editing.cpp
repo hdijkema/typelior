@@ -110,6 +110,27 @@ int main(int argc, char** argv) {
         key(*left, 'z', {}, FL_CTRL);
         require(document->snapshot()->paragraphs.size() == 3 && left->selection().last.position.byte_offset == 5,
             "Native paragraph-join undo did not restore topology/caret");
+        const auto table_id = left->insert_table(2, 2);
+        const auto table = find_table(*document->snapshot(), table_id);
+        key(*left, 'a', "alpha"); key(*left, FL_Tab);
+        key(*left, 'b', "beta"); key(*left, FL_Enter); key(*left, 's', "second");
+        key(*left, 'a', {}, FL_CTRL);
+        require(left->editor().selected_text() == "beta\nsecond", "Cell typing/select-all escaped the cell");
+        const auto third = find_story(*document->snapshot(), table.cells[2]).blocks.front().id;
+        right->editable(true); right->editor().select({{{third, 0}}, {{third, 0}}});
+        left->copy_selection(0); right->paste(0);
+        require(right->editor().selection().last.position.paragraph != 1 && find_story(*document->snapshot(), table.cells[2]).blocks.size() == 2,
+            "Cell paste did not preserve cell paragraphs");
+        key(*left, FL_Tab, {}, FL_SHIFT);
+        require(paragraph_story(*document->snapshot(), left->selection().last.position.paragraph) == table.cells[0], "Shift+Tab did not enter previous cell");
+        const auto table_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (!session->result() && session->error().empty() && std::chrono::steady_clock::now() < table_deadline) Fl::wait(.005);
+        left->refresh(); right->refresh(); require(bool(left->layout()), "Table layout did not publish");
+        key(*left, FL_Down);
+        require(paragraph_story(*document->snapshot(), left->selection().last.position.paragraph) == table.cells[2], "Down arrow jumped sideways to the next column");
+        left->remove_table(); key(*left, 'z', {}, FL_CTRL);
+        require(!document->snapshot()->tables.empty() && paragraph_story(*document->snapshot(), left->selection().last.position.paragraph) == table.cells[2],
+            "Native table removal undo lost the cell caret");
         first.hide(); second.hide();
         std::cout << "PASS native UTF-8/composition adapter, keyboard, clipboard, paragraph breaks and cross-window undo\n";
         return 0;

@@ -20,3 +20,11 @@ Use clipboard 0, which the inspected Windows FLTK driver keeps in-process; tests
 never replace the user's system clipboard. These tests qualify the event adapter,
 not real Windows IME candidate UI/dead-key OS delivery, system clipboard formats
 or other platforms. Those remain explicit manual/platform qualification tasks.
+
+## Native cell commands
+
+The synthetic native scenario inserts a 2x2 table through the public view command,
+types across Tab/Shift+Tab navigation, uses Enter and Ctrl+A inside one cell and
+copies/pastes text through process-local clipboard 0 into another cell/view.
+Physical Down must stay in the same column. Remove/undo restores the cell caret.
+No native system clipboard, user document or normal app recovery is accessed.
