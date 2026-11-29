@@ -71,3 +71,32 @@ The synthetic smoke inserts/fills a 2x2 table, centers its last cell, checks can
 boxes and removes/undoes the table with caret/content assertions. Optional final
 light capture includes it. The earlier dark capture precedes this insertion.
 Normal startup never seeds a sample table or bypasses the recovery policy.
+
+## Native ribbon integration
+
+The old one-row toolbar is replaced by independent fltk-ribbon Group/Page/Ribbon
+composition. Home groups history, clipboard, whole-paragraph character controls
+and alignment. Insert provides table insertion; View supplies zoom/window/theme
+commands. Table tools is available only for a cell caret. It retains controls
+while unavailable, with no document-specific logic in the component.
+
+command_buttons_ maps ordinary native/SvgButton callbacks to the same execute
+commands as menus/shortcuts. Status resolves the active view's canonical paragraph,
+history flags and story role, updates checked/enabled values and contextual page
+availability. Menus and ribbon share zoom/window/theme commands as well. Undo/redo
+return focus to the editor. Unsupported image/review commands are not simulated.
+
+layout_chrome responds to collapse/expand by moving/resizing the editor only when
+its bounds changed, then resets native window resize anchors. Page switching does
+not resize an unchanged editor. Ctrl+F1 collapses/expands; F6 focuses native tabs.
+Minimum window size is 600x450, with native ribbon group overflow scrolling.
+Presentation applies light/dark CSS to native tabs/groups; factory-copied labels
+join existing runtime translation, while dynamic font status stays outside label IDs.
+
+The smoke asserts no authored revision from ribbon geometry, translated Home/Undo,
+table-context activation/removal and real Delete table button callback/undo. Optional
+captures include light, dark and 600-pixel-width overflow with a revealed alignment
+button. App/tests use isolated synthetic data and do not read normal user recovery.
+Character formatting remains whole-paragraph; ribbon UI is not evidence of new
+engine features. Context selection is offered without automatically stealing the
+current page on every cell entry.

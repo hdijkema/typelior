@@ -215,3 +215,25 @@ canonical layout/PDF 7/7, native viewport/input/repaint/PDF 4/4, source app 12/1
 and installed app 12/12. The engine's own document contract also passes 1/1.
 The frozen v1 checkpoint remains byte-identical; no new C++ compiler warnings
 were found in these build logs (existing MSBuild intermediate-path warnings remain).
+
+## Reusable native ribbon introduced (2026-11-29)
+
+fltk-ribbon now builds independently with native groups/pages, copied captions,
+retained contextual page ownership, overflow pulldown, horizontally scrollable
+groups and collapsed mode. Source/installed native contracts pass 1/1 each.
+The component requires only C++17 and FLTK, with no engine/CSS/toolbar dependency.
+
+Typelior defines Home/Insert/View and contextual Table tools. Native buttons call
+existing app commands; canonical state updates history/format values and table
+availability. Ctrl+F1 collapses/expands and F6 focuses tabs; workspace bounds change
+without changing authored revisions/layout. Original SvgButton icons and Office
+CSS are supplied by the host. Light/dark and 600-pixel overflow captures were
+visually inspected. Runtime translation refreshes native tab/button captions.
+
+No storage/schema/engine behavior changes. Table nesting, row/column operations,
+custom widths/merges, image layout/input, key tips, accessibility qualification
+and full Office-equivalent controls remain open. Existing native editing platform
+qualification and the recorded intermittent caret observation also remain open.
+
+Source and independently installed Typelior suites both pass 12/12. Installed
+ribbon discovery is exercised through its exported CMake target, not source files.

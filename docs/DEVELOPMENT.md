@@ -94,7 +94,7 @@ story/block topology in canonical DocumentState/history, as required by
 connecting rich objects to UI. Initial layout/viewport and later actual typing,
 DOCX, recovery and review follow that gate. See [quality targets](QUALITY.md) and
 [module map](MODULES.md). Every maintained source/build/script has an adjacent design.
-fltk-ribbon remains a separate reusable UI repository with design/scope only.
+fltk-ribbon is a separate reusable native UI repository; its implemented slice is documented below.
 
 ## Phase 3.1 update
 
@@ -155,8 +155,7 @@ are explicit sibling dependencies, overrideable by their TYPELIOR_*_SOURCE value
 Step 4.1 is in progress, not fully qualified. Real Windows IME/dead-key candidate
 UI/cancellation, external clipboard, dictionary/visual-bidi motion and queued vertical
 keys during pending layout remain open. A host translation callback is implemented;
-complete catalogs/gettext runtime distribution are not bundled. Full fltk-ribbon
-integration, DOCX/save-as and multiple persistent documents remain later work.
+complete catalogs/gettext runtime distribution are not bundled. Further ribbon controls, DOCX/save-as and multiple persistent documents remain later work.
 The independent engine relocation is completed as documented below.
 
 ## Independent Turjan++ engine (2026-11-29)
@@ -214,3 +213,25 @@ The app codec reads v1/v2, writing v2 only when resources exist, while SQLite sc
 and image-free v1 bytes remain unchanged. This resource step precedes image layout,
 file dialogs and clipboard insertion; none of those are enabled yet.
 See [ADR-036](../../fltk-writer/docs/adr/036-owned-image-resources.md).
+
+## Native ribbon (2026-11-29)
+
+The sibling fltk-ribbon now provides a standalone C++17/FLTK Group/Page/Ribbon SDK.
+Typelior defines Home, Insert, View and context-controlled Table tools, mapping
+buttons to existing execute commands and status from the active canonical view.
+fltk-toolbar SvgButton supplies owned DPI-aware original icons; CSS remains a host
+concern. Ribbon and engine have no mutual dependency. No document model/history or
+SQLite format change accompanies this UI work.
+
+Ctrl+F1 collapses/expands chrome; F6 focuses native tabs. Tab keys/mnemonics reuse
+FLTK. Narrow groups scroll horizontally and overflowing tabs have a native pulldown.
+The workspace supports 600x450 minimum size. App smoke verifies geometry without
+authored edits, runtime translation and actual contextual deletion/undo.
+
+Installed app builds additionally require fltk-ribbon_DIR pointing to
+C:/devel/zc5/FLTK/fltk-ribbon/build/install/lib/cmake/fltk-ribbon (or that prefix).
+TYPELIOR_USE_INSTALLED_RIBBON can independently select source/installed consumption.
+[Component API/build](../../fltk-ribbon/API.md) and
+[reuse decision](../../fltk-ribbon/docs/adr/001-native-composition.md) describe ownership.
+Key tips, full accessibility qualification, galleries and richer table commands
+remain open; native ribbon introduction does not complete step 4.1.

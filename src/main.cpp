@@ -18,7 +18,9 @@
 #include <FL/Fl_Int_Input.H>
 #include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Double_Window.H>
-#include <fltk_toolbar.h>
+#include <fltk_toolbar_svg.h>
+#include <fltk_ribbon/ribbon.h>
+#include "ribbon_icons.h"
 #include <FL/Fl_Menu_Bar.H>
 #include <FL/fl_ask.H>
 #include <FL/fl_utf8.h>
@@ -40,7 +42,7 @@ std::filesystem::path utf8_path(const char* value) {
     return std::filesystem::path(std::u8string(text.begin(), text.end()));
 }
 
-// Return body paragraphs touched by a logical range, in authored block order.
+// Return same-story paragraphs touched by a logical range, in authored block order.
 // Reversed selections work; an end at the next paragraph's start excludes it.
 // A caret still targets its paragraph. Unsupported nonparagraph blocks reject.
 static std::vector<ParagraphId> selected_paragraphs(const Snapshot& state, TextRange range) {
@@ -112,10 +114,11 @@ public:
     ~Application() { Fl::remove_timeout(poll, this); }
     int run(bool smoke, const char* capture);
 private:
-    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, undo, redo, copy, cut, paste, all, table_insert, table_remove };
+    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, undo, redo, copy, cut, paste, all, table_insert, table_remove, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
+    void layout_chrome();
 #ifdef TYPELIOR_PAGED_PREVIEW
     void new_window();
     void insert_table(std::size_t rows, std::size_t columns);
@@ -141,7 +144,10 @@ private:
     std::vector<std::pair<int, std::string>> menu_ids_;
     Fl_Menu_Bar* menu_ = nullptr;
     bool dark_ = false;
-    std::vector<std::pair<Fl_Widget*, Command>> toolbar_commands_;
+    fltk_ribbon::Ribbon* ribbon_ = nullptr;
+    fltk_ribbon::Page* table_page_ = nullptr;
+    Fl_Box* font_status_ = nullptr;
+    std::vector<std::pair<Fl_Widget*, Command>> command_buttons_;
     std::vector<std::pair<Fl_Button*, Alignment>> alignment_buttons_;
     Fl_Button* bold_button_ = nullptr;
     Fl_Button* italic_button_ = nullptr;
@@ -210,7 +216,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     menu->add("&Edit/&Copy", FL_CTRL + 'c', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(copy); }, this);
     menu->add("&Edit/&Paste", FL_CTRL + 'v', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(paste); }, this);
     menu->add("&Edit/Select &all", FL_CTRL + 'a', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(all); }, this);
-    menu->add("&View/New &window", FL_CTRL + FL_SHIFT + 'n', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->new_window(); }, this);
+    menu->add("&View/New &window", FL_CTRL + FL_SHIFT + 'n', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(new_shared_window); }, this);
     menu->add("&Insert/&Table...", FL_CTRL + FL_SHIFT + 't', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(table_insert); }, this);
     menu->add("&Table/&Delete table", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(table_remove); }, this);
 #endif
@@ -218,59 +224,88 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
         auto& app = *static_cast<Application*>(p);
         if (app.recovery_) app.recovery_->retain(1);
     }, this);
-    auto* toolbar = new fltk_toolbar::Toolbar(12, 38, 1076, 32);
-    auto button = [&](const char* label, int width, Command command) {
-        auto* widget = new Fl_Button(0, 0, width, 32, label);
-        toolbar_commands_.push_back({widget, command});
+    ribbon_ = new fltk_ribbon::Ribbon(0, 28, 1100);
+    ribbon_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->layout_chrome(); }, this);
+    auto button = [&](fltk_ribbon::Group& group, const char* label, Command command,
+                      int x, int y, int width, int height, const char* icon = nullptr) -> Fl_Button* {
+        auto* widget = new fltk_toolbar::SvgButton(0, 0, 1, 1, label);
+        group.add_control(*widget, x, y, width, height);
+        if (icon) { widget->svg(icon, 28); widget->align(FL_ALIGN_INSIDE | FL_ALIGN_IMAGE_OVER_TEXT); }
+        command_buttons_.push_back({widget, command});
         widget->callback([](Fl_Widget* source, void* context) {
             auto& app = *static_cast<Application*>(context);
-            for (const auto& [widget, command] : app.toolbar_commands_)
+            for (const auto& [widget, command] : app.command_buttons_)
                 if (widget == source) { app.execute(command); return; }
         }, this);
-        toolbar->add_button(*widget);
         return widget;
     };
-    button("Undo", 58, undo); button("Redo", 58, redo);
-    toolbar->separator();
+    auto& home = ribbon_->add_page("&Home");
+    auto& history = home.add_group("History", 96);
+    button(history, "Undo", undo, 0, 0, 80, 32);
+    button(history, "Redo", redo, 0, 38, 80, 32);
 #ifdef TYPELIOR_PAGED_PREVIEW
-    button("Cut", 48, cut); button("Copy", 55, copy); button("Paste", 58, paste);
-    toolbar->separator();
+    auto& clipboard = home.add_group("Clipboard", 158);
+    button(clipboard, "Paste", paste, 0, 0, 66, 72, typelior::icons::paste);
+    button(clipboard, "Cut", cut, 72, 0, 70, 32);
+    button(clipboard, "Copy", copy, 72, 38, 70, 32);
 #endif
-    bold_button_ = button("B", 34, bold); bold_button_->type(FL_TOGGLE_BUTTON);
-    bold_button_->labelfont(FL_HELVETICA_BOLD); bold_button_->tooltip("Whole-paragraph bold");
-    italic_button_ = button("I", 34, italic); italic_button_->type(FL_TOGGLE_BUTTON);
-    italic_button_->labelfont(FL_HELVETICA_ITALIC); italic_button_->tooltip("Whole-paragraph italic");
-    button("A-", 40, smaller); button("A+", 40, larger);
-    toolbar->separator();
+    auto& font = home.add_group("Font", 224);
+    font_status_ = new Fl_Box(0, 0, 1, 1);
+    font_status_->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+    font.add_control(*font_status_, 0, 0, 208, 30);
+    bold_button_ = button(font, "B", bold, 0, 38, 40, 32);
+    bold_button_->type(FL_TOGGLE_BUTTON); bold_button_->labelfont(FL_HELVETICA_BOLD);
+    bold_button_->tooltip("Whole-paragraph bold");
+    italic_button_ = button(font, "I", italic, 46, 38, 40, 32);
+    italic_button_->type(FL_TOGGLE_BUTTON); italic_button_->labelfont(FL_HELVETICA_ITALIC);
+    italic_button_->tooltip("Whole-paragraph italic");
+    button(font, "A-", smaller, 92, 38, 48, 32);
+    button(font, "A+", larger, 146, 38, 48, 32);
+    auto& paragraph = home.add_group("Paragraph", 270);
+    int align_index = 0;
     for (const auto& item : {std::pair{align_left, Alignment::left}, {align_center, Alignment::center},
                             {align_right, Alignment::right}, {align_justify, Alignment::justified}}) {
         const char* label = item.first == align_left ? "Left" : item.first == align_center ? "Center" : item.first == align_right ? "Right" : "Justify";
-        auto* widget = button(label, item.first == align_left || item.first == align_right ? 58 : 66, item.first);
+        auto* widget = button(paragraph, label, item.first, (align_index % 2) * 128, (align_index / 2) * 38, 122, 32);
         widget->type(FL_TOGGLE_BUTTON);
-        alignment_buttons_.push_back({widget, item.second});
+        alignment_buttons_.push_back({widget, item.second}); ++align_index;
     }
-    auto* title = new Fl_Box(800, 38, 280, 32, "Liberation Serif | Paragraph formatting");
-    title->align(FL_ALIGN_RIGHT | FL_ALIGN_INSIDE);
+#ifdef TYPELIOR_PAGED_PREVIEW
+    auto& insert_page = ribbon_->add_page("&Insert");
+    auto& tables = insert_page.add_group("Tables", 156);
+    button(tables, "Table...", table_insert, 0, 0, 138, 72, typelior::icons::table);
+    auto& view_page = ribbon_->add_page("&View");
+    auto& zoom = view_page.add_group("Zoom", 216);
+    button(zoom, "Zoom in", zoom_in, 0, 0, 96, 32);
+    button(zoom, "Zoom out", zoom_out, 102, 0, 96, 32);
+    button(zoom, "Fit width", fit_width, 0, 38, 198, 32);
+    auto& workspace = view_page.add_group("Workspace", 228);
+    button(workspace, "New window", new_shared_window, 0, 0, 210, 32);
+    button(workspace, "Dark workspace", toggle_dark, 0, 38, 210, 32)->type(FL_TOGGLE_BUTTON);
+    table_page_ = &ribbon_->add_page("Table &tools");
+    auto& table_actions = table_page_->add_group("Table", 168);
+    button(table_actions, "Delete table", table_remove, 0, 0, 150, 72, typelior::icons::remove_table);
+    ribbon_->available(*table_page_, false);
+#endif
+    menu->add("&View/Collapse &ribbon", FL_CTRL + FL_F + 1, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(toggle_ribbon); }, this);
+    menu->add("&View/Focus ribbon", FL_F + 6, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(focus_ribbon); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
     session_ = std::make_shared<LayoutSession>(document_, preview_fonts());
-    left_ = new Fl_Paged_Writer_View(0, 84, 1100, 650, session_);
+    left_ = new Fl_Paged_Writer_View(0, 194, 1100, 540, session_);
     left_->zoom(1.0);
     active_ = left_;
     menu->add("&View/Zoom &in", FL_CTRL + '+', [](Fl_Widget*, void* p) {
-        auto& app = *static_cast<Application*>(p);
-        app.active_->zoom(std::min(4., app.active_->zoom() * 1.1));
+        static_cast<Application*>(p)->execute(zoom_in);
     }, this);
     menu->add("&View/Zoom &out", FL_CTRL + '-', [](Fl_Widget*, void* p) {
-        auto& app = *static_cast<Application*>(p);
-        app.active_->zoom(std::max(.25, app.active_->zoom() / 1.1));
+        static_cast<Application*>(p)->execute(zoom_out);
     }, this);
-    menu->add("&View/Fit page &width", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->active_->fit_width(); }, this);
+    menu->add("&View/Fit page &width", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(fit_width); }, this);
     menu->add("&View/&Dark workspace", 0, [](Fl_Widget*, void* p) {
-        auto& app = *static_cast<Application*>(p);
-        app.theme(!app.dark_);
+        static_cast<Application*>(p)->execute(toggle_dark);
     }, this);
 #else
-    left_ = new Fl_Writer_View(0, 84, 1100, 650, document_);
+    left_ = new Fl_Writer_View(0, 194, 1100, 540, document_);
 #endif
 #ifdef TYPELIOR_PAGED_PREVIEW
     auto changed_selection = [](Fl_Widget* widget, void* p) {
@@ -294,7 +329,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     notice->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     window_.end();
     window_.resizable(left_);
-    window_.size_range(1100, 800);
+    window_.size_range(600, 450);
     window_.callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->close(); }, this);
     selection();
     connection_ = document_->observe(changed, this);
@@ -303,7 +338,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     auto labels = [&](auto& self, Fl_Group& group) -> void {
         for (int i = 0; i < group.children(); ++i) {
             auto* child = group.child(i);
-            if (child != status_ && child->label() && *child->label()) label_ids_.push_back({child, child->label()});
+            if (child != status_ && child != font_status_ && child->label() && *child->label()) label_ids_.push_back({child, child->label()});
             if (auto* nested = dynamic_cast<Fl_Group*>(child); nested && child != left_) self(self, *nested);
         }
     };
@@ -320,6 +355,7 @@ void Application::theme(bool dark) {
     presentation_.apply(window_, dark); dark_ = dark;
     bold_button_->labelfont(FL_HELVETICA_BOLD);
     italic_button_->labelfont(FL_HELVETICA_ITALIC);
+    ribbon_->layout();
 #ifdef TYPELIOR_PAGED_PREVIEW
     left_->dark_workspace(dark);
     for (auto& extra : extra_windows_) { presentation_.apply(*extra.window, dark); extra.view->dark_workspace(dark); }
@@ -335,7 +371,19 @@ void Application::retranslate() {
     left_->pending_label(presentation_.tr("Laying out document..."));
     for (auto& extra : extra_windows_) extra.view->pending_label(presentation_.tr("Laying out document..."));
 #endif
+    ribbon_->layout();
     window_.redraw();
+}
+
+// Collapse/expand changes only chrome geometry; page selection does not resize
+// an unchanged editor or request a full document repaint.
+void Application::layout_chrome() {
+    if (!left_ || !status_) return;
+    const int top = ribbon_->y() + ribbon_->h();
+    const int height = std::max(1, status_->y() - top - 2);
+    if (left_->y() == top && left_->h() == height) return;
+    left_->resize(0, top, window_.w(), height);
+    window_.init_sizes(); window_.redraw();
 }
 
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -405,6 +453,7 @@ void Application::status() {
         std::ostringstream size;
         size << p->style.character.size / 20.;
         message += " | " + p->style.character.family + " " + size.str() + " pt";
+        font_status_->copy_label((p->style.character.family + "  " + size.str() + " pt").c_str());
         bold_button_->value(p->style.character.bold);
         italic_button_->value(p->style.character.italic);
         for (const auto& [widget, alignment] : alignment_buttons_) widget->value(p->style.layout.alignment == alignment);
@@ -413,6 +462,20 @@ void Application::status() {
 #ifdef TYPELIOR_PAGED_PREVIEW
     message += " | Zoom " + std::to_string(static_cast<int>(active_->zoom() * 100)) + "%";
 #endif
+    bool in_table = false;
+#ifdef TYPELIOR_PAGED_PREVIEW
+    in_table = find_story(*state, paragraph_story(*state, selected)).kind == StoryKind::table_cell;
+    if (table_page_) ribbon_->available(*table_page_, in_table);
+#endif
+    for (const auto& [widget, command] : command_buttons_) {
+        bool enabled = true;
+        if (command == undo) enabled = document_->can_undo();
+        if (command == redo) enabled = document_->can_redo();
+        if (command == table_remove) enabled = in_table;
+        if (command == table_insert) enabled = !in_table;
+        if (command == toggle_dark) static_cast<Fl_Button*>(widget)->value(dark_);
+        if (enabled != bool(widget->active())) { if (enabled) widget->activate(); else widget->deactivate(); }
+    }
     if (recovery_) {
         const auto revision = recovery_->saved_revision();
         message += revision && *revision == state->revision ? " | Recovered locally" : " | Saving recovery...";
@@ -433,9 +496,21 @@ void Application::changed(void* context, const Change&) noexcept {
 // All entry points share transaction/undo authority; app callbacks own error UI.
 void Application::execute(Command command) {
     try {
-        if (command == undo) { document_->undo(); return; }
-        if (command == redo) { document_->redo(); return; }
+        if (command == toggle_ribbon) { ribbon_->collapsed(!ribbon_->collapsed()); return; }
+        if (command == focus_ribbon) { Fl::focus(&ribbon_->tabs()); ribbon_->tabs().redraw(); return; }
+        if (command == undo || command == redo) {
+            if (command == undo) document_->undo(); else document_->redo();
 #ifdef TYPELIOR_PAGED_PREVIEW
+            active_->focus_editor();
+#endif
+            return;
+        }
+#ifdef TYPELIOR_PAGED_PREVIEW
+        if (command == zoom_in) { active_->zoom(std::min(4., active_->zoom() * 1.1)); active_->focus_editor(); return; }
+        if (command == zoom_out) { active_->zoom(std::max(.25, active_->zoom() / 1.1)); active_->focus_editor(); return; }
+        if (command == fit_width) { active_->fit_width(); active_->focus_editor(); return; }
+        if (command == new_shared_window) { new_window(); return; }
+        if (command == toggle_dark) { theme(!dark_); status(); return; }
         if (command == table_insert) {
             if (const auto dimensions = table_dimensions(presentation_, dark_)) insert_table(dimensions->first, dimensions->second);
             return;
@@ -534,6 +609,15 @@ int Application::run(bool smoke, const char* capture) {
         wait_layout();
         if (!left_->layout() || left_->layout()->pages.size() < 2)
             throw std::runtime_error("Paginated preview did not publish shared current layout: " + session_->error());
+        const auto ribbon_snapshot = document_->snapshot();
+        const int expanded_top = left_->y();
+        if (ribbon_->available(*table_page_)) throw std::runtime_error("Table context is shown outside a cell");
+        execute(toggle_ribbon); execute(focus_ribbon);
+        if (!ribbon_->collapsed() || left_->y() >= expanded_top || Fl::focus() != &ribbon_->tabs())
+            throw std::runtime_error("Ribbon collapse/focus did not reach the actual workspace");
+        execute(toggle_ribbon);
+        if (left_->y() != expanded_top || document_->snapshot() != ribbon_snapshot)
+            throw std::runtime_error("Ribbon geometry changed document state or failed to expand");
         const auto second = find_story(*document_->snapshot(), body_story).blocks[1].id;
         left_->select({{{1, 0}}, {{second, 5}}});
         alignment_buttons_[1].first->do_callback();
@@ -582,12 +666,17 @@ int Application::run(bool smoke, const char* capture) {
         extra_windows_[0].window->do_callback(); Fl::check();
         if (!extra_windows_.empty()) throw std::runtime_error("Secondary window ownership was not released");
         if (session_->result() != geometry) throw std::runtime_error("UI theme changed authored layout");
-        presentation_.translator([](std::string_view id) { return id == "Undo" ? "Ongedaan maken" : std::string(id); });
+        presentation_.translator([](std::string_view id) {
+            if (id == "Undo") return std::string("Ongedaan maken");
+            if (id == "&Home") return std::string("&Start");
+            return std::string(id);
+        });
         retranslate();
         bool translated = false;
         for (const auto& [widget, id] : label_ids_)
             if (id == "Undo" && std::string_view(widget->label()) == "Ongedaan maken") translated = true;
         if (!translated) throw std::runtime_error("Runtime host translation did not refresh labels");
+        if (std::string(ribbon_->selected()->label()) != "&Start") throw std::runtime_error("Ribbon tab translation did not refresh");
         presentation_.translator({}); retranslate();
         const auto fonts = preview_fonts();
         const auto& actual = left_->layout()->pages[0].lines[0].runs[0].shaped.face;
@@ -607,14 +696,30 @@ int Application::run(bool smoke, const char* capture) {
         if (left_->layout()->pages[0].cells.size() != 4 ||
             paragraph_story(*document_->snapshot(), active_->selected_paragraph()) != cell_stories.back())
             throw std::runtime_error("App table insertion/cell editing did not reach canonical geometry");
-        execute(table_remove); wait_layout();
+        if (!ribbon_->available(*table_page_)) throw std::runtime_error("Cell selection did not expose table tools");
+        auto* home_page = ribbon_->selected();
+        ribbon_->select(*table_page_);
+        for (const auto& [widget, command] : command_buttons_) if (command == table_remove) widget->do_callback();
+        wait_layout();
         if (!document_->snapshot()->tables.empty()) throw std::runtime_error("App table removal did not commit");
+        if (ribbon_->available(*table_page_) || ribbon_->selected() == table_page_) throw std::runtime_error("Table deletion left a stale context tab");
         execute(undo);
         const auto undo_caret = active_->selected_paragraph();
         wait_layout();
         if (document_->snapshot()->tables.empty() || find_paragraph(*document_->snapshot(), active_->selected_paragraph()).text != "123")
             throw std::runtime_error("App table undo lost cell text/caret: " + std::to_string(active_->selected_paragraph()) +
                 " immediate=" + std::to_string(undo_caret) + " text=" + find_paragraph(*document_->snapshot(), active_->selected_paragraph()).text);
+        ribbon_->select(*home_page);
+#ifdef TYPELIOR_TEST_CAPTURE
+        if (capture) {
+            window_.size(600, 500); Fl::check();
+            home_page->reveal(*alignment_buttons_.back().first); Fl::check();
+            std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_, 0, 0, window_.w(), window_.h()));
+            if (!image || fl_write_png((std::string(capture) + ".narrow.png").c_str(), image.get()) != 0)
+                throw std::runtime_error("Cannot capture narrow ribbon workspace");
+            window_.size(1100, 800); Fl::check();
+        }
+#endif
 #endif
 #ifdef TYPELIOR_TEST_CAPTURE
         if (capture) {

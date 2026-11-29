@@ -12,3 +12,12 @@ The native scrollbar selector supplies separate neutral track (#eeeeee), thumb/
 arrow-button (#b5bac1) and arrow (#4e535b) colors. Its more specific selection-color
 overrides the universal text-selection accent. Native FLTK scrolling/painting is
 reused without a custom scrollbar widget or changes to document layout.
+
+## Native ribbon chrome
+
+tabs and group inherit chrome background/text, including ribbon pages and captioned
+groups. Native tab selection uses a neutral pane shade, keeping small tab labels
+readable; document text selection keeps its separate universal accent. Buttons and
+scrollbars remain native themed controls. The application calls ribbon.layout after
+theme changes; no authored geometry, font or payload changes. Actual full-window
+light/dark and narrow overflow captures were inspected.

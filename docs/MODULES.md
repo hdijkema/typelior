@@ -120,3 +120,8 @@ Initial rich-content scenarios:
 
 Native editing/repaint, isolated recovery and app smoke also cover the table slice.
 Image resource persistence is tested headlessly; image layout/input are still open.
+
+- [Ribbon icons](../src/ribbon_icons.h), [design](../src/ribbon_icons.h.design.md):
+  original app SVG geometry, rendered/owned by reusable SvgButton.
+- [fltk-ribbon](../../fltk-ribbon/API.md): native presentation-only Group/Page/Ribbon;
+  the app owns command bindings, context state and translated/theme values.

@@ -64,3 +64,16 @@ existing CMake subdirectory/alias. The already-provided FLTK target prevents its
 fallback download path. TYPELIOR_TOOLBAR_SOURCE is an explicit override. No custom
 application-specific toolbar widget was created; toolbar owns its registered heap
 buttons. The ribbon repository currently has no compiled component/API to consume.
+
+## Reusable native ribbon
+
+Typelior links fltk-ribbon::fltk-ribbon. TYPELIOR_RIBBON_SOURCE selects the sibling
+checkout in source mode. TYPELIOR_USE_INSTALLED_RIBBON defaults to the installed
+writer choice and requests find_package(fltk-ribbon 0.1 CONFIG REQUIRED) instead.
+Supply fltk-ribbon_DIR or its install prefix alongside writer/engine SDKs. No
+download is introduced. fltk-toolbar remains linked for its reusable SvgButton;
+the ribbon itself does not require toolbar/CSS/engine libraries.
+
+Native smoke checks real ribbon callbacks, collapse/focus/workspace geometry,
+translation and contextual table availability in addition to existing editing and
+recovery tests. Source and installed app suites contain twelve tests.

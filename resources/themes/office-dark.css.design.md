@@ -10,3 +10,12 @@ FLTK selection property and contrasting glyphs, independently of paper/PDF color
 The native scrollbar selector uses track #292c31, thumb/arrow buttons #626975 and
 arrow glyphs #e4e6ea. This overrides the universal selection accent for scrollbars
 while retaining native FLTK interaction/painting. Document paper remains white.
+
+## Native ribbon chrome
+
+tabs and group inherit chrome background/text, including ribbon pages and captioned
+groups. Native tab selection uses a neutral pane shade, keeping small tab labels
+readable; document text selection keeps its separate universal accent. Buttons and
+scrollbars remain native themed controls. The application calls ribbon.layout after
+theme changes; no authored geometry, font or payload changes. Actual full-window
+light/dark and narrow overflow captures were inspected.
