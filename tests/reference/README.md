@@ -1,0 +1,120 @@
+# Word reference protocol and completed first capture
+
+Six synthetic inputs were captured with Word **16.0, build 16.0.20625** on Windows,
+2026-11-28. Word saved six separate DOCX copies and exported seven PDF pages. The
+independent verifier checks exact authored text/tabs/soft breaks in the resaved
+XML, PDF page counts and physical dimensions; all pass. All seven content previews
+were inspected. This is Word self-roundtrip/reference evidence. Our production
+DOCX importer, paginator and writer-to-Word roundtrip are not implemented yet.
+
+The reviewed metadata baseline is
+[word-16.0.20625-observed.json](baselines/word-16.0.20625-observed.json). Original
+PDF/DOCX artifacts and font/bounding-box reports are generated under
+build/word-final-reference (latest bounded PowerShell-launcher capture). Earlier
+working captures remain in build/word-py-references and build/word-bounded-reference-v3.
+The baseline records actual source/output hashes, observations and capture status.
+It contains synthetic content only.
+
+## Reproducible input profile
+
+cases.json supplies authored inputs, expectations and rationale. The generator
+uses explicit Word compatibility mode 15, Dutch language, a default tab of 720
+twips (36 points), page size 11906 x 16838 twips and Liberation Serif requests.
+Custom tabs are separate from the periodic default. Stable ZIP timestamps permit
+identical regeneration on the tested Python 3.10/zlib environment; other toolchain
+versions have not been qualified for byte-identical ZIP hashes.
+
+```powershell
+py -3.10 tests/reference/generate.py build/reference-inputs
+py -3.10 tests/reference/verify-baseline.py build/reference-check
+```
+
+The second command is **offline** and uses only the standard library. It verifies
+input hashes and reviewed text/format/page observations without starting Word.
+Set TYPELIOR_REFERENCE_PYTHON to the Python executable to include this optional
+check in CTest. Changing fixture bytes requires recapture/review.
+
+## Optional local capture
+
+Close existing Word sessions first. The tool refuses to attach to them. Supply
+a Python installation with pywin32 (tested 312); it is optional reference equipment,
+never an application build/runtime dependency. From Typelior's root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/reference/capture-word.ps1 `
+  -PythonExecutable C:/devel/dependencies/build-tools/Scripts/python.exe `
+  -InputDirectory build/reference-inputs -OutputDirectory build/word-next-reference
+```
+
+The PowerShell script is a thin launcher for run-word-capture.py and capture-word.py.
+The parent bounds the campaign to 55 seconds by default and retains stdout/stderr.
+The worker uses pywin32 COM marshalling, creates its own Word instance, disables
+document macros there, opens only the named synthetic inputs read-only without
+recent-file entries, and saves/exports to a **fresh** output folder. Source hashes
+must remain unchanged. The active printer is recorded but nothing is printed.
+No Word security, add-in, Normal.dotm or system execution-policy settings change.
+ExecutionPolicy above applies only to the child PowerShell process.
+
+Close/Quit run in finally. For a stalled worker, the parent stops only the Word
+process whose PID, creation timestamp and executable path match the worker's
+recorded identity. Missing/mismatched identity never authorizes termination.
+Identity becomes available after the first synthetic document opens; a startup
+stall before that point cannot safely be cleaned up by this guard. Partial
+campaigns are unapproved; retain logs and choose a new folder for retry.
+
+The disposable-child guard test needs pywin32 but no Word:
+
+```powershell
+C:/devel/dependencies/build-tools/Scripts/python.exe tests/reference/verify-runner.py build/reference-runner-safety
+```
+
+## Independent output review
+
+With pypdf, Pillow and Poppler tools available, run:
+
+```powershell
+C:/devel/dependencies/build-tools/Scripts/python.exe tests/reference/verify-capture.py build/word-next-reference
+```
+
+It verifies hashes, Word-resaved XML, PDF counts/dimensions, writes PDF font reports
+and text bounding boxes, renders all pages and makes a contact sheet. Inspect full
+pages as well when content extends beyond the sheet's top-page crops. Capture
+success alone never proves layout equivalence.
+
+Actual Unicode-case PDF fonts include Liberation Serif, MS Mincho, Segoe UI Emoji
+and Aptos. Some fallbacks are installation-specific; they are not bundled writer
+dependencies. Word renders the flag sequence as **NL** in this captured profile
+while retaining original scalars in DOCX. Do not adopt that display as a desired
+engine result without an explicit fixture decision. Requested font names do not
+identify actual fallback bytes. Cross-renderer geometry remains incomparable until
+all relevant font files, versions and layout settings are pinned.
+
+## Comparison levels and remaining work
+
+1. Package: ZIP integrity and XML parsing.
+2. Semantics: authored text, styles, breaks, objects, reviews and preservation.
+3. Geometry: lines, baselines, page breaks and object rectangles in physical units.
+4. Raster: fixed-scale images with explicit antialiasing tolerances.
+5. Editing: recorded operations, attachment, undo and saved review behavior.
+6. Roundtrip: Word -> writer -> Word and writer -> Word -> writer, with declared
+   supported profiles and loss reports.
+
+Current evidence covers input packaging, Word observations/self-roundtrip and PDF
+page output. The headless Cairo probe qualifies a separate basic backend path; it
+does not compare writer pagination against these Word files. Geometry/operation
+comparison follows the actual layout/import implementation. Keep compatibility and
+book typography profiles distinct and document deliberate differences.
+
+## Earlier investigation and macro suggestion
+
+The initial PowerShell COM path stalled or hit PSObject/by-reference conversion
+errors. pywin32 successfully completes SaveAs2/ExportAsFixedFormat; that is a proven
+working route, not a full diagnosis of every earlier timeout. A synthetic VBA module
+and optional import probe were prepared, but no usable VBProject was exposed by
+that binding, so the macro was **not executed**. Security policy was not weakened.
+There is no need for a startup macro to run the now-working reference campaign.
+
+Structural table/float/note/text-box research has separately passed; see
+[the structure probe](../../poc/structure/README.md) and
+[phase 2 results](../../docs/PHASE2-RESULTS.md). Its graph is research evidence,
+not a writable application model or completed rich-document editor.

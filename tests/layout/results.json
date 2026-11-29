@@ -1,0 +1,34 @@
+{
+  "pages": 4,
+  "checked_first_page_lines": 55,
+  "independently_extracted_page_line_counts": [
+    55,
+    55,
+    51,
+    1
+  ],
+  "exact_combining_sequences": 80,
+  "font_embedding_and_unicode": true,
+  "mean_channel_difference": [
+    5.058072397200551,
+    4.952597355463327,
+    4.673072806073742
+  ],
+  "limits": "Initial basic body profile; no Word layout-equivalence, rich objects, tagged PDF or performance claim.",
+  "platform": "Windows x64, MSVC 19.44, Release, 2026-11-28",
+  "library_profile": {
+    "harfbuzz": "15.2.0",
+    "utf8proc": "2.12.0",
+    "fribidi": "1.0.18",
+    "libunibreak": "8.0.1",
+    "graphemes_bidi_data": "18.0.0",
+    "line_data": "17.0.0"
+  },
+  "test_scope": {
+    "layout": "5/5",
+    "libunibreak": "6/6",
+    "source_and_installed_typelior": "5/5 each",
+    "canonical_model_headless": "2/2"
+  },
+  "visual_review": "All four PDF page renders inspected; basic body text only."
+}

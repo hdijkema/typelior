@@ -1,0 +1,513 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include <fltk_writer/view.h>
+#include "recovery.h"
+#include "presentation.h"
+#include <cstdlib>
+#include <filesystem>
+#ifdef TYPELIOR_PAGED_PREVIEW
+#include <fltk_writer/paged_view.h>
+#include "fonts.h"
+#endif
+#include <chrono>
+#include <algorithm>
+#include <FL/Fl.H>
+#include <FL/Fl_Box.H>
+#include <FL/Fl_Button.H>
+#include <FL/Fl_Double_Window.H>
+#include <fltk_toolbar.h>
+#include <FL/Fl_Menu_Bar.H>
+#include <FL/fl_ask.H>
+#include <FL/fl_utf8.h>
+#ifdef TYPELIOR_TEST_CAPTURE
+#include <FL/Fl_PNG_Image.H>
+#include <FL/fl_draw.H>
+#endif
+#include <iostream>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <sstream>
+
+using namespace fltk_writer;
+
+// FLTK environment values and argv are UTF-8; preserve them as Windows Unicode paths.
+std::filesystem::path utf8_path(const char* value) {
+    const std::string_view text(value);
+    return std::filesystem::path(std::u8string(text.begin(), text.end()));
+}
+
+// goal: Host writer's public engine/widget APIs in the first Typelior preview.
+// pre: Construct/run/destroy on the FLTK owner thread; tests supply isolated storage.
+// result: Shared document inspection and commands, with independent view selection.
+// internals: Window owns widgets; scoped observer refreshes status after commits.
+//            LiveRange is transient selection metadata, never a second text model.
+class Application {
+public:
+    explicit Application(bool smoke, std::filesystem::path recovery_override = {});
+    int recovery_test();
+    ~Application() { Fl::remove_timeout(poll, this); }
+    int run(bool smoke, const char* capture);
+private:
+    enum Command { append, prefix, bold, italic, larger, smaller, align_left, align_center, align_right, undo, redo, copy, cut, paste, all };
+    static void poll(void* context);
+    void theme(bool dark);
+    void retranslate();
+#ifdef TYPELIOR_PAGED_PREVIEW
+    void new_window();
+#endif
+    void execute(Command command);
+    void selection();
+    void status();
+    void close();
+    static void changed(void* context, const Change&) noexcept;
+    std::shared_ptr<Document> document_ = std::make_shared<Document>();
+    Fl_Double_Window window_{1100, 800, "Typelior | Local document"};
+#ifdef TYPELIOR_PAGED_PREVIEW
+    std::shared_ptr<LayoutSession> session_;
+    Fl_Paged_Writer_View* left_ = nullptr;
+    Fl_Paged_Writer_View* active_ = nullptr;
+    struct ExtraWindow { std::unique_ptr<Fl_Double_Window> window; Fl_Paged_Writer_View* view; };
+    std::vector<ExtraWindow> extra_windows_;
+#else
+    Fl_Writer_View* left_ = nullptr;
+#endif
+    typelior::Presentation presentation_;
+    std::vector<std::pair<Fl_Widget*, std::string>> label_ids_;
+    std::vector<std::pair<int, std::string>> menu_ids_;
+    Fl_Menu_Bar* menu_ = nullptr;
+    bool dark_ = false;
+    std::vector<std::pair<Fl_Widget*, Command>> toolbar_commands_;
+    Fl_Button* bold_button_ = nullptr;
+    Fl_Button* italic_button_ = nullptr;
+    std::string command_text_ = "New text ";
+    Fl_Box* status_ = nullptr;
+    std::optional<LiveRange> range_;
+    std::unique_ptr<typelior::RecoveryStore> recovery_;
+    std::string recovery_note_;
+    std::filesystem::path recovery_path_;
+    Connection connection_; // Disconnect before widgets/context are destroyed.
+};
+
+// Synthetic content is disposable; app commands always use Document::edit.
+Application::Application(bool smoke, std::filesystem::path recovery_override) {
+    std::filesystem::path recovery_path;
+    std::int64_t recovery_sequence = 0;
+    bool recovered = false;
+    if (!smoke || !recovery_override.empty()) {
+        const auto* local = fl_getenv("LOCALAPPDATA");
+        if (recovery_override.empty()) {
+            if (!local || !*local) throw std::runtime_error("LOCALAPPDATA is required for automatic recovery");
+            recovery_path = utf8_path(local) / "Typelior" / "recovery" / "document.sqlite";
+        } else recovery_path = recovery_override;
+        recovery_path_ = recovery_path;
+        if (auto checkpoint = typelior::read_recovery(recovery_path)) {
+            document_ = std::make_shared<Document>(checkpoint->checkpoint);
+            recovery_sequence = checkpoint->head_sequence;
+            recovered = true;
+            if (checkpoint->rejected_newer) recovery_note_ = "Recovered an older valid checkpoint after detecting damaged newer data.";
+        }
+    }
+    if (!recovered && smoke && recovery_override.empty()) document_->edit("Preview document", [](Edit& edit) {
+        edit.insert({1, 0}, "Welcome to Typelior.");
+        edit.append_paragraph("Two views, one document. Select paragraphs independently.");
+        edit.append_paragraph("Use the text field below to try document commands.");
+        edit.append_paragraph("Unicode: caf\xC3\xA9, e\xCC\x81, na\xC3\xAFve, \xCE\xB1\xCE\xB2\xCE\xB3.");
+#ifdef TYPELIOR_PAGED_PREVIEW
+        for (int i = 0; i < 48; ++i)
+            edit.append_paragraph("A native page view uses the same shaped text, line breaks and page geometry as PDF output. Scroll and zoom each view independently; select text by dragging the mouse.");
+        const auto last = edit.append_paragraph("An authored page break starts this final section.");
+        ParagraphStyle style;
+        style.layout.page_break_before = true;
+        edit.set_style(last, style);
+#endif
+    });
+    document_->clear_history();
+    auto* menu = new Fl_Menu_Bar(0, 0, 1100, 30);
+    menu_ = menu;
+    menu->add("&File/&Quit", FL_CTRL + 'q', [](Fl_Widget*, void* p) {
+        static_cast<Application*>(p)->close();
+    }, this);
+    menu->add("&Edit/&Undo", FL_CTRL + 'z', [](Fl_Widget*, void* p) {
+        static_cast<Application*>(p)->execute(undo);
+    }, this);
+    menu->add("&Edit/&Redo", FL_CTRL + 'y', [](Fl_Widget*, void* p) {
+        static_cast<Application*>(p)->execute(redo);
+    }, this);
+    menu->add("&Format/&Bold paragraph", FL_CTRL + 'b', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(bold); }, this);
+    menu->add("&Format/&Italic paragraph", FL_CTRL + 'i', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(italic); }, this);
+    menu->add("&Format/Align &left", FL_CTRL + 'l', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(align_left); }, this);
+    menu->add("&Format/Align &center", FL_CTRL + 'e', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(align_center); }, this);
+    menu->add("&Format/Align &right", FL_CTRL + 'r', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(align_right); }, this);
+#ifdef TYPELIOR_PAGED_PREVIEW
+    menu->add("&Edit/Cu&t", FL_CTRL + 'x', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(cut); }, this);
+    menu->add("&Edit/&Copy", FL_CTRL + 'c', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(copy); }, this);
+    menu->add("&Edit/&Paste", FL_CTRL + 'v', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(paste); }, this);
+    menu->add("&Edit/Select &all", FL_CTRL + 'a', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(all); }, this);
+    menu->add("&View/New &window", FL_CTRL + FL_SHIFT + 'n', [](Fl_Widget*, void* p) { static_cast<Application*>(p)->new_window(); }, this);
+#endif
+    menu->add("&File/Keep latest recovery only", 0, [](Fl_Widget*, void* p) {
+        auto& app = *static_cast<Application*>(p);
+        if (app.recovery_) app.recovery_->retain(1);
+    }, this);
+    auto* toolbar = new fltk_toolbar::Toolbar(12, 38, 1076, 32);
+    auto button = [&](const char* label, int width, Command command) {
+        auto* widget = new Fl_Button(0, 0, width, 32, label);
+        toolbar_commands_.push_back({widget, command});
+        widget->callback([](Fl_Widget* source, void* context) {
+            auto& app = *static_cast<Application*>(context);
+            for (const auto& [widget, command] : app.toolbar_commands_)
+                if (widget == source) { app.execute(command); return; }
+        }, this);
+        toolbar->add_button(*widget);
+        return widget;
+    };
+    button("Undo", 58, undo); button("Redo", 58, redo);
+    toolbar->separator();
+#ifdef TYPELIOR_PAGED_PREVIEW
+    button("Cut", 48, cut); button("Copy", 55, copy); button("Paste", 58, paste);
+    toolbar->separator();
+#endif
+    bold_button_ = button("B", 34, bold); bold_button_->type(FL_TOGGLE_BUTTON);
+    bold_button_->labelfont(FL_HELVETICA_BOLD); bold_button_->tooltip("Whole-paragraph bold");
+    italic_button_ = button("I", 34, italic); italic_button_->type(FL_TOGGLE_BUTTON);
+    italic_button_->labelfont(FL_HELVETICA_ITALIC); italic_button_->tooltip("Whole-paragraph italic");
+    button("A-", 40, smaller); button("A+", 40, larger);
+    toolbar->separator();
+    button("Left", 58, align_left); button("Center", 66, align_center); button("Right", 58, align_right);
+    auto* title = new Fl_Box(800, 38, 280, 32, "Liberation Serif | Paragraph formatting");
+    title->align(FL_ALIGN_RIGHT | FL_ALIGN_INSIDE);
+#ifdef TYPELIOR_PAGED_PREVIEW
+    session_ = std::make_shared<LayoutSession>(document_, preview_fonts());
+    left_ = new Fl_Paged_Writer_View(0, 84, 1100, 650, session_);
+    left_->zoom(1.0);
+    active_ = left_;
+    menu->add("&View/Zoom &in", FL_CTRL + '+', [](Fl_Widget*, void* p) {
+        auto& app = *static_cast<Application*>(p);
+        app.active_->zoom(std::min(4., app.active_->zoom() * 1.1));
+    }, this);
+    menu->add("&View/Zoom &out", FL_CTRL + '-', [](Fl_Widget*, void* p) {
+        auto& app = *static_cast<Application*>(p);
+        app.active_->zoom(std::max(.25, app.active_->zoom() / 1.1));
+    }, this);
+    menu->add("&View/Fit page &width", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->active_->fit_width(); }, this);
+    menu->add("&View/&Dark workspace", 0, [](Fl_Widget*, void* p) {
+        auto& app = *static_cast<Application*>(p);
+        app.theme(!app.dark_);
+    }, this);
+#else
+    left_ = new Fl_Writer_View(0, 84, 1100, 650, document_);
+#endif
+#ifdef TYPELIOR_PAGED_PREVIEW
+    auto changed_selection = [](Fl_Widget* widget, void* p) {
+        auto& app = *static_cast<Application*>(p);
+        app.active_ = static_cast<Fl_Paged_Writer_View*>(widget);
+        app.selection();
+    };
+    left_->callback(changed_selection, this);
+#else
+    left_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->selection(); }, this);
+#endif
+    status_ = new Fl_Box(12, 736, 1076, 28);
+    status_->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+    auto* notice = new Fl_Box(12, 766, 1076, 24,
+#ifdef TYPELIOR_PAGED_PREVIEW
+        "Enter: paragraph  |  Shift+Enter: line break  |  Ctrl+wheel: zoom  |  Automatic local recovery  |  DOCX IO follows later"
+#else
+        "Diagnostic mode: use the paragraph formatting toolbar. Direct typing requires the paginated view."
+#endif
+        );
+    notice->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+    window_.end();
+    window_.resizable(left_);
+    window_.size_range(1100, 800);
+    window_.callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->close(); }, this);
+    selection();
+    connection_ = document_->observe(changed, this);
+    for (int i = 0; i < menu_->size(); ++i)
+        if (menu_->text(i)) menu_ids_.push_back({i, menu_->text(i)});
+    auto labels = [&](auto& self, Fl_Group& group) -> void {
+        for (int i = 0; i < group.children(); ++i) {
+            auto* child = group.child(i);
+            if (child != status_ && child->label() && *child->label()) label_ids_.push_back({child, child->label()});
+            if (auto* nested = dynamic_cast<Fl_Group*>(child); nested && child != left_) self(self, *nested);
+        }
+    };
+    labels(labels, window_);
+    retranslate(); theme(false);
+    if (!smoke || !recovery_override.empty()) {
+        recovery_ = std::make_unique<typelior::RecoveryStore>(recovery_path, document_, recovery_sequence);
+        Fl::add_timeout(.25, poll, this);
+    }
+}
+
+// UI-only theme changes never enter the document, font plan or layout session.
+void Application::theme(bool dark) {
+    presentation_.apply(window_, dark); dark_ = dark;
+    bold_button_->labelfont(FL_HELVETICA_BOLD);
+    italic_button_->labelfont(FL_HELVETICA_ITALIC);
+#ifdef TYPELIOR_PAGED_PREVIEW
+    left_->dark_workspace(dark);
+    for (auto& extra : extra_windows_) { presentation_.apply(*extra.window, dark); extra.view->dark_workspace(dark); }
+#endif
+}
+
+// Copy translated strings before the callback returns. Labels can be reloaded at
+// runtime without reconstructing widgets or replacing authored document text.
+void Application::retranslate() {
+    for (const auto& [widget, id] : label_ids_) widget->copy_label(presentation_.tr(id).c_str());
+    for (const auto& [index, id] : menu_ids_) menu_->replace(index, presentation_.tr(id).c_str());
+#ifdef TYPELIOR_PAGED_PREVIEW
+    left_->pending_label(presentation_.tr("Laying out document..."));
+    for (auto& extra : extra_windows_) extra.view->pending_label(presentation_.tr("Laying out document..."));
+#endif
+    window_.redraw();
+}
+
+#ifdef TYPELIOR_PAGED_PREVIEW
+// A secondary window shares document/layout/history and owns only its own widgets.
+void Application::new_window() {
+    auto window = std::make_unique<Fl_Double_Window>(800, 750, "Typelior | Shared document");
+    auto* view = new Fl_Paged_Writer_View(0, 0, 800, 750, session_);
+    window->end(); window->resizable(view); window->size_range(400, 300);
+    view->callback([](Fl_Widget* widget, void* context) {
+        auto& app = *static_cast<Application*>(context);
+        app.active_ = static_cast<Fl_Paged_Writer_View*>(widget); app.status();
+    }, this);
+    window->callback([](Fl_Widget* widget, void* context) {
+        auto& app = *static_cast<Application*>(context);
+        const auto item = std::find_if(app.extra_windows_.begin(), app.extra_windows_.end(),
+            [widget](const auto& extra) { return extra.window.get() == widget; });
+        if (item != app.extra_windows_.end()) {
+            if (app.active_ == item->view) app.active_ = app.left_;
+            auto* closing = item->window.release(); app.extra_windows_.erase(item);
+            Fl::delete_widget(closing);
+        }
+    }, this);
+    presentation_.apply(*window, dark_); view->dark_workspace(dark_);
+    view->pending_label(presentation_.tr("Laying out document..."));
+    window->show();
+    extra_windows_.push_back({std::move(window), view});
+}
+#endif
+
+// Replacing a transient handle is selection movement, not a content/history edit.
+void Application::selection() {
+    try {
+#ifdef TYPELIOR_PAGED_PREVIEW
+        const auto id = active_->selected_paragraph();
+#else
+        const auto id = left_->selected_paragraph();
+#endif
+        for (const auto& p : document_->snapshot()->paragraphs) {
+            if (p->id == id) {
+                range_ = document_->track({{{id, 0}}, {{id, p->text.size()}}});
+                break;
+            }
+        }
+        status();
+    } catch (const std::exception& error) { fl_alert("%s", error.what()); }
+}
+
+// Surface authored formatting and tracked selection metadata. The status text
+// never substitutes for canonical page geometry in either view mode.
+void Application::status() {
+    const auto state = document_->snapshot();
+    std::string message = "Revision " + std::to_string(state->revision) +
+        " | Paragraphs " + std::to_string(state->paragraphs.size());
+#ifdef TYPELIOR_PAGED_PREVIEW
+    const auto selected = active_->selected_paragraph();
+#else
+    const auto selected = left_->selected_paragraph();
+#endif
+    for (const auto& p : state->paragraphs) {
+        if (p->id != selected) continue;
+        std::ostringstream size;
+        size << p->style.character.size / 20.;
+        message += " | " + p->style.character.family + " " + size.str() + " pt";
+        bold_button_->value(p->style.character.bold);
+        italic_button_->value(p->style.character.italic);
+        break;
+    }
+#ifdef TYPELIOR_PAGED_PREVIEW
+    message += " | Zoom " + std::to_string(static_cast<int>(active_->zoom() * 100)) + "%";
+#endif
+    if (recovery_) {
+        const auto revision = recovery_->saved_revision();
+        message += revision && *revision == state->revision ? " | Recovered locally" : " | Saving recovery...";
+        if (!recovery_->error().empty()) message += " | " + recovery_->error();
+    }
+    if (!recovery_note_.empty()) message += " | " + recovery_note_;
+    status_->copy_label(message.c_str());
+    status_->redraw();
+}
+
+// Notifications run after ranges and document are published. Allocation failure
+// in the optional status text must not escape the engine's noexcept callback.
+void Application::changed(void* context, const Change&) noexcept {
+    try { static_cast<Application*>(context)->status(); }
+    catch (...) { /* The committed document remains usable without a status refresh. */ }
+}
+
+// All entry points share transaction/undo authority; app callbacks own error UI.
+void Application::execute(Command command) {
+    try {
+        if (command == undo) { document_->undo(); return; }
+        if (command == redo) { document_->redo(); return; }
+#ifdef TYPELIOR_PAGED_PREVIEW
+        if (command == copy) { active_->copy_selection(); return; }
+        if (command == cut) { active_->cut_selection(); return; }
+        if (command == paste) { active_->paste(); return; }
+        if (command == all) { active_->select_all(); active_->focus_editor(); return; }
+        active_->editor().break_group();
+        const auto id = active_->selected_paragraph();
+#else
+        const auto id = left_->selected_paragraph();
+#endif
+        document_->edit(command == append || command == prefix ? "Insert text" : "Paragraph formatting", [&](Edit& edit) {
+            if (command == append) edit.append_paragraph(command_text_);
+            else if (command == prefix) edit.insert({id, 0}, command_text_);
+            else {
+                for (const auto& p : document_->snapshot()->paragraphs) {
+                    if (p->id != id) continue;
+                    auto style = p->style;
+                    if (command == bold) style.character.bold = !style.character.bold;
+                    if (command == italic) style.character.italic = !style.character.italic;
+                    if (command == larger) style.character.size = std::min<Twips>(4000, style.character.size + 20);
+                    if (command == smaller) style.character.size = std::max<Twips>(100, style.character.size - 20);
+                    if (command == align_left) style.layout.alignment = Alignment::left;
+                    if (command == align_center) style.layout.alignment = Alignment::center;
+                    if (command == align_right) style.layout.alignment = Alignment::right;
+                    if (command == bold || command == italic || command == larger || command == smaller)
+                        style.character_origin = StyleOrigin::direct;
+                    if (command == align_left || command == align_center || command == align_right) style.layout_origin = StyleOrigin::direct;
+                    edit.set_style(id, style);
+                    break;
+                }
+            }
+        });
+#ifdef TYPELIOR_PAGED_PREVIEW
+        active_->focus_editor();
+#endif
+    } catch (const std::exception& error) { fl_alert("%s", error.what()); }
+}
+
+// Close is the explicit durable boundary. Failed flush keeps the document open.
+void Application::close() {
+    if (recovery_) {
+        try { recovery_->flush(); }
+        catch (const std::exception& error) { fl_alert("%s", error.what()); return; }
+    } else if (document_->can_undo() && fl_choice("Discard unsaved preview changes?", "Cancel", "Discard", nullptr) != 1) return;
+    window_.hide();
+#ifdef TYPELIOR_PAGED_PREVIEW
+    for (auto& extra : extra_windows_) extra.window->hide();
+#endif
+}
+
+void Application::poll(void* context) {
+    auto& app = *static_cast<Application*>(context);
+    try { app.status(); } catch (...) { /* A status allocation does not stop recovery. */ }
+    Fl::repeat_timeout(.25, poll, context);
+}
+
+// The smoke path invokes actual UI callbacks, checks their published effects and
+// closes automatically. It does not read/write documents or user preferences.
+int Application::run(bool smoke, const char* capture) {
+#ifndef TYPELIOR_TEST_CAPTURE
+    (void)capture;
+#endif
+    window_.show();
+    if (smoke) {
+        const auto initial = document_->snapshot();
+        execute(append);
+        if (document_->snapshot()->paragraphs.size() != initial->paragraphs.size() + 1)
+            throw std::runtime_error("Append command did not commit");
+        execute(prefix);
+        bold_button_->do_callback();
+        if (!document_->snapshot()->paragraphs[0]->style.character.bold)
+            throw std::runtime_error("Bold command did not commit");
+        execute(undo);
+        if (document_->snapshot()->paragraphs[0]->style.character.bold)
+            throw std::runtime_error("Undo did not restore formatting");
+        execute(redo);
+        if (!document_->snapshot()->paragraphs[0]->style.character.bold)
+            throw std::runtime_error("Redo did not restore formatting");
+#ifdef TYPELIOR_PAGED_PREVIEW
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (!session_->result() && session_->error().empty() && std::chrono::steady_clock::now() < deadline) Fl::wait(.01);
+        left_->refresh();
+        if (!left_->layout() || left_->layout()->pages.size() < 2)
+            throw std::runtime_error("Paginated preview did not publish shared current layout: " + session_->error());
+        const auto geometry = session_->result();
+        new_window();
+        if (extra_windows_.size() != 1 || extra_windows_[0].view->session() != session_)
+            throw std::runtime_error("Secondary window did not share the document session");
+        extra_windows_[0].view->refresh();
+        if (extra_windows_[0].view->layout() != left_->layout()) throw std::runtime_error("Secondary window layout differs");
+        theme(true); theme(false);
+        extra_windows_[0].window->do_callback(); Fl::check();
+        if (!extra_windows_.empty()) throw std::runtime_error("Secondary window ownership was not released");
+        if (session_->result() != geometry) throw std::runtime_error("UI theme changed authored layout");
+        presentation_.translator([](std::string_view id) { return id == "Undo" ? "Ongedaan maken" : std::string(id); });
+        retranslate();
+        bool translated = false;
+        for (const auto& [widget, id] : label_ids_)
+            if (id == "Undo" && std::string_view(widget->label()) == "Ongedaan maken") translated = true;
+        if (!translated) throw std::runtime_error("Runtime host translation did not refresh labels");
+        presentation_.translator({}); retranslate();
+        const auto fonts = preview_fonts();
+        const auto& actual = left_->layout()->pages[0].lines[0].runs[0].shaped.face;
+        const auto& expected = fonts[1].faces[0]; // Real bold face, not synthetic bold.
+        if (actual.bytes().size() != expected.bytes().size() ||
+            !std::equal(actual.bytes().begin(), actual.bytes().end(), expected.bytes().begin()))
+            throw std::runtime_error("Bold command did not reach canonical glyph font");
+#endif
+#ifdef TYPELIOR_TEST_CAPTURE
+        if (capture) {
+            Fl::check();
+            std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_, 0, 0, window_.w(), window_.h()));
+            if (!image || fl_write_png(capture, image.get()) != 0)
+                throw std::runtime_error("Cannot capture Typelior preview");
+        }
+#endif
+        Fl::add_timeout(0.2, [](void* p) { static_cast<Fl_Double_Window*>(p)->hide(); }, &window_);
+    }
+    return Fl::run();
+}
+
+// Test-only callers supply an isolated path. This exercises actual startup,
+// automatic storage and restart without reading normal user recovery files.
+int Application::recovery_test() {
+    if (!recovery_) throw std::logic_error("Recovery test requires an explicit store");
+    document_->edit("Application recovery test", [](Edit& edit) { edit.insert({1, 0}, "Persisted caf\xC3\xA9. "); });
+    recovery_->flush();
+    const auto loaded = typelior::read_recovery(recovery_path_);
+    if (!loaded || typelior::encode_checkpoint(loaded->checkpoint) != typelior::encode_checkpoint(document_->checkpoint()))
+        throw std::runtime_error("Application recovery did not publish the complete revision");
+    return 0;
+}
+
+// Startup failures are reported before returning a nonzero status to CTest/shell.
+int main(int argc, char** argv) {
+    try {
+#ifdef TYPELIOR_TEST_CAPTURE
+        if (argc == 3 && std::string_view(argv[1]) == "--recovery-smoke") {
+            Application application(true, utf8_path(argv[2]));
+            return application.recovery_test();
+        }
+#endif
+        int maximum_arguments = 2;
+#ifdef TYPELIOR_TEST_CAPTURE
+        maximum_arguments = 3;
+#endif
+        if (argc > maximum_arguments || (argc >= 2 && std::string_view(argv[1]) != "--smoke")) {
+            std::cerr << "Usage: typelior [--smoke]\n";
+            return 2;
+        }
+        Fl::scheme("gtk+");
+        Application application(argc >= 2);
+        return application.run(argc >= 2, argc == 3 ? argv[2] : nullptr);
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

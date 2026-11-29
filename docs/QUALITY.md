@@ -1,0 +1,39 @@
+# Word parity and improvement: qualification targets
+
+Ambition: become equivalent to or better than Microsoft Word as a native standalone
+word processor. This is a product target, not a claim about today's preview. Track
+each capability and its measured evidence; a successful small fixture does not
+prove equivalence for arbitrary documents. No essential function may require a
+proprietary SDK, commercial component or external cloud service.
+
+| Axis | Evidence required | Current state |
+| --- | --- | --- |
+| Editing correctness | Unicode/IME/selection/undo, multiple windows, interruption/recovery tests | Model/history and headless caret geometry pass; interactive input/IME/recovery pending |
+| DOCX compatibility | Declared supported profiles, both-direction roundtrip, no silent loss | Six synthetic inputs; production reader/writer pending |
+| Layout fidelity | Word-version/font/settings-pinned lines/pages/object geometry | Six completed Word captures/observations; engine layout comparison pending |
+| Typography | Explicit book rules, reproducible line breaking, hyphenation, justification and embedded-font PDF | Basic headless flow and canonical embedded-font PDF pass; book typography/hyphenation pending |
+| Rich documents | Interacting tables/floats/text boxes/stories/notes/fields | Canonical topology/history and structural edits pass; rich-object layout/UI pending |
+| Review | Comments/replies, author-attributed tracked text/format changes, accept/reject roundtrip | Transient range attachment tested, not review metadata |
+| Performance | Documented hardware/fonts/data; warm p50/p95, startup, memory and incremental-vs-full correctness | No representative performance result yet |
+| Automation and AI | Scheme object API, safe grouped edits, optional host-selected AI providers, stale-result handling | Stale proposal contract tested; runtime/provider pending |
+| Maintainability | Source/design/API docs, reproducible independent builds, portable package checks | Installed core/view/shaping/layout checks pass; platform/release qualification pending |
+
+Word compatibility and our own typographic profile get separate expected outputs.
+Deliberate improvements must have named behavior and fixtures; unexplained layout
+differences are not automatically improvements. Pixel overlays complement semantic
+and geometry comparisons, never replace them. Word is optional reference equipment;
+mandatory build/use/tests remain independent of it.
+
+The initial proposed large-document target is warm local-edit p95 <= 30 ms on a
+documented 300-page fixture. It has not been met or measured by this shell. Further
+targets need defined datasets/machines and a captured Word comparison before claims
+of being faster, smaller, more robust or typographically superior can be made.
+
+Current scoped phase 2 evidence, build matrix and phase 3 entry gate are consolidated
+in [PHASE2-RESULTS.md](PHASE2-RESULTS.md). Reference captures remain distinct from
+actual writer DOCX/layout equivalence.
+
+The initial step 3.1 body profile now has actual full line/page flow, hit/selection
+geometry and canonical bitmap/PDF proof; see [current progress](PHASE3-PROGRESS.md).
+This establishes bounded native-engine evidence, not Word layout equality or an
+interactive paginated editor. Advanced object/review and performance gates stay open.

@@ -1,0 +1,32 @@
+{
+  "platform": "Windows x64, MSVC 19.44, Release static libraries, CMake 64 from Qt Tools",
+  "tests": {
+    "typelior-font-shaping": "1/1 passed",
+    "mismatched_font_config": "PASS: a different expected SHA256 is rejected during configuration"
+  },
+  "font_version": "Liberation Serif Version 2.1.5",
+  "units_per_em": 2048,
+  "av_advance_design_units": 2694,
+  "av_advance_twips_at_11pt": 289.39453125,
+  "combining_glyph_count": 1,
+  "hebrew_rtl_byte_clusters": [
+    6,
+    4,
+    2,
+    0
+  ],
+  "artifact_bytes": {
+    "harfbuzz_static": 8338118,
+    "freetype_static": 1928014,
+    "probe_executable": 2133504
+  },
+  "source_inventory": {
+    "harfbuzz_src_c_cpp_files": 500,
+    "harfbuzz_src_physical_lines": 221438,
+    "freetype_src_c_cpp_files": 395,
+    "freetype_src_physical_lines": 207913,
+    "scope": "All src C/C++ files, including generated tables and disabled modules; not compiled/shipped LOC."
+  },
+  "limits": "No complete layout, fallback/bidi, font embedding, PDF or Word equivalence. Archive size is not runtime footprint; executable needs the normal MSVC runtime.",
+  "pe_import_scope": "dumpbin lists only Windows/UCRT/MSVC runtime imports; no FLTK/HB/FT DLL dependency"
+}

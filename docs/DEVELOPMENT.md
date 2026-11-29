@@ -1,0 +1,161 @@
+# Architecture and development
+
+Current: the initial 3.1 body profile and 3.2 native page viewport are delivered.
+Step 4.1 is now in progress: basic editing/recovery and the application shell are
+implemented, with platform/input qualification remaining. [Current evidence and limits](PHASE3-PROGRESS.md).
+
+Typelior is the standalone word processor and application-level test host for
+fltk-writer. Engine and reusable widgets remain separately buildable targets in
+the writer repository. Typelior consumes public APIs without a second text model.
+Anathrion remains a separate consumer with SQLite/ZC4/clinical storage adapters.
+
+```
+Typelior menu/command -> Document::edit -> immutable snapshot and shared history
+                                      -> live range transforms
+                                      -> view redraw and app status notifications
+```
+
+The default application has one central editable paginated view over a background
+layout session, native menus/toolbar, shared extra windows and automatic SQLite
+recovery. Whole-paragraph formatting and undo/redo use canonical commands. DOCX
+opening/save-as, Scheme and AI services remain later work. The separate diagnostic preview remains selectable through
+TYPELIOR_PAGED_PREVIEW=OFF.
+
+## Windows source build
+
+From this repository, with CMake/CTest on PATH (or use Qt Tools' full paths):
+
+```powershell
+cmake -S . -B build/Release -G "Visual Studio 17 2022" -A x64 `
+  -DTYPELIOR_NATIVE_TESTS=ON `
+  -DCAIRO_ROOT=C:/devel/dependencies/cairo-1.18.6/sdk `
+  -DFriBidi_ROOT=C:/devel/dependencies/fribidi-1.0.18/sdk `
+  '-DCMAKE_PREFIX_PATH=C:/devel/dependencies/utf8proc-2.12.0/install;C:/devel/dependencies/harfbuzz-15.2.0/install;C:/devel/dependencies/freetype-2.15.0/install;C:/devel/dependencies/libunibreak-8.0.1/sdk;C:/devel/zc5/FLTK/fltk-css/build/install-release'
+cmake --build build/Release --config Release
+ctest --test-dir build/Release -C Release --output-on-failure
+& .\build\Release\Release\typelior.exe
+```
+
+Default source mode uses ../fltk-writer. TYPELIOR_WRITER_SOURCE selects a different
+checkout. Local SDK hints find FLTK 1.4.5 and utf8proc 2.12.0. Installed mode uses
+TYPELIOR_USE_INSTALLED_WRITER=ON with an SDK built with
+FLTK_WRITER_BUILD_PAGED_VIEW=ON. Add that SDK prefix (or fltk-writer_DIR) alongside
+the dependencies above. The verified full SDK is currently
+C:/devel/zc5/FLTK/fltk-writer/build/install-paged. Normal configuration downloads nothing. The qualified build is
+Windows/MSVC; an entirely open-source toolchain and other platforms remain release
+gates. Source grants and retained original root license are explained in LICENSES.
+
+## Verification ownership
+
+Writer retains unit contracts, minimal native component tests and installed-package
+consumers. Typelior owns workflows, reference campaigns and future performance and
+Word comparison scenarios. TYPELIOR_NATIVE_TESTS enables two display-required tests;
+TYPELIOR_MODEL_TESTS enables the headless bookmark/field scenario independently.
+Set TYPELIOR_REFERENCE_PYTHON to a Python 3.10 executable for an additional offline
+Word metadata check. This does not invoke Word or require pywin32.
+
+The model test can configure with no FLTK dependency:
+
+```powershell
+cmake -S tests/model -B build/model-headless -DCMAKE_PREFIX_PATH="C:/devel/zc5/FLTK/fltk-writer/build/install-core;C:/devel/dependencies/utf8proc-2.12.0/install"
+cmake --build build/model-headless --config Release
+ctest --test-dir build/model-headless -C Release --output-on-failure
+```
+
+The [reference protocol](../tests/reference/README.md) documents generation, a
+working optional pywin32 Word capture, bounded process ownership and independent
+PDF/XML review. Six full captures now succeed; normal builds never need Word.
+
+## Separate phase 2 experiments
+
+- [Typography](../poc/typography/README.md): installed core/HarfBuzz/FreeType,
+  pinned font bytes, metrics/shaping/raster-size independence; 1/1.
+- [Structure](../poc/structure/README.md): table/cell, anchored image, note,
+  linked text-box story and review attachment; 1/1. This is a research graph,
+  not a writable application sidecar.
+- [Rendering](../poc/rendering/README.md): same positioned glyphs to bitmap/PDF,
+  embedded subsets/Unicode and independent geometry/image verification; 2/2.
+
+These projects configure independently. Their dependencies are selected for the
+subsequent writer adapters. The current paginated Typelior preview now uses those
+qualified dependencies through separate writer targets.
+
+## Phase 2 milestone evidence (before the phase 3 increment)
+
+Windows Release source and installed app suites pass **4/4** with the optional
+offline reference check enabled; standalone headless scenarios pass 1/1. Writer
+component/headless/installed checks pass as recorded in
+[PHASE2-RESULTS.md](PHASE2-RESULTS.md). The native preview screenshot was visually
+inspected but is not a production layout baseline.
+
+Phase 2's foundation/research gates are complete. The next gate at that milestone was ordered
+story/block topology in canonical DocumentState/history, as required by
+[ADR-027](../../fltk-writer/docs/adr/027-canonical-stories-and-blocks.md), before
+connecting rich objects to UI. Initial layout/viewport and later actual typing,
+DOCX, recovery and review follow that gate. See [quality targets](QUALITY.md) and
+[module map](MODULES.md). Every maintained source/build/script has an adjacent design.
+fltk-ribbon remains a separate reusable UI repository with design/scope only.
+
+## Phase 3.1 update
+
+Canonical structure now lives in core DocumentState/history, with new public-API
+scenarios in tests/model/structure.cpp. Source/installed suites now pass 5/5 and
+the standalone installed-core scenario project 2/2. The optional installed shaping
+adapter has its own [headless tests](../tests/shaping/README.md), passing 1/1.
+See [PHASE3-PROGRESS.md](PHASE3-PROGRESS.md) for architecture/data flow and remaining
+paragraph/line/page work. Earlier phase 2 evidence above is historical foundation
+qualification, not an assertion that phase 3 implementation has yet to start.
+
+The initial 3.1 profile is now delivered through optional fltk-writer::layout.
+Its [installed test project](../tests/layout/README.md) passes 5/5, including actual
+canonical bitmap/PDF output and upstream bidi conformance. [Current phase 3 results](PHASE3-PROGRESS.md)
+replace the intermediate remaining-layout note above. At that milestone the 3.2 page viewport was next; it is now delivered below;
+ordinary Typelior still uses diagnostic views and retains its existing dependencies.
+
+## Step 3.2 native pages
+
+The default preview uses a shared LayoutSession and independent
+Fl_Paged_Writer_View widgets. [The component architecture](../../fltk-writer/docs/VIEWPORT.md)
+explains ownership, background publication, twip/screen transforms, tile caches,
+errors and limits. [Installed viewport tests](../tests/viewport/README.md) include
+actual screen/PDF comparison; tests/layout now uses the production renderer for
+the existing four-page independent text/font/geometry proof.
+
+Source and installed preview suites pass 5/5 each; viewport passes 2/2; layout
+passes 5/5. Fixed preview fonts (four unmodified Liberation Serif 2.1.5 faces) are
+compiled from resources/fonts after hash verification. Upstream license/authors
+are retained there. These stabilize preview/reference output; the future document
+font resolver must also support installed and embedded document fonts and report
+substitution. No font resource is fetched at runtime or normal configuration.
+
+The real current executable is build/Release/Release/typelior.exe. Ctrl+wheel
+zooms each view, mouse dragging selects, and scrollbars/PageUp/PageDown navigate.
+The View menu exposes left zoom/fit and workspace color. No text typing/saving
+is promised yet. Source/installed smoke builds can capture with
+`typelior --smoke output.png`. [Relocation notes](../../fltk-writer/docs/RELOCATION.md)
+record the new workspace and validated application configurations.
+
+## Step 4.1 / initial application shell (2026-11-29)
+
+The current app now has one central editable page view, native menus and a reused
+fltk-toolbar. Format commands affect the whole active paragraph: bold, italic,
+size and alignment. Extra windows share the document/layout/history through View/
+New window. Normal startup restores the local working document or starts empty;
+there is no longer a visible Add paragraph demonstration field. --smoke retains
+synthetic multi-page data for repeatable qualification only.
+
+[Editing architecture](../../fltk-writer/docs/EDITING.md) explains input, groups,
+window ownership and open platform limits. [Recovery](RECOVERY.md) records the
+plaintext SQLite path, checkpoint/frontier schema, concurrency, retention and tests.
+Provision unmodified SQLite 3.54.1 with TYPELIOR_SQLITE_SOURCE (default shared
+C:/devel/dependencies/sqlite-3.54.1); exact hashes are in cmake/sqlite-source.json.
+Normal configuration performs no downloads. fltk-css and fltk-toolbar checkouts
+are explicit sibling dependencies, overrideable by their TYPELIOR_*_SOURCE values.
+
+Step 4.1 is in progress, not fully qualified. Real Windows IME/dead-key candidate
+UI/cancellation, external clipboard, word/visual-bidi motion and queued vertical
+keys during pending layout remain open. A host translation callback is implemented;
+complete catalogs/gettext runtime distribution are not bundled. Full fltk-ribbon
+integration, DOCX/save-as and multiple persistent documents remain later work.
+The planned independent engine repository is a structural follow-up, not yet a
+completed relocation. Existing ZC4/Anathrion data/encryption is untouched.

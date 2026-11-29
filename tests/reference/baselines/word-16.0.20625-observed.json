@@ -1,0 +1,236 @@
+{
+  "captured_utc": "2026-11-28T10:23:50.517711+00:00",
+  "word_version": "16.0",
+  "word_build": "16.0.20625",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "python_version": "3.10.11",
+  "pywin32_version": "312",
+  "active_printer": "Brother MFC-J4420DW Printer",
+  "binding": "pywin32",
+  "export_profile": {
+    "docx_format": 12,
+    "pdf_format": 17,
+    "pdf_optimization": "print",
+    "include_doc_properties": false
+  },
+  "pdf_skipped": false,
+  "docx_save_skipped": false,
+  "cases": [
+    {
+      "id": "paragraph-spacing",
+      "input_sha256": "7f1b109f95cf215d5532cb2fbd2c1cb2042eb44db77b7a2f8152deef91e22b96",
+      "pages": 1,
+      "compatibility_mode": 15,
+      "language_id": 1043,
+      "width_pt": 595.2999877929688,
+      "height_pt": 841.9000244140625,
+      "margins_pt": {
+        "TopMargin": 72.0,
+        "BottomMargin": 72.0,
+        "LeftMargin": 72.0,
+        "RightMargin": 72.0
+      },
+      "default_tab_pt": 36.0,
+      "paragraphs": [
+        {
+          "text": "First paragraph\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 0.0,
+          "space_after_pt": 12.0,
+          "explicit_tabs_pt": []
+        },
+        {
+          "text": "Second paragraph\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 6.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": []
+        }
+      ],
+      "resaved_sha256": "2252f82ac87899504176348b939ad745ba96cdc5f24eb2a6e1390788e0c447c2",
+      "pdf_sha256": "237a4e09bc5cea9d40b7d90ccefaceb4e114dc37de257d2b5fe758cfb241df43"
+    },
+    {
+      "id": "tabs",
+      "input_sha256": "09722e7bf03fd669190942697e19941445c992c916fadb2668765cd2315c01c3",
+      "pages": 1,
+      "compatibility_mode": 15,
+      "language_id": 1043,
+      "width_pt": 595.2999877929688,
+      "height_pt": 841.9000244140625,
+      "margins_pt": {
+        "TopMargin": 72.0,
+        "BottomMargin": 72.0,
+        "LeftMargin": 72.0,
+        "RightMargin": 72.0
+      },
+      "default_tab_pt": 36.0,
+      "paragraphs": [
+        {
+          "text": "Name\tValue\tUnit\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 0.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": [
+            72.0,
+            144.0
+          ]
+        }
+      ],
+      "resaved_sha256": "f2d1de5aa7791c300e94a325be76e69196cad0d6058fe39fe95161095cd4f61f",
+      "pdf_sha256": "2b86737439ed4dcc1ebab7d1d760e252bf3a16bfa16490aa832addc411626436"
+    },
+    {
+      "id": "page-break",
+      "input_sha256": "94c377474d355b1444e431ca146f4f7d4cc680874c29b76ade8b43b6a40339d9",
+      "pages": 2,
+      "compatibility_mode": 15,
+      "language_id": 1043,
+      "width_pt": 595.2999877929688,
+      "height_pt": 841.9000244140625,
+      "margins_pt": {
+        "TopMargin": 72.0,
+        "BottomMargin": 72.0,
+        "LeftMargin": 72.0,
+        "RightMargin": 72.0
+      },
+      "default_tab_pt": 36.0,
+      "paragraphs": [
+        {
+          "text": "First page\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 0.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": []
+        },
+        {
+          "text": "Second page\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 0.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": []
+        }
+      ],
+      "resaved_sha256": "2790663ae410cdcec1850013804a98944939bb99e171ca5f1a6eb80874176a6e",
+      "pdf_sha256": "81e3a4df0ed206721ac16e0c9a0adbc80c01f364c50be183e968453b7446f043"
+    },
+    {
+      "id": "character-format",
+      "input_sha256": "f54c4d00b49809ce509082324dc73ca8609faf8e1527b46ec74c16abae446e54",
+      "pages": 1,
+      "compatibility_mode": 15,
+      "language_id": 1043,
+      "width_pt": 595.2999877929688,
+      "height_pt": 841.9000244140625,
+      "margins_pt": {
+        "TopMargin": 72.0,
+        "BottomMargin": 72.0,
+        "LeftMargin": 72.0,
+        "RightMargin": 72.0
+      },
+      "default_tab_pt": 36.0,
+      "paragraphs": [
+        {
+          "text": "Heading\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 16.0,
+          "bold": -1,
+          "space_before_pt": 0.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": []
+        },
+        {
+          "text": "Body text\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 0.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": []
+        }
+      ],
+      "resaved_sha256": "f3094a0e6bd4fe8b98084793015e161065dbe2e533d91cf49fa1bfebf9649158",
+      "pdf_sha256": "ab6bc4fdef411aa59840f64571bf95521dbbfda2f996efa1660436a54e202dfc"
+    },
+    {
+      "id": "unicode",
+      "input_sha256": "bbcda5d50feb246b2d72ec13ca9c76ad5370a239eac20155f183ba6c5cc56314",
+      "pages": 1,
+      "compatibility_mode": 15,
+      "language_id": 1043,
+      "width_pt": 595.2999877929688,
+      "height_pt": 841.9000244140625,
+      "margins_pt": {
+        "TopMargin": 72.0,
+        "BottomMargin": 72.0,
+        "LeftMargin": 72.0,
+        "RightMargin": 72.0
+      },
+      "default_tab_pt": 36.0,
+      "paragraphs": [
+        {
+          "text": "Cafe\u0301 | \u4e16\u754c | \ud83d\udc69\ud83c\udffd\u200d\ud83d\udcbb | \ud83c\uddf3\ud83c\uddf1 | \u05e9\u05dc\u05d5\u05dd\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 0.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": []
+        }
+      ],
+      "resaved_sha256": "b20addabc232a773c20988f5c122970a0e4b57854678ff0997a2989fa7afbf3b",
+      "pdf_sha256": "eb70098bf7756eab97a7827cc943d5c878758307f4eb27a321bffeb511be2116"
+    },
+    {
+      "id": "soft-break",
+      "input_sha256": "a83929ceceb0cebce3abfbadac6117a56decffe2084ee1fa117ae6a86b46955d",
+      "pages": 1,
+      "compatibility_mode": 15,
+      "language_id": 1043,
+      "width_pt": 595.2999877929688,
+      "height_pt": 841.9000244140625,
+      "margins_pt": {
+        "TopMargin": 72.0,
+        "BottomMargin": 72.0,
+        "LeftMargin": 72.0,
+        "RightMargin": 72.0
+      },
+      "default_tab_pt": 36.0,
+      "paragraphs": [
+        {
+          "text": "First line\u000bSecond line\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 0.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": []
+        },
+        {
+          "text": "Next paragraph\r",
+          "requested_font": "Liberation Serif",
+          "font_size_pt": 11.0,
+          "bold": 0,
+          "space_before_pt": 0.0,
+          "space_after_pt": 0.0,
+          "explicit_tabs_pt": []
+        }
+      ],
+      "resaved_sha256": "cea41a998be817f1c1083aa7152333377f256b8598205f1778b5ce46e311e920",
+      "pdf_sha256": "897da02eae60ba2e2c37f3ca8e675577e59eeac23e18fa7bc237b7233cb19f3b"
+    }
+  ],
+  "actual_font_resolution": "Inspect exported PDF fonts; family requests alone are insufficient.",
+  "complete": true,
+  "acceptance": "Word reference capture completed through the bounded PowerShell/Python launcher; semantic inputs, Word self-roundtrip text and PDF dimensions independently checked. Not a writer layout comparison."
+}

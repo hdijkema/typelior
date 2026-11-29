@@ -1,0 +1,51 @@
+{
+  "cairo": {
+    "version": "1.18.6",
+    "archive_sha256": "1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4",
+    "local_patch": "cairo-win32-no-dwrite.patch",
+    "files": [
+      {
+        "path": "meson.build",
+        "sha256": "3c2cad58d9c9f757e9cff46bc886184c330917d4200b945a219a2ad0859001dd"
+      },
+      {
+        "path": "src/cairo-ft-font.c",
+        "sha256": "346f73539051b77bcdcda30e9f2934c0bdb557dcc48de4749397f0ec24baeab5"
+      },
+      {
+        "path": "src/cairo-pdf-surface.c",
+        "sha256": "e35de957dee87c051f6fdac8ea3a0ed9ac7b372493b4271b48e0793e5943fda0"
+      },
+      {
+        "path": "src/cairo-pdf-operators.c",
+        "sha256": "9736591efbc53a74dd6f9685a092702532be51332e0c60ec9b63a20e504726d3"
+      },
+      {
+        "path": "src/win32/cairo-win32-system.c",
+        "sha256": "c9fa55638f400183d97f6a6634f60302942d5c59a67c6322a502b8aa42670054"
+      },
+      {
+        "path": "subprojects/pixman.wrap",
+        "sha256": "85a6dcc9af2f451362c93dceab3f2d5ac1e430d54730e3453e3fafc94b65af91"
+      },
+      {
+        "path": "subprojects/zlib.wrap",
+        "sha256": "6aa5c2e03aedf723af8574cb5f85bdbe14380cff9d5646f14e08dda7d343b026"
+      }
+    ]
+  },
+  "tool_versions": {
+    "meson": "1.12.1",
+    "ninja": "1.13.2",
+    "pkgconf": "3.0.7.post0",
+    "python": "3.10.11",
+    "pillow": "12.3.0",
+    "pypdf": "7.2.0"
+  },
+  "subprojects": {
+    "pixman": "0.44.2",
+    "zlib": "1.3.1",
+    "hashes": "See pinned upstream wrap files in the source inventory; setup downloads only during explicit provisioning."
+  },
+  "feature_scope": "Static FT/image/PDF; Fontconfig/DWrite/PNG/GLib/tests disabled; Win32 backend is enabled by upstream Windows build; script/PS surfaces follow zlib in upstream."
+}

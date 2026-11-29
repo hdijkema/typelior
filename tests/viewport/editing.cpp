@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include <fltk_writer/paged_view.h>
+#include <FL/Fl.H>
+#include <FL/Fl_Double_Window.H>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+
+using namespace fltk_writer;
+namespace {
+void require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
+
+// Deliver the same FLTK event payload consumed by native dispatch. Restore the
+// process-local event globals; clipboard 0 never replaces the user's OS clipboard.
+void key(Fl_Paged_Writer_View& view, int code, std::string text = {}, int modifiers = 0) {
+    const auto old_key = Fl::e_keysym, old_state = Fl::e_state, old_length = Fl::e_length;
+    auto* old_text = Fl::e_text;
+    Fl::e_keysym = code; Fl::e_state = modifiers;
+    Fl::e_text = text.data(); Fl::e_length = static_cast<int>(text.size());
+    const auto handled = view.child(0)->handle(FL_KEYDOWN);
+    Fl::e_keysym = old_key; Fl::e_state = old_state; Fl::e_length = old_length; Fl::e_text = old_text;
+    require(handled == 1, "Native edit key was not handled");
+}
+}
+
+// Exercise native widget paths, not only the headless command API. The OS IME's
+// candidate UI itself remains a separate manual platform qualification.
+int main(int argc, char** argv) {
+    try {
+        require(argc == 2, "Supply explicit font");
+        std::ifstream file(argv[1], std::ios::binary);
+        std::vector<unsigned char> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+        auto document = std::make_shared<Document>();
+        auto session = std::make_shared<LayoutSession>(document, std::vector<FontBinding>{{"Liberation Serif", false, false, {FontFace(bytes)}}});
+        Fl_Double_Window first(650, 500, "Native input contracts");
+        auto* left = new Fl_Paged_Writer_View(0, 0, 650, 500, session); first.end();
+        Fl_Double_Window second(650, 500, "Shared second editing window");
+        auto* right = new Fl_Paged_Writer_View(0, 0, 650, 500, session); second.end();
+        first.show(); second.show(); left->focus_editor();
+        key(*left, 'a', "a"); key(*left, 'b', "b"); key(*left, 'e', "\xC3\xA9", FL_CTRL | FL_ALT);
+        require(document->snapshot()->paragraphs[0]->text == "ab\xC3\xA9", "Native UTF-8/AltGr input failed");
+        key(*left, 'z', {}, FL_CTRL);
+        require(document->snapshot()->paragraphs[0]->text.empty(), "Native typing group undo failed");
+        key(*right, 'y', {}, FL_CTRL);
+        require(document->snapshot()->paragraphs[0]->text == "ab\xC3\xA9", "Cross-window redo failed");
+        key(*left, FL_BackSpace);
+        require(document->snapshot()->paragraphs[0]->text == "ab", "Native backspace split UTF-8");
+        key(*left, FL_Enter); key(*left, FL_Enter, {}, FL_SHIFT);
+        Fl::copy("c\r\nd", 4, 0); left->paste(0);
+        const auto state = document->snapshot();
+        const auto& blocks = find_story(*state, body_story).blocks;
+        require(blocks.size() == 3 && find_paragraph(*state, blocks[1].id).text == "\nc" &&
+                find_paragraph(*state, blocks[2].id).text == "d", "Native Enter/Shift+Enter/paste broke structure");
+        left->editor().select({{{1, 0}}, {{1, 2}}}); left->copy_selection(0);
+        right->editor().select({{{1, 2}}, {{1, 2}}}); right->paste(0);
+        require(document->snapshot()->paragraphs[0]->text == "abab", "Cross-window clipboard paste failed");
+        right->editor().select({{{1, 0}}, {{1, 2}}}); right->cut_selection(0);
+        require(document->snapshot()->paragraphs[0]->text == "ab", "Cut did not delete selection");
+        key(*left, 'z', {}, FL_CTRL);
+        require(document->snapshot()->paragraphs[0]->text == "abab", "Undo from another window lost cut text");
+        right->editable(false);
+        const auto before = document->snapshot();
+        key(*right, 'x', "x"); right->paste(0);
+        require(document->snapshot() == before, "Read-only view accepted input");
+        left->editor().select({{{1, 0}}, {{1, 0}}});
+        key(*left, 'a', "a");
+        Fl::compose_state = 1;
+        key(*left, 'e', "\xC3\xA1");
+        require(document->snapshot()->paragraphs[0]->text.starts_with("\xC3\xA1"), "FLTK composition replacement lost UTF-8 bytes");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (!session->result() && session->error().empty() && std::chrono::steady_clock::now() < deadline) Fl::wait(.005);
+        left->refresh(); right->refresh();
+        require(left->layout() && left->layout() == right->layout(), "Editing did not publish a shared current layout");
+        first.hide(); second.hide();
+        std::cout << "PASS native UTF-8/composition adapter, keyboard, clipboard, paragraph breaks and cross-window undo\n";
+        return 0;
+    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+}

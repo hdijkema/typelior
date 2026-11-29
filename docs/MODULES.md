@@ -1,0 +1,105 @@
+# Module map
+
+| Source | Responsibility | Design |
+| --- | --- | --- |
+| [CMakeLists.txt](../CMakeLists.txt) | Source/installed writer consumption and native tests | [design](../CMakeLists.txt.design.md) |
+| [main.cpp](../src/main.cpp) | Application lifecycle, menus, commands, status and smoke | [design](../src/main.cpp.design.md) |
+| [integration.cpp](../tests/integration.cpp) | Application-level public-API engine/view scenarios | [design](../tests/integration.cpp.design.md) |
+| [generate.py](../tests/reference/generate.py) | Synthetic Word reference input packages | [design](../tests/reference/generate.py.design.md) |
+
+The [development guide](DEVELOPMENT.md) describes ownership and the complete command
+path. Engine implementation and headless contract tests remain in fltk-writer.
+
+Optional [Word capture](../tests/reference/capture-word.ps1) has an adjacent
+[design](../tests/reference/capture-word.ps1.design.md); it is separate from mandatory tests.
+
+The optional headless [typography experiment](../poc/typography/README.md) contains
+its own [CMake design](../poc/typography/CMakeLists.txt.design.md) and
+[source design](../poc/typography/main.cpp.design.md), with source hashes and exact
+standalone dependency build commands. It does not modify the application's targets.
+
+[Headless model scenarios](../tests/model/bookmarks.cpp) exercise bookmarks and
+semantic fields; [source design](../tests/model/bookmarks.cpp.design.md) and
+[standalone build design](../tests/model/CMakeLists.txt.design.md) explain ownership,
+synthetic layout contexts and the installed-core boundary.
+
+## Completed phase 2 proof modules
+
+| Module | Responsibility | Design |
+| --- | --- | --- |
+| [capture-word.py](../tests/reference/capture-word.py) | Owned COM worker and capture manifest | [design](../tests/reference/capture-word.py.design.md) |
+| [run-word-capture.py](../tests/reference/run-word-capture.py) | Bounded worker and identity-checked cleanup | [design](../tests/reference/run-word-capture.py.design.md) |
+| [verify-runner.py](../tests/reference/verify-runner.py) | Disposable-child cleanup refusal checks | [design](../tests/reference/verify-runner.py.design.md) |
+| [verify-baseline.py](../tests/reference/verify-baseline.py) | Offline input/observation regression | [design](../tests/reference/verify-baseline.py.design.md) |
+| [verify-capture.py](../tests/reference/verify-capture.py) | Independent DOCX/PDF inspection and previews | [design](../tests/reference/verify-capture.py.design.md) |
+| [TypeliorCapture.bas](../tests/reference/TypeliorCapture.bas) | Optional synthetic macro experiment, not executed | [design](../tests/reference/TypeliorCapture.bas.design.md) |
+| [try-word-macro.ps1](../tests/reference/try-word-macro.ps1) | Existing-policy macro import probe | [design](../tests/reference/try-word-macro.ps1.design.md) |
+| [Structure main](../poc/structure/main.cpp) | Story/object schema and history boundary experiment | [design](../poc/structure/main.cpp.design.md) |
+| [Structure build](../poc/structure/CMakeLists.txt) | Independent installed-core proof | [design](../poc/structure/CMakeLists.txt.design.md) |
+| [Rendering main](../poc/rendering/main.cpp) | Shared positioned image/PDF producer | [design](../poc/rendering/main.cpp.design.md) |
+| [Rendering verifier](../poc/rendering/verify.py) | Font/Unicode/raster geometry checks | [design](../poc/rendering/verify.py.design.md) |
+| [Rendering build](../poc/rendering/CMakeLists.txt) | Optional backend/proof dependencies | [design](../poc/rendering/CMakeLists.txt.design.md) |
+| [Cairo repair](../poc/rendering/cairo-win32-no-dwrite.patch) | Bounded external Windows build fix | [design](../poc/rendering/cairo-win32-no-dwrite.patch.design.md) |
+
+The [consolidated results](PHASE2-RESULTS.md) distinguish prototypes from production
+APIs and record why graph topology must join canonical document history.
+
+
+- [Canonical structure scenarios](../tests/model/structure.cpp),
+  [design](../tests/model/structure.cpp.design.md).
+- [Installed shaping scenarios](../tests/shaping/runs.cpp),
+  [design](../tests/shaping/runs.cpp.design.md),
+  [CMake design](../tests/shaping/CMakeLists.txt.design.md).
+- [Phase 3 progress](PHASE3-PROGRESS.md): canonical model and run-adapter evidence,
+  with explicit basic-profile limits and the next native viewport task.
+
+
+- [Layout scenarios](../tests/layout/paragraphs.cpp),
+  [design](../tests/layout/paragraphs.cpp.design.md).
+- [Layout test build](../tests/layout/CMakeLists.txt),
+  [design](../tests/layout/CMakeLists.txt.design.md).
+- [Synthetic font fixtures](../tests/layout/subset-font.py),
+  [design](../tests/layout/subset-font.py.design.md).
+- [Canonical output](../tests/layout/output.cpp),
+  [design](../tests/layout/output.cpp.design.md).
+- [Independent PDF check](../tests/layout/verify-output.py),
+  [design](../tests/layout/verify-output.py.design.md).
+
+- [Preview font API](../src/fonts.h), [design](../src/fonts.h.design.md),
+  [build-time embedding](../cmake/embed-fonts.cmake),
+  [design](../cmake/embed-fonts.cmake.design.md),
+  [provenance](../resources/fonts/manifest.json.design.md).
+- [Installed viewport build](../tests/viewport/CMakeLists.txt),
+  [design](../tests/viewport/CMakeLists.txt.design.md).
+- [Native viewport scenarios](../tests/viewport/viewport.cpp),
+  [design](../tests/viewport/viewport.cpp.design.md).
+- [Independent screen/PDF verification](../tests/viewport/verify-screen.py),
+  [design](../tests/viewport/verify-screen.py.design.md).
+
+[Viewport test setup](../tests/viewport/README.md) and writer's
+[architecture](../../fltk-writer/docs/VIEWPORT.md) trace shared layout/independent views.
+
+- [Headless editing scenarios](../tests/model/editing.cpp),
+  [design](../tests/model/editing.cpp.design.md).
+- [Native editing scenarios](../tests/viewport/editing.cpp),
+  [design](../tests/viewport/editing.cpp.design.md).
+- [Checkpoint codec](../src/checkpoint_codec.h),
+  [API design](../src/checkpoint_codec.h.design.md),
+  [implementation](../src/checkpoint_codec.cpp), [design](../src/checkpoint_codec.cpp.design.md).
+- [Recovery owner](../src/recovery.h), [API design](../src/recovery.h.design.md),
+  [implementation](../src/recovery.cpp), [design](../src/recovery.cpp.design.md).
+- [Recovery build](../cmake/Recovery.cmake), [design](../cmake/Recovery.cmake.design.md),
+  [SQLite provenance](../cmake/sqlite-source.json.design.md).
+- [Recovery scenarios](../tests/recovery/recovery.cpp),
+  [design](../tests/recovery/recovery.cpp.design.md),
+  [test build](../tests/recovery/CMakeLists.txt.design.md).
+- [Application restart/interruption](../tests/recovery/application.py),
+  [design](../tests/recovery/application.py.design.md).
+- [Presentation](../src/presentation.h), [API design](../src/presentation.h.design.md),
+  [implementation](../src/presentation.cpp), [design](../src/presentation.cpp.design.md).
+- [Compiled UI styles](../cmake/preview-theme.h.in.design.md),
+  [light CSS](../resources/themes/office-light.css.design.md),
+  [dark CSS](../resources/themes/office-dark.css.design.md).
+
+[Recovery architecture](RECOVERY.md) explains the normal working document and
+SQLite publication, retention, validation and exact storage/qualification limits.

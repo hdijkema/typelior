@@ -1,0 +1,25 @@
+# SQLite publication worker and read validation
+
+Database/Statement/Transaction are concrete RAII owners. A connection is confined
+to its worker or read scope. All payloads are bound parameters. Initialization
+checks application_id 0x5459504c and user_version 1, rejecting a foreign nonempty
+SQLite database; a new identity/schema is created atomically. The qualified SQLite
+3.54.1 source is unchanged. WAL plus synchronous FULL provide transaction durability
+under SQLite's documented OS/storage assumptions.
+
+save encodes one immutable checkpoint, computes its corruption checksum, begins
+an immediate transaction and compares the actual head sequence with the loaded
+expected head. Insert and COMMIT publish the complete record together. prune is a
+separate later transaction: cleanup failure cannot invalidate the new checkpoint.
+
+Data coalesces checkpoint captures under a mutex and performs IO without holding
+that mutex. requested/completed serials make flush wait even when the revision is
+unchanged but retention was requested. saved/error status is synchronized. Shutdown
+drains the pending slot and joins before mutex/document state disappears. Errors
+remain visible; a failed stale writer does not resume automatically over newer data.
+
+read_recovery validates checksum and the whole decoded graph, falling back only to
+older valid records and reporting that explicitly. Tests cover independent reopen,
+interrupted transactions, stale processes, corruption fallback and foreign files.
+Actual application restart also runs in an isolated subprocess test. Hardware power
+loss, disk-full/fault injection, encryption and release migration remain unqualified.

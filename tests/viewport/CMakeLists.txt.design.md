@@ -1,0 +1,14 @@
+# Installed native viewport qualification
+
+An independent project consumes installed writer paged-view/renderer targets and
+FLTK images for actual window capture. It builds no engine source-tree aliases.
+One display-dependent executable uses the checked-in pinned regular font and an
+explicit build-tree artifact directory. The optional Python test uses Pillow,
+pypdf and Poppler to compare the actual screen with the independently rasterized
+PDF. A CTest fixture orders producer before verifier; both have finite timeouts.
+Dependencies are explicit SDKs, not network downloads. Tests use synthetic content.
+
+Step 4.1 adds a separate native-editing executable over installed paged-view.
+Its display-required test supplies only the checked-in pinned regular font and
+uses process-local clipboard 0. The existing viewport and independent screen/PDF
+fixture remain separate, so native input does not replace geometry qualification.

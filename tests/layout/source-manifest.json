@@ -1,0 +1,69 @@
+{
+  "fribidi_commit": "15393e4937aa95bcf865d92143735746aeb654fa",
+  "unibreak_commit": "ff24f284a567a006c183b3507b6c650d6ec68b94",
+  "data_versions": {
+    "graphemes": "18.0.0",
+    "harfbuzz": "18.0.0",
+    "fribidi": "18.0.0",
+    "linebreak": "17.0.0"
+  },
+  "fonttools": "4.65.0",
+  "sources": {
+    "fribidi": [
+      {
+        "path": "meson.build",
+        "sha256": "f1aa72118900bf3566ae72ae9f44a5ef92408596eb10753b75906601323580a6"
+      },
+      {
+        "path": "lib/fribidi-bidi.h",
+        "sha256": "afdec43cf1cb17bf00a9161c48d81a8a43f601b46ba485706f61b3001b99a151"
+      },
+      {
+        "path": "lib/fribidi-bidi.c",
+        "sha256": "0efd044a60b3d24bd5fd14364ea3978553e2a76b06a809a3e2eb26d973f2fbe8"
+      },
+      {
+        "path": "lib/fribidi.c",
+        "sha256": "4b6ef16cf71ea9847b75434fbfadf62c118faa7b429f17bcb9613432d3149cd6"
+      },
+      {
+        "path": "gen.tab/unidata/ReadMe.txt",
+        "sha256": "ccb83555f9ebba8d0951b67f481db2e10b5afe8e71c955bcd4650d547a2d77af"
+      },
+      {
+        "path": "test/unicode-conformance/BidiTest.txt",
+        "sha256": "fae43fcc18c3824501ff18c315f8d0d6aa615aac7bff38c0cdd1c5ce704cfe94"
+      },
+      {
+        "path": "test/unicode-conformance/BidiCharacterTest.txt",
+        "sha256": "f6d4adacab7fd34f03412ca8e1562eafbab4894abcfd2e6dc65e455807d3f7ec"
+      }
+    ],
+    "unibreak": [
+      {
+        "path": "src/linebreak.c",
+        "sha256": "774f364db6d2739b46bae2e8b88240b624e97478d889e2ef1549cdc9221e6d35"
+      },
+      {
+        "path": "src/linebreak.h",
+        "sha256": "60ecdd213802eabfee97365765f8c1862625de45433bbc2acda2b6fefe698d46"
+      },
+      {
+        "path": "src/linebreakdata.c",
+        "sha256": "4b244988558f6a4157c5100b44018fb28f4b820d131c5ad480995821c6cfa7a7"
+      },
+      {
+        "path": "src/linebreakauxdata.c",
+        "sha256": "f581bab71c47a5dd696c03bb1f4688adfde18eef51a850095657584a73d7842c"
+      },
+      {
+        "path": "src/LineBreakTest.txt",
+        "sha256": "946d375cee196407ee13f954f793a744c988543b7f4f87d7a624152286484fd3"
+      },
+      {
+        "path": "LICENCE",
+        "sha256": "8c7b1018f608e05a21af078ca4303d545d6b8719b95306eda83df64845283564"
+      }
+    ]
+  }
+}

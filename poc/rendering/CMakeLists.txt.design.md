@@ -1,0 +1,16 @@
+# Positioned-output rendering proof build
+
+This independent, opt-in project consumes the installed headless writer core,
+HarfBuzz and FreeType, plus the explicitly selected Cairo static SDK. It never
+requests FLTK or downloads source. Hash-pinned font bytes are required at configure.
+The imported probe-cairo target names the tested SDK archives explicitly because
+the Meson install does not export a CMake target. Its Windows system link libraries
+and CAIRO_WIN32_STATIC_BUILD definition describe this experiment, not a portable
+production package adapter. Cairo's pixman/zlib dependencies are not hidden.
+
+The ordinary application/core dependency set stays unchanged. CTest creates a PDF
+and direct raster. Optional TYPELIOR_PDF_VERIFY_PYTHON adds an independent verifier
+using Pillow/pypdf and Poppler; fixture ordering regenerates the PDF even when only
+the verification test is selected. The verifier does not need Word or a display.
+Artifact paths are isolated under this build directory. Each producer/reader has
+a timeout; a generated PDF alone is not a passing visual/semantic qualification.

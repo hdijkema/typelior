@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include "checkpoint_codec.h"
+#include <bit>
+#include <iomanip>
+#include <sstream>
+
+namespace typelior {
+using namespace fltk_writer;
+namespace {
+constexpr std::size_t maximum_bytes = 64 * 1024 * 1024;
+struct Encoder {
+    std::vector<unsigned char> bytes;
+    void number(std::uint64_t value) { for (int i = 0; i < 8; ++i) { bytes.push_back(static_cast<unsigned char>(value & 255)); value >>= 8; } }
+    void integer(std::int32_t value) { number(std::bit_cast<std::uint32_t>(value)); }
+    void text(std::string_view value) { number(value.size()); bytes.insert(bytes.end(), value.begin(), value.end()); }
+    void anchor(Anchor value) { number(value.position.paragraph); number(value.position.byte_offset); number(static_cast<unsigned>(value.affinity)); }
+};
+struct Decoder {
+    std::span<const unsigned char> bytes;
+    std::size_t offset = 0;
+    std::uint64_t number() {
+        if (bytes.size() - offset < 8) throw std::invalid_argument("Truncated checkpoint number");
+        std::uint64_t value = 0;
+        for (int i = 0; i < 8; ++i) value |= std::uint64_t(bytes[offset++]) << (i * 8);
+        return value;
+    }
+    std::int32_t integer() {
+        const auto value = number();
+        if (value > 0xffffffff) throw std::invalid_argument("Invalid checkpoint integer");
+        return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(value));
+    }
+    std::size_t count() {
+        const auto value = number();
+        if (value > 100000 || value > (bytes.size() - offset) / 8) throw std::invalid_argument("Invalid checkpoint count");
+        return static_cast<std::size_t>(value);
+    }
+    unsigned kind(unsigned maximum) {
+        const auto value = number();
+        if (value > maximum) throw std::invalid_argument("Invalid checkpoint enumeration");
+        return static_cast<unsigned>(value);
+    }
+    bool flag() { return kind(1) != 0; }
+    std::string text() {
+        const auto size = number();
+        if (size > 8 * 1024 * 1024 || size > bytes.size() - offset) throw std::invalid_argument("Invalid checkpoint string");
+        std::string value(reinterpret_cast<const char*>(bytes.data() + offset), static_cast<std::size_t>(size));
+        offset += static_cast<std::size_t>(size);
+        return value;
+    }
+    Anchor anchor() {
+        Anchor result{{number(), static_cast<std::size_t>(number())}};
+        result.affinity = static_cast<Affinity>(kind(1));
+        return result;
+    }
+};
+}
+
+// Fields are explicit and ordered. Snapshots are immutable throughout worker IO.
+std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoint) {
+    if (!checkpoint.state) throw std::invalid_argument("Missing checkpoint");
+    Encoder e;
+    e.text("TypeliorCheckpoint"); e.number(1); e.number(checkpoint.next_id);
+    const auto& s = *checkpoint.state;
+    e.number(s.revision);
+    for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
+    e.number(s.paragraphs.size());
+    for (const auto& p : s.paragraphs) {
+        e.number(p->id); e.text(p->text);
+        const auto& style = p->style;
+        e.text(style.name); e.text(style.character.family); e.integer(style.character.size);
+        e.number(style.character.bold); e.number(style.character.italic);
+        const auto& l = style.layout;
+        e.number(static_cast<unsigned>(l.alignment));
+        for (const auto v : {l.space_before, l.space_after, l.left_indent, l.right_indent, l.first_line_indent}) e.integer(v);
+        e.number(l.tabs.size()); for (const auto tab : l.tabs) e.integer(tab);
+        e.number(l.page_break_before);
+        e.number(static_cast<unsigned>(style.character_origin)); e.number(static_cast<unsigned>(style.layout_origin));
+    }
+    e.number(s.stories.size());
+    for (const auto& story : s.stories) {
+        e.number(story.id); e.number(static_cast<unsigned>(story.kind)); e.number(story.owner); e.number(story.blocks.size());
+        for (const auto& block : story.blocks) { e.number(static_cast<unsigned>(block.kind)); e.number(block.id); }
+    }
+    e.number(s.tables.size());
+    for (const auto& t : s.tables) {
+        e.number(t.id); e.number(t.rows); e.number(t.columns); e.number(t.cells.size());
+        for (auto id : t.cells) e.number(id);
+    }
+    e.number(s.objects.size());
+    for (const auto& o : s.objects) {
+        e.number(o.id); e.number(static_cast<unsigned>(o.kind)); e.number(o.anchor); e.number(o.content);
+        for (const auto v : {o.geometry.x, o.geometry.y, o.geometry.width, o.geometry.height}) e.integer(v);
+        e.number(static_cast<unsigned>(o.geometry.wrap)); e.integer(o.geometry.z_order); e.number(o.next_frame);
+    }
+    e.number(s.bookmarks.size());
+    for (const auto& b : s.bookmarks) { e.number(b.id); e.text(b.name); e.anchor(b.range.first); e.anchor(b.range.last); }
+    e.number(s.fields.size());
+    for (const auto& f : s.fields) { e.number(f.id); e.number(static_cast<unsigned>(f.kind)); e.anchor(f.at); e.number(f.target); }
+    if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
+    return std::move(e.bytes);
+}
+
+// Decode into private allocations, then exercise the engine's full import boundary.
+// Trailing bytes/version mismatches reject instead of silently losing future fields.
+DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
+    if (bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
+    Decoder d{bytes};
+    if (d.text() != "TypeliorCheckpoint" || d.number() != 1) throw std::invalid_argument("Unsupported checkpoint format");
+    const auto next_id = d.number();
+    auto s = std::make_shared<DocumentState>();
+    s->revision = d.number();
+    s->page = {d.integer(), d.integer(), d.integer(), d.integer(), d.integer(), d.integer()};
+    for (auto count = d.count(); count; --count) {
+        auto p = std::make_shared<Paragraph>();
+        p->id = d.number(); p->text = d.text();
+        auto& style = p->style;
+        style.name = d.text(); style.character.family = d.text(); style.character.size = d.integer();
+        style.character.bold = d.flag(); style.character.italic = d.flag();
+        auto& l = style.layout;
+        l.alignment = static_cast<Alignment>(d.kind(3));
+        l.space_before = d.integer(); l.space_after = d.integer(); l.left_indent = d.integer(); l.right_indent = d.integer(); l.first_line_indent = d.integer();
+        for (auto tabs = d.count(); tabs; --tabs) l.tabs.push_back(d.integer());
+        l.page_break_before = d.flag();
+        style.character_origin = static_cast<StyleOrigin>(d.kind(2)); style.layout_origin = static_cast<StyleOrigin>(d.kind(2));
+        s->paragraphs.push_back(std::move(p));
+    }
+    for (auto count = d.count(); count; --count) {
+        Story story{d.number(), static_cast<StoryKind>(d.kind(3)), d.number(), {}};
+        for (auto blocks = d.count(); blocks; --blocks) story.blocks.push_back({static_cast<BlockKind>(d.kind(1)), d.number()});
+        s->stories.push_back(std::move(story));
+    }
+    for (auto count = d.count(); count; --count) {
+        Table t{d.number(), static_cast<std::size_t>(d.number()), static_cast<std::size_t>(d.number()), {}};
+        for (auto cells = d.count(); cells; --cells) t.cells.push_back(d.number());
+        s->tables.push_back(std::move(t));
+    }
+    for (auto count = d.count(); count; --count) {
+        AnchoredObject o{d.number(), static_cast<AnchoredKind>(d.kind(2)), d.number(), d.number()};
+        o.geometry = {d.integer(), d.integer(), d.integer(), d.integer(), static_cast<Wrap>(d.kind(1)), d.integer()};
+        o.next_frame = d.number(); s->objects.push_back(o);
+    }
+    for (auto count = d.count(); count; --count) {
+        Bookmark b{d.number(), d.text(), {d.anchor(), d.anchor()}};
+        s->bookmarks.push_back(std::move(b));
+    }
+    for (auto count = d.count(); count; --count) {
+        Field f{d.number(), static_cast<FieldKind>(d.kind(3)), d.anchor(), d.number()};
+        s->fields.push_back(f);
+    }
+    if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");
+    Document validated({s, next_id});
+    return validated.checkpoint();
+}
+
+std::string checkpoint_checksum(std::span<const unsigned char> bytes) {
+    std::uint64_t value = 14695981039346656037ULL;
+    for (auto byte : bytes) { value ^= byte; value *= 1099511628211ULL; }
+    std::ostringstream result; result << std::hex << std::setfill('0') << std::setw(16) << value;
+    return result.str();
+}
+} // namespace typelior

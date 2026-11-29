@@ -1,0 +1,30 @@
+{
+  "pages": 3,
+  "screen_device_scale": 1.0,
+  "checked_first_page_lines": 55,
+  "ink_tolerance_device_pixels": 3,
+  "fonts_embedded": true,
+  "exact_combining_sequences": 80,
+  "limits": "Windows/native display fixture, initial body profile; no Word parity or performance claim.",
+  "platform": "Windows x64, MSVC 19.44, Release, 2026-11-28",
+  "test_scope": {
+    "component": "3/3",
+    "installed_viewport": "2/2",
+    "production_renderer_layout": "5/5",
+    "source_application": "5/5",
+    "installed_application": "5/5",
+    "core_only_full_sdk_consumer": "1/1"
+  },
+  "native_scenarios": [
+    "pre-cancelled layout",
+    "latest revision publication after rapid edits",
+    "stale hit rejection",
+    "independent selection/scroll/zoom",
+    "erase/undo exact live selection restoration",
+    "page setup update/undo",
+    "missing font style diagnostics/recovery",
+    "400% zoom bounded RGB cache",
+    "surviving another view destruction in two windows",
+    "joined pending worker shutdown"
+  ]
+}

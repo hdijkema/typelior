@@ -1,0 +1,90 @@
+{
+  "scope": "Read-only source audit and optional headless probe; not production adoption or a complete bill of materials.",
+  "components": [
+    {
+      "name": "harfbuzz",
+      "version": "15.2.0",
+      "commit": "ed51d202cfd0c29372d3ee056eb0dc715688a410",
+      "files": [
+        {
+          "path": "CMakeLists.txt",
+          "sha256": "07bdd118a7648fb27ddc1da6cbbb04645f885cdd0ce807122008ece1a5d4487a"
+        },
+        {
+          "path": "COPYING",
+          "sha256": "bd836c0ddca8ea0bab54a03cd32b6ff7256cbb3840fca2edc1249a4ed92c5b02"
+        },
+        {
+          "path": "src/hb-shape.cc",
+          "sha256": "9166068dc73d47cfb61d0529ef317a91faabcfa210ed6e531bccc6e6382439d8"
+        },
+        {
+          "path": "src/hb-ot-font.cc",
+          "sha256": "f9a68de2f24c698ff5fceb582ee8d7616fae6ee5f42a3a2f224760766ee7f258"
+        },
+        {
+          "path": "src/hb-ft.cc",
+          "sha256": "bb6967c9b57bd004901fddf210d588bbb889df375b9571d68cd7bdc0936f0876"
+        },
+        {
+          "path": "src/hb-buffer.h",
+          "sha256": "0f3e90fa391c53feba99bc4f60fa7a034c2bdcb7016546e0dc1bcf2c9c306370"
+        },
+        {
+          "path": "src/hb-vector.cc",
+          "sha256": "c68202f0adb6cc03ffbd49f437da201b5428648e7758557767dc15ae887365f1"
+        },
+        {
+          "path": "src/hb-vector.h",
+          "sha256": "02a3d9057f0b007e3fcb2895d8e954cab7983fe4097159dec40b86c6b04e693d"
+        },
+        {
+          "path": "src/hb-vector-draw.cc",
+          "sha256": "578d22b341b316fc4e14b70dfd571a4d01557c1f622e8b2aeb9d08a226db9df6"
+        },
+        {
+          "path": "src/hb-vector-paint-pdf.cc",
+          "sha256": "fe4a4fcfc4a3b7f9c67320d20a7a3b2688159b4ad00e0883698aa0646b948a36"
+        },
+        {
+          "path": "src/hb-ucd-table.hh",
+          "sha256": "1538fab60cd959f495f33c22689b57a9e8c674059ae8bbd0c87a165bc9b3d13e"
+        }
+      ]
+    },
+    {
+      "name": "freetype",
+      "version": "2.15.0",
+      "commit": "37515cf56ba3349656049edbed89ffc6f6466f2d",
+      "files": [
+        {
+          "path": "CMakeLists.txt",
+          "sha256": "ccc1d1d621fed0b2e1750e24ab5a1446313b81d6478cacb96d0f8f10e9e2653b"
+        },
+        {
+          "path": "LICENSE.TXT",
+          "sha256": "84f47dc7f0887dd56b05f2f218060581c055e443bd7af18e46677bec3dcc2473"
+        },
+        {
+          "path": "docs/FTL.TXT",
+          "sha256": "308dca54b5aaa4a6ba0880621fe3bcf287956821aa948430263062a8333625c0"
+        },
+        {
+          "path": "src/base/ftobjs.c",
+          "sha256": "e809c041ccb7ada5f5954a32c97a3cc8506c3f2a8deaebd78101fce8d807c41a"
+        }
+      ]
+    }
+  ],
+  "test_font": {
+    "path_hint": "C:\\Windows\\Fonts\\LiberationSerif-Regular.ttf",
+    "sha256": "058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74",
+    "redistributed": false,
+    "face_index": 0
+  },
+  "unicode_versions": {
+    "harfbuzz_ucd": "18.0.0",
+    "utf8proc": "17.0.0",
+    "qualification": "Version alignment/new-character behavior remains a production integration gate."
+  }
+}

@@ -1,0 +1,28 @@
+# Canonical layout to bitmap and PDF
+
+The producer creates 80 synthetic body paragraphs plus title and explicit final
+page break, then calls the public installed layout API once. The pinned first
+profile yields four pages with 55/55/51/1 lines. paint consumes those exact glyph
+IDs, twip placements, advances, offsets and text clusters for both Cairo backends;
+it does not shape, substitute fonts, wrap or paginate independently.
+
+Cairo font backing owns a FontFace copy, FT library and FT face through Cairo user
+data, so delayed PDF/scaled-font caches cannot outlive their borrowed font bytes.
+A small per-producer face list avoids redundant faces and has no shared mutable
+global cache. Logical cluster groups and the RTL association flag preserve the
+text-to-glyph mapping. This output fixture is Latin/combining text; mixed-script
+geometry is separately exercised by paragraph tests, not claimed as PDF-qualified.
+
+The PDF uses document twips/20. The direct first-page raster uses 150 dpi, emitted
+as PPM to avoid introducing image codecs into the engine. geometry.json records
+actual page dimensions and first-page line regions for independent verification.
+Producer checks pin line/page counts; extraction also independently checks them.
+The script is research/test output plumbing, not a finished library PDF exporter.
+
+## Step 3.2 promotion
+
+The fixture now requests the installed renderer and uses PageRenderer for both
+PDF and owned RGB output. The old private Cairo/FT bridge has been removed from
+this test producer and is maintained once in writer/src/render.cpp. Geometry.json,
+PPM interchange, pinned four-page counts and the independent verifier are retained.
+This now qualifies the same production renderer used by the native widget.

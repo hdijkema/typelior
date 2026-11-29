@@ -1,0 +1,21 @@
+# Independent typography probe build
+
+This opt-in CMake project consumes installed fltk-writer::core, HarfBuzz 15.2 and
+FreeType 2.15 packages. It does not request writer's view component or FLTK, nor
+add these libraries to the ordinary Typelior application. Native shaping experiments
+live here; the selected production integration will belong to writer's core.
+
+The font path and SHA256 must be explicit. Configuration checks the bytes against
+that identity before registering the headless CTest. Missing/substituted fonts fail
+configuration rather than producing incomparable metrics. Source does not bundle a
+font, download anything, change installed fonts or require Word/system font lookup.
+
+The executable links only installed public APIs. Windows/MSVC static Release is the
+first tested configuration; this is not an all-platform or full-toolchain claim.
+main.cpp.design.md describes the actual shaping and raster contracts and their limits.
+
+The pinned HarfBuzz CMake installation does not provide a version-config file;
+find_package therefore omits a version argument and the executable rejects runtime
+versions other than the exact HB/FT pins. Passing CMAKE_INSTALL_INCLUDEDIR=include
+when building HB avoids its first-configure GNUInstallDirs ordering problem, which
+otherwise exports /harfbuzz as the include path. No upstream source is modified.

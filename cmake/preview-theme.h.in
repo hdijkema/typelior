@@ -1,0 +1,4 @@
+// Generated from maintained CSS; no runtime working-directory dependency.
+#pragma once
+inline constexpr char preview_light_css[] = R"CSS(@TYPELIOR_LIGHT_CSS@)CSS";
+inline constexpr char preview_dark_css[] = R"CSS(@TYPELIOR_DARK_CSS@)CSS";

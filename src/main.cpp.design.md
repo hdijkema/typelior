@@ -1,0 +1,43 @@
+# Typelior application ownership and workflows
+
+Application owns one canonical Document, one main FLTK window, host Presentation
+and an optional RecoveryStore. The window owns its heap widgets. Borrowed pointers
+refer to the central Fl_Paged_Writer_View, toolbar buttons, menus and status bar.
+ExtraWindow owns another native window whose page widget shares the same
+LayoutSession/Document/history. Closing an extra window releases it to FLTK's
+deferred deletion and resets the active-view pointer safely. No app text sidecar
+or alternate layout exists.
+
+Normal startup restores LOCALAPPDATA/Typelior/recovery/document.sqlite or starts
+with an empty paragraph. FLTK environment/argv UTF-8 becomes a native Unicode
+filesystem path. RecoveryStore captures complete revisions in the background;
+a scoped status timer reports durable progress/errors. Close flushes before hiding
+all windows and leaves the UI open if storage fails. The store is plaintext SQLite;
+DOCX/save-as and multiple persistent documents are later workflows.
+
+The central canvas edits text directly. Reused fltk-toolbar buttons and menu
+commands provide undo/redo, cut/copy/paste, selection, whole-paragraph bold/italic,
+point-size changes and alignment. Toolbar command bindings leave callback user_data
+for the Application context rather than overloading it with an integer command.
+Commands use the active view and Document::edit/history. Only the affected authored
+style group's provenance becomes direct. Button states derive from current style;
+UI font and workspace changes never alter authored typography.
+
+Presentation applies compiled light/dark fltk-css to all windows. retranslate copies
+host-provided label/menu strings into existing widgets and updates pending-layout
+messages. The callback can wrap gettext; full catalogs/runtime distribution are not
+bundled. Label collection recurses into toolbar chrome and skips page internals.
+Connection disconnects before its Application context disappears. All widget/model
+commands stay on the GUI thread; layout/storage workers receive immutable data.
+
+--smoke bypasses default recovery and seeds synthetic multi-page content. It checks
+commands, the actual Bold toolbar callback/font, shared extra-window layout,
+theme/layout identity, temporary label translation and deferred window deletion.
+Native-test builds optionally capture PNG and expose --recovery-smoke with an
+explicit test path. The restart test uses that path twice and independently checks
+transaction interruption/reopen. Production startup never seeds demo paragraphs.
+
+Current limits are recorded in writer/docs/EDITING.md: initial body paragraph
+formatting, plain clipboard, incomplete platform IME/clipboard qualification,
+no complete character-run editing or DOCX IO. fltk-ribbon is design-only; the
+initial shell uses the already implemented toolbar component.

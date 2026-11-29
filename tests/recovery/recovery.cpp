@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include "recovery.h"
+#include <sqlite3.h>
+#include <chrono>
+#include <fstream>
+#include <iostream>
+
+using namespace fltk_writer;
+using namespace typelior;
+namespace {
+void require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
+void sql(const std::filesystem::path& path, const char* command) {
+    sqlite3* database = nullptr;
+    const auto name = path.u8string();
+    require(sqlite3_open(reinterpret_cast<const char*>(name.c_str()), &database) == SQLITE_OK, "Test SQLite open failed");
+    const auto result = sqlite3_exec(database, command, nullptr, nullptr, nullptr);
+    sqlite3_close(database);
+    require(result == SQLITE_OK, "Test SQL failed");
+}
+// Independently query retained rows after the worker reports a completed request.
+int checkpoint_count(const std::filesystem::path& path) {
+    sqlite3* database = nullptr;
+    const auto name = path.u8string();
+    require(sqlite3_open_v2(reinterpret_cast<const char*>(name.c_str()), &database, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK,
+            "Cannot inspect retained checkpoints");
+    sqlite3_stmt* statement = nullptr;
+    const auto prepared = sqlite3_prepare_v2(database, "SELECT count(*) FROM checkpoints", -1, &statement, nullptr);
+    const bool row = prepared == SQLITE_OK && sqlite3_step(statement) == SQLITE_ROW;
+    const int count = row ? sqlite3_column_int(statement, 0) : -1;
+    sqlite3_finalize(statement);
+    sqlite3_close(database);
+    require(row, "Cannot count retained checkpoints");
+    return count;
+}
+}
+
+// Explicit isolated paths only. Reopen with an independent SQLite connection and
+// simulate abandoned transactions rather than testing against application data.
+int main(int argc, char** argv) {
+    try {
+        require(argc == 2, "Supply isolated artifact directory");
+        const auto directory = std::filesystem::path(argv[1]) / std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+        std::filesystem::create_directories(directory);
+        const auto path = directory / "recovery.sqlite";
+        auto document = std::make_shared<Document>();
+        document->edit("Complete graph", [](Edit& edit) {
+            edit.insert({1, 0}, "Cafe\xCC\x81\nsoft break");
+            const auto table = edit.insert_table(body_story, 1, 1, 2);
+            const auto cell = find_table(edit.state(), table).cells[0];
+            edit.insert({find_story(edit.state(), cell).blocks[0].id, 0}, "Cell text");
+            const auto anchor = edit.add_bookmark("frame", {{{1, 0}}, {{1, 0}}});
+            const auto frame = edit.add_anchored_object(AnchoredKind::text_box, anchor);
+            edit.link_text_box(frame, anchor, {});
+            edit.add_field(FieldKind::bookmark_text, {{1, 0}}, anchor);
+            ParagraphStyle style; style.character.bold = true; style.layout.tabs = {720, 1440}; style.layout.first_line_indent = -100;
+            edit.set_style(1, style);
+        });
+        const auto original = document->checkpoint();
+        require(encode_checkpoint(decode_checkpoint(encode_checkpoint(original))) == encode_checkpoint(original), "Full graph checkpoint roundtrip lost fields");
+        {
+            RecoveryStore store(path, document);
+            store.flush();
+            for (int i = 0; i < 20; ++i) document->edit("Background writes", [](Edit& edit) { edit.insert({1, 0}, "x"); });
+            store.flush();
+            require(store.saved_revision() == document->snapshot()->revision, "Saved revision advanced before durable completion");
+            const auto recovered = read_recovery(path);
+            require(recovered && encode_checkpoint(recovered->checkpoint) == encode_checkpoint(document->checkpoint()), "Latest recovery mixed revisions");
+            // Another writer starting from an obsolete head must fail without replacing it.
+            RecoveryStore stale(path, std::make_shared<Document>(), 0);
+            bool rejected = false;
+            try { stale.flush(); } catch (const std::exception&) { rejected = true; }
+            require(rejected, "Stale recovery writer overwrote newer checkpoint");
+            store.retain(2); store.flush();
+            require(checkpoint_count(path) == 2, "Retention completion did not bound checkpoint history");
+        }
+        const auto before = read_recovery(path);
+        require(before.has_value(), "Missing saved checkpoint");
+        // Closing SQLite with an uncommitted insert rolls it back, as at interruption.
+        sql(path, "BEGIN IMMEDIATE; INSERT INTO checkpoints(revision,payload,checksum) VALUES('999',x'FF','broken')");
+        require(read_recovery(path)->sequence == before->sequence, "Interrupted transaction published partial data");
+        sql(path, "UPDATE checkpoints SET checksum='corrupt' WHERE sequence=(SELECT max(sequence) FROM checkpoints)");
+        const auto fallback = read_recovery(path);
+        require(fallback && fallback->rejected_newer == 1 && fallback->sequence < fallback->head_sequence, "Corrupt head did not recover an older complete checkpoint");
+        auto restored = std::make_shared<Document>(fallback->checkpoint);
+        {
+            RecoveryStore resumed(path, restored, fallback->head_sequence);
+            resumed.flush();
+        }
+        require(read_recovery(path)->rejected_newer == 0, "Recovered session did not publish a new valid head");
+        const auto foreign = directory / "foreign.sqlite";
+        sql(foreign, "CREATE TABLE unrelated(value TEXT); INSERT INTO unrelated VALUES('keep')");
+        bool rejected = false;
+        try { RecoveryStore invalid(foreign, std::make_shared<Document>()); invalid.flush(); }
+        catch (const std::exception&) { rejected = true; }
+        require(rejected, "Foreign SQLite database was adopted");
+        auto broken = encode_checkpoint(original); broken.pop_back();
+        rejected = false;
+        try { (void)decode_checkpoint(broken); } catch (const std::exception&) { rejected = true; }
+        require(rejected, "Truncated checkpoint was accepted");
+        rejected = false;
+        try {
+            RecoveryStore unavailable(directory, std::make_shared<Document>());
+            unavailable.flush();
+        } catch (const std::exception&) { rejected = true; }
+        require(rejected && read_recovery(path).has_value(), "Storage failure hid an error or damaged the existing checkpoint");
+        std::cout << "PASS full graph codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        return 0;
+    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+}

@@ -1,0 +1,24 @@
+--- a/src/win32/cairo-win32-system.c
++++ b/src/win32/cairo-win32-system.c
+@@ -49,6 +49,11 @@
+ #include "cairo-win32-private.h"
+ 
+ #include <windows.h>
++#include <objbase.h>
++
++#if _WIN32_WINNT < 0x0602
++DECLARE_HANDLE (CO_MTA_USAGE_COOKIE);
++#endif
+ 
+ #include <stdbool.h>
+ 
+@@ -248,7 +253,9 @@
+ static void
+ cairo_win32_finalize (void)
+ {
++#if CAIRO_HAS_DWRITE_FONT
+     cairo_win32_dwrite_finalize ();
++#endif
+     cairo_win32_thread_data_finalize ();
+     cairo_win32_mta_finalize ();
+     CAIRO_MUTEX_FINALIZE ();

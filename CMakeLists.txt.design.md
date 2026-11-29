@@ -1,0 +1,66 @@
+# Typelior build and component consumption
+
+Typelior is a separate executable consuming fltk-writer::view, never compiling
+writer implementation files directly. Default source mode adds the sibling writer
+checkout as a CMake subdirectory so each engine change is immediately testable.
+TYPELIOR_WRITER_SOURCE explicitly selects another checkout. No downloads occur.
+
+TYPELIOR_USE_INSTALLED_WRITER switches to find_package(... COMPONENTS view),
+exercising a separately installed core/view package and normal CMAKE_PREFIX_PATH.
+The writer package owns its utf8proc/FLTK requirements. C++20 matches the public API.
+Examples and writer tests default off when writer is included as a subproject;
+Typelior does not forcibly modify a caller's cache options.
+
+TYPELIOR_NATIVE_TESTS enables the actual application smoke and separate public-API
+integration scenario. Both require a display and have 20-second timeouts. Component
+unit tests remain in writer; Word reference inputs/workflows belong to Typelior.
+Windows/MSVC is the first validation target; portability is not established by it.
+Packaging/installers and an all-open-source toolchain qualification remain future work.
+
+Native-test builds link fltk::images into Typelior for the optional screenshot
+argument; ordinary builds do not enable that test hook/dependency.
+
+The optional image target is imported in the parent CMake scope: writer may have
+found FLTK only inside its subdirectory, where imported targets remain scoped.
+
+TYPELIOR_MODEL_TESTS defaults on independently of display-required tests; tests/model
+can also configure standalone against an installed headless core SDK.
+
+TYPELIOR_REFERENCE_PYTHON is an opt-in executable path for the standard-library
+verify-baseline.py test. It regenerates synthetic inputs and checks reviewed Word
+metadata without COM or a Word installation. The configured source/installed suites
+now contain four tests when native, model and offline reference options are enabled.
+
+## Paginated preview
+
+TYPELIOR_PAGED_PREVIEW defaults ON. Source mode enables writer's optional paged
+view; installed mode requests view and paged-view explicitly. App links paged-view
+and locally generated preview-fonts.cpp, exposing the feature only to main.cpp.
+Diagnostic mode can be selected OFF without renderer SDKs. The legacy integration
+executable still exercises the diagnostic public API; tests/viewport independently
+qualifies the installed paginated API and actual screen/PDF output.
+
+embed-fonts.cmake verifies unmodified bundled font hashes and compiles arrays for
+working-directory-independent preview use. These are preview fixtures/defaults,
+not a restriction on future installed/document fonts. Normal builds fetch nothing.
+All additional SDKs are explicitly discoverable packages or CAIRO_ROOT/FriBidi_ROOT.
+
+## Step 4.1 host adapters
+
+Enable C as well as C++ for the independently provisioned pinned SQLite source.
+Recovery.cmake builds SQLite and the host checkpoint/recovery library; no SQL code
+is added to writer. Reuse sibling fltk-css sources in a static app target without
+FetchContent; TYPELIOR_CSS_SOURCE is explicitly overrideable. Compile maintained
+light/dark CSS into a generated private header for Presentation.
+
+Model tests add the headless editing scenario; recovery tests add host storage.
+Native builds with the optional Python add actual application restart/abrupt-writer
+qualification. --smoke still bypasses user storage; --recovery-smoke is test-only
+and requires an explicit path. Source and installed writer modes exercise the same
+host code, CSS resources and SQLite implementation.
+
+The first application shell also consumes the sibling fltk-toolbar through its
+existing CMake subdirectory/alias. The already-provided FLTK target prevents its
+fallback download path. TYPELIOR_TOOLBAR_SOURCE is an explicit override. No custom
+application-specific toolbar widget was created; toolbar owns its registered heap
+buttons. The ribbon repository currently has no compiled component/API to consume.

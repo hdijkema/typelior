@@ -1,0 +1,18 @@
+# Standalone headless semantic workflow tests
+
+This small project works either as a Typelior subdirectory, reusing its public core
+target, or independently via an installed fltk-writer package COMPONENTS core. It
+never requests FLTK/view or typography libraries. The bookmark/field and canonical-structure executables test real
+public model operations and field evaluation without a GUI or Word installation.
+
+Typelior enables this through TYPELIOR_MODEL_TESTS independently of its optional
+native tests. Standalone setup uses ordinary CMAKE_PREFIX_PATH for writer/utf8proc.
+CTest returns actual failures in Release because checks use explicit exceptions.
+All content/layout contexts are synthetic; no document files or preferences are used.
+
+The canonical structure scenario has its own CTest and 20-second timeout.
+
+The additional typelior-text-editing target links only writer core. It qualifies
+grouped text commands, grapheme boundaries, multi-paragraph replacements, stale
+composition rejection and checkpoint frontier through public APIs. Standalone
+configuration remains headless and independently consumes installed core.

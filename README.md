@@ -1,2 +1,42 @@
-# typelior
-Typelior is a word processor built on fltk-writer. Your typing companion for life.
+# Typelior
+
+Typelior is a native word processor built on fltk-writer. Your typing companion for life.
+The current version is an early working application, with Word parity or better as
+its long-term qualification target.
+
+It now starts with one central editable page view, a native menu/toolbar and a
+status bar. Type directly; use Enter for a paragraph, Shift+Enter for a line break
+and Ctrl+wheel to zoom. Undo/redo, plain cut/copy/paste and whole-paragraph
+bold/italic/size/alignment use the same document authority. View/New window opens
+another native view of the same document and history. Office light/dark chrome
+uses the reusable fltk-css and fltk-toolbar components.
+
+Normal startup restores one local working document automatically from
+`%LOCALAPPDATA%/Typelior/recovery/document.sqlite`, or starts empty. Recovery is
+unencrypted SQLite with recent full checkpoints. Closing flushes the current
+revision. See [recovery behavior and limits](docs/RECOVERY.md).
+
+Step 4.1 remains in progress: basic editing/recovery is implemented, while real
+Windows IME candidate UI, external clipboard and navigation refinements remain
+unqualified/open. DOCX opening/save-as, mixed character runs, rich-object editing,
+Scheme and AI providers are not implemented yet. Font resources stabilize the
+initial preview/reference profile; general installed/document font resolution is
+still to be built.
+
+- [Build, run and architecture](docs/DEVELOPMENT.md)
+- [Shared roadmap and checkboxes](../fltk-writer/roadmap.md)
+- [Editing contract](../fltk-writer/docs/EDITING.md)
+- [Module map and per-source designs](docs/MODULES.md)
+- [Phase 3 qualification](docs/PHASE3-PROGRESS.md)
+- [Word comparison targets](docs/QUALITY.md)
+- [Optional reference corpus](tests/reference/README.md)
+
+Application workflows/integration/reference tests live here; reusable headless
+engine and FLTK widgets currently have separate targets in fltk-writer. A separate
+engine repository/package is the proposed next structural change, after this
+working checkpoint. No Word executable or network is required for normal builds.
+
+New maintained sources grant LGPL-3.0-or-later. The original root GPLv2 LICENSE is
+retained; [license inventory](LICENSES/README.md) describes source/dependency scope.
+Preview fonts remain separately under SIL-OFL-1.1. Other platforms, clean-machine
+packaging, performance targets and Word equivalence remain release qualifications.

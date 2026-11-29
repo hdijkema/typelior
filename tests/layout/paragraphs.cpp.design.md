@@ -1,0 +1,23 @@
+# Basic paragraph layout and geometry scenarios
+
+All inputs are synthetic and use public installed fltk-writer::layout APIs. The
+root Liberation Serif file is SHA256-pinned. Renamed ASCII-only test fonts expose
+real ordered fallback and an authored fi ligature with/without GDEF caret data.
+
+Scenarios validate logical byte coverage, physical line/page bounds, repeated full
+geometry equality and equality after edit/undo, hit stops at grapheme boundaries,
+reversed selection, combining marks, soft/trailing empty lines, LTR custom tabs,
+before/after spacing, hanging indents, center/right alignment and word justification.
+Mixed Hebrew/Latin/numbers must form correctly ordered directed runs and choose
+the fallback face. A combining grapheme must move to one face intact. Ligature
+geometry distinguishes the authored one-third GDEF caret from approximate division.
+
+Real automatic pagination and explicit page breaks are separate cases. Oversized
+glyphs must terminate with diagnostics; missing coverage/bindings, rich table
+layout, invalid selection and page input reject explicitly. Release-active checks
+throw on failure. This does not qualify every script/font, incremental performance,
+Word geometry or production editor input; see writer's basic profile contract.
+
+Unsupported Unicode LS/PS-style break controls and discretionary soft hyphens reject
+without rewriting the snapshot. Repeated full geometry and geometry after undo
+are compared, not merely page counts.

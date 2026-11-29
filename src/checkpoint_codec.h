@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#pragma once
+#include <fltk_writer/document.h>
+#include <span>
+
+namespace typelior {
+// goal: Serialize one coherent host checkpoint without using C++ object layout.
+// result: Versioned little-endian bytes preserving current model fields and ID
+//         frontier. Decode validates the whole graph before returning ownership.
+// internals: Explicit bounded field codec, UTF-8 and Document restore validation;
+//            no GUI, database, history stack or live selection is serialized.
+std::vector<unsigned char> encode_checkpoint(const fltk_writer::DocumentCheckpoint& checkpoint);
+fltk_writer::DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes);
+std::string checkpoint_checksum(std::span<const unsigned char> bytes); // FNV-1a, corruption check, not authentication.
+} // namespace typelior
