@@ -81,6 +81,35 @@ int main(int argc, char** argv) {
         key(*left, FL_Left, {}, FL_CTRL); key(*left, FL_Left, {}, FL_CTRL);
         require(left->selection().last.position.byte_offset == 0 && document->snapshot() == before_navigation,
             "Native Ctrl+Left changed text or split UTF-8");
+        Fl::compose_state = 1;
+        key(*left, FL_Delete, "\x7F", FL_CTRL);
+        require(document->snapshot()->paragraphs[0]->text == "wereld" && Fl::compose_state == 0,
+            "Ctrl+Delete did not erase a word/reset composition");
+        right->editable(true); key(*right, 'z', {}, FL_CTRL);
+        require(document->snapshot()->paragraphs[0]->text == "caf\xC3\xA9  wereld" && left->selection().last.position.byte_offset == 0,
+            "Cross-window word-delete undo lost original text/caret");
+        key(*left, 'y', {}, FL_CTRL);
+        require(document->snapshot()->paragraphs[0]->text == "wereld", "Native word-delete redo failed");
+        key(*left, 'z', {}, FL_CTRL); key(*left, FL_End, {}, FL_CTRL);
+        key(*left, FL_BackSpace, "\x7F", FL_CTRL);
+        require(document->snapshot()->paragraphs[0]->text == "caf\xC3\xA9  ", "Ctrl+Backspace did not erase a complete word");
+        key(*right, 'z', {}, FL_CTRL);
+        require(left->selection().last.position.byte_offset == 13, "Backward word-delete undo lost original caret");
+        right->editable(false);
+        const auto read_only = document->snapshot();
+        key(*right, FL_BackSpace, "\x7F", FL_CTRL); key(*right, FL_Delete, {}, FL_CTRL);
+        require(document->snapshot() == read_only, "Read-only word delete changed the document");
+        left->editor().select({{{1, 7}}, {{1, 13}}}); key(*left, FL_BackSpace, {}, FL_CTRL);
+        require(document->snapshot()->paragraphs[0]->text == "caf\xC3\xA9  ", "Ctrl+Backspace extended an existing selection");
+        key(*left, 'z', {}, FL_CTRL);
+        require(left->editor().selected_text() == "wereld", "Word-delete undo lost the selected range");
+        left->select_all(); left->insert_text("first\n\nlast");
+        left->editor().select({{{1, 5}}, {{1, 5}}}); key(*left, FL_Delete, {}, FL_CTRL);
+        require(document->snapshot()->paragraphs.size() == 2 && document->snapshot()->paragraphs[0]->text == "first",
+            "Native word delete skipped an empty paragraph");
+        key(*left, 'z', {}, FL_CTRL);
+        require(document->snapshot()->paragraphs.size() == 3 && left->selection().last.position.byte_offset == 5,
+            "Native paragraph-join undo did not restore topology/caret");
         first.hide(); second.hide();
         std::cout << "PASS native UTF-8/composition adapter, keyboard, clipboard, paragraph breaks and cross-window undo\n";
         return 0;

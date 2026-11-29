@@ -17,6 +17,11 @@ grouped text commands, grapheme boundaries, multi-paragraph replacements, stale
 composition rejection and checkpoint frontier through public APIs. Standalone
 configuration remains headless and independently consumes installed core.
 
+typelior-word-deletion is a separate core-only executable/CTest with a 20-second
+timeout. It qualifies exact word/selection deletion, conservative paragraph joins,
+Unicode graphemes, history/caret/style/reference restoration and no-op boundaries.
+Its inputs remain synthetic memory state; it introduces no GUI/font/store dependency.
+
 ## Independent engine boundary
 
 Headless types/operations now come directly from turjan-docengine through turjan

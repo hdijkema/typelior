@@ -137,3 +137,26 @@ repaint/screen-PDF 4/4; source and installed Typelior 9/9 each. New scenarios co
 actual native Ctrl shortcuts plus UTF-8 combining/NBSP/ZWJ text, apostrophes,
 punctuation, paragraph selection, empty paragraphs and table barriers. No user
 clipboard, recovery document or Word process is used by these tests.
+
+## Atomic word deletion (2026-11-29)
+
+Ctrl+Backspace/Delete now uses the shared TextEditor::erase_word command. Existing
+selections delete exactly. Within a paragraph, a word/space span stops at its edge;
+at that edge, one adjacent paragraph separator is removed. This preserves empty
+paragraphs and neighboring words that navigation alone may skip. Table/document
+barriers publish no revision/history; no-op still closes a preceding typing group.
+Original live range registrations are retained for exact caret/selection restoration.
+
+The new core-only word-deletion executable checks Unicode combining/ZWJ text,
+curly apostrophes, TAB/NBSP, punctuation, soft LF, indentation, paragraph identity/
+style, reversed selections, bookmark/other-view maps and no-op/invalid directions.
+Native keys include Windows DEL-byte payloads, compose reset, read-only consumption,
+cross-window undo/redo and conservative paragraph joins. Windows checks pass:
+installed headless model 4/4; native viewport/input/repaint/screen-PDF 4/4; source
+and installed Typelior 10/10 each. No stored fields, SQLite schema or dependencies
+changed. Real OS IME/dictionary/visual-bidi qualification remains open.
+
+Next larger priority is the first editable-table and inline-image slice, building
+on canonical structure. Cell layout/editing and image resources/paste are still
+planned. Advanced table splitting, floating images and text wrap follow that slice;
+it need not wait for every remaining 4.1 keyboard/platform or typography task.

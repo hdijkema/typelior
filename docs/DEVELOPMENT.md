@@ -187,3 +187,7 @@ Ctrl+Shift extends selection. These commands reuse core utf8proc/grapheme handli
 and work without current page geometry. Punctuation, apostrophes, Unicode spaces,
 paragraph separators and table barriers have explicit policies in the TextEditor
 contract. Dictionary/UAX29 and visual-bidi word segmentation remain open.
+Ctrl+Backspace/Delete invokes erase_word with paragraph-clamped spans or one
+separator join at an edge, exact selection deletion and one atomic undo step.
+Original caret/reference metadata is retained; table/document barriers are no-op
+without a new revision/history. The separate word-deletion scenario is core-only.

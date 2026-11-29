@@ -81,6 +81,8 @@ APIs and record why graph topology must join canonical document history.
 
 - [Headless editing scenarios](../tests/model/editing.cpp),
   [design](../tests/model/editing.cpp.design.md).
+- [Word deletion scenarios](../tests/model/word_delete.cpp),
+  [design](../tests/model/word_delete.cpp.design.md): Unicode, paragraph/history and reference restoration.
 - [Native editing scenarios](../tests/viewport/editing.cpp),
   [design](../tests/viewport/editing.cpp.design.md).
 - [Checkpoint codec](../src/checkpoint_codec.h),

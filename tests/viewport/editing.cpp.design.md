@@ -9,6 +9,13 @@ Ctrl+Right, Ctrl+Shift+Right and Ctrl+Left are delivered through the actual FLTK
 canvas before a newly edited layout has been adopted; expected UTF-8 word stops,
 selected text and unchanged authored snapshot are checked independently.
 
+Ctrl+Backspace/Delete is tested with the DEL-byte payload Windows may supply,
+including FLTK composition reset, word deletion and cross-window undo/redo with
+original caret restoration. Read-only keys must be consumed without mutation.
+Selected text deletes exactly; a paragraph-edge command removes only one separator,
+and undo restores the original paragraph count/caret. All commands use the same
+pending-layout-compatible path as actual key dispatch.
+
 Use clipboard 0, which the inspected Windows FLTK driver keeps in-process; tests
 never replace the user's system clipboard. These tests qualify the event adapter,
 not real Windows IME candidate UI/dead-key OS delivery, system clipboard formats
