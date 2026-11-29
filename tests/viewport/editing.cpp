@@ -71,6 +71,16 @@ int main(int argc, char** argv) {
         while (!session->result() && session->error().empty() && std::chrono::steady_clock::now() < deadline) Fl::wait(.005);
         left->refresh(); right->refresh();
         require(left->layout() && left->layout() == right->layout(), "Editing did not publish a shared current layout");
+        left->select_all(); left->insert_text("caf\xC3\xA9  wereld");
+        left->editor().select({{{1, 0}}, {{1, 0}}});
+        const auto before_navigation = document->snapshot();
+        key(*left, FL_Right, {}, FL_CTRL);
+        require(left->selection().last.position.byte_offset == 7, "Native Ctrl+Right did not move by word");
+        key(*left, FL_Right, {}, FL_CTRL | FL_SHIFT);
+        require(left->editor().selected_text() == "wereld", "Native Ctrl+Shift+Right did not select a word");
+        key(*left, FL_Left, {}, FL_CTRL); key(*left, FL_Left, {}, FL_CTRL);
+        require(left->selection().last.position.byte_offset == 0 && document->snapshot() == before_navigation,
+            "Native Ctrl+Left changed text or split UTF-8");
         first.hide(); second.hide();
         std::cout << "PASS native UTF-8/composition adapter, keyboard, clipboard, paragraph breaks and cross-window undo\n";
         return 0;

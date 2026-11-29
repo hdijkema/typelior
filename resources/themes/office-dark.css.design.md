@@ -7,3 +7,6 @@ Document's style, font binding or page setup. Native smoke exercises toggling bo
 variants without replacing the canonical layout result.
 The universal selection-color accent is #4774a8. The writer uses its ordinary
 FLTK selection property and contrasting glyphs, independently of paper/PDF colors.
+The native scrollbar selector uses track #292c31, thumb/arrow buttons #626975 and
+arrow glyphs #e4e6ea. This overrides the universal selection accent for scrollbars
+while retaining native FLTK interaction/painting. Document paper remains white.

@@ -4,4 +4,5 @@ window { background: #f3f3f3; color: #202124; font-family: "Segoe UI", sans-seri
 button { background: #ffffff; color: #202124; border: 1px solid #c8c8c8; border-radius: 3px; font-size: 13px; }
 input { background: #ffffff; color: #202124; selection-color: #c9def5; border: 1px solid #b8b8b8; font-size: 14px; }
 menu { background: #ffffff; color: #202124; }
+scrollbar { background: #eeeeee; selection-color: #b5bac1; color: #4e535b; }
 label { background: inherit; color: #202124; }

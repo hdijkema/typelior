@@ -514,6 +514,14 @@ int Application::run(bool smoke, const char* capture) {
         if (extra_windows_[0].view->layout() != left_->layout()) throw std::runtime_error("Secondary window layout differs");
         theme(true);
         if (left_->selection_color() != fl_rgb_color(71, 116, 168)) throw std::runtime_error("Dark CSS selection accent did not reach the writer");
+#ifdef TYPELIOR_TEST_CAPTURE
+        if (capture) {
+            Fl::check();
+            std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_, 0, 0, window_.w(), window_.h()));
+            const auto path = std::string(capture) + ".dark.png";
+            if (!image || fl_write_png(path.c_str(), image.get()) != 0) throw std::runtime_error("Cannot capture dark Typelior theme");
+        }
+#endif
         theme(false);
         if (left_->selection_color() != fl_rgb_color(0, 102, 204)) throw std::runtime_error("Light CSS selection accent did not reach the writer");
         extra_windows_[0].window->do_callback(); Fl::check();

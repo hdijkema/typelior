@@ -47,6 +47,9 @@ paragraph targets and atomic undo, and checks centered canonical line geometry.
 Native-test builds optionally capture PNG and expose --recovery-smoke with an
 explicit test path. The restart test uses that path twice and independently checks
 transaction interruption/reopen. Production startup never seeds demo paragraphs.
+When an explicit smoke screenshot path is supplied, the dark theme is captured
+at that path plus .dark.png before restoring light; the requested path captures
+the final light theme. Native scrollbar colors can thus be inspected in both.
 
 Current limits are recorded in writer/docs/EDITING.md: initial body paragraph
 formatting, plain clipboard, incomplete platform IME/clipboard qualification,

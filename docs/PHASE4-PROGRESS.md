@@ -116,3 +116,24 @@ Windows Release checks pass: native viewport/input/repaint/screen-PDF 4/4, canon
 layout/PDF 5/5, source and installed Typelior 9/9 each. Semantic hyperlinks and native
 image clipboard insertion are still planned, now explicit in roadmap 4.2 and 6.1.
 Real OS input qualification, rich layout and representative performance remain open.
+
+## Neutral scrollbars and logical word commands (2026-11-29)
+
+Light/dark Office CSS now gives native scrollbars separate neutral track,
+thumb/arrow-button and arrow colors. Scrollbars no longer inherit the text-selection
+blue accent. Native interaction/painting is reused; no custom scrollbar component
+or document change is introduced. Both full-window smoke captures were inspected.
+
+Ctrl+Left/Right and Ctrl+Shift+Left/Right now invoke the shared headless word command.
+It uses pinned utf8proc categories and complete graphemes, bridges internal straight/
+curly apostrophes, skips Unicode spaces/empty paragraphs and stops at tables.
+Existing selections collapse toward motion unless extending. It works while layout
+is pending, changes no authored revision/history and preserves other views' carets.
+This is basic logical token movement; full dictionary/UAX29 and visual-bidi behavior,
+pending vertical keys and drag autoscroll remain open, so 4.1 stays in progress.
+
+Windows Release checks pass: installed headless model 3/3; native viewport/input/
+repaint/screen-PDF 4/4; source and installed Typelior 9/9 each. New scenarios cover
+actual native Ctrl shortcuts plus UTF-8 combining/NBSP/ZWJ text, apostrophes,
+punctuation, paragraph selection, empty paragraphs and table barriers. No user
+clipboard, recovery document or Word process is used by these tests.

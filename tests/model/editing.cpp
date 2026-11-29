@@ -59,6 +59,49 @@ int main() {
         restored->edit("Fresh identity", [&](Edit& edit) { require(edit.append_paragraph("new") >= checkpoint.next_id, "Restore reused an ID"); });
         checkpoint.next_id = 1;
         rejects([&] { Document invalid(checkpoint); });
+        auto word_document = std::make_shared<Document>();
+        TextEditor words(word_document), independent(word_document);
+        const std::string first_text = "caf\xC3\xA9  e\xCC\x81lan, l'homme\tfoo_bar";
+        words.insert(first_text + "\nvolgende\n\nslot");
+        const auto word_state = word_document->snapshot();
+        const auto& paragraphs = find_story(*word_state, body_story).blocks;
+        auto at = [&](ParagraphId id, std::size_t byte) {
+            const auto caret = words.selection().last.position;
+            require(caret.paragraph == id && caret.byte_offset == byte, "Word navigation stopped at the wrong logical position");
+        };
+        words.select({{{1, 0}}, {{1, 0}}});
+        const auto independent_before = independent.selection();
+        words.move_word(1); at(1, first_text.find("e\xCC\x81"));
+        words.move_word(1); at(1, first_text.find(','));
+        words.move_word(1); at(1, first_text.find("l'homme"));
+        words.move_word(1, true);
+        require(words.selected_text() == "l'homme\t", "Word selection split an internal apostrophe or lost whitespace");
+        words.move_word(1); at(1, first_text.find("foo_bar")); // Collapse the selection.
+        words.move_word(1, true); at(paragraphs[1].id, 0);
+        require(words.selected_text() == "foo_bar\n", "Word selection lost the paragraph boundary");
+        words.move_word(1, true); at(paragraphs[3].id, 0);
+        require(words.selected_text() == "foo_bar\nvolgende\n\n", "Word movement did not skip an empty paragraph");
+        words.select({{{paragraphs[3].id, 0}}, {{paragraphs[3].id, 0}}});
+        words.move_word(-1); at(paragraphs[1].id, 0);
+        words.move_word(-1); at(1, first_text.find("foo_bar"));
+        words.move_word(-1); at(1, first_text.find("l'homme"));
+        words.move_word(-1); at(1, first_text.find(','));
+        words.move_word(-1); at(1, first_text.find("e\xCC\x81"));
+        words.move_word(-1); words.move_word(-1); at(1, 0);
+        rejects([&] { words.move_word(0); });
+        require(word_document->snapshot() == word_state && independent.selection().last.position.byte_offset == independent_before.last.position.byte_offset,
+            "Word navigation changed the document or another view's caret");
+        words.select_all(); words.insert("42\xC2\xA0word");
+        words.select({{{1, 0}}, {{1, 0}}}); words.move_word(1); at(1, 4);
+        words.select_all(); words.insert("a \xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA7 b");
+        words.select({{{1, 2}}, {{1, 2}}}); words.move_word(1, true);
+        require(words.selected_text() == "\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA7 ", "Word selection split a ZWJ grapheme");
+        word_document->edit("Table navigation barrier", [](Edit& edit) {
+            edit.insert_table(body_story, 1, 1, 1);
+            edit.append_paragraph("beyond");
+        });
+        const auto text_end = word_document->snapshot()->paragraphs.front()->text.size();
+        words.select({{{1, text_end}}, {{1, text_end}}}); words.move_word(1); at(1, text_end);
         std::cout << "PASS typing groups, graphemes, replacements/breaks, compose conflicts and checkpoint identities\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

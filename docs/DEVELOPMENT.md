@@ -5,8 +5,8 @@ Step 4.1 is now in progress: basic editing/recovery and the application shell ar
 implemented, with platform/input qualification remaining. [Current evidence and limits](PHASE3-PROGRESS.md).
 
 Typelior is the standalone word processor and application-level test host for
-fltk-writer. Engine and reusable widgets remain separately buildable targets in
-the writer repository. Typelior consumes public APIs without a second text model.
+Turjan++ and fltk-writer. Turjan++ owns the standalone engine; fltk-writer owns the
+reusable native widgets. Typelior consumes public APIs without a second text model.
 Anathrion remains a separate consumer with SQLite/ZC4/clinical storage adapters.
 
 ```
@@ -153,12 +153,11 @@ Normal configuration performs no downloads. fltk-css and fltk-toolbar checkouts
 are explicit sibling dependencies, overrideable by their TYPELIOR_*_SOURCE values.
 
 Step 4.1 is in progress, not fully qualified. Real Windows IME/dead-key candidate
-UI/cancellation, external clipboard, word/visual-bidi motion and queued vertical
+UI/cancellation, external clipboard, dictionary/visual-bidi motion and queued vertical
 keys during pending layout remain open. A host translation callback is implemented;
 complete catalogs/gettext runtime distribution are not bundled. Full fltk-ribbon
 integration, DOCX/save-as and multiple persistent documents remain later work.
-The planned independent engine repository is a structural follow-up, not yet a
-completed relocation. Existing ZC4/Anathrion data/encryption is untouched.
+The independent engine relocation is completed as documented below.
 
 ## Independent Turjan++ engine (2026-11-29)
 
@@ -175,3 +174,16 @@ optional TYPELIOR_PREVIOUS_CHECKPOINT plus TYPELIOR_PREVIOUS_PAYLOAD regression
 reopens a synthetic pre-extraction file and compares exact re-encoded bytes.
 Do not point that test at real data. The shared roadmap remains in fltk-writer;
 source/ABI consumers must rebuild. Step 4.1's platform qualification stays open.
+
+## Theme roles and logical word navigation
+
+Office CSS supplies separate scrollbar track, thumb/arrow-button and arrow colors,
+overriding the universal selection accent for scrollbar widgets only. Native FLTK
+scrolling/painting remains in use; UI themes do not change authored paper or PDF.
+The optional smoke screenshot captures both light and dark variants for visual QA.
+
+Ctrl+Left/Right moves by the engine's basic logical word/punctuation tokens;
+Ctrl+Shift extends selection. These commands reuse core utf8proc/grapheme handling
+and work without current page geometry. Punctuation, apostrophes, Unicode spaces,
+paragraph separators and table barriers have explicit policies in the TextEditor
+contract. Dictionary/UAX29 and visual-bidi word segmentation remain open.
