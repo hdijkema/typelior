@@ -20,3 +20,11 @@ The immutable pre-extraction fixture is now bundled as synthetic test data and
 enabled by default. SHA256 values from its manifest are checked during configure;
 explicit paths remain overrideable. The distributed SQLite backup uses DELETE
 journal mode so read-only tests do not create source-tree WAL/SHM sidecars.
+
+## Character-format SDK boundary
+
+The engine API is now 0.2.0 because Paragraph/TextEditor native layouts gained
+character spans and view-local typing state. Consumers explicitly request 0.2,
+preventing an old SDK from being selected under the same minor version. Rebuild
+all static consumers. Core remains independent of GUI/shaping/renderer discovery;
+no new dependency, normal-build download or persistent schema is introduced.

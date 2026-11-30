@@ -120,6 +120,7 @@ void apply_preset(Document& document, TextRange range, ParagraphPreset preset) {
         for (auto id : targets) {
             auto style = resolved; style.layout.page_break_before = find_paragraph(*source, id).style.layout.page_break_before;
             edit.set_style(id, style);
+            edit.clear_character_styles(id);
         }
     });
 }

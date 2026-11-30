@@ -36,3 +36,9 @@ owned. Document commands require its owner thread and publish through Edit::set_
 There is no GUI/thread worker/IO. Headless tests cover mixed values, Unicode/range
 boundaries, patches, presets/provenance, exact atomic undo, references, cells, empty
 and invalid operations, point parsing, indent clamps and checkpoint import.
+
+The paginated host now uses these functions only for paragraph/default/preset
+policy. Actual selected-character patches and typing state belong to TextEditor;
+the diagnostic nonediting view retains whole-paragraph controls. Preset application
+also clears direct character spans so its new defaults take effect everywhere in
+each touched paragraph, with the original page-break preservation contract.

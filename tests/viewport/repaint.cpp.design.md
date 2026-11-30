@@ -57,3 +57,11 @@ restoration alongside retained raster tiles.
 Inside the large-font outer fixture, an inner table and text increase parent row
 height. Partial rendering must match a forced full paint before and after undoing
 inner text/insertion. Canonical nested boxes share the existing grid damage path.
+
+## Mixed-character painting
+
+The reflow/history sequence now changes only a selected three-character prefix's
+size while retaining a different default for its suffix. Existing partial/full
+pixel equality, blink bounds and themed filled-selection checks therefore exercise
+multiple shaped sizes within a line. No new custom renderer or UI style model is
+introduced; the same cached glyph/font/size comparison governs invalidation.

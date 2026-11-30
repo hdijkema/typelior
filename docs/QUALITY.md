@@ -17,7 +17,7 @@ import preservation/loss-reporting contracts. See the
 
 | Axis | Evidence required | Current state |
 | --- | --- | --- |
-| Editing correctness | Unicode/IME/selection/undo, multiple windows, interruption/recovery tests | Basic native editing/shared history/recovery and whole-paragraph Home controls pass; real OS IME/clipboard and character runs remain open |
+| Editing correctness | Unicode/IME/selection/undo, multiple windows, interruption/recovery tests | Basic native editing/shared history/recovery and selected-character Home controls pass; real OS IME/clipboard and richer formatting remain open |
 | DOCX compatibility | Declared supported profiles, both-direction roundtrip, no silent loss | Six synthetic inputs; production reader/writer pending |
 | Layout fidelity | Word-version/font/settings-pinned lines/pages/object geometry | Six completed Word captures/observations; engine layout comparison pending |
 | Typography | Explicit book rules, reproducible line breaking, hyphenation, justification and embedded-font PDF | Basic headless flow and canonical embedded-font PDF pass; book typography/hyphenation pending |

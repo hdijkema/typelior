@@ -29,3 +29,12 @@ accepts both and validates full independent ownership through Document import.
 SQLite application ID, schema version and transaction/CAS behavior are unchanged.
 Payload v2 is not readable by old v1-only app binaries; do not mix app versions
 against a recovery store, whose old reader may fall back to an older checkpoint.
+
+## Character payload v3
+
+Unstyled/image-free snapshots still emit exact v1; image-only snapshots emit v2.
+Any direct character spans require v3, which retains the image-resource section
+(including zero count) and appends canonical per-paragraph span records. Readers
+accept all three and validate through Document import. SQLite schema is unchanged,
+but old binaries cannot read v3; this is backward reading, not forward compatibility.
+Pending view-local typing attributes are not persisted until text is inserted.

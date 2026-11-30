@@ -24,8 +24,9 @@ additional writer. The adapter rejects a foreign nonempty SQLite database.
 
 Payload schema v1 uses explicit little-endian values and UTF-8 strings, preserving
 canonical text, styles/page values, IDs, stories/tables/frames,
-bookmarks and fields. Owned image pixels use the conditional v2 extension below.
-Both versions exclude undo stacks, transient selections, fonts and
+bookmarks and fields. Owned image pixels use the conditional v2 extension below;
+selected-character spans use v3. All three exclude undo stacks, transient selections,
+pending typing attributes, fonts and
 widgets. Limits are 64 MiB per payload, 8 MiB per string and 100,000 entries per
 list. Decode rejects unsupported/truncated/trailing data and validates the full
 graph/frontier before publishing a new Document. FNV-1a detects accidental payload
@@ -72,10 +73,12 @@ exact bytes. Derived cell geometry, caret, UI and undo stacks are not persisted.
 
 Decoded RGBA image resources require additional persisted fields. The SQLite
 application ID, table schema/user_version=1, WAL and CAS policy remain unchanged.
-Payload v1 still writes exact prior bytes for states without owned image pixels;
+Payload v1 still writes exact prior bytes for states without owned image pixels
+or character spans;
 the reader also accepts payload v2, which appends object-ID/dimensions/RGBA records
 after the original registries. The old synthetic checkpoint still roundtrips
-byte-for-byte. Removing the last resource emits v1 again; undo restores v2.
+byte-for-byte. With no character spans, removing the last resource emits v1 again;
+undo restores v2.
 
 This is backward read compatibility, not forward compatibility: old app binaries
 cannot read v2 and their recovery logic may select an older v1 checkpoint. Do not
@@ -83,3 +86,20 @@ use mixed app versions against a recovery store. No real recovery store is migra
 or read by qualification. Raw RGBA counts toward the existing 64 MiB total payload
 limit, including metadata; exceeding it reports a save error. Compression/original
 encoded bytes and a larger-resource policy remain future work.
+
+## Selected characters and payload v3
+
+A document with sparse character spans uses payload v3. It retains the v1 graph,
+then the v2 image-resource section (possibly empty), followed by nonempty paragraph
+records containing owner ID, half-open UTF-8 byte endpoints and resolved font
+family/size/bold/italic. Invalid owners, duplicate records, UTF-8 boundaries,
+styles, overlaps and noncanonical redundant/adjacent runs reject before publication.
+SQLite schema/user_version, WAL, retention and CAS policy do not change.
+
+New readers accept v1/v2/v3. Old readers do not support v3 and may fall back to
+older records; do not alternate app versions against one recovery store. Removing
+all spans permits v1/v2 again. The frozen 1389-byte pre-extraction v1 fixture stays
+exact; recovery tests cover v3 text, mixed defaults/spans and combined owned pixels.
+Actual isolated application restart now persists selected-character formatting.
+Pending per-window font choices are transient until text is authored, and do not
+create a checkpoint or history entry on their own.

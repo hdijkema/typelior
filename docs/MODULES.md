@@ -163,3 +163,21 @@ and [grid controller](../../fltk-ribbon/src/gallery_popup.cpp.design.md) replace
 old plain-button gallery/separate choice. The host owns preset names, approximate
 native preview typography, translations, checked state and canonical commands.
 The API 0.2 viewport is explicitly lent through scroll(), and clients rebuild.
+
+## Character command and output chain
+
+- [Engine span/maps](../../../turjan-docengine/src/character_format.cpp.design.md)
+  provide canonical font overrides, effective values and COW edit transforms.
+- [TextEditor](../../../turjan-docengine/include/turjan/text_editor.h.design.md)
+  owns selected-grapheme commands and each window's pending typing attributes.
+- main.cpp routes character controls there; formatting.cpp retains paragraph/
+  preset policy. Native widget input and renderer consume the same engine state.
+- [Host codec](../src/checkpoint_codec.cpp.design.md) preserves old payload reads
+  and adds conditional v3 spans without a SQL schema change.
+- [Core tests](../tests/model/characters.cpp.design.md),
+  [actual layout fixture](../tests/layout/characters.cpp.design.md) and
+  [independent PDF proof](../tests/layout/verify-characters.py.design.md) qualify
+  distinct command/output boundaries. Native input/repaint/recovery remain covered.
+
+[ADR-042](../../fltk-writer/docs/adr/042-selected-character-formatting.md) records
+reuse, SDK 0.2 migration, backward reading and the bounded current profile.

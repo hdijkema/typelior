@@ -32,3 +32,20 @@ table PDF, per-page direct RGB and geometry.json under build/layout/tables. A se
 typelior-table-pdf-independent CTest uses the explicit verifier Python, Pillow,
 pypdf and Poppler. The table_pdf fixture orders production before verification.
 The full layout suite now contains seven tests; no Word session is required.
+
+## Character-format SDK boundary
+
+The engine API is now 0.2.0 because Paragraph/TextEditor native layouts gained
+character spans and view-local typing state. Consumers explicitly request 0.2,
+preventing an old SDK from being selected under the same minor version. Rebuild
+all static consumers. Core remains independent of GUI/shaping/renderer discovery;
+no new dependency, normal-build download or persistent schema is introduced.
+
+## Mixed-character output fixture
+
+The renderer-enabled configuration verifies all twelve local font hashes, then
+adds character-layout and optional independent-PDF tests. The native output target
+links only renderer/core APIs; the independent checker uses the explicitly selected
+test Python. CTest fixture ordering creates actual artifacts before inspection.
+There are now nine tests in the qualified full layout configuration. No network
+or new normal-build/runtime dependency is introduced.

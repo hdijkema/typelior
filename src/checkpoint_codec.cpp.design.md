@@ -1,4 +1,4 @@
-# Explicit bounded checkpoint schema v1/v2
+# Explicit bounded checkpoint schema v1/v2/v3
 
 Encoder writes fixed little-endian 64-bit numbers, checked UTF-8 byte strings and
 explicit authored fields. Signed twips use their 32-bit bit pattern within a
@@ -24,20 +24,39 @@ after namespace extraction; persisted checkpoint fields/encoding are unchanged.
 
 ## Conditional payload v2 for decoded pixels
 
-encode_checkpoint counts resource-bearing objects. With none it emits byte-identical
-v1; otherwise it writes version 2 and appends a resource count after fields. Each
+Without character spans, encode_checkpoint counts resource-bearing objects. With
+none it emits byte-identical v1; otherwise it writes version 2 and appends a resource
+count after fields. With spans it uses v3 as described below. Each
 record contains owner object ID, width, height and length-prefixed binary RGBA8.
 Encoder::blob checks the remaining total 64 MiB budget before appending; the string
 limit is separate. Raw pixels are not UTF-8 strings or native C++ structures.
 
-Decoder accepts versions 1 and 2. Its dimension method validates before narrowing;
+Decoder accepts versions 1, 2 and 3. Its dimension method validates before narrowing;
 blob bounds a borrowed input span before ImageData copies it. Missing/duplicate/
 non-image owners reject. ImageData checks multiplication, dimensions and exact byte
 length; Document import independently owns and validates the whole recovered graph.
 Truncation, unknown versions and trailing bytes reject. Image-free states continue
-using v1 even after a previously illustrated document removes its final resource.
+using v1 after a previously illustrated document removes its final resource,
+provided no character spans remain.
 
 Raw decoded pixels deliberately avoid a core decoder dependency; compressed source
 preservation, color profiles, large-image limits and storage compression are later
 decisions. The existing 64 MiB total checkpoint cap still applies, including metadata;
 several images or one maximum-size resource can exceed it and saving reports an error.
+
+## Sparse character-span section
+
+encode selects v3 only when a paragraph has nonempty direct spans. The existing
+base graph field order remains unchanged; v3 always includes the v2 image count/
+resources, followed by styled paragraph count, owner IDs and ordered spans with
+byte extents/family/size/B/I. No native struct layout or pointer is serialized.
+decode >=2 reads image resources; v3 additionally reconstructs owned paragraph
+copies and rejects missing/duplicate owners and empty span records. Document import
+checks canonical order, UTF-8 extents, valid values and coalescing before publication.
+Original bounded counts/strings/64 MiB limits and checksum apply unchanged.
+
+Legacy no-span v1/v2 bytes remain stable, including the frozen 1389-byte fixture.
+New v3 retains both styled text and image resources. Old readers do not support v3
+and may reject/fall back under their old recovery policy; do not use older binaries
+to edit newly styled recovery documents. This is not a promise of forward reading.
+No SQL table/schema or patient/ZC4 format is changed by this Typelior host codec.

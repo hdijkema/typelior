@@ -41,3 +41,11 @@ remain unchanged; no physical system clipboard qualification is claimed.
 The actual view inserts a nested table and inner text. Removing the inner table
 and undoing from the other view must restore the inner caret/text and two owners.
 No keyboard/clipboard buffer flattening or second widget model is used.
+
+## View-local typing attributes
+
+A pending 20 pt font leaves document and the other window's state unchanged. A
+real native key inserts text with canonical size spans, and native Ctrl+Z restores
+prior spans while clearing obsolete pending attributes. The sole regular font
+binding suffices because the fixture changes size, not family/face. All input is
+synthetic and clipboard tests remain confined to FLTK clipboard 0.

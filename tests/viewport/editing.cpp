@@ -152,6 +152,17 @@ int main(int argc, char** argv) {
         left->remove_table(); key(*right, 'z', {}, FL_CTRL);
         require(find_paragraph(*document->snapshot(), left->selected_paragraph()).text == "inside" && document->snapshot()->tables.size() == 2,
             "Cross-window nested removal undo lost inner text/caret");
+        const auto typing_before = document->snapshot();
+        const auto typing_at = left->selection().last.position;
+        left->editor().format_characters({{}, 400, {}, {}});
+        require(document->snapshot() == typing_before && right->editor().character_format().size != 400,
+            "Typing attributes changed authored state or another window");
+        key(*left, 'q', "q");
+        require(character_style_at(find_paragraph(*document->snapshot(), typing_at.paragraph), typing_at.byte_offset).size == 400,
+            "Native input ignored caret typing attributes");
+        key(*left, 'z', {}, FL_CTRL);
+        require(find_paragraph(*document->snapshot(), typing_at.paragraph).characters == find_paragraph(*typing_before, typing_at.paragraph).characters &&
+            left->editor().character_format().size != 400, "Native undo retained stale typing attributes or styled text");
         first.hide(); second.hide();
         std::cout << "PASS native UTF-8/composition adapter, keyboard, clipboard, paragraph breaks and cross-window undo\n";
         return 0;

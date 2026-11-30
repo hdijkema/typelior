@@ -1,0 +1,16 @@
+# Independent mixed-font PDF/raster verification
+
+pypdf reads the real engine PDF and checks the words bold/small/large/cafe-accent
+against embedded Serif bold, Mono italic, Sans bold and Serif bold-italic faces
+and effective sizes 11/9/22/14 pt. Cairo may encode Tf=1 and put size in Tm; the
+visitor transforms the vertical font-size vector through text/current matrices,
+rather than treating Tf alone as effective point size. It normalizes extracted
+Unicode only for comparison, never authored bytes. Fonts require ToUnicode and
+embedded data; retained cell text is checked independently.
+
+Poppler rasterizes at 96 dpi. Pillow compares the 600x400 production raster with
+that independent result: mean RGB error below 2.5/255 and ink-envelope corners
+within two pixels. verification.json records measured error. This is bounded
+antialias-tolerant evidence, not pixel-perfect equality, Word compatibility or a
+representative performance benchmark. Python/Pillow/pypdf/Poppler are optional
+test tooling and add no runtime application dependency.

@@ -358,3 +358,34 @@ immediately beneath the fitted ribbon. Subsequent height callbacks resize only
 chrome/view geometry. Source/installed app tests pass 13/13 each; actual light/dark,
 grid/narrow captures and the embedded-font PDF proof pass. No authored layout or
 storage format changes.
+
+## Selected word/letter formatting (2026-11-30)
+
+Family/size/B/I now target actual selected graphemes. With a caret they select the
+active window's future typing attributes; no authored revision appears until input.
+Paragraph alignment, spacing, indents and six presets retain paragraph scope.
+Presets reset direct spans; undo/redo uses the same canonical history. System-font
+browsing, decorations, linked style definitions and paragraph-mark/advanced typing
+geometry remain pending. The diagnostic nonediting view retains its older paragraph
+controls; production paginated Typelior uses character commands.
+
+Read [engine API](../../../turjan-docengine/API.md#character-formatting-sdk-02),
+[span implementation](../../../turjan-docengine/src/character_format.cpp.design.md)
+and [ADR-042](../../fltk-writer/docs/adr/042-selected-character-formatting.md). SDK
+0.2 changes native object layouts, so core/full/widget SDKs and all consumers rebuild.
+No new runtime dependency or normal-build network action is introduced.
+
+SQLite schema is unchanged. The explicit codec writes exact legacy v1 without
+spans/pixels, v2 for pixels only, and v3 for spans (including any image resources).
+Existing files remain readable and the frozen v1 bytes unchanged. Old binaries
+cannot read/edit v3 safely; this is backward reading, not forward compatibility.
+See [codec](../src/checkpoint_codec.cpp.design.md).
+
+Tests cover core-only maps/queries/Unicode/cells/history, actual selected-word/letter
+callbacks and pending font insertion, native independent windows/input/undo,
+partial/full mixed-size painting, recovery and independent mixed-font PDF/raster.
+Optional smoke captures .characters.png with a selected styled cafe word, alongside
+existing light/dark/grid output. Native body/cell fixtures and scripts live in
+[model characters](../tests/model/characters.cpp.design.md),
+[layout characters](../tests/layout/characters.cpp.design.md) and
+[PDF verifier](../tests/layout/verify-characters.py.design.md).

@@ -47,9 +47,10 @@ possible model feature before adding useful controls.
 ## Current model evidence
 
 - [Paragraph](../../../turjan-docengine/include/turjan/document.h) stores UTF-8 text
-  and one resolved ParagraphStyle. There are no mixed character-format runs yet.
+  with resolved paragraph defaults and sparse mixed character-format spans.
 - [CharacterStyle/ParagraphStyle](../../../turjan-docengine/include/turjan/style.h)
-  provide whole-paragraph family, size, bold/italic and paragraph geometry. Named
+  provide selected-character family/size/B/I, view-local typing attributes and
+  paragraph geometry. Named
   styles are copied resolved values, not a stylesheet with property inheritance.
 - [Table](../../../turjan-docengine/include/turjan/structure.h) stores dimensions
   and row-major cell stories. Nested tables, insertion and atomic history work.
@@ -75,7 +76,7 @@ possible model feature before adding useful controls.
 | Header/footer/page numbers | PAGE/NUMPAGES semantic evaluation | Section/header/footer model and layout occurrences, inline fields and editing workflows |
 | Comments/review | Stable range machinery | Persistent comments/authors/replies and tracked changes; range machinery alone is not review support |
 | Symbols and equations | UTF-8 insertion with explicit font coverage | Symbol picker; equations require a separate semantic/typographic component decision |
-| Font and character formatting | Home family/size/B/I controls and paragraph-level mixed state | Character runs, word-only selected-range formatting, typing attributes and underline/color/highlight |
+| Font and character formatting | Home family/size/B/I over selected letters/words or view-local typing; effective/mixed state, body/cell shaping and recovery | Installed-font browsing, underline/color/highlight and paragraph-mark formatting |
 | Paragraph/style formatting | Home alignment/indent controls, spacing/indent dialog and six copied presets/gallery | Linked style definitions/inheritance, next-style, lists and remaining paragraph controls |
 | Select cell/row/column/table | Cell text and owning-table identity | Structural selection, highlighted geometry, navigation and command/copy/delete semantics |
 | Insert/delete table rows and columns | Four insertion commands and whole-table deletion | Row/column deletion preserving nested ownership and exact undo |
@@ -141,13 +142,14 @@ flowchart LR
 
 ### 2. Normal text formatting through model and interface
 
-- [ ] Add canonical character runs and selected-range format/typing-attribute
+- [x] Add canonical character runs and selected-range format/typing-attribute
   commands, including split/join/replace/history and recovery compatibility.
-- [ ] Make shaping, caret/selection and RGB/PDF honor mixed character formatting.
+- [x] Make shaping, caret/selection and RGB/PDF honor mixed character formatting.
 - [x] Add whole-paragraph family/size/B/I controls, mixed-property state, spacing/
   indent settings and six copied presets with a small gallery (initial Home slice).
-- [ ] Upgrade these controls to character-run/word-only formatting and add underline/
-  color/highlight. Preserve effective/mixed values for the finer selection scope.
+- [x] Upgrade font/size/B/I controls to selected-character/word formatting, retaining
+  effective/mixed state and local future-typing attributes.
+- [ ] Add underline/color/highlight and qualify their canonical output and recovery.
 - [ ] Add actual named-style definitions/inheritance, next-style rules and a richer
   linked-style gallery, plus lists and remaining paragraph controls.
 
@@ -196,8 +198,9 @@ schema-compatibility proof. Mandatory tests use synthetic isolated data only.
 - [ ] Add modeless outside-click group dismissal, key tips, richer preview tiles
   and broader accessibility/DPI qualification; current panels use Close/Escape.
 
-This delivery does not add installed-font enumeration, mixed character runs, linked
-style definitions or authored table column widths/resizing. Those model/interaction
+That ribbon delivery did not change the document model. Selected characters are
+now delivered below; installed-font enumeration, linked style definitions and
+authored table column widths/resizing remain open. Those model/interaction
 packages remain open; native font/style choices still expose the existing catalog.
 
 ## Style gallery delivery (2026-11-30)
@@ -212,4 +215,22 @@ packages remain open; native font/style choices still expose the existing catalo
   document hover previews after their model/workflow contracts are implemented.
 
 Sample typography is an illustrative native UI preview, not an exact document-font
-shaping proof. Existing whole-paragraph/preset semantics and font catalog remain.
+shaping proof. Gallery items remain paragraph presets over the same font catalog;
+font controls now have selected-character scope as described below.
+
+## Selected character formatting delivered (2026-11-30)
+
+- [x] Add canonical sparse family/size/B/I spans, same-story selected-grapheme
+  commands, per-window typing attributes and edit/history/Unicode/cell maps.
+- [x] Route existing font/size/B/I controls to selected letters/words or future
+  typing, retaining mixed values and separate paragraph/layout/preset policy.
+- [x] Shape actual per-run faces/sizes and use them in body/cell geometry and RGB/
+  PDF, with independent font/point-size/Unicode/raster checks and native repaint.
+- [x] Preserve v1/v2 backward reading and frozen unstyled bytes; add v3 only for
+  new spans, retaining image resources and explicit import validation.
+- [ ] Add installed-font selection, underline/color/highlight, linked definitions,
+  paragraph-mark formatting, advanced typing caret geometry and style editing.
+
+Current spans contain full resolved values, not per-property cascading overrides.
+Joining-script context across different style runs remains unqualified. Existing
+same-story/intervening-table selection restrictions remain; no Word parity claim.

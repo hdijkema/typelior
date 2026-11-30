@@ -62,3 +62,12 @@ Sans family, 14.5 pt size, bold/named character origin, tabs and hanging indent.
 Existing codec/reopen/background-publication comparisons retain these exact fields.
 No payload field/version is added. The separate frozen pre-extraction fixture still
 must re-encode to its exact original bytes.
+
+## Styled checkpoint qualification
+
+The complete synthetic graph now includes a Mono-sized direct text span over a
+Sans paragraph default, exercising v3 through background save/reopen, prefix edits,
+retention, corruption fallback and exact re-encoding. An image-only fixture remains
+v2, an image-free/no-span state remains v1, and a combined image+styled-text fixture
+roundtrips v3 exactly. The frozen pre-extraction v1 check is unchanged. No normal
+user recovery, password/patient data or operating-system clipboard is accessed.

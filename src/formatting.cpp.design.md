@@ -30,3 +30,11 @@ locale is changed. No fonts, GUI, storage or background mutation is involved.
 tests/model/formatting.cpp consumes the same source as the app and checks authored
 behavior/history, not an alternate implementation. Mixed character runs, linked
 style definitions and layout preflight are outside this initial policy layer.
+
+## Paragraph presets and direct character overrides
+
+Preset application now clears each touched paragraph's direct character spans in
+the same transaction as replacing defaults/layout, retaining explicit page breaks.
+Ordinary paragraph spacing/alignment patches preserve direct text values. The app
+routes family/size/B/I controls to TextEditor instead of this whole-paragraph policy;
+this module remains the explicit paragraph/default/preset layer.

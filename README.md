@@ -6,8 +6,8 @@ its long-term qualification target.
 
 It now starts with one central editable page view, a native menu/toolbar and a
 status bar. Type directly; use Enter for a paragraph, Shift+Enter for a line break
-and Ctrl+wheel to zoom. Undo/redo, plain cut/copy/paste and whole-paragraph
-bold/italic/size/alignment use the same document authority. View/New window opens
+and Ctrl+wheel to zoom. Undo/redo, plain cut/copy/paste, selected-character
+family/size/bold/italic and paragraph alignment use the same document authority. View/New window opens
 another native view of the same document and history. Office light/dark chrome
 uses the reusable fltk-css and fltk-toolbar components.
 
@@ -18,7 +18,7 @@ revision. See [recovery behavior and limits](docs/RECOVERY.md).
 
 Step 4.1 remains in progress: basic editing/recovery is implemented, while real
 Windows IME candidate UI, external clipboard and navigation refinements remain
-unqualified/open. DOCX opening/save-as, mixed character runs, rich-object editing,
+unqualified/open. DOCX opening/save-as, rich-object editing,
 Scheme and AI providers are not implemented yet. Font resources stabilize the
 initial preview/reference profile; general installed/document font resolution is
 still to be built.
@@ -44,13 +44,21 @@ packaging, performance targets and Word equivalence remain release qualification
 
 Home now includes three bundled font families (Liberation Serif/Sans/Mono), editable
 point sizes, six paragraph-style presets, alignment/indent controls and paragraph
-spacing settings. Current formatting applies to touched paragraphs; character-run
-formatting and linked style inheritance remain later work. See the
+spacing settings. Family/size/B/I format selected letters/words or future typing;
+alignment/indents/presets apply to touched paragraphs. Linked style inheritance
+remains later work. See the
 [Home implementation/limits](docs/DEVELOPMENT.md#functional-home-paragraph-formatting-2026-11-30).
 
 The Home ribbon now uses reusable native columns, split-menu actions, a gallery,
 SVG command icons and compact groups at narrower widths. Compact groups expose
 the same controls in a Close/Escape panel. See the
 [component API](../fltk-ribbon/API.md) and
-[implementation progress](docs/PHASE4-PROGRESS.md). Font enumeration, character-run
-formatting and table-column resizing remain future work.
+[implementation progress](docs/PHASE4-PROGRESS.md). Font enumeration, underline/
+color/highlight and table-column resizing remain future work.
+
+Font family, size, bold and italic now format selected words/letters; at a caret
+they set future typing style. Paragraph alignment/indents and presets remain
+separate. Engine SDK 0.2 and all static consumers must match. Existing recovery
+files remain readable; newly styled text uses versioned payload v3 inside SQLite.
+See [progress](docs/PHASE4-PROGRESS.md) and
+[architecture decision](../fltk-writer/docs/adr/042-selected-character-formatting.md).

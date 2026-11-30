@@ -50,3 +50,15 @@ there is no test-side implementation fork. typelior-paragraph-formatting is a
 bounded 20-second core-only CTest. Standalone suite is seven tests; the app's full
 configured source/installed suites now contain thirteen. The optional Home PDF
 inspection script is an explicit separate tool, not a normal-build dependency.
+
+## Character-format SDK boundary
+
+The engine API is now 0.2.0 because Paragraph/TextEditor native layouts gained
+character spans and view-local typing state. Consumers explicitly request 0.2,
+preventing an old SDK from being selected under the same minor version. Rebuild
+all static consumers. Core remains independent of GUI/shaping/renderer discovery;
+no new dependency, normal-build download or persistent schema is introduced.
+
+The core-only character command target consumes characters.cpp without fonts,
+widgets or persistent IO. It is the eighth headless model test and the fourteenth
+full application-suite test. The engine is not given a GUI test dependency.

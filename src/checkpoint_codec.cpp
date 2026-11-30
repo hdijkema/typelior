@@ -80,8 +80,9 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     if (!checkpoint.state) throw std::invalid_argument("Missing checkpoint");
     const auto& s = *checkpoint.state;
     const auto images = std::count_if(s.objects.begin(), s.objects.end(), [](const auto& object) { return bool(object.image); });
+    const auto styled = std::count_if(s.paragraphs.begin(), s.paragraphs.end(), [](const auto& p) { return !p->characters.empty(); });
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -117,10 +118,20 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     for (const auto& b : s.bookmarks) { e.number(b.id); e.text(b.name); e.anchor(b.range.first); e.anchor(b.range.last); }
     e.number(s.fields.size());
     for (const auto& f : s.fields) { e.number(f.id); e.number(static_cast<unsigned>(f.kind)); e.anchor(f.at); e.number(f.target); }
-    if (images) {
+    if (images || styled) {
         e.number(images);
         for (const auto& object : s.objects) if (object.image) {
             e.number(object.id); e.number(object.image->width()); e.number(object.image->height()); e.blob(object.image->pixels());
+        }
+    }
+    if (styled) {
+        e.number(styled);
+        for (const auto& p : s.paragraphs) if (!p->characters.empty()) {
+            e.number(p->id); e.number(p->characters.size());
+            for (const auto& span : p->characters) {
+                e.number(span.first); e.number(span.last); e.text(span.style.family); e.integer(span.style.size);
+                e.number(span.style.bold); e.number(span.style.italic);
+            }
         }
     }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
@@ -134,7 +145,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version != 1 && version != 2) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version != 1 && version != 2 && version != 3) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -176,7 +187,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         Field f{d.number(), static_cast<FieldKind>(d.kind(3)), d.anchor(), d.number()};
         s->fields.push_back(f);
     }
-    if (version == 2) for (auto count = d.count(); count; --count) {
+    if (version >= 2) for (auto count = d.count(); count; --count) {
         const auto id = d.number();
         const auto object = std::find_if(s->objects.begin(), s->objects.end(), [&](const auto& value) { return value.id == id; });
         if (object == s->objects.end() || object->kind != AnchoredKind::image || object->image)
@@ -184,6 +195,20 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         const auto width = d.dimension();
         const auto height = d.dimension();
         object->image = std::make_shared<const ImageData>(width, height, d.blob());
+    }
+    if (version == 3) for (auto count = d.count(); count; --count) {
+        const auto id = d.number();
+        const auto owner = std::find_if(s->paragraphs.begin(), s->paragraphs.end(), [&](const auto& p) { return p->id == id; });
+        if (owner == s->paragraphs.end() || !(*owner)->characters.empty()) throw std::invalid_argument("Invalid or duplicate character-span owner");
+        auto p = std::make_shared<Paragraph>(**owner);
+        const auto spans = d.count();
+        if (!spans) throw std::invalid_argument("Empty character-span record");
+        for (auto i = spans; i; --i) {
+            const auto first = static_cast<std::size_t>(d.number()), last = static_cast<std::size_t>(d.number());
+            CharacterStyle style{d.text(), d.integer(), d.flag(), d.flag()};
+            p->characters.push_back({first, last, std::move(style)});
+        }
+        *owner = std::move(p);
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");
     Document validated({s, next_id});

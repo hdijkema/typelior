@@ -69,6 +69,7 @@ int main(int argc, char** argv) {
             style.character.bold = true; style.character_origin = StyleOrigin::named_style;
             style.layout.tabs = {720, 1440}; style.layout.first_line_indent = -100;
             edit.set_style(1, style);
+            edit.format_characters(1, 0, 3, {std::string("Liberation Mono"), 360, false, true});
         });
         const auto original = document->checkpoint();
         require(encode_checkpoint(decode_checkpoint(encode_checkpoint(original))) == encode_checkpoint(original), "Full graph checkpoint roundtrip lost fields");
@@ -152,7 +153,7 @@ int main(int argc, char** argv) {
         });
         const auto image_payload = encode_checkpoint(illustrated->checkpoint());
         const auto version_offset = 8 + std::string_view("TypeliorCheckpoint").size();
-        require(image_payload[version_offset] == 2 && encode_checkpoint(original)[version_offset] == 1,
+        require(image_payload[version_offset] == 2 && encode_checkpoint(original)[version_offset] == 3,
             "Image resource version changed ordinary checkpoint encoding");
         require(encode_checkpoint(decode_checkpoint(image_payload)) == image_payload, "Image resource codec lost exact bytes");
         { RecoveryStore store(image_path, illustrated); store.flush(); }
@@ -176,6 +177,13 @@ int main(int argc, char** argv) {
         require(encode_checkpoint(without_image->checkpoint())[version_offset] == 1, "Image-free checkpoint did not retain v1 writer compatibility");
         without_image->undo();
         require(encode_checkpoint(without_image->checkpoint())[version_offset] == 2, "Image undo did not restore persisted resource");
+        without_image->edit("Styled image document", [](Edit& edit) {
+            edit.insert({1, 0}, "styled image");
+            edit.format_characters(1, 0, 6, {std::string("Liberation Mono"), 360, true, {}});
+        });
+        const auto mixed_payload = encode_checkpoint(without_image->checkpoint());
+        require(mixed_payload[version_offset] == 3 && encode_checkpoint(decode_checkpoint(mixed_payload)) == mixed_payload,
+            "Character spans and owned image bytes did not coexist in v3");
         std::cout << "PASS full graph codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

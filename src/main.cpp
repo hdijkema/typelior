@@ -142,6 +142,7 @@ private:
     void retranslate();
     void layout_chrome();
     TextRange format_range() const;
+    typelior::ParagraphFormat format_values() const;
     void formatting(const typelior::ParagraphFormatPatch& patch);
     void choose_font();
     void choose_size();
@@ -310,13 +311,13 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     auto* font_row = new Fl_Group(0, 0, 234, 37);
     font_choice_ = new Fl_Choice(0, 0, 164, 37);
     for (auto* family : typelior::document_font_families) font_choice_->add(family);
-    font_choice_->tooltip("Font family for selected paragraphs; blank means mixed or unavailable");
+    font_choice_->tooltip("Font family for selected text or new typing; blank means mixed or unavailable");
     font_choice_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->choose_font(); }, this);
     font_size_ = new Fl_Input_Choice(170, 0, 64, 37);
     for (auto* size : {"8", "9", "10", "11", "12", "14", "16", "18", "20", "24", "28", "36", "48", "72"}) font_size_->add(size);
     font_size_->when(FL_WHEN_CHANGED | FL_WHEN_NOT_CHANGED);
     font_size_->input()->when(FL_WHEN_ENTER_KEY_ALWAYS);
-    font_size_->tooltip("Point size for selected paragraphs (1-200); Enter applies; empty means mixed");
+    font_size_->tooltip("Point size for selected text or new typing (1-200); Enter applies; empty means mixed");
     font_size_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->choose_size(); }, this);
     font_row->resizable(nullptr); font_row->end();
     font_column.add_control(*font_row);
@@ -437,7 +438,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     status_->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     auto* notice = new Fl_Box(12, 766, 1076, 24,
 #ifdef TYPELIOR_PAGED_PREVIEW
-        "Formatting applies to touched paragraphs  |  Enter: paragraph  |  Shift+Enter: line break  |  Ctrl+wheel: zoom"
+        "Character: selection or new typing  |  Paragraph: alignment and indents  |  Ctrl+wheel: zoom"
 #else
         "Diagnostic mode: use the paragraph formatting toolbar. Direct typing requires the paginated view."
 #endif
@@ -530,13 +531,32 @@ TextRange Application::format_range() const {
 #endif
 }
 
-// All new property controls share the same atomic, headless policy implementation.
+// Character state follows exact selection/typing attributes; paragraph properties
+// retain touched-paragraph scope. There is still only one canonical text model.
+typelior::ParagraphFormat Application::format_values() const {
+    auto values = typelior::paragraph_format(document_->snapshot(), format_range());
+#ifdef TYPELIOR_PAGED_PREVIEW
+    const auto characters = active_->editor().character_format();
+    values.family = characters.family; values.size = characters.size;
+    values.bold = characters.bold; values.italic = characters.italic;
+#endif
+    return values;
+}
+
+// Each control uses its own semantic scope. Current controls never submit mixed
+// character/paragraph patches, keeping one command/undo boundary per authored action.
 void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
     try {
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().break_group();
-#endif
+        const bool character = patch.family || patch.size || patch.bold || patch.italic;
+        const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first;
+        if (character && paragraph) throw std::logic_error("Character and paragraph controls require separate commands");
+        if (character) active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic});
+        else typelior::apply_format(*document_, format_range(), patch);
+#else
         typelior::apply_format(*document_, format_range(), patch);
+#endif
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->focus_editor();
 #endif
@@ -572,6 +592,7 @@ void Application::choose_style(typelior::ParagraphPreset preset) {
 #endif
         typelior::apply_preset(*document_, format_range(), preset);
 #ifdef TYPELIOR_PAGED_PREVIEW
+        active_->editor().clear_typing_format();
         active_->focus_editor();
 #endif
         status();
@@ -650,14 +671,8 @@ void Application::status() {
 #else
     const auto selected = left_->selected_paragraph();
 #endif
-    for (const auto& p : state->paragraphs) {
-        if (p->id != selected) continue;
-        std::ostringstream size;
-        size << p->style.character.size / 20.;
-        message += " | " + p->style.character.family + " " + size.str() + " pt";
-        break;
-    }
-    const auto values = typelior::paragraph_format(state, format_range());
+    const auto values = format_values();
+    if (values.family && values.size) message += " | " + *values.family + " " + typelior::point_text(values.size) + " pt";
     int family = -1;
     for (int i = 0; i < 3; ++i) if (values.family == typelior::document_font_families[i]) family = i;
     if (font_choice_->value() != family) font_choice_->value(family);
@@ -672,8 +687,8 @@ void Application::status() {
         if (newly_selected) style_gallery_->reveal(*item);
     }
     bold_button_->value(values.bold.value_or(false)); italic_button_->value(values.italic.value_or(false));
-    const auto bold_tip = presentation_.tr(values.bold ? "Bold for selected paragraphs" : "Mixed paragraph bold; click to make all bold");
-    const auto italic_tip = presentation_.tr(values.italic ? "Italic for selected paragraphs" : "Mixed paragraph italic; click to make all italic");
+    const auto bold_tip = presentation_.tr(values.bold ? "Bold for selected text or new typing" : "Mixed text bold; click to make selection bold");
+    const auto italic_tip = presentation_.tr(values.italic ? "Italic for selected text or new typing" : "Mixed text italic; click to make selection italic");
     if (!bold_button_->tooltip() || std::string_view(bold_button_->tooltip()) != bold_tip) bold_button_->copy_tooltip(bold_tip.c_str());
     if (!italic_button_->tooltip() || std::string_view(italic_button_->tooltip()) != italic_tip) italic_button_->copy_tooltip(italic_tip.c_str());
     for (const auto& [widget, alignment] : alignment_buttons_) widget->value(values.alignment == alignment);
@@ -724,6 +739,10 @@ void Application::execute(Command command) {
         if (command == toggle_ribbon) { ribbon_->collapsed(!ribbon_->collapsed()); return; }
         if (command == focus_ribbon) { Fl::focus(&ribbon_->tabs()); ribbon_->tabs().redraw(); return; }
         if (command == undo || command == redo) {
+#ifdef TYPELIOR_PAGED_PREVIEW
+            active_->editor().clear_typing_format();
+            active_->editor().break_group();
+#endif
             if (command == undo) document_->undo(); else document_->redo();
 #ifdef TYPELIOR_PAGED_PREVIEW
             active_->focus_editor();
@@ -762,10 +781,19 @@ void Application::execute(Command command) {
         }
         const bool alignment = command == align_left || command == align_center || command == align_right || command == align_justify;
         if (command == bold || command == italic) {
-            const auto values = typelior::paragraph_format(document_->snapshot(), format_range());
+            const auto values = format_values();
             typelior::ParagraphFormatPatch patch;
             if (command == bold) patch.bold = !values.bold.value_or(false);
             else patch.italic = !values.italic.value_or(false);
+            formatting(patch); return;
+        }
+        if (command == larger || command == smaller) {
+            auto size = format_values().size.value_or(220);
+#ifdef TYPELIOR_PAGED_PREVIEW
+            size = format_values().size.value_or(active_->editor().insertion_style().size);
+#endif
+            typelior::ParagraphFormatPatch patch;
+            patch.size = static_cast<Twips>(std::clamp<std::int64_t>(std::int64_t(size) + (command == larger ? 20 : -20), 20, 4000));
             formatting(patch); return;
         }
         std::vector<ParagraphId> targets{id};
@@ -780,16 +808,10 @@ void Application::execute(Command command) {
                 for (const auto& p : document_->snapshot()->paragraphs) {
                     if (!std::binary_search(targets.begin(), targets.end(), p->id)) continue;
                     auto style = p->style;
-                    if (command == bold) style.character.bold = !style.character.bold;
-                    if (command == italic) style.character.italic = !style.character.italic;
-                    if (command == larger || command == smaller)
-                        style.character.size = static_cast<Twips>(std::clamp<std::int64_t>(std::int64_t(style.character.size) + (command == larger ? 20 : -20), 20, 4000));
                     if (command == align_left) style.layout.alignment = Alignment::left;
                     if (command == align_center) style.layout.alignment = Alignment::center;
                     if (command == align_right) style.layout.alignment = Alignment::right;
                     if (command == align_justify) style.layout.alignment = Alignment::justified;
-                    if (command == bold || command == italic || command == larger || command == smaller)
-                        style.character_origin = StyleOrigin::direct;
                     if (alignment) style.layout_origin = StyleOrigin::direct;
                     edit.set_style(p->id, style);
                 }
@@ -832,14 +854,19 @@ int Application::run(bool smoke, const char* capture) {
         if (document_->snapshot()->paragraphs.size() != initial->paragraphs.size() + 1)
             throw std::runtime_error("Append command did not commit");
         execute(prefix);
+        auto style_at = [&](ParagraphId id, std::size_t at) { return character_style_at(find_paragraph(*document_->snapshot(), id), at); };
+#ifdef TYPELIOR_PAGED_PREVIEW
+        active_->editor().select({{{1, 0}}, {{1, find_paragraph(*document_->snapshot(), 1).text.size()}}});
+        selection();
+#endif
         bold_button_->do_callback();
-        if (!document_->snapshot()->paragraphs[0]->style.character.bold)
+        if (!style_at(1, 0).bold)
             throw std::runtime_error("Bold command did not commit");
         execute(undo);
-        if (document_->snapshot()->paragraphs[0]->style.character.bold)
+        if (style_at(1, 0).bold)
             throw std::runtime_error("Undo did not restore formatting");
         execute(redo);
-        if (!document_->snapshot()->paragraphs[0]->style.character.bold)
+        if (!style_at(1, 0).bold)
             throw std::runtime_error("Redo did not restore formatting");
 #ifdef TYPELIOR_PAGED_PREVIEW
         auto wait_layout = [&] {
@@ -933,12 +960,11 @@ int Application::run(bool smoke, const char* capture) {
         if (std::string_view(font_size_->value()) != "11") throw std::runtime_error("Home font size did not resolve the selection");
         font_choice_->value(1); font_choice_->do_callback(); wait_layout();
         const auto& sans = left_->layout()->pages[0].lines[0].runs[0].shaped.face;
-        if (find_paragraph(*document_->snapshot(), second).style.character.family != "Liberation Sans" ||
+        if (style_at(second, 0).family != "Liberation Sans" ||
             sans.bytes().size() != fonts[5].faces[0].bytes().size() || !std::equal(sans.bytes().begin(), sans.bytes().end(), fonts[5].faces[0].bytes().begin()))
             throw std::runtime_error("Home font family did not reach all targets/exact Sans face");
         font_size_->value("14,5"); font_size_->set_changed(); font_size_->input()->do_callback(); wait_layout();
-        if (find_paragraph(*document_->snapshot(), 1).style.character.size != 290 ||
-            find_paragraph(*document_->snapshot(), second).style.character.size != 290 || std::string_view(font_size_->value()) != "14.5")
+        if (style_at(1, 0).size != 290 || style_at(second, 0).size != 290 || std::string_view(font_size_->value()) != "14.5")
             throw std::runtime_error("Editable Home size did not commit/normalize decimal points");
         execute(undo); execute(undo); wait_layout();
         font_choice_->value(2); font_choice_->do_callback(); italic_button_->do_callback(); wait_layout();
@@ -947,7 +973,7 @@ int Application::run(bool smoke, const char* capture) {
             !std::equal(mono_bold_italic.bytes().begin(), mono_bold_italic.bytes().end(), fonts[11].faces[0].bytes().begin()))
             throw std::runtime_error("Home italic/font controls did not use the real Mono bold-italic face");
         execute(undo); execute(undo); wait_layout();
-        left_->select({{{second, 0}}, {{second, 0}}});
+        left_->select({{{second, 0}}, {{second, 5}}});
         font_size_->value("18"); font_size_->set_changed(); font_size_->input()->do_callback(); wait_layout();
         left_->select({{{1, 0}}, {{second, 5}}}); selection();
         if (!std::string_view(font_size_->value()).empty()) throw std::runtime_error("Mixed Home font sizes showed a misleading single value");
@@ -956,9 +982,21 @@ int Application::run(bool smoke, const char* capture) {
         if (bold_button_->value() || bold_button_->tooltip() == nullptr || std::string_view(bold_button_->tooltip()).find("Mixed") == std::string_view::npos)
             throw std::runtime_error("Home did not expose mixed bold selection");
         bold_button_->do_callback();
-        if (!find_paragraph(*document_->snapshot(), 1).style.character.bold || !find_paragraph(*document_->snapshot(), second).style.character.bold)
+        if (!style_at(1, 0).bold || !style_at(second, 0).bold || style_at(second, 5).bold)
             throw std::runtime_error("Mixed bold did not apply uniformly to touched paragraphs");
-        execute(undo);
+        execute(undo); wait_layout();
+        const auto before_word = document_->snapshot();
+        left_->select({{{1, 0}}, {{1, 3}}}); selection();
+        bold_button_->do_callback(); wait_layout();
+        left_->select({{{1, 1}}, {{1, 2}}}); selection();
+        italic_button_->do_callback(); wait_layout();
+        if (style_at(1, 0).bold || !style_at(1, 1).italic || style_at(1, 2).italic || !style_at(1, 3).bold ||
+            find_paragraph(*document_->snapshot(), 1).text != find_paragraph(*before_word, 1).text || left_->layout()->pages[0].lines[0].runs.size() < 3)
+            throw std::runtime_error("Actual word/letter controls changed neighbors or failed to shape mixed runs");
+        execute(undo); execute(undo); wait_layout();
+        if (find_paragraph(*document_->snapshot(), 1).characters != find_paragraph(*before_word, 1).characters)
+            throw std::runtime_error("Word/letter formatting did not undo exactly");
+        left_->select({{{1, 0}}, {{second, 5}}}); selection();
         style_buttons_[1].first->do_callback(); wait_layout();
         if (find_paragraph(*document_->snapshot(), 1).style.name != "Heading 1" ||
             find_paragraph(*document_->snapshot(), second).style.character.size != 400 || !style_buttons_[1].first->value())
@@ -1070,8 +1108,10 @@ int Application::run(bool smoke, const char* capture) {
         Fl::add_timeout(.02, panel_action, &font_probe);
         home->open(*font_group);
         Fl::remove_timeout(panel_action, &font_probe);
-        if (!font_probe.invoked || find_paragraph(*document_->snapshot(), 1).style.character.family != "Liberation Sans")
-            throw std::runtime_error("Compact Font panel did not reach the canonical command");
+        if (!font_probe.invoked || active_->editor().character_format().family != "Liberation Sans")
+            throw std::runtime_error("Compact Font panel did not set view-local typing attributes");
+        active_->insert_text("probe"); wait_layout();
+        if (style_at(1, 0).family != "Liberation Sans") throw std::runtime_error("Typed font did not reach canonical character spans");
         execute(undo); wait_layout();
         window_.resize(window_.x(), window_.y(), 1100, 800); ribbon_->layout(); Fl::check();
         if (home->compact(*font_group) || !font_choice_->visible_r()) throw std::runtime_error("Wide Home did not restore Font");
@@ -1151,9 +1191,22 @@ int Application::run(bool smoke, const char* capture) {
             left_->select({{{1, 0}}, {{1, 0}}}); style_buttons_[2].first->do_callback(); wait_layout();
             left_->select({{{second, 0}}, {{second, 0}}}); style_buttons_[1].first->do_callback(); wait_layout();
             const auto sample = find_story(*document_->snapshot(), body_story).blocks[4].id;
-            left_->select({{{sample, 0}}, {{sample, 0}}}); font_choice_->value(2); font_choice_->do_callback();
+            left_->select({{{sample, 0}}, {{sample, find_paragraph(*document_->snapshot(), sample).text.size()}}}); font_choice_->value(2); font_choice_->do_callback();
             font_size_->value("11.5"); font_size_->set_changed(); font_size_->input()->do_callback();
-            wait_layout(); left_->select({{{1, 0}}, {{1, 0}}}); selection();
+            wait_layout();
+            const auto sample_state = document_->snapshot();
+            for (const auto& p : sample_state->paragraphs) if (p->text.starts_with("Unicode:")) {
+                const auto first = p->text.find("caf\xC3\xA9");
+                if (first == std::string::npos) break;
+                left_->select({{{p->id, first}}, {{p->id, first + 5}}});
+                font_choice_->value(1); font_choice_->do_callback();
+                bold_button_->do_callback(); italic_button_->do_callback(); wait_layout(); Fl::check();
+                std::unique_ptr<Fl_RGB_Image> selected(fl_capture_window(&window_, 0, 0, window_.w(), window_.h()));
+                if (!selected || fl_write_png((std::string(capture) + ".characters.png").c_str(), selected.get()) != 0)
+                    throw std::runtime_error("Cannot capture selected-word formatting");
+                break;
+            }
+            left_->select({{{1, 0}}, {{1, 0}}}); selection();
             if (font_choice_->value() != 1 || std::string_view(font_size_->value()) != "28" || !style_buttons_[2].first->value())
                 throw std::runtime_error("Home state differs from the captured title caret");
             turjan::PageRenderer renderer; renderer.write_pdf(*left_->layout(), std::string(capture) + ".pdf");
@@ -1182,7 +1235,7 @@ int Application::run(bool smoke, const char* capture) {
 // automatic storage and restart without reading normal user recovery files.
 int Application::recovery_test() {
     if (!recovery_) throw std::logic_error("Recovery test requires an explicit store");
-    document_->edit("Application recovery test", [](Edit& edit) { edit.insert({1, 0}, "Persisted caf\xC3\xA9. "); });
+    document_->edit("Application recovery test", [](Edit& edit) { edit.insert({1, 0}, "Persisted caf\xC3\xA9. "); edit.format_characters(1, 0, 9, {{}, {}, true, {}}); });
     recovery_->flush();
     const auto loaded = typelior::read_recovery(recovery_path_);
     if (!loaded || typelior::encode_checkpoint(loaded->checkpoint) != typelior::encode_checkpoint(document_->checkpoint()))

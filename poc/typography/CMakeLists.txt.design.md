@@ -26,3 +26,11 @@ Headless types/operations now come directly from turjan-docengine through turjan
 headers/namespace/targets. Native widgets remain in fltk_writer. There is one
 canonical engine, with no duplicated model or payload schema. Rebuild consumers
 after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+## Character-format SDK boundary
+
+The engine API is now 0.2.0 because Paragraph/TextEditor native layouts gained
+character spans and view-local typing state. Consumers explicitly request 0.2,
+preventing an old SDK from being selected under the same minor version. Rebuild
+all static consumers. Core remains independent of GUI/shaping/renderer discovery;
+no new dependency, normal-build download or persistent schema is introduced.

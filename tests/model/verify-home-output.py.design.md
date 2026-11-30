@@ -38,3 +38,11 @@ home.png.styles-popup-dark.png from the real six-item grid. Cancel retains snaps
 identity, Enter applies Quote and undo restores the selection's paragraph styles.
 The script still independently checks actual production PDF fonts/text; UI samples
 are illustrative native glyphs, not a canonical preview-font equivalence test.
+
+## Actual selected-word output
+
+The optional sample now applies Sans bold/italic only to cafe inside the Unicode
+paragraph and captures .characters.png with that word selected. The Mono sample
+uses a real nonempty selection. This exercises changed character scope while the
+font-family/PDF check still reads production output. Point-size/font verification
+per word additionally lives in tests/layout/verify-characters.py.

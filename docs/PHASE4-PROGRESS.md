@@ -378,3 +378,47 @@ immediately beneath the fitted ribbon. Subsequent height callbacks resize only
 chrome/view geometry. Source/installed app tests pass 13/13 each; actual light/dark,
 grid/narrow captures and the embedded-font PDF proof pass. No authored layout or
 storage format changes.
+
+## Selected word/letter formatting and typing attributes (2026-11-30)
+
+Family/size/B/I now operate on actual selected text, including a single letter.
+Caret choices remain local to the active editor until typing; explicit movement,
+preset selection and undo/redo clear obsolete pending state. Alignment/indents/
+spacing/presets retain paragraph scope. Mixed character values are aggregated from
+effective spans, and named presets clear direct overrides atomically.
+
+Turjan sparse spans preserve text/IDs/anchors, old snapshots and exact history.
+Insert/erase/split/join retain effective styles, including right paragraph defaults
+on joining. Body/cell shaping uses actual matching faces/sizes and run metrics;
+selection/hits/RGB/PDF share those glyphs. Native selected painting and partial
+invalidations reuse existing run comparisons. The native SDK is version 0.2 and
+all static consumers rebuild; no new runtime library or download is required.
+
+SQLite schema remains unchanged. Unstyled v1 and image-only v2 encoding stay exact;
+span documents use v3 with image resources and character records. New readers accept
+all three and validate the graph. The frozen 1389-byte v1 fixture stays exact.
+Old binaries do not support v3; this is backward reading, not forward compatibility.
+
+Qualification includes the eight headless model contracts, actual word/letter
+callbacks/undo, compact-panel styled typing, independent-window native input/undo,
+partial/full mixed-size painting and versioned recovery. The mixed body/cell fixture
+checks actual font bytes, sizes, line metrics and caret geometry. pypdf independently
+reads actual embedded faces and transformed point sizes; Poppler raster ink is
+compared to the production raster. Selected-word screenshot and light/dark output
+are synthetic optional artifacts. No user/patient data, system clipboard or Word
+process participates.
+
+Underline/color/highlight, system-font browsing, linked style definitions, paragraph-
+mark semantics, joining-script boundary context and a pending-font-specific caret
+height remain future work. 4.1 input/navigation/platform qualification is not declared
+complete. See ADR-042 for the architecture and limits.
+
+Windows/MSVC Release results for this delivery: source and installed app suites
+**14/14 each**, headless model **8/8**, layout/independent PDF **9/9**, native
+viewport/input/repaint **4/4**. Turjan full/core contracts **1/1 each** and an
+installed core consumer **1/1** pass. Mixed-font PDF raster mean RGB difference is
+0.852/255 with ink bounds within the two-pixel tolerance. Actual Home output proof
+passes with embedded Serif/Sans/Mono and Unicode; selected-word and dark captures
+and the mixed body/cell PDF are visually reviewed. Tab/trailing-space size metrics
+are explicitly tested. No new C++ compiler warnings; old relocated-build MSB8028
+warnings remain. These are bounded synthetic Windows results, not full Word parity.

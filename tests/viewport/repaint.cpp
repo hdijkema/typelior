@@ -155,7 +155,7 @@ int main(int argc, char** argv) {
 
         // Wrapping, joins, history, font/page changes and changed page counts
         // exercise old/new ink removal as well as retained unchanged suffixes.
-        for (int step = 0; step < 7; ++step) {
+        for (int step = 0; step < 8; ++step) {
             if (step == 0) view->insert_text(std::string(300, 'W') + "e\xCC\x81\nSecond paragraph");
             if (step == 1) {
                 view->scroll_to(0, 100000000); Fl::flush();
@@ -170,6 +170,9 @@ int main(int argc, char** argv) {
                 auto page = edit.state().page; page.width += 720; edit.set_page(page);
             });
             if (step == 6) document->undo();
+            if (step == 7) document->edit("Mixed character sizes", [](Edit& edit) {
+                edit.format_characters(1, 0, 3, {{}, 480, {}, {}});
+            });
             ready(*session); view->refresh(); compare_full(window);
         }
         // An unchanged poll and unchanged scroll are no-ops, not background

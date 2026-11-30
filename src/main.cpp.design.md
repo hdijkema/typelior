@@ -16,11 +16,11 @@ all windows and leaves the UI open if storage fails. The store is plaintext SQLi
 DOCX/save-as and multiple persistent documents are later workflows.
 
 The central canvas edits text directly. Reused fltk-toolbar buttons and menu
-commands provide undo/redo, cut/copy/paste, selection, whole-paragraph bold/italic,
-point-size changes and alignment. Toolbar command bindings leave callback user_data
+commands provide undo/redo, cut/copy/paste, selection, selected-character font
+family/size/B/I and paragraph alignment. Toolbar command bindings leave callback user_data
 for the Application context rather than overloading it with an integer command.
 Commands use the active view and Document::edit/history. Only the affected authored
-style group's provenance becomes direct. Button states derive from current style;
+style group's provenance becomes direct; character spans retain resolved values. Button states derive from current style;
 UI font and workspace changes never alter authored typography.
 
 Alignment now applies left/center/right/justified to every body paragraph touched
@@ -28,9 +28,9 @@ by the active selection in one atomic transaction. selected_paragraphs follows b
 block order, handles reversed ranges and excludes an ending paragraph when its
 endpoint is byte zero; a caret targets its own paragraph. Crossing a table rejects
 before mutation. Target IDs are sorted for binary membership checks during the
-snapshot paragraph traversal. Other initial character-format buttons retain their
-existing active-whole-paragraph scope. Alignment buttons reflect the caret's style;
-mixed-selection style inspection remains later work. Menu shortcuts are Ctrl+L/E/R/J.
+snapshot paragraph traversal. Character-format controls query actual selected spans
+or pending typing style. Alignment and character values expose effective/mixed
+selection state. Menu shortcuts are Ctrl+L/E/R/J.
 
 Presentation applies compiled light/dark fltk-css to all windows. retranslate copies
 host-provided label/menu strings into existing widgets and updates pending-layout
@@ -51,10 +51,9 @@ When an explicit smoke screenshot path is supplied, the dark theme is captured
 at that path plus .dark.png before restoring light; the requested path captures
 the final light theme. Native scrollbar colors can thus be inspected in both.
 
-Current limits are recorded in writer/docs/EDITING.md: initial body paragraph
-formatting, plain clipboard, incomplete platform IME/clipboard qualification,
-no complete character-run editing or DOCX IO. fltk-ribbon is design-only; the
-initial shell uses the already implemented toolbar component.
+Current limits are recorded in writer/docs/EDITING.md: plain clipboard, incomplete
+platform IME/clipboard qualification, no linked stylesheet/decorations or DOCX IO.
+The shell uses the reusable fltk-ribbon with native/CSS toolbar controls.
 
 ## Initial table workflow
 
@@ -66,7 +65,7 @@ and focuses it; Table/Delete table delegates reversible canonical removal.
 
 selected_paragraphs accepts either body or one table-cell story, preserving
 selection endpoint exclusion and atomic alignment behavior. Cross-story formatting
-rejects; whole-paragraph character formatting remains the current scope.
+rejects; character formatting follows exact selected graphemes or future typing.
 The synthetic smoke inserts/fills a 2x2 table, centers its last cell, checks canonical
 boxes and removes/undoes the table with caret/content assertions. Optional final
 light capture includes it. The earlier dark capture precedes this insertion.
@@ -75,7 +74,7 @@ Normal startup never seeds a sample table or bypasses the recovery policy.
 ## Native ribbon integration
 
 The old one-row toolbar is replaced by independent fltk-ribbon Group/Page/Ribbon
-composition. Home groups history, clipboard, whole-paragraph character controls
+composition. Home groups history, clipboard, selected-character font controls
 and alignment. Insert provides table insertion; View supplies zoom/window/theme
 commands. Table tools is available only for a cell caret. It retains controls
 while unavailable, with no document-specific logic in the component.
@@ -97,8 +96,8 @@ The smoke asserts no authored revision from ribbon geometry, translated Home/Und
 table-context activation/removal and real Delete table button callback/undo. Optional
 captures include light, dark and 600-pixel-width overflow with a revealed alignment
 button. App/tests use isolated synthetic data and do not read normal user recovery.
-Character formatting remains whole-paragraph; ribbon UI is not evidence of new
-engine features. Context selection is offered without automatically stealing the
+Character formatting is backed by canonical Turjan spans; controls alone are not
+evidence of broader unsupported engine features. Context selection is offered without automatically stealing the
 current page on every cell entry.
 
 ## Table tools: insert rows and columns
@@ -222,3 +221,24 @@ immediately beneath the fitted ribbon. Subsequent height callbacks resize only
 chrome/view geometry. Source/installed app tests pass 13/13 each; actual light/dark,
 grid/narrow captures and the embedded-font PDF proof pass. No authored layout or
 storage format changes.
+
+## Selected letters/words and typing attributes
+
+format_values overlays TextEditor::character_format on paragraph-scope layout/name
+queries. Family/size/B/I controls now use exact selected graphemes; without selection
+they set the active editor's pending typing style. Paragraph dialog/alignment/indent
+remain paragraph commands. Mixed values clear independently. Character/paragraph
+patches are kept separate so one control produces one authored undo entry. A+/A-
+use a common size, or first selected style for mixed sizes, and unify the selection
+within the existing 1..200 pt UI range. Style presets still target whole paragraphs
+and reset direct spans; choosing one and undo/redo clear obsolete local typing state.
+
+Status/tooltips/footer describe these scopes. A pending field edit still survives
+polling. Smoke tests invoke actual word/letter B/I callbacks, retain untouched
+neighbors/text, check multiple shaped faces, undo exact spans, exercise partial
+multi-paragraph family/size changes and mixed state, and type after choosing a font
+in the compact panel. Optional capture additionally formats cafe inside the Unicode
+line and writes .characters.png with the actual selected word, plus production PDF.
+Normal startup never seeds samples or uses test paths. Three bundled families remain
+the current catalog; system-font browsing, underline/colors, linked styles and a
+pending-font-specific caret height remain later work.
