@@ -40,8 +40,11 @@ else()
 endif()
 file(READ resources/themes/office-light.css TYPELIOR_LIGHT_CSS)
 file(READ resources/themes/office-dark.css TYPELIOR_DARK_CSS)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS resources/themes/office-light.css resources/themes/office-dark.css)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/themes/office-light.css"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/themes/office-dark.css")
 configure_file(cmake/preview-theme.h.in generated/preview-theme.h @ONLY)
+include(cmake/embed-icons.cmake)
 add_executable(typelior src/main.cpp src/presentation.cpp src/formatting.cpp)
 target_include_directories(typelior PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(typelior PRIVATE cxx_std_20)

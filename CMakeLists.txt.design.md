@@ -87,3 +87,11 @@ without a display/font dependency. The application suite now includes a thirteen
 test, typelior-paragraph-formatting; standalone headless tests contain seven.
 The compiled font catalog expands to twelve verified Serif/Sans/Mono faces. No
 engine/widget dependency or download is added to ordinary configure/build/use.
+
+## Offline ribbon icon resources and theme dependencies
+
+include(cmake/embed-icons.cmake) verifies and compiles the pinned local SVG subset
+into a private generated header. No additional GUI/rasterizer dependency or fetch
+is added. Theme configure dependencies use absolute source paths, so editing either
+CSS file actually regenerates preview-theme.h during the next build. This also
+prevents stale compiled theme data from masking a corrected source stylesheet.

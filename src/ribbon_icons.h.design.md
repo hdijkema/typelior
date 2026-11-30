@@ -1,10 +1,14 @@
-# Original application ribbon icons
+# Host SVG theme adapter
 
-Defines small original SVG strings for Paste, Table and Delete table. These are
-application presentation assets, separate from the generic ribbon and document
-engine. No Microsoft icon artwork or external image download is used.
+Includes the private generated ribbon-icon-data.h, whose constants contain the
+pinned local MIT Fluent System Icons subset. Replaces the former three original
+application geometries with fourteen coherent command assets; provenance, exact
+hashes, upstream license and notice live in resources/icons.
 
-The host passes markup to reusable fltk-toolbar::SvgButton, whose SVG code copies
-and rasterizes it with owned active/disabled images and DPI/theme refresh. The
-static strings live for the process lifetime. Icons carry no callback, storage or
-document semantics. Light/dark/native smoke captures qualify their actual rendering.
+themed copies a markup string and changes #212121 foreground only, to #303b4b for
+light chrome or #e5e9ef for dark chrome. The source asset/constant is immutable.
+Application records button/markup/size bindings and reapplies themed copies on a
+theme switch. Existing fltk-toolbar::SvgButton retains image ownership, DPI-aware
+rendering and disabled/selected background refresh; Fl_Css_Widget supplies native
+hover/checked/active appearance. No icon policy is added to the generic ribbon.
+Normal builds are offline. Light/dark/narrow/panel captures check actual rendering.

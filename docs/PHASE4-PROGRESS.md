@@ -313,3 +313,32 @@ modal Cancel/Apply, fractional sizes, mixed state, translated captions and exact
 Sans bold/Mono bold-italic faces are exercised. No new C++ compiler warnings were
 found; existing MSBuild intermediate-path warnings remain. No user documents,
 normal recovery store, patient data, system clipboard or Word session were used.
+
+## Reusable ribbon foundation adopted (2026-11-30)
+
+Home now uses measured columns, native split Paste/menu, a real preview-button
+Gallery, caption settings launcher and adaptive group priorities. Styles, Paragraph
+and Font compact at narrow widths and open their same controls in a bounded panel.
+No second values/callback state or document model is introduced. Existing commands,
+formatting policy and undo remain authoritative. Close/Escape dismiss panels;
+modeless outside-click dismissal remains future work.
+
+Fourteen pinned MIT Fluent System Icons replace the small original asset set.
+Original SVGs, revision, SHA256, license and notice are local; CMake verifies/embeds
+without fetching. Existing SvgButton and Fl_Css_Widget supply DPI-aware images and
+hover/checked/active chrome. Stylesheet lifetime now explicitly exceeds widget
+lifetime. Absolute CSS configure dependencies prevent stale compiled theme data;
+parse failures expose their real diagnostic. fltk-cell was inspected and excluded
+because it provides data-cell drawers/editors rather than widget layout.
+
+Windows Release qualification passes: ribbon source/installed contracts 1/1 each;
+Typelior source/installed app 13/13 each. Actual wide/light/dark/narrow/font-panel
+captures and the production PDF were inspected; the optional three-family embedded
+font/Unicode PDF proof passes. Native menu cancel, panel action/Escape, retained
+values and exactly-once destruction are exercised. The app changes its real font
+from the compact panel, undoes the canonical edit and restores wide controls.
+No patient data, system clipboard, user recovery or Word process is accessed.
+
+Installed-font selection, character runs/selected-word formatting, actual linked
+styles and table-column resize remain open. This is foundation delivery, not full
+Office behavior/appearance, cross-platform, screen-reader or clean-machine proof.

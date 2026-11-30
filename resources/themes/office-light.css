@@ -8,3 +8,9 @@ input { background: #ffffff; color: #202124; selection-color: #c9def5; border: 1
 menu { background: #ffffff; color: #202124; }
 scrollbar { background: #eeeeee; selection-color: #b5bac1; color: #4e535b; }
 label { background: inherit; color: #202124; }
+button.ribbon { background: #f3f3f3; border: 1px solid #f3f3f3; border-radius: 2px; }
+button.ribbon:hover { background: #e4edf7; border: 1px solid #bed0e5; }
+button.ribbon:checked { background: #d6e6f9; border: 1px solid #9fbadd; }
+button.ribbon:active { background: #c4d9ef; border: 1px solid #7d9cbe; }
+button.bold { font-weight: bold; }
+button.italic { font-style: italic; }

@@ -141,3 +141,17 @@ Home formatting modules:
 - [Actual Home/PDF proof](../tests/model/verify-home-output.py),
   [design](../tests/model/verify-home-output.py.design.md): native smoke plus independent
   embedded-font/text inspection and optional render/capture artifacts.
+
+## Ribbon resources and responsive composition
+
+- [Ribbon component API](../../fltk-ribbon/API.md) owns measured columns, split menus,
+  galleries and responsive retained-control panels.
+- [Pinned SVG resources](../resources/icons/README.md) provide fourteen coherent
+  MIT artwork files with local provenance/hashes/license/notice.
+- [embed-icons.cmake](../cmake/embed-icons.cmake) and
+  [design](../cmake/embed-icons.cmake.design.md) verify/compile offline markup.
+- [ribbon_icons.h](../src/ribbon_icons.h) adapts foreground contrast; the existing
+  toolbar owns raster images and CSS adapters own hover/checked/active presentation.
+
+Application commands/history remain in main/formatting; the component owns no
+Document or style definitions. fltk-cell is not used for widget layout.

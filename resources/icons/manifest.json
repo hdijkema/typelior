@@ -1,0 +1,63 @@
+{
+  "project": "Microsoft Fluent UI System Icons",
+  "revision": "a3de63245b4fa49c30e20d9838593a105affe774",
+  "license": "MIT",
+  "files": {
+    "undo": {
+      "path": "assets/Arrow Undo/SVG/ic_fluent_arrow_undo_24_regular.svg",
+      "sha256": "2508592007082dd399d1031d43453dac7d343e01a2f0b4cdbacafc1858407e2f"
+    },
+    "redo": {
+      "path": "assets/Arrow Redo/SVG/ic_fluent_arrow_redo_24_regular.svg",
+      "sha256": "021fdb11d7300395b8426c4793cbc702f36fa32b96008cc67f2702219ce823a3"
+    },
+    "paste": {
+      "path": "assets/Clipboard Paste/SVG/ic_fluent_clipboard_paste_24_regular.svg",
+      "sha256": "2f9053de6de55352a4b244c1ddc15af9b9648ca9f77f6402d33616290aca292b"
+    },
+    "cut": {
+      "path": "assets/Cut/SVG/ic_fluent_cut_24_regular.svg",
+      "sha256": "af3d18f0d18afc680385675fdc91d6cb486611753cd7dc2341bc8907b6ae6f24"
+    },
+    "copy": {
+      "path": "assets/Copy/SVG/ic_fluent_copy_24_regular.svg",
+      "sha256": "599789902ed3de0b58da04dbac37e9a96cba962659197ecd0ea2463799ed85dd"
+    },
+    "align_left": {
+      "path": "assets/Text Align Left/SVG/ic_fluent_text_align_left_24_regular.svg",
+      "sha256": "481a7a2344177e788917b4254bc74de0ed11ec0f4f3fdb7505b71644659ff929"
+    },
+    "align_center": {
+      "path": "assets/Text Align Center/SVG/ic_fluent_text_align_center_24_regular.svg",
+      "sha256": "5a973de48028779e67004e7884785999f2fddb47484e01d2cfed877087a48edf"
+    },
+    "align_right": {
+      "path": "assets/Text Align Right/SVG/ic_fluent_text_align_right_24_regular.svg",
+      "sha256": "8f530da45f39cbf35af6574673456dd734e51acafc5e7425185dd4d1a5f850da"
+    },
+    "align_justify": {
+      "path": "assets/Text Align Justify/SVG/ic_fluent_text_align_justify_24_regular.svg",
+      "sha256": "bee6f994d35a14f4bc056183bcc85c2fce2b5261f3094eb96c71cd297371e63c"
+    },
+    "indent_less": {
+      "path": "assets/Text Indent Decrease/SVG/ic_fluent_text_indent_decrease_24_regular.svg",
+      "sha256": "541f719a41db498e5d49edc5314560a4c95c2e882d58724dd463cf695efd0f19"
+    },
+    "indent_more": {
+      "path": "assets/Text Indent Increase/SVG/ic_fluent_text_indent_increase_24_regular.svg",
+      "sha256": "29048cf48101929ee954cc3fd83c5282a2a4eb894930e8cf69ebe9f19e9de07c"
+    },
+    "paragraph": {
+      "path": "assets/Text Paragraph/SVG/ic_fluent_text_paragraph_24_regular.svg",
+      "sha256": "776397555cb348602a51cc46e7f2802e92c2259488c662aa51bd181a48d78b37"
+    },
+    "table": {
+      "path": "assets/Table/SVG/ic_fluent_table_24_regular.svg",
+      "sha256": "f6021978e1c20649e4b07276db570c51a8b6436540d46020a186233301948e30"
+    },
+    "remove_table": {
+      "path": "assets/Table Dismiss/SVG/ic_fluent_table_dismiss_24_regular.svg",
+      "sha256": "12ad8e4e15cfb762b92a02bed65a24d791cc7528ed4464a96850d5038846e0e8"
+    }
+  }
+}

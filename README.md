@@ -47,3 +47,10 @@ point sizes, six paragraph-style presets, alignment/indent controls and paragrap
 spacing settings. Current formatting applies to touched paragraphs; character-run
 formatting and linked style inheritance remain later work. See the
 [Home implementation/limits](docs/DEVELOPMENT.md#functional-home-paragraph-formatting-2026-11-30).
+
+The Home ribbon now uses reusable native columns, split-menu actions, a gallery,
+SVG command icons and compact groups at narrower widths. Compact groups expose
+the same controls in a Close/Escape panel. See the
+[component API](../fltk-ribbon/API.md) and
+[implementation progress](docs/PHASE4-PROGRESS.md). Font enumeration, character-run
+formatting and table-column resizing remain future work.

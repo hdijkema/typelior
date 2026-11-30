@@ -21,3 +21,13 @@ readable; document text selection keeps its separate universal accent. Buttons a
 scrollbars remain native themed controls. The application calls ribbon.layout after
 theme changes; no authored geometry, font or payload changes. Actual full-window
 light/dark and narrow overflow captures were inspected.
+
+## Ribbon button states
+
+The ribbon class uses a flat chrome-colored normal background, bounded hover,
+checked and active borders/backgrounds. CSS :active is the supported pressed state;
+:checked reflects native toggle value. Separate bold/italic classes retain button
+letter styling through CSS redraw. SvgButton recolors artwork in the host and
+refreshes composed images against the current state background. Native fields,
+menus and gallery buttons retain ordinary controls. Actual light/dark captures
+qualify contrast; UI CSS still never reaches document shaping or PDF.

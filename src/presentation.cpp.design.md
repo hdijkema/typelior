@@ -8,3 +8,9 @@ apply parses a compiled light/dark stylesheet, then uses fltk-css apply_palette 
 ordinary-widget recursion. Parsing failure throws before applying a new palette.
 Cairo document drawing does not consult UI CSS, so theme changes cannot reflow text.
 No new theme framework or document font substitution is introduced.
+
+## Parse diagnostics
+
+Failed apply now includes the first concrete CSS parser diagnostic in its exception,
+before palette/widget application. This makes malformed theme updates actionable.
+The parsed stylesheet is the same owner borrowed by CSS-aware ribbon controls.

@@ -306,3 +306,27 @@ Source/installed app suites contain thirteen tests; the standalone core policy
 suite has seven. See [Home policy API](../src/formatting.h.design.md),
 [implementation](../src/formatting.cpp.design.md) and the optional
 [actual-controls/PDF proof](../tests/model/verify-home-output.py.design.md).
+
+## Ribbon foundation and component reuse (2026-11-30)
+
+Typelior consumes the same independently buildable fltk-ribbon Column, SplitButton,
+Gallery and responsive Page API. It supplies CSS-aware existing SvgButtons and a
+pinned MIT Fluent System Icons subset. Sources/licenses/hashes are local; no normal
+build downloads. Presentation outlives all stylesheet-borrowing controls. Absolute
+CSS configure dependencies keep generated theme data current, and parse errors
+surface their actual diagnostic.
+
+[The ribbon API](../../fltk-ribbon/API.md) describes ownership, compact priorities,
+modal group panels, native menus and limits. [ADR-002](../../fltk-ribbon/docs/adr/002-ribbon-foundation.md)
+records reuse, including source/API inspection of fltk-cell: it draws/edits data-table
+cells and does not replace widget layout. It is therefore not a ribbon dependency.
+[Icon provenance](../resources/icons/README.md) and
+[compilation](../cmake/embed-icons.cmake.design.md) document artwork integration.
+
+Source and installed contracts qualify layout, native menu cancellation, gallery
+overflow, compact priority, shared-control panels/Escape and exact destruction.
+App smoke additionally changes a real font from its compact panel and undoes the
+canonical edit. Optional actual captures include home.png.font-panel.png. Group
+panels currently use Close/Escape and block outside clicks; modeless dismissal,
+key tips, richer previews, full installed-font choice and character-run formatting
+remain explicit future work.

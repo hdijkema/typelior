@@ -129,7 +129,8 @@ flowchart LR
   outside dismissal and focus loss cancel without changing document/history.
 - [ ] Support keyboard dimension choice, Enter/Escape, clear dimension labels,
   light/dark contrast and narrow-window placement without stealing later typing.
-- [ ] Select a small coherent SVG subset for actual commands. Preferred candidate:
+- [x] Select a small coherent SVG subset for actual commands (fourteen pinned MIT
+  Fluent icons are now verified/embedded; light/dark/narrow/panel captures inspected). Preferred candidate:
   [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons),
   whose [MIT license](https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE)
   and notices must accompany reused assets. Pin source revision/hashes, document
@@ -183,3 +184,18 @@ document geometry/appearance also need canonical RGB/PDF and independent checks.
 Treat old payloads deliberately: defaults, encoding/version changes and backward
 reading need explicit decisions and fixtures; keeping SQLite alone is not a full
 schema-compatibility proof. Mandatory tests use synthetic isolated data only.
+
+## Ribbon foundation delivered (2026-11-30)
+
+- [x] Use measured reusable columns for large and two/three-row native controls.
+- [x] Provide separate main/menu split actions, gallery overflow, caption launcher
+  and priority-based compact groups, retaining the actual controls/callbacks.
+- [x] Reuse SVG rendering/CSS state adapters and fourteen pinned licensed icons.
+- [x] Qualify source/installed contracts, actual compact-panel font changes/undo and
+  visual light/dark/narrow/panel output with unchanged canonical PDF behavior.
+- [ ] Add modeless outside-click group dismissal, key tips, richer preview tiles
+  and broader accessibility/DPI qualification; current panels use Close/Escape.
+
+This delivery does not add installed-font enumeration, mixed character runs, linked
+style definitions or authored table column widths/resizing. Those model/interaction
+packages remain open; native font/style choices still expose the existing catalog.

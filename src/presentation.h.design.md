@@ -9,3 +9,10 @@ into widgets and menu items, allowing runtime reload without borrowed string lif
 apply chooses the compiled Office light/dark CSS, updates the FLTK palette and
 ordinary widgets. It changes chrome only, never the Document, font plan, LayoutResult
 or PDF output. The native smoke checks real label reload and theme/layout identity.
+
+## Borrowed stylesheet for native ribbon controls
+
+stylesheet() exposes a non-owning reference for existing Fl_Css_Widget adapters.
+Application declares Presentation before its native windows, so stylesheet lifetime
+extends past all borrowing controls. Parsing still happens in apply; controls use
+that same current sheet during hover/checked/active drawing on the GUI thread.

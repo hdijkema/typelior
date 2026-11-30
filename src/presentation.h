@@ -13,6 +13,8 @@ public:
     std::string tr(std::string_view id) const;
     void translator(Translator callback);
     void apply(Fl_Widget& window, bool dark); // GUI chrome only; authored fonts/layout untouched.
+    // Borrowed by CSS-aware native controls; this owner outlives all app widgets.
+    FLTK_Css& stylesheet() noexcept { return css_; }
 private:
     Translator translator_;
     FLTK_Css css_;

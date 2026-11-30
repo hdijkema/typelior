@@ -1,0 +1,4 @@
+# Preserve exact pinned upstream bytes for SHA256 and attribution.
+resources/icons/*.svg -text
+resources/icons/LICENSE -text
+resources/icons/NOTICE -text

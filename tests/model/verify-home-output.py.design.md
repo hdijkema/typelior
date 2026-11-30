@@ -22,3 +22,11 @@ The native executable requires a Windows display; subprocess timeout is 30 secon
 Tests use no normal recovery, patient data, system clipboard or Word process.
 Ordinary build/use has no Python/Poppler dependency. Inspect home.png,
 home.png.styled-dark.png, home.png.narrow.png and pdf-page-1.png after generation.
+
+## Responsive ribbon capture
+
+The same synthetic app smoke also narrows Home and invokes the real font choice
+inside its compact group panel, then undoes the edit and restores wide controls.
+Capture mode writes home.png.font-panel.png in addition to wide/dark/narrow outputs.
+The proof still inspects actual canonical PDF fonts/text; it makes no new claim of
+Word parity, complete installed-font selection or modeless panel dismissal.

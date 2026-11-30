@@ -24,6 +24,7 @@
 #include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Double_Window.H>
 #include <fltk_toolbar_svg.h>
+#include <fltk_css_widgets.h>
 #include <fltk_ribbon/ribbon.h>
 #include "ribbon_icons.h"
 #include <FL/Fl_Menu_Bar.H>
@@ -156,6 +157,7 @@ private:
     void close();
     static void changed(void* context, const Change&) noexcept;
     std::shared_ptr<Document> document_ = std::make_shared<Document>();
+    typelior::Presentation presentation_; // Outlives CSS-aware window children.
     Fl_Double_Window window_{1100, 800, "Typelior | Local document"};
 #ifdef TYPELIOR_PAGED_PREVIEW
     std::shared_ptr<LayoutSession> session_;
@@ -166,7 +168,6 @@ private:
 #else
     Fl_Writer_View* left_ = nullptr;
 #endif
-    typelior::Presentation presentation_;
     std::vector<std::pair<Fl_Widget*, std::string>> label_ids_;
     std::vector<std::pair<Fl_Widget*, std::string>> tooltip_ids_;
     std::vector<std::pair<int, std::string>> menu_ids_;
@@ -174,10 +175,13 @@ private:
     bool dark_ = false;
     fltk_ribbon::Ribbon* ribbon_ = nullptr;
     fltk_ribbon::Page* table_page_ = nullptr;
+    Fl_Menu_Button* paste_menu_ = nullptr;
     Fl_Choice* font_choice_ = nullptr;
     Fl_Input_Choice* font_size_ = nullptr;
     Fl_Choice* style_choice_ = nullptr;
     std::vector<std::pair<Fl_Button*, typelior::ParagraphPreset>> style_buttons_;
+    struct Icon { fltk_toolbar::SvgButton* button; const char* markup; int size; };
+    std::vector<Icon> icons_;
     std::vector<std::pair<Fl_Widget*, Command>> command_buttons_;
     std::vector<std::pair<Fl_Button*, Alignment>> alignment_buttons_;
     Fl_Button* bold_button_ = nullptr;
@@ -261,11 +265,14 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     }, this);
     ribbon_ = new fltk_ribbon::Ribbon(0, 28, 1100);
     ribbon_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->layout_chrome(); }, this);
-    auto button = [&](fltk_ribbon::Group& group, const char* label, Command command,
-                      int x, int y, int width, int height, const char* icon = nullptr) -> Fl_Button* {
-        auto* widget = new fltk_toolbar::SvgButton(0, 0, 1, 1, label);
-        group.add_control(*widget, x, y, width, height);
-        if (icon) { widget->svg(icon, 28); widget->align(FL_ALIGN_INSIDE | FL_ALIGN_IMAGE_OVER_TEXT); }
+    auto action_button = [&](const char* label, Command command, const char* icon = nullptr, int size = 18, bool large = false) -> Fl_Button* {
+        auto* widget = new Fl_Css_Widget<fltk_toolbar::SvgButton>(presentation_.stylesheet(), 0, 0, 1, 1, label);
+        widget->css_classes({"ribbon"});
+        if (icon) {
+            widget->svg(typelior::icons::themed(icon, dark_), size);
+            widget->align(FL_ALIGN_INSIDE | (large ? FL_ALIGN_IMAGE_OVER_TEXT : FL_ALIGN_IMAGE_NEXT_TO_TEXT));
+            icons_.push_back({widget, icon, size});
+        }
         command_buttons_.push_back({widget, command});
         widget->callback([](Fl_Widget* source, void* context) {
             auto& app = *static_cast<Application*>(context);
@@ -274,52 +281,106 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
         }, this);
         return widget;
     };
+    auto button = [&](fltk_ribbon::Group& group, const char* label, Command command,
+                      int x, int y, int width, int height, const char* icon = nullptr) -> Fl_Button* {
+        auto* widget = action_button(label, command, icon, height > 40 ? 28 : 18, height > 40);
+        group.add_control(*widget, x, y, width, height);
+        return widget;
+    };
     auto& home = ribbon_->add_page("&Home");
-    auto& history = home.add_group("History", 70);
-    button(history, "Undo", undo, 0, 0, 58, 32);
-    button(history, "Redo", redo, 0, 38, 58, 32);
+    auto& history = home.add_group("History");
+    auto& history_column = history.add_column(62);
+    history_column.add_control(*action_button("Undo", undo, typelior::icons::undo));
+    history_column.add_control(*action_button("Redo", redo, typelior::icons::redo));
 #ifdef TYPELIOR_PAGED_PREVIEW
-    auto& clipboard = home.add_group("Clipboard", 136);
-    button(clipboard, "Paste", paste, 0, 0, 58, 72, typelior::icons::paste);
-    button(clipboard, "Cut", cut, 64, 0, 60, 32);
-    button(clipboard, "Copy", copy, 64, 38, 60, 32);
+    auto& clipboard = home.add_group("Clipboard");
+    clipboard.collapse_priority(0);
+    auto& paste_column = clipboard.add_column(64);
+    auto* paste_split = new fltk_ribbon::SplitButton(*action_button("Paste", paste, typelior::icons::paste, 28, true));
+    paste_menu_ = &paste_split->menu();
+    paste_split->menu().add("Paste plain text", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(paste); }, this);
+    paste_column.add_control(*paste_split, 3);
+    auto& cut_column = clipboard.add_column(82);
+    cut_column.add_control(*action_button("Cut", cut, typelior::icons::cut));
+    cut_column.add_control(*action_button("Copy", copy, typelior::icons::copy));
 #endif
-    auto& font = home.add_group("Font", 246);
-    font_choice_ = new Fl_Choice(0, 0, 1, 1);
-    font.add_control(*font_choice_, 0, 0, 164, 30);
+    auto& font = home.add_group("Font");
+    font.collapse_priority(10);
+    auto& font_column = font.add_column(234, 2);
+    auto* font_row = new Fl_Group(0, 0, 234, 37);
+    font_choice_ = new Fl_Choice(0, 0, 164, 37);
     for (auto* family : typelior::document_font_families) font_choice_->add(family);
     font_choice_->tooltip("Font family for selected paragraphs; blank means mixed or unavailable");
     font_choice_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->choose_font(); }, this);
-    font_size_ = new Fl_Input_Choice(0, 0, 1, 1);
-    font.add_control(*font_size_, 170, 0, 64, 30);
+    font_size_ = new Fl_Input_Choice(170, 0, 64, 37);
     for (auto* size : {"8", "9", "10", "11", "12", "14", "16", "18", "20", "24", "28", "36", "48", "72"}) font_size_->add(size);
     font_size_->when(FL_WHEN_CHANGED | FL_WHEN_NOT_CHANGED);
     font_size_->input()->when(FL_WHEN_ENTER_KEY_ALWAYS);
     font_size_->tooltip("Point size for selected paragraphs (1-200); Enter applies; empty means mixed");
     font_size_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->choose_size(); }, this);
-    bold_button_ = button(font, "B", bold, 0, 38, 40, 32);
-    bold_button_->type(FL_TOGGLE_BUTTON); bold_button_->labelfont(FL_HELVETICA_BOLD);
-    italic_button_ = button(font, "I", italic, 46, 38, 40, 32);
-    italic_button_->type(FL_TOGGLE_BUTTON); italic_button_->labelfont(FL_HELVETICA_ITALIC);
-    button(font, "A-", smaller, 92, 38, 48, 32);
-    button(font, "A+", larger, 146, 38, 48, 32);
-    auto& paragraph = home.add_group("Paragraph", 246);
+    font_row->resizable(nullptr); font_row->end();
+    font_column.add_control(*font_row);
+    auto* character_row = new Fl_Group(0, 0, 234, 37);
+    bold_button_ = action_button("B", bold);
+    bold_button_->resize(0, 0, 38, 37);
+    bold_button_->type(FL_TOGGLE_BUTTON);
+    static_cast<Fl_Css_Widget<fltk_toolbar::SvgButton>*>(bold_button_)->css_classes({"ribbon", "bold"});
+    italic_button_ = action_button("I", italic);
+    italic_button_->resize(42, 0, 38, 37);
+    italic_button_->type(FL_TOGGLE_BUTTON);
+    static_cast<Fl_Css_Widget<fltk_toolbar::SvgButton>*>(italic_button_)->css_classes({"ribbon", "italic"});
+    action_button("A-", smaller)->resize(88, 0, 48, 37);
+    action_button("A+", larger)->resize(140, 0, 48, 37);
+    character_row->resizable(nullptr); character_row->end();
+    font_column.add_control(*character_row);
+    auto& paragraph = home.add_group("Paragraph");
+    paragraph.collapse_priority(20);
+    auto& paragraph_column = paragraph.add_column(144, 2);
+    auto* alignment_row = new Fl_Group(0, 0, 144, 37);
     int align_index = 0;
     for (const auto& item : {std::pair{align_left, Alignment::left}, {align_center, Alignment::center},
                             {align_right, Alignment::right}, {align_justify, Alignment::justified}}) {
         const char* label = item.first == align_left ? "Left" : item.first == align_center ? "Center" : item.first == align_right ? "Right" : "Justify";
-        const char* short_label = item.first == align_left ? "L" : item.first == align_center ? "C" : item.first == align_right ? "R" : "J";
-        auto* widget = button(paragraph, short_label, item.first, align_index * 40, 0, 36, 30);
+        const char* svg = item.first == align_left ? typelior::icons::align_left : item.first == align_center ? typelior::icons::align_center :
+                          item.first == align_right ? typelior::icons::align_right : typelior::icons::align_justify;
+        auto* widget = action_button("", item.first, svg, 20);
+        widget->resize(align_index * 36, 0, 32, 37);
         widget->tooltip(label);
         widget->type(FL_TOGGLE_BUTTON);
         alignment_buttons_.push_back({widget, item.second}); ++align_index;
     }
-    button(paragraph, "<", indent_less, 160, 0, 32, 30)->tooltip("Decrease selected paragraph indents");
-    button(paragraph, ">", indent_more, 198, 0, 32, 30)->tooltip("Increase selected paragraph indents");
-    button(paragraph, "Paragraph...", paragraph_settings, 0, 38, 230, 32);
-    auto& styles = home.add_group("Styles", 324);
+    alignment_row->resizable(nullptr); alignment_row->end();
+    paragraph_column.add_control(*alignment_row);
+    auto* indent_row = new Fl_Group(0, 0, 144, 37);
+    auto* less = action_button("", indent_less, typelior::icons::indent_less, 20);
+    less->resize(0, 0, 36, 37); less->tooltip("Decrease selected paragraph indents");
+    auto* more = action_button("", indent_more, typelior::icons::indent_more, 20);
+    more->resize(40, 0, 36, 37); more->tooltip("Increase selected paragraph indents");
+    auto* settings = action_button("", paragraph_settings, typelior::icons::paragraph, 20);
+    settings->resize(88, 0, 48, 37); settings->tooltip("Paragraph formatting");
+    indent_row->resizable(nullptr); indent_row->end();
+    paragraph_column.add_control(*indent_row);
+    auto* launcher = action_button("↘", paragraph_settings);
+    launcher->tooltip("Paragraph formatting");
+    paragraph.launcher(*launcher);
+    auto& styles = home.add_group("Styles");
+    styles.collapse_priority(30);
+    auto& gallery_column = styles.add_column(288);
+    auto* gallery = new fltk_ribbon::Gallery(0, 0, 288, 76);
+    gallery_column.add_control(*gallery, 3);
+    for (auto preset : {typelior::ParagraphPreset::normal, typelior::ParagraphPreset::heading1, typelior::ParagraphPreset::title}) {
+        auto* widget = new Fl_Button(0, 0, 1, 1);
+        widget->copy_label(typelior::preset_style(preset).name.c_str()); widget->type(FL_TOGGLE_BUTTON);
+        gallery->add_item(*widget, 88);
+        style_buttons_.push_back({widget, preset});
+        widget->callback([](Fl_Widget* source, void* p) {
+            auto& app = *static_cast<Application*>(p);
+            for (const auto& [button, preset] : app.style_buttons_) if (button == source) { app.choose_style(preset); return; }
+        }, this);
+    }
+    auto& preset_column = styles.add_column(104);
     style_choice_ = new Fl_Choice(0, 0, 1, 1);
-    styles.add_control(*style_choice_, 0, 0, 306, 30);
+    preset_column.add_control(*style_choice_);
     style_choice_->tooltip("Apply a paragraph preset; blank means mixed or not in the preset list");
     for (auto preset : typelior::paragraph_presets) style_choice_->add(typelior::preset_style(preset).name.c_str());
     style_choice_->callback([](Fl_Widget*, void* p) {
@@ -327,17 +388,6 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
         const auto index = app.style_choice_->value();
         if (index >= 0 && index < 6) app.choose_style(typelior::paragraph_presets[index]);
     }, this);
-    int style_index = 0;
-    for (auto preset : {typelior::ParagraphPreset::normal, typelior::ParagraphPreset::heading1, typelior::ParagraphPreset::title}) {
-        auto* widget = new Fl_Button(0, 0, 1, 1);
-        widget->copy_label(typelior::preset_style(preset).name.c_str()); widget->type(FL_TOGGLE_BUTTON);
-        styles.add_control(*widget, style_index++ * 104, 38, 98, 32);
-        style_buttons_.push_back({widget, preset});
-        widget->callback([](Fl_Widget* source, void* p) {
-            auto& app = *static_cast<Application*>(p);
-            for (const auto& [button, preset] : app.style_buttons_) if (button == source) { app.choose_style(preset); return; }
-        }, this);
-    }
     menu->add("&Format/&Paragraph...", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->paragraph_dialog(); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
     auto& insert_page = ribbon_->add_page("&Insert");
@@ -439,6 +489,7 @@ void Application::theme(bool dark) {
         button->labelfont(typelior::preset_style(preset).character.bold ? FL_HELVETICA_BOLD : FL_HELVETICA);
         button->labelsize(preset == typelior::ParagraphPreset::title ? 18 : 13);
     }
+    for (const auto& icon : icons_) icon.button->svg(typelior::icons::themed(icon.markup, dark), icon.size);
     ribbon_->layout();
 #ifdef TYPELIOR_PAGED_PREVIEW
     left_->dark_workspace(dark);
@@ -452,6 +503,7 @@ void Application::retranslate() {
     for (const auto& [widget, id] : label_ids_) widget->copy_label(presentation_.tr(id).c_str());
     for (const auto& [widget, id] : tooltip_ids_) widget->copy_tooltip(presentation_.tr(id).c_str());
     for (const auto& [index, id] : menu_ids_) menu_->replace(index, presentation_.tr(id).c_str());
+    if (paste_menu_) paste_menu_->replace(0, presentation_.tr("Paste plain text").c_str());
 #ifdef TYPELIOR_PAGED_PREVIEW
     left_->pending_label(presentation_.tr("Laying out document..."));
     for (auto& extra : extra_windows_) extra.view->pending_label(presentation_.tr("Laying out document..."));
@@ -950,6 +1002,40 @@ int Application::run(bool smoke, const char* capture) {
                 execute(undo); wait_layout();
             }
         }
+        // The compact group must expose the same real controls and document path.
+        auto* font_group = dynamic_cast<fltk_ribbon::Group*>(font_choice_->parent()->parent()->parent());
+        auto* home = ribbon_->selected();
+        window_.resize(window_.x(), window_.y(), 600, 800); ribbon_->layout(); Fl::check();
+        if (!font_group || !home->compact(*font_group)) throw std::runtime_error("Small Home did not compact Font");
+        struct FontPanelProbe { Application* app; bool invoked = false; const char* capture; };
+        FontPanelProbe font_probe{this, false, capture};
+        auto panel_action = [](void* context) {
+            auto& probe = *static_cast<FontPanelProbe*>(context);
+            auto* modal = Fl::modal();
+            if (!modal) return;
+            if (modal->contains(probe.app->font_choice_)) {
+                probe.app->font_choice_->value(1);
+                probe.app->font_choice_->do_callback();
+                probe.invoked = true;
+#ifdef TYPELIOR_TEST_CAPTURE
+                if (probe.capture) {
+                    Fl::check();
+                    std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal, 0, 0, modal->w(), modal->h()));
+                    if (!image || fl_write_png((std::string(probe.capture) + ".font-panel.png").c_str(), image.get()) != 0)
+                        probe.invoked = false;
+                }
+#endif
+            }
+            modal->do_callback();
+        };
+        Fl::add_timeout(.02, panel_action, &font_probe);
+        home->open(*font_group);
+        Fl::remove_timeout(panel_action, &font_probe);
+        if (!font_probe.invoked || find_paragraph(*document_->snapshot(), 1).style.character.family != "Liberation Sans")
+            throw std::runtime_error("Compact Font panel did not reach the canonical command");
+        execute(undo); wait_layout();
+        window_.resize(window_.x(), window_.y(), 1100, 800); ribbon_->layout(); Fl::check();
+        if (home->compact(*font_group) || !font_choice_->visible_r()) throw std::runtime_error("Wide Home did not restore Font");
         execute(indent_more);
         if (find_paragraph(*document_->snapshot(), 1).style.layout.left_indent != 180) throw std::runtime_error("Home indent did not apply");
         execute(undo); wait_layout();

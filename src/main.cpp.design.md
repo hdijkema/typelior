@@ -170,3 +170,27 @@ gallery captions, indent and actual modal Cancel/Apply. Capture mode additionall
 creates a synthetic styled example and real PDF using all three families; it waits
 for current geometry before programmatic selection and refreshes Home state for
 the final title caret. Normal startup never seeds this sample or touches test paths.
+
+## Reusable ribbon foundation (2026-11-30)
+
+Home now uses measured Group/Column composition rather than application pixel
+positions between groups. Native row groups retain the paired font/size fields
+and alignment controls. Clipboard uses a SplitButton whose main Paste and native
+menu alternative both reach the existing plain-text paste command. Its menu text
+is refreshed through tr(), independently of the menu bar. Paragraph has an optional
+caption launcher for the same settings command. Styles uses a native-button Gallery
+plus the existing six-preset choice; checked values still come from the document.
+
+Action buttons reuse Fl_Css_Widget<SvgButton> with the app-owned stylesheet, class
+ribbon and optional bold/italic class. Presentation precedes windows in declaration
+order so it outlives borrowing widgets. Icon bindings retain immutable generated
+markup, button and logical size; theme regenerates foreground copies without
+changing authored document state. SVG provenance/hashes/license are local resources.
+
+Responsive priorities compact Styles, Paragraph, Font and then Clipboard. The same
+font controls can move into a library-owned modal panel; callbacks still target the
+active writer and canonical formatting module. A synthetic smoke probe narrows
+Home, opens Font, invokes its actual choice callback, undoes the edit and checks
+wide restoration. Optional capture records the actual panel. No model/checkpoint/
+SQLite schema or engine API changes. Modeless outside-click panel dismissal, richer
+preview tiles/key tips and complete Office appearance remain later UI work.
