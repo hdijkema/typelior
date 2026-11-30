@@ -14,3 +14,7 @@ within two pixels. verification.json records measured error. This is bounded
 antialias-tolerant evidence, not pixel-perfect equality, Word compatibility or a
 representative performance benchmark. Python/Pillow/pypdf/Poppler are optional
 test tooling and add no runtime application dependency.
+
+## Managed styles, SDK 0.3
+
+The independent reader also inspects named-style.pdf, requiring actual body/cell text and transformed 22-point PDF glyphs after a definition update.

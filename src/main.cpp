@@ -3,6 +3,7 @@
 #include "recovery.h"
 #include "presentation.h"
 #include "formatting.h"
+#include "style_dialog.h"
 #include <cstdlib>
 #include <filesystem>
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -148,6 +149,8 @@ private:
     void choose_size();
     void choose_style(typelior::ParagraphPreset preset);
     void paragraph_dialog();
+    void manage_styles();
+    void refresh_style_previews();
 #ifdef TYPELIOR_PAGED_PREVIEW
     void new_window();
     void insert_table(std::size_t rows, std::size_t columns);
@@ -181,6 +184,8 @@ private:
     Fl_Input_Choice* font_size_ = nullptr;
     fltk_ribbon::Gallery* style_gallery_ = nullptr;
     std::vector<std::pair<fltk_ribbon::GalleryItem*, typelior::ParagraphPreset>> style_buttons_;
+    std::vector<NamedStyle> gallery_definitions_;
+    bool gallery_initialized_ = false;
     struct Icon { fltk_toolbar::SvgButton* button; const char* markup; int size; };
     std::vector<Icon> icons_;
     std::vector<std::pair<Fl_Widget*, Command>> command_buttons_;
@@ -380,6 +385,11 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
             for (const auto& [button, preset] : app.style_buttons_) if (button == source) { app.choose_style(preset); return; }
         }, this);
     }
+    auto* manage = new Fl_Button(0, 0, 18, 18, "...");
+    manage->tooltip("Manage styles");
+    manage->callback([](Fl_Widget*, void* context) { static_cast<Application*>(context)->manage_styles(); }, this);
+    styles.launcher(*manage);
+    menu->add("&Format/&Styles...", 0, [](Fl_Widget*, void* context) { static_cast<Application*>(context)->manage_styles(); }, this);
     menu->add("&Format/&Paragraph...", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->paragraph_dialog(); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
     auto& insert_page = ribbon_->add_page("&Insert");
@@ -469,6 +479,26 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     }
 }
 
+// Definition edits/undo change sample fonts; ordinary text revisions do not.
+void Application::refresh_style_previews() {
+    const auto state = document_->snapshot();
+    if (gallery_initialized_ && gallery_definitions_ == state->styles) return;
+    gallery_definitions_ = state->styles; gallery_initialized_ = true;
+    for (const auto& [button, preset] : style_buttons_) {
+        auto style = typelior::preset_style(preset);
+        const auto key = typelior::preset_definition(preset).key;
+        for (const auto& entry : document_->snapshot()->styles) if (entry.key == key) { style = resolve_named_style(*document_->snapshot(), entry.id); break; }
+        button->copy_label(presentation_.tr(style.name.c_str()).c_str());
+        const auto character = style.character;
+        Fl_Font face = character.family == "Liberation Serif" ? FL_TIMES : character.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
+        if (character.bold) face += 1;
+        if (character.italic) face += 2;
+        button->labelfont(FL_HELVETICA);
+        button->labelsize(11);
+        button->preview("AaBbCc", face, std::clamp(static_cast<int>(character.size / 20), 14, 22));
+    }
+}
+
 // UI-only theme changes never enter the document, font plan or layout session.
 void Application::theme(bool dark) {
     presentation_.apply(window_, dark); dark_ = dark;
@@ -477,16 +507,8 @@ void Application::theme(bool dark) {
     const auto selected_button = dark ? fl_rgb_color(71, 116, 168) : fl_rgb_color(214, 230, 249);
     for (const auto& [widget, command] : command_buttons_)
         if (auto* button = dynamic_cast<Fl_Button*>(widget); button && button->type() == FL_TOGGLE_BUTTON) button->selection_color(selected_button);
-    for (const auto& [button, preset] : style_buttons_) {
-        button->selection_color(selected_button);
-        const auto character = typelior::preset_style(preset).character;
-        Fl_Font face = character.family == "Liberation Serif" ? FL_TIMES : character.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
-        if (character.bold) face += 1;
-        if (character.italic) face += 2;
-        button->labelfont(FL_HELVETICA);
-        button->labelsize(11);
-        button->preview("AaBbCc", face, std::clamp(static_cast<int>(character.size / 20), 14, 22));
-    }
+    for (const auto& [button, preset] : style_buttons_) button->selection_color(selected_button);
+    refresh_style_previews();
     for (const auto& icon : icons_) icon.button->svg(typelior::icons::themed(icon.markup, dark), icon.size);
     ribbon_->layout();
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -599,6 +621,34 @@ void Application::choose_style(typelior::ParagraphPreset preset) {
     } catch (const std::exception& error) { fl_alert("%s", error.what()); }
 }
 
+// Dialog drafts are private; Save/Apply/Delete becomes one revision-checked edit.
+void Application::manage_styles() {
+    try {
+        const auto state = document_->snapshot();
+        const auto range = format_range();
+        const auto values = typelior::paragraph_format(state, range);
+        if (auto change = typelior::edit_styles(state, values.style_id.value_or(0), presentation_, dark_)) {
+            const auto targets = change->action == typelior::StyleAction::apply ? typelior::paragraph_targets(state, range) : std::vector<ParagraphId>{};
+            document_->edit(state->revision, "Manage paragraph style", [&](Edit& edit) {
+                auto style = change->definition;
+                if (change->action == typelior::StyleAction::remove) edit.remove_named_style(style.id);
+                else {
+                    if (style.id) edit.update_named_style(style);
+                    else style.id = edit.add_named_style(style);
+                    for (auto target : targets) edit.apply_named_style(target, style.id);
+                }
+            });
+#ifdef TYPELIOR_PAGED_PREVIEW
+            active_->editor().break_group(); active_->editor().clear_typing_format();
+#endif
+        }
+        theme(dark_); status();
+#ifdef TYPELIOR_PAGED_PREVIEW
+        active_->focus_editor();
+#endif
+    } catch (const std::exception& error) { fl_alert("%s", presentation_.tr(error.what()).c_str()); }
+}
+
 void Application::paragraph_dialog() {
     try {
         const auto values = typelior::paragraph_format(document_->snapshot(), format_range());
@@ -663,6 +713,7 @@ void Application::selection() {
 // Surface authored formatting and tracked selection metadata. The status text
 // never substitutes for canonical page geometry in either view mode.
 void Application::status() {
+    refresh_style_previews();
     const auto state = document_->snapshot();
     std::string message = "Revision " + std::to_string(state->revision) +
         " | Paragraphs " + std::to_string(state->paragraphs.size());
@@ -681,7 +732,13 @@ void Application::status() {
         font_size_->value(size_text.c_str()); font_size_->update_menubutton(); font_size_->clear_changed();
     }
     for (const auto& [item, preset] : style_buttons_) {
-        const bool selected_style = values.style == typelior::preset_style(preset).name;
+        const auto key = typelior::preset_definition(preset).key;
+        StyleId definition = 0;
+        auto name = typelior::preset_style(preset).name;
+        for (const auto& entry : state->styles) if (entry.key == key) { definition = entry.id; name = entry.name; break; }
+        const auto caption = presentation_.tr(name.c_str());
+        if (caption != item->label()) item->copy_label(caption.c_str());
+        const bool selected_style = values.style_id == definition && (definition || values.style == name);
         const bool newly_selected = selected_style && !item->value();
         item->value(selected_style);
         if (newly_selected) style_gallery_->reveal(*item);
@@ -1079,6 +1136,62 @@ int Application::run(bool smoke, const char* capture) {
                 execute(undo); wait_layout();
             }
         }
+        // Real manager controls: private cancel, create/apply, rename and reversible deletion.
+        struct StyleManagerProbe { int mode; bool invoked = false; const char* capture; bool dark = false; };
+        auto manager_action = [](void* context) {
+            auto& probe = *static_cast<StyleManagerProbe*>(context);
+            auto* modal = Fl::modal();
+            if (!modal || !modal->label() || std::string_view(modal->label()) != "Manage styles") return;
+            auto control = [&](const char* label) -> Fl_Widget* {
+                for (int i = 0; i < modal->children(); ++i) if (modal->child(i)->label() && std::string_view(modal->child(i)->label()) == label) return modal->child(i);
+                return nullptr;
+            };
+            if (probe.mode <= 1) control("New")->do_callback();
+            if (probe.mode != 3) {
+                dynamic_cast<Fl_Input*>(control("Name"))->value(probe.mode == 2 ? "Renamed managed" : "Smoke managed");
+                dynamic_cast<Fl_Choice*>(control("Font"))->value(2);
+                auto* size = dynamic_cast<Fl_Input*>(control("Size (pt)")); size->value(probe.mode == 2 ? "20" : "18"); size->do_callback();
+            }
+#ifdef TYPELIOR_TEST_CAPTURE
+            if (probe.capture && probe.mode == 0) {
+                Fl::check();
+                std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal, 0, 0, modal->w(), modal->h()));
+                const auto path = std::string(probe.capture) + (probe.dark ? ".style-manager-dark.png" : ".style-manager.png");
+                if (!image || fl_write_png(path.c_str(), image.get()) != 0) { modal->do_callback(); return; }
+            }
+#endif
+            auto* action = control(probe.mode == 0 ? "Cancel" : probe.mode == 1 ? "Save and apply" : probe.mode == 2 ? "Save" : "Delete");
+            probe.invoked = action != nullptr;
+            if (action) action->do_callback(); else modal->do_callback();
+        };
+        for (bool dark : {false, true}) {
+            theme(dark); const auto before = document_->snapshot();
+            StyleManagerProbe probe{0, false, capture, dark};
+            Fl::add_timeout(.02, manager_action, &probe); manage_styles(); Fl::remove_timeout(manager_action, &probe);
+            if (!probe.invoked || document_->snapshot() != before) throw std::runtime_error("Style manager cancel authored a definition");
+        }
+        theme(false);
+        const auto before_manager = document_->snapshot();
+        auto run_manager = [&](int mode) {
+            StyleManagerProbe probe{mode, false, nullptr}; Fl::add_timeout(.02, manager_action, &probe);
+            manage_styles(); Fl::remove_timeout(manager_action, &probe);
+            if (!probe.invoked) throw std::runtime_error("Style manager action did not run");
+            wait_layout();
+        };
+        run_manager(1);
+        const auto managed = find_paragraph(*document_->snapshot(), 1).style_definition;
+        if (!managed || find_named_style(*document_->snapshot(), managed).name != "Smoke managed" || style_at(1, 0).size != 360)
+            throw std::runtime_error("Style manager did not create/apply an actual definition");
+        run_manager(2);
+        if (find_paragraph(*document_->snapshot(), 1).style.name != "Renamed managed" || style_at(1, 0).size != 400)
+            throw std::runtime_error("Style manager did not update existing usages");
+        execute(undo); wait_layout();
+        run_manager(3);
+        if (find_paragraph(*document_->snapshot(), 1).style_definition || style_at(1, 0).size != 360)
+            throw std::runtime_error("Style deletion changed resolved appearance");
+        execute(undo); execute(undo); wait_layout();
+        if (document_->snapshot()->styles != before_manager->styles || find_paragraph(*document_->snapshot(), 1).style != find_paragraph(*before_manager, 1).style)
+            throw std::runtime_error("Style manager operations did not undo exactly");
         // The compact group must expose the same real controls and document path.
         auto* font_group = dynamic_cast<fltk_ribbon::Group*>(font_choice_->parent()->parent()->parent());
         auto* home = ribbon_->selected();
@@ -1235,7 +1348,9 @@ int Application::run(bool smoke, const char* capture) {
 // automatic storage and restart without reading normal user recovery files.
 int Application::recovery_test() {
     if (!recovery_) throw std::logic_error("Recovery test requires an explicit store");
-    document_->edit("Application recovery test", [](Edit& edit) { edit.insert({1, 0}, "Persisted caf\xC3\xA9. "); edit.format_characters(1, 0, 9, {{}, {}, true, {}}); });
+    document_->edit("Application recovery test", [](Edit& edit) { edit.insert({1, 0}, "Persisted caf\xC3\xA9. ");
+        const auto id = typelior::ensure_preset(edit, typelior::ParagraphPreset::normal); edit.apply_named_style(1, id);
+        edit.format_characters(1, 0, 9, {{}, {}, true, {}}); });
     recovery_->flush();
     const auto loaded = typelior::read_recovery(recovery_path_);
     if (!loaded || typelior::encode_checkpoint(loaded->checkpoint) != typelior::encode_checkpoint(document_->checkpoint()))

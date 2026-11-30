@@ -45,8 +45,8 @@ packaging, performance targets and Word equivalence remain release qualification
 Home now includes three bundled font families (Liberation Serif/Sans/Mono), editable
 point sizes, six paragraph-style presets, alignment/indent controls and paragraph
 spacing settings. Family/size/B/I format selected letters/words or future typing;
-alignment/indents/presets apply to touched paragraphs. Linked style inheritance
-remains later work. See the
+alignment/indents/styles apply to touched paragraphs. Managed paragraph definitions
+now support optional-property inheritance; named character styles remain later work. See the
 [Home implementation/limits](docs/DEVELOPMENT.md#functional-home-paragraph-formatting-2026-11-30).
 
 The Home ribbon now uses reusable native columns, split-menu actions, a gallery,
@@ -58,7 +58,15 @@ color/highlight and table-column resizing remain future work.
 
 Font family, size, bold and italic now format selected words/letters; at a caret
 they set future typing style. Paragraph alignment/indents and presets remain
-separate. Engine SDK 0.2 and all static consumers must match. Existing recovery
-files remain readable; newly styled text uses versioned payload v3 inside SQLite.
+separate. Engine SDK 0.3 and all static consumers must match. Existing recovery
+files remain readable; direct spans use payload v3 and named definitions v4 inside SQLite.
 See [progress](docs/PHASE4-PROGRESS.md) and
 [architecture decision](../fltk-writer/docs/adr/042-selected-character-formatting.md).
+
+Use **Format / Styles...** or the Styles caption launcher to create, rename,
+modify, delete or apply a paragraph style. Base/next style, inherited font/paragraph
+properties and an illustrative preview are available. Cancel changes nothing;
+updates reach linked usages and undo restores the entire operation. Existing
+copied presets become linked only when explicitly applied. See the
+[style capability map](docs/STYLE-CAPABILITIES.md) for the supplied Word options,
+engine responsibilities and remaining scope.

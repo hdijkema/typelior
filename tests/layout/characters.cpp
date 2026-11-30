@@ -81,6 +81,23 @@ int main(int argc, char** argv) {
         std::filesystem::create_directories(output);
         PageRenderer renderer;
         renderer.write_pdf(layout, output / "characters.pdf");
+        Document styled;
+        StyleId named = 0;
+        styled.edit("Named layout", [&](Edit& edit) {
+            edit.insert({1, 0}, "style body"); NamedStyle value; value.name = "Layout style";
+            value.character.family = "Liberation Sans"; value.character.size = 220;
+            named = edit.add_named_style(value); edit.apply_named_style(1, named);
+            const auto table = edit.insert_table(body_story, 1, 1, 1);
+            const auto p = find_story(edit.state(), find_table(edit.state(), table).cells.front()).blocks.front().id;
+            edit.insert({p, 0}, "style cell"); edit.apply_named_style(p, named);
+        });
+        const auto prior = layout_document(styled.snapshot(), fonts);
+        styled.edit("Update named layout", [&](Edit& edit) { auto value = find_named_style(edit.state(), named); value.character.size = 440; edit.update_named_style(value); });
+        const auto updated = layout_document(styled.snapshot(), fonts);
+        require(prior.pages.front().lines.front().runs.front().shaped.size == 220, "Style update mutated old layout snapshot");
+        for (const auto& page : updated.pages) for (const auto& styled_line : page.lines) for (const auto& run : styled_line.runs)
+            require(run.shaped.size == 440, "Named style update missed body/cell glyph size");
+        renderer.write_pdf(updated, output / "named-style.pdf");
         const auto image = renderer.rasterize(layout, 0, 0, 0, 600, 400, 96. / 1440);
         std::ofstream ppm(output / "direct.ppm", std::ios::binary);
         ppm << "P6\n600 400\n255\n";

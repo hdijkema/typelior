@@ -46,3 +46,9 @@ paragraph and captures .characters.png with that word selected. The Mono sample
 uses a real nonempty selection. This exercises changed character scope while the
 font-family/PDF check still reads production output. Point-size/font verification
 per word additionally lives in tests/layout/verify-characters.py.
+
+## Managed style output
+
+Optional smoke captures now include actual light/dark style-manager drafts. Both
+files must exist alongside selected-character output; the report states the actual
+paragraph-definition inheritance profile without claiming full Word precedence.

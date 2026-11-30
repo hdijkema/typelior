@@ -10,6 +10,7 @@ inline constexpr const char* document_font_families[]{"Liberation Serif", "Liber
 struct ParagraphFormat {
     std::size_t count = 0;
     std::optional<std::string> family, style;
+    std::optional<turjan::StyleId> style_id;
     std::optional<turjan::Twips> size, before, after, left, right, first;
     std::optional<bool> bold, italic;
     std::optional<turjan::Alignment> alignment;
@@ -41,6 +42,10 @@ void apply_preset(turjan::Document& document, turjan::TextRange range, Paragraph
 // Relative left indent, clamped to 0..14400 twips; an unchanged clamp is a no-op.
 void change_indent(turjan::Document& document, turjan::TextRange range, turjan::Twips delta);
 turjan::ParagraphStyle preset_style(ParagraphPreset preset);
+// Stable preset keys are not translated. First application registers its definition
+// atomically; existing definitions are reused, including user-edited/renamed values.
+turjan::NamedStyle preset_definition(ParagraphPreset preset);
+turjan::StyleId ensure_preset(turjan::Edit& edit, ParagraphPreset preset);
 
 // Parse invariant point values (dot or Dutch comma), rounding to authored twips.
 // Empty means keep existing/mixed; malformed/nonfinite/out-of-range input throws.

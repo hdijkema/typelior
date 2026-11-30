@@ -103,3 +103,18 @@ exact; recovery tests cover v3 text, mixed defaults/spans and combined owned pix
 Actual isolated application restart now persists selected-character formatting.
 Pending per-window font choices are transient until text is authored, and do not
 create a checkpoint or history entry on their own.
+
+## Managed definitions and payload v4
+
+A nonempty document definition registry selects v4. The v1 graph, v2 resources and
+v3 span section remain in order (counts may be zero), followed by definitions:
+stable ID/key/name, base/next and per-property presence plus values. Paragraph link
+records contain owner ID, definition ID and optional explicit page-break override.
+Restore validates the full identity/reference/base graph and resolved usage caches.
+
+Without definitions the encoder retains exact v1/v2/v3 behavior. New readers accept
+all four; old readers cannot read v4 and may fall back to earlier checkpoints.
+SQLite schema/user_version, WAL/CAS/retention remain unchanged. Tests qualify exact
+combined pixels/spans/definitions roundtrip, truncation rejection and isolated
+application restart with linked Normal plus a direct bold span. Dialog drafts and
+pending typing attributes are not authored or persisted until a command commits.

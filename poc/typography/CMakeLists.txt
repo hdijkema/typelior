@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(typelior-typography-probe LANGUAGES CXX)
 
 # Separate opt-in headless probe: these dependencies are not app/core defaults yet.
-find_package(turjan-docengine 0.2 CONFIG REQUIRED COMPONENTS core)
+find_package(turjan-docengine 0.3 CONFIG REQUIRED COMPONENTS core)
 # This upstream CMake install has no package version file; main checks the pins.
 find_package(harfbuzz CONFIG REQUIRED)
 find_package(freetype 2.15 CONFIG REQUIRED)

@@ -43,6 +43,15 @@ def verify(directory):
     a = direct.convert('L').point(lambda value: 255 if value < 200 else 0).getbbox()
     b = independent.convert('L').point(lambda value: 255 if value < 200 else 0).getbbox()
     assert a and b and max(abs(x - y) for x, y in zip(a, b)) <= 2 and error < 2.5, (a, b, error)
+    named = PdfReader(directory / 'named-style.pdf')
+    named_sizes = []
+    def named_run(text, cm, tm, font, size):
+        if text.strip():
+            vx, vy = size * tm[2], size * tm[3]
+            named_sizes.append(math.hypot(cm[0] * vx + cm[2] * vy, cm[1] * vx + cm[3] * vy))
+    named_text = '\n'.join(page.extract_text(visitor_text=named_run) for page in named.pages)
+    assert 'style body' in named_text and 'style cell' in named_text and named_sizes
+    assert all(abs(size - 22) < .01 for size in named_sizes), named_sizes
     (directory / 'verification.json').write_text(json.dumps({'mixed_words': sorted(seen), 'mean_rgb_error': error,
         'embedded_fonts_and_unicode': True, 'limits': 'Synthetic profile, no Word or cross-platform parity claim.'}, indent=2) + '\n')
     print('PASS actual mixed-word PDF fonts/sizes/Unicode and independent raster ink')

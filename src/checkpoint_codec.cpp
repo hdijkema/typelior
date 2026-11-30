@@ -82,7 +82,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     const auto images = std::count_if(s.objects.begin(), s.objects.end(), [](const auto& object) { return bool(object.image); });
     const auto styled = std::count_if(s.paragraphs.begin(), s.paragraphs.end(), [](const auto& p) { return !p->characters.empty(); });
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(!s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -118,13 +118,13 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     for (const auto& b : s.bookmarks) { e.number(b.id); e.text(b.name); e.anchor(b.range.first); e.anchor(b.range.last); }
     e.number(s.fields.size());
     for (const auto& f : s.fields) { e.number(f.id); e.number(static_cast<unsigned>(f.kind)); e.anchor(f.at); e.number(f.target); }
-    if (images || styled) {
+    if (images || styled || !s.styles.empty()) {
         e.number(images);
         for (const auto& object : s.objects) if (object.image) {
             e.number(object.id); e.number(object.image->width()); e.number(object.image->height()); e.blob(object.image->pixels());
         }
     }
-    if (styled) {
+    if (styled || !s.styles.empty()) {
         e.number(styled);
         for (const auto& p : s.paragraphs) if (!p->characters.empty()) {
             e.number(p->id); e.number(p->characters.size());
@@ -132,6 +132,26 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
                 e.number(span.first); e.number(span.last); e.text(span.style.family); e.integer(span.style.size);
                 e.number(span.style.bold); e.number(span.style.italic);
             }
+        }
+    }
+    if (!s.styles.empty()) {
+        e.number(s.styles.size());
+        for (const auto& style : s.styles) {
+            e.number(style.id); e.text(style.key); e.text(style.name); e.number(style.based_on); e.number(style.next);
+            auto number = [&](const auto& value) { e.number(bool(value)); if (value) e.integer(static_cast<std::int32_t>(*value)); };
+            e.number(bool(style.character.family)); if (style.character.family) e.text(*style.character.family);
+            number(style.character.size); number(style.character.bold); number(style.character.italic);
+            number(style.layout.alignment); number(style.layout.space_before); number(style.layout.space_after);
+            number(style.layout.left_indent); number(style.layout.right_indent); number(style.layout.first_line_indent);
+            e.number(bool(style.layout.tabs));
+            if (style.layout.tabs) { e.number(style.layout.tabs->size()); for (auto tab : *style.layout.tabs) e.integer(tab); }
+            number(style.layout.page_break_before);
+        }
+        const auto linked = std::count_if(s.paragraphs.begin(), s.paragraphs.end(), [](const auto& p) { return p->style_definition != 0; });
+        e.number(linked);
+        for (const auto& p : s.paragraphs) if (p->style_definition) {
+            e.number(p->id); e.number(p->style_definition); e.number(bool(p->page_break_override));
+            if (p->page_break_override) e.number(*p->page_break_override);
         }
     }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
@@ -145,7 +165,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version != 1 && version != 2 && version != 3) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version != 1 && version != 2 && version != 3 && version != 4) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -196,7 +216,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         const auto height = d.dimension();
         object->image = std::make_shared<const ImageData>(width, height, d.blob());
     }
-    if (version == 3) for (auto count = d.count(); count; --count) {
+    if (version >= 3) for (auto count = d.count(); count; --count) {
         const auto id = d.number();
         const auto owner = std::find_if(s->paragraphs.begin(), s->paragraphs.end(), [&](const auto& p) { return p->id == id; });
         if (owner == s->paragraphs.end() || !(*owner)->characters.empty()) throw std::invalid_argument("Invalid or duplicate character-span owner");
@@ -209,6 +229,37 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             p->characters.push_back({first, last, std::move(style)});
         }
         *owner = std::move(p);
+    }
+    if (version == 4) {
+        for (auto count = d.count(); count; --count) {
+            NamedStyle style; style.id = d.number(); style.key = d.text(); style.name = d.text();
+            style.based_on = d.number(); style.next = d.number();
+            if (d.flag()) style.character.family = d.text();
+            if (d.flag()) style.character.size = d.integer();
+            if (d.flag()) style.character.bold = d.flag();
+            if (d.flag()) style.character.italic = d.flag();
+            if (d.flag()) style.layout.alignment = static_cast<Alignment>(d.kind(3));
+            if (d.flag()) style.layout.space_before = d.integer();
+            if (d.flag()) style.layout.space_after = d.integer();
+            if (d.flag()) style.layout.left_indent = d.integer();
+            if (d.flag()) style.layout.right_indent = d.integer();
+            if (d.flag()) style.layout.first_line_indent = d.integer();
+            if (d.flag()) {
+                style.layout.tabs.emplace();
+                for (auto tabs = d.count(); tabs; --tabs) style.layout.tabs->push_back(d.integer());
+            }
+            if (d.flag()) style.layout.page_break_before = d.flag();
+            s->styles.push_back(std::move(style));
+        }
+        if (s->styles.empty()) throw std::invalid_argument("Empty v4 style registry");
+        for (auto count = d.count(); count; --count) {
+            const auto id = d.number(), definition = d.number();
+            const auto owner = std::find_if(s->paragraphs.begin(), s->paragraphs.end(), [&](const auto& p) { return p->id == id; });
+            if (owner == s->paragraphs.end() || (*owner)->style_definition || !definition) throw std::invalid_argument("Invalid or duplicate style link");
+            auto p = std::make_shared<Paragraph>(**owner); p->style_definition = definition;
+            if (d.flag()) p->page_break_override = d.flag();
+            *owner = std::move(p);
+        }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");
     Document validated({s, next_id});

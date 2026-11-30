@@ -62,3 +62,7 @@ no new dependency, normal-build download or persistent schema is introduced.
 The core-only character command target consumes characters.cpp without fonts,
 widgets or persistent IO. It is the eighth headless model test and the fourteenth
 full application-suite test. The engine is not given a GUI test dependency.
+
+## Style definition SDK boundary
+
+Managed styles change native document/paragraph layout. Consumers require Turjan SDK 0.3 and rebuild statically. Normal configuration remains offline. Typelior owns the new core-only style feature contract; source/installed consumers use the same authority.

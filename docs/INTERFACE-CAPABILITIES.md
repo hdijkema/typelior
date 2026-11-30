@@ -51,7 +51,8 @@ possible model feature before adding useful controls.
 - [CharacterStyle/ParagraphStyle](../../../turjan-docengine/include/turjan/style.h)
   provide selected-character family/size/B/I, view-local typing attributes and
   paragraph geometry. Named
-  styles are copied resolved values, not a stylesheet with property inheritance.
+  paragraph definitions now inherit optional properties through a base style;
+  paragraph usages retain resolved caches and direct group/span overrides.
 - [Table](../../../turjan-docengine/include/turjan/structure.h) stores dimensions
   and row-major cell stories. Nested tables, insertion and atomic history work.
   The model lacks authored column widths, spans/merged cells, border/shading
@@ -77,7 +78,7 @@ possible model feature before adding useful controls.
 | Comments/review | Stable range machinery | Persistent comments/authors/replies and tracked changes; range machinery alone is not review support |
 | Symbols and equations | UTF-8 insertion with explicit font coverage | Symbol picker; equations require a separate semantic/typographic component decision |
 | Font and character formatting | Home family/size/B/I over selected letters/words or view-local typing; effective/mixed state, body/cell shaping and recovery | Installed-font browsing, underline/color/highlight and paragraph-mark formatting |
-| Paragraph/style formatting | Home alignment/indent controls, spacing/indent dialog and six copied presets/gallery | Linked style definitions/inheritance, next-style, lists and remaining paragraph controls |
+| Paragraph/style formatting | Alignment/indent dialog, six default-key gallery styles and managed inherited paragraph definitions/next-style | Named character/list styles, full direct-property precedence and remaining rich properties |
 | Select cell/row/column/table | Cell text and owning-table identity | Structural selection, highlighted geometry, navigation and command/copy/delete semantics |
 | Insert/delete table rows and columns | Four insertion commands and whole-table deletion | Row/column deletion preserving nested ownership and exact undo |
 | Merge/split cells; split table | Rectangular canonical membership and stable IDs | Explicit span/grid/content-preservation design and commands; layout/hit/selection/export must agree |
@@ -150,8 +151,9 @@ flowchart LR
 - [x] Upgrade font/size/B/I controls to selected-character/word formatting, retaining
   effective/mixed state and local future-typing attributes.
 - [ ] Add underline/color/highlight and qualify their canonical output and recovery.
-- [ ] Add actual named-style definitions/inheritance, next-style rules and a richer
-  linked-style gallery, plus lists and remaining paragraph controls.
+- [x] Add managed paragraph definitions/inheritance and next-style rules.
+- [ ] Add named character/list styles, dynamic custom gallery membership and
+  remaining paragraph properties with full direct-property precedence.
 
 ### 3. Complete basic table editing before elaborate table style galleries
 
@@ -199,8 +201,8 @@ schema-compatibility proof. Mandatory tests use synthetic isolated data only.
   and broader accessibility/DPI qualification; current panels use Close/Escape.
 
 That ribbon delivery did not change the document model. Selected characters are
-now delivered below; installed-font enumeration, linked style definitions and
-authored table column widths/resizing remain open. Those model/interaction
+now delivered below; paragraph definitions are also implemented. Installed-font
+enumeration and authored table column widths/resizing remain open. Those model/interaction
 packages remain open; native font/style choices still expose the existing catalog.
 
 ## Style gallery delivery (2026-11-30)
@@ -211,8 +213,8 @@ packages remain open; native font/style choices still expose the existing catalo
   fixed strip paging arrows, keyboard activation and outside/Escape cancellation.
 - [x] Retain real item/command/state ownership and verify canonical Quote apply/undo
   plus light/dark cancel without revisions and nested compact-group interaction.
-- [ ] Add linked style definitions, create/edit-style commands and optional live
-  document hover previews after their model/workflow contracts are implemented.
+- [x] Add paragraph definitions and create/edit/remove/apply commands through the manager.
+- [ ] Add dynamic custom gallery membership and live document hover previews.
 
 Sample typography is an illustrative native UI preview, not an exact document-font
 shaping proof. Gallery items remain paragraph presets over the same font catalog;
@@ -234,3 +236,17 @@ font controls now have selected-character scope as described below.
 Current spans contain full resolved values, not per-property cascading overrides.
 Joining-script context across different style runs remains unqualified. Existing
 same-story/intervening-table selection restrictions remain; no Word parity claim.
+
+## Managed paragraph definitions delivered (2026-11-30)
+
+- [x] Store stable named definitions with optional per-property base inheritance,
+  validated references/cycles and actual linked paragraph usages.
+- [x] Create/rename/edit/remove/apply from a private native dialog, preserving
+  cancellation, atomic undo, explicit boundaries, body/cell updates and next on Enter.
+- [x] Persist optional definitions/links in v4 with legacy v1-v3 backward reading.
+- [ ] Add named character/list styles, per-property direct precedence, dynamic
+  custom gallery membership, templates and remaining rich properties.
+
+[The style map](STYLE-CAPABILITIES.md) classifies all supplied Word options and their
+engine versus host responsibility, including language/proofing, line/pagination
+rules, borders/shading, list definitions, frames, tabs/leaders and shortcuts.

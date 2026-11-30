@@ -242,3 +242,7 @@ line and writes .characters.png with the actual selected word, plus production P
 Normal startup never seeds samples or uses test paths. Three bundled families remain
 the current catalog; system-font browsing, underline/colors, linked styles and a
 pending-font-specific caret height remain later work.
+
+## Managed styles, SDK 0.3
+
+Format/Styles and the Styles caption launcher open the private style dialog. manage_styles captures revision/range, commits definition save/remove plus optional paragraph apply atomically, and clears pending typing state. Gallery preset keys remain stable across rename; labels and previews resolve current definitions. Preview metadata is cached by the definition vector, so ordinary typing/status polling does not redraw gallery samples. Native smoke covers manager cancellation/light/dark, create/apply, rename/size update, delete preserving ink and exact undo.

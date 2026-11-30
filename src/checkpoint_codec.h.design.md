@@ -38,3 +38,7 @@ Any direct character spans require v3, which retains the image-resource section
 accept all three and validate through Document import. SQLite schema is unchanged,
 but old binaries cannot read v3; this is backward reading, not forward compatibility.
 Pending view-local typing attributes are not persisted until text is inserted.
+
+## Managed styles, SDK 0.3
+
+The codec now reads v1/v2/v3/v4. Named definition states use v4; plain, image and direct-character states retain their previous writer versions. Old binaries are not forward compatible with v4.

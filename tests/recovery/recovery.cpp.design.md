@@ -71,3 +71,7 @@ retention, corruption fallback and exact re-encoding. An image-only fixture rema
 v2, an image-free/no-span state remains v1, and a combined image+styled-text fixture
 roundtrips v3 exactly. The frozen pre-extraction v1 check is unchanged. No normal
 user recovery, password/patient data or operating-system clipboard is accessed.
+
+## Managed styles, SDK 0.3
+
+A combined image/direct-span/named-definition state roundtrips v4 exactly and truncated style links reject. Existing v1/v2/v3 expectations remain unchanged. Actual application recovery now stores a linked Normal style as well as a bold span.

@@ -49,3 +49,7 @@ links only renderer/core APIs; the independent checker uses the explicitly selec
 test Python. CTest fixture ordering creates actual artifacts before inspection.
 There are now nine tests in the qualified full layout configuration. No network
 or new normal-build/runtime dependency is introduced.
+
+## Style definition SDK boundary
+
+Managed styles change native document/paragraph layout. Consumers require Turjan SDK 0.3 and rebuild statically. Normal configuration remains offline. Typelior owns the new core-only style feature contract; source/installed consumers use the same authority.

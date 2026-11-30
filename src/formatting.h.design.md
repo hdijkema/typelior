@@ -42,3 +42,7 @@ policy. Actual selected-character patches and typing state belong to TextEditor;
 the diagnostic nonediting view retains whole-paragraph controls. Preset application
 also clears direct character spans so its new defaults take effect everywhere in
 each touched paragraph, with the original page-break preservation contract.
+
+## Managed styles, SDK 0.3
+
+The preset_style helper remains default resolved UI data; preset_definition produces an optional-property NamedStyle specification and ensure_preset registers/reuses it within an Edit. Actual apply_preset is linked, not copied. ParagraphFormat adds optional style_id; mixed IDs are absent.

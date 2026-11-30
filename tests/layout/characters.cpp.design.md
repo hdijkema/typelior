@@ -13,3 +13,7 @@ This fixture declares a small supported profile, not Word or platform parity.
 
 A separate synthetic tab/trailing-space fixture verifies that unpainted characters
 still contribute their authored size to line metrics and caret/selection height.
+
+## Managed styles, SDK 0.3
+
+An additional named-style body/cell fixture updates its definition from 11 to 22 pt, verifies old layout immutability and all new shaped sizes, and writes named-style.pdf through the production renderer.

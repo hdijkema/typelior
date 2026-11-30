@@ -184,6 +184,17 @@ int main(int argc, char** argv) {
         const auto mixed_payload = encode_checkpoint(without_image->checkpoint());
         require(mixed_payload[version_offset] == 3 && encode_checkpoint(decode_checkpoint(mixed_payload)) == mixed_payload,
             "Character spans and owned image bytes did not coexist in v3");
+        without_image->edit("Named style with spans and pixels", [](Edit& edit) {
+            NamedStyle style; style.name = "Recovered style"; style.character.size = 440;
+            const auto id = edit.add_named_style(style); edit.apply_named_style(1, id, false);
+        });
+        const auto style_payload = encode_checkpoint(without_image->checkpoint());
+        require(style_payload[version_offset] == 4 && encode_checkpoint(decode_checkpoint(style_payload)) == style_payload,
+            "Named definitions/links, spans and pixels did not roundtrip exactly in v4");
+        auto truncated_style = style_payload; truncated_style.pop_back();
+        rejected = false;
+        try { (void)decode_checkpoint(truncated_style); } catch (const std::invalid_argument&) { rejected = true; }
+        require(rejected, "Truncated style link was accepted");
         std::cout << "PASS full graph codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

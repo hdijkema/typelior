@@ -181,3 +181,14 @@ The API 0.2 viewport is explicitly lent through scroll(), and clients rebuild.
 
 [ADR-042](../../fltk-writer/docs/adr/042-selected-character-formatting.md) records
 reuse, SDK 0.2 migration, backward reading and the bounded current profile.
+
+## Managed styles
+
+[style_dialog.h](../src/style_dialog.h.design.md) defines private owned draft/results;
+[style_dialog.cpp](../src/style_dialog.cpp.design.md) composes existing native controls
+and illustrative preview. main.cpp captures revision/range and publishes one style
+command, refreshes actual preset-key gallery labels/fonts and preserves focus.
+formatting.cpp registers default definitions on use; Turjan owns all resolution and
+usage/history semantics. checkpoint_codec persists optional fields/links in v4.
+[styles.cpp](../tests/model/styles.cpp.design.md), actual app manager smoke and
+layout/PDF/recovery consumers qualify those boundaries.

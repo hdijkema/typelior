@@ -48,8 +48,10 @@ std::vector<ParagraphId> paragraph_targets(const Snapshot& state, TextRange rang
 ParagraphFormat paragraph_format(const Snapshot& state, TextRange range) {
     ParagraphFormat result;
     for (auto id : paragraph_targets(state, range)) {
-        const auto& style = find_paragraph(*state, id).style;
+        const auto& paragraph = find_paragraph(*state, id);
+        const auto& style = paragraph.style;
         const bool first = result.count++ == 0;
+        common(result.style_id, paragraph.style_definition, first);
         common(result.family, style.character.family, first); common(result.size, style.character.size, first);
         common(result.style, style.name, first); common(result.bold, style.character.bold, first); common(result.italic, style.character.italic, first);
         common(result.alignment, style.layout.alignment, first);
@@ -110,18 +112,33 @@ ParagraphStyle preset_style(ParagraphPreset preset) {
     return style;
 }
 
+// Convert default UI presets into immutable-key, editable document definitions.
+NamedStyle preset_definition(ParagraphPreset preset) {
+    const auto value = preset_style(preset);
+    NamedStyle result;
+    result.key = "preset-" + std::to_string(static_cast<unsigned>(preset)); result.name = value.name;
+    result.character = {value.character.family, value.character.size, value.character.bold, value.character.italic};
+    result.layout = {value.layout.alignment, value.layout.space_before, value.layout.space_after,
+        value.layout.left_indent, value.layout.right_indent, value.layout.first_line_indent, value.layout.tabs, value.layout.page_break_before};
+    return result;
+}
+
+// Register on use, never rewrite an existing document merely by opening a dialog.
+StyleId ensure_preset(Edit& edit, ParagraphPreset preset) {
+    auto definition = preset_definition(preset);
+    for (const auto& existing : edit.state().styles) if (existing.key == definition.key) return existing.id;
+    if (preset != ParagraphPreset::normal) definition.next = ensure_preset(edit, ParagraphPreset::normal);
+    return edit.add_named_style(std::move(definition));
+}
+
 // Retain an explicit page boundary when replacing formatting; a style selection
 // must not accidentally remove an authored section-opening break.
 void apply_preset(Document& document, TextRange range, ParagraphPreset preset) {
     const auto source = document.snapshot();
     const auto targets = paragraph_targets(source, range);
-    const auto resolved = preset_style(preset);
     document.edit("Apply paragraph style", [&](Edit& edit) {
-        for (auto id : targets) {
-            auto style = resolved; style.layout.page_break_before = find_paragraph(*source, id).style.layout.page_break_before;
-            edit.set_style(id, style);
-            edit.clear_character_styles(id);
-        }
+        const auto definition = ensure_preset(edit, preset);
+        for (auto id : targets) edit.apply_named_style(id, definition);
     });
 }
 

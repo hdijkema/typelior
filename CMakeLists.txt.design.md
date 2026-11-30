@@ -101,3 +101,7 @@ prevents stale compiled theme data from masking a corrected source stylesheet.
 Installed ribbon discovery now requires 0.2, matching its composed Gallery API and
 flat preview/grid implementation. Both source/installed consumers are rebuilt;
 no engine, persistence, font or standard-library dependency changes.
+
+## Style definition SDK boundary
+
+Managed styles change native document/paragraph layout. Consumers require Turjan SDK 0.3 and rebuild statically. Normal configuration remains offline. Typelior owns the new core-only style feature contract; source/installed consumers use the same authority.

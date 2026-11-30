@@ -422,3 +422,43 @@ passes with embedded Serif/Sans/Mono and Unicode; selected-word and dark capture
 and the mixed body/cell PDF are visually reviewed. Tab/trailing-space size metrics
 are explicitly tested. No new C++ compiler warnings; old relocated-build MSB8028
 warnings remain. These are bounded synthetic Windows results, not full Word parity.
+
+## Managed paragraph styles (2026-11-30)
+
+Format/Styles and the Styles caption launcher now edit actual document definitions.
+Create/rename/change/remove/save/apply operate through one revision-checked command;
+Cancel/Escape/close retain the original state. Optional properties inherit from a
+base; next style controls Enter. Font/size/B/I, alignment, spacing, indents, positive
+left tabs and page-break properties are supported. An illustrative native draft
+preview and light/dark chrome are present. Default gallery styles use stable keys
+and reflect renamed/edited definitions; custom styles apply through the manager.
+
+Turjan owns definition identity, base/next validation, descendant/usage cache
+updates and history. Split/new cells retain links; next-style splitting preserves
+surviving direct spans. Definition page breaks can be removed; explicit paragraph
+boundaries remain separate overrides. Removal rejects dependent definitions and
+otherwise detaches usages while preserving ink. Legacy copied values stay unlinked
+until explicitly applied. Plain typing never silently rewrites a definition.
+
+Static SDK 0.3 consumers rebuild consistently; installed qualification uses a clean
+rebuild. SQLite schema is unchanged; definitions use conditional v4 alongside
+resources/spans and explicit links. v1-v3 encoding stays exact without definitions;
+old versions remain readable but old binaries cannot read v4.
+
+Windows/MSVC Release results: source and installed app **15/15 each**, core-only
+model **9/9**, layout/independent PDF **9/9**, native viewport/input/repaint **4/4**,
+engine full/core contracts **1/1 each** and installed core consumer **1/1**. Actual
+manager smoke qualifies cancel, create/apply, rename/size update, delete retaining
+ink and exact undo. Body/cell definition updates appear at 22 pt in the actual PDF,
+verified independently; combined images/spans/definitions roundtrip v4 exactly.
+The Home embedded-font/Unicode PDF proof passes and actual light/dark manager
+captures are visually reviewed. No new C++ compiler warnings; old relocated-build
+MSB8028 warnings remain. Tests use synthetic isolated data, never user recovery,
+patient data, Word or the OS clipboard.
+
+Direct paragraph overrides remain group-scoped and text spans remain fully resolved;
+they can mask base font changes. Named character/list styles, per-property direct
+precedence, custom gallery flags, templates and the remaining Word properties are
+open. See [the complete style map](STYLE-CAPABILITIES.md) and
+[ADR-043](../../fltk-writer/docs/adr/043-managed-paragraph-styles.md). Phase 4.1 is
+still in progress; this is not complete Word style equivalence.

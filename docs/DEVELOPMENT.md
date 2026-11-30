@@ -389,3 +389,23 @@ existing light/dark/grid output. Native body/cell fixtures and scripts live in
 [model characters](../tests/model/characters.cpp.design.md),
 [layout characters](../tests/layout/characters.cpp.design.md) and
 [PDF verifier](../tests/layout/verify-characters.py.design.md).
+
+## Managed paragraph styles (2026-11-30)
+
+Format/Styles and the Styles group launcher expose actual document definitions.
+The private modal draft supports create, rename, delete, save and save/apply;
+optional font/paragraph properties, base/next, positive left tabs and explicit
+page-break choices use the same validated engine values. Cancel does not allocate
+IDs or publish a revision. main.cpp submits one captured-revision command.
+
+The six gallery commands use stable preset keys rather than mutable names, so
+edited/renamed defaults remain usable. Custom definitions apply through the manager;
+custom gallery membership is later work. Preview fonts update only when the
+registry changes, including undo; ordinary typing/status polling does not redraw
+all samples. Native preview remains illustrative, while body/cell/PDF geometry
+uses canonical exact font runs. Static consumers now require/rebuild SDK 0.3.
+
+See the [capability map](STYLE-CAPABILITIES.md) and
+[ADR-043](../../fltk-writer/docs/adr/043-managed-paragraph-styles.md) for supplied
+Word options and limits. Direct paragraph groups/text spans retain their existing
+coarse/full-resolved precedence; complete Word styles are not claimed.

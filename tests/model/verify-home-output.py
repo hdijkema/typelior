@@ -27,11 +27,11 @@ def verify(executable, directory):
     assert 'Welcome to Typelior' in text and 'Two views' in text and 'Name' in text and '123' in text
     subprocess.run(['pdftoppm', '-f', '1', '-singlefile', '-r', '96', '-png', str(capture) + '.pdf', str(directory / 'pdf-page-1')],
                    check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    for suffix in ('', '.styled-dark.png', '.narrow.png', '.characters.png'):
+    for suffix in ('', '.styled-dark.png', '.narrow.png', '.characters.png', '.style-manager.png', '.style-manager-dark.png'):
         assert Path(str(capture) + suffix).stat().st_size > 0
     report = {'pages': len(reader.pages), 'embedded_fonts': sorted(names), 'unicode_text': True,
               'actual_home_callbacks_and_modal_cancel_apply': True, 'selected_character_capture': True,
-              'limits': 'Selected-character family/size/bold/italic and resolved paragraph presets; no linked style inheritance or Word parity.'}
+              'limits': 'Selected-character family/size/bold/italic and resolved paragraph presets; basic paragraph-definition inheritance; no full direct-property precedence or Word parity.'}
     (directory / 'verification.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print('PASS actual Home controls, embedded Serif/Sans/Mono PDF and retained Unicode text')
 

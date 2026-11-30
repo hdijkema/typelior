@@ -60,3 +60,7 @@ New v3 retains both styled text and image resources. Old readers do not support 
 and may reject/fall back under their old recovery policy; do not use older binaries
 to edit newly styled recovery documents. This is not a promise of forward reading.
 No SQL table/schema or patient/ZC4 format is changed by this Typelior host codec.
+
+## Managed styles, SDK 0.3
+
+Payload v4 is conditional on a nonempty definition registry. It retains v1 graph/v2 resources/v3 spans (possibly empty), then definition IDs/keys/names/base/next and per-property presence/value data, followed by paragraph links and explicit page-break override flags. Readers accept v1-v4; legacy bytes stay exact without definitions. Duplicate/unknown links, bad flags/counts and graph/cache inconsistency reject before publication. SQLite schema is unchanged; old readers cannot read v4.

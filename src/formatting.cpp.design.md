@@ -38,3 +38,7 @@ the same transaction as replacing defaults/layout, retaining explicit page break
 Ordinary paragraph spacing/alignment patches preserve direct text values. The app
 routes family/size/B/I controls to TextEditor instead of this whole-paragraph policy;
 this module remains the explicit paragraph/default/preset layer.
+
+## Managed styles, SDK 0.3
+
+apply_preset now registers/reuses immutable preset keys on demand and applies actual document definitions in one transaction. Non-Normal initial presets use Normal as next style. Existing edited/renamed definitions are respected. paragraph_format reports common/mixed definition ID separately from display name.
