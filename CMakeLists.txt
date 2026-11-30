@@ -34,7 +34,7 @@ add_subdirectory("${TYPELIOR_TOOLBAR_SOURCE}" "${CMAKE_CURRENT_BINARY_DIR}/fltk-
 option(TYPELIOR_USE_INSTALLED_RIBBON "Use an installed fltk-ribbon package" ${TYPELIOR_USE_INSTALLED_WRITER})
 set(TYPELIOR_RIBBON_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../fltk-ribbon" CACHE PATH "Local reusable fltk-ribbon checkout")
 if(TYPELIOR_USE_INSTALLED_RIBBON)
-    find_package(fltk-ribbon 0.1 CONFIG REQUIRED)
+    find_package(fltk-ribbon 0.2 CONFIG REQUIRED)
 else()
     add_subdirectory("${TYPELIOR_RIBBON_SOURCE}" "${CMAKE_CURRENT_BINARY_DIR}/fltk-ribbon")
 endif()

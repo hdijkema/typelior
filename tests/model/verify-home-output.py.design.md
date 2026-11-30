@@ -30,3 +30,11 @@ inside its compact group panel, then undoes the edit and restores wide controls.
 Capture mode writes home.png.font-panel.png in addition to wide/dark/narrow outputs.
 The proof still inspects actual canonical PDF fonts/text; it makes no new claim of
 Word parity, complete installed-font selection or modeless panel dismissal.
+
+## Expanded style gallery captures
+
+Optional smoke also writes home.png.styles-popup.png and
+home.png.styles-popup-dark.png from the real six-item grid. Cancel retains snapshot
+identity, Enter applies Quote and undo restores the selection's paragraph styles.
+The script still independently checks actual production PDF fonts/text; UI samples
+are illustrative native glyphs, not a canonical preview-font equivalence test.

@@ -199,3 +199,17 @@ schema-compatibility proof. Mandatory tests use synthetic isolated data only.
 This delivery does not add installed-font enumeration, mixed character runs, linked
 style definitions or authored table column widths/resizing. Those model/interaction
 packages remain open; native font/style choices still expose the existing catalog.
+
+## Style gallery delivery (2026-11-30)
+
+- [x] Replace command-button-looking style choices with flat typography samples,
+  separate captions and themed hover/selected frames.
+- [x] Replace the separate text dropdown with an expanding six-preset grid;
+  fixed strip paging arrows, keyboard activation and outside/Escape cancellation.
+- [x] Retain real item/command/state ownership and verify canonical Quote apply/undo
+  plus light/dark cancel without revisions and nested compact-group interaction.
+- [ ] Add linked style definitions, create/edit-style commands and optional live
+  document hover previews after their model/workflow contracts are implemented.
+
+Sample typography is an illustrative native UI preview, not an exact document-font
+shaping proof. Existing whole-paragraph/preset semantics and font catalog remain.

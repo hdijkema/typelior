@@ -342,3 +342,29 @@ No patient data, system clipboard, user recovery or Word process is accessed.
 Installed-font selection, character runs/selected-word formatting, actual linked
 styles and table-column resize remain open. This is foundation delivery, not full
 Office behavior/appearance, cross-platform, screen-reader or clean-machine proof.
+
+## Flat style gallery and expanded grid (2026-11-30)
+
+Home now uses six flat GalleryItem previews with independent samples/captions,
+selection/hover frames and fixed paging/expand arrows. Its separate style choice
+is removed. The expander opens the same six items in a grid, with arrow focus,
+Enter/Space activation and outside/Escape cancellation. Native UI glyphs illustrate
+style appearance; they do not assert exact document-font shaping or inheritance.
+
+The reusable Gallery composition requires API 0.2; all consumers are rebuilt against
+the matching SDK. Scoped outside dispatch chains/restores the host, preserves native
+menu grabs/modals and works inside compact group panels. The older group panels
+still use Close/Escape. Native tests qualify ownership, widths, cancellation,
+exactly-once activation and nested lifetime. App smoke opens light/dark grids without
+an authored revision and applies/undoes Quote through the actual expander/items.
+
+Actual strip, light/dark grid captures and the production PDF are inspected. No
+engine/checkpoint/schema change or user-data/system-clipboard/Word access. Linked
+style definitions, create/edit-style bottom commands and document hover preview
+remain pending, alongside installed-font enumeration and character-run formatting.
+
+Windows Release qualification passes: ribbon source/installed contracts 1/1 each;
+Typelior source/installed suites 13/13 each. Latest strip/light/dark/grid/narrow
+captures are visually reviewed and the actual embedded-font/Unicode PDF proof
+passes. No new C++ compiler warnings were found. This qualifies the current
+synthetic workflows, not full Word, other-platform or accessibility parity.

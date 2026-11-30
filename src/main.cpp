@@ -178,8 +178,8 @@ private:
     Fl_Menu_Button* paste_menu_ = nullptr;
     Fl_Choice* font_choice_ = nullptr;
     Fl_Input_Choice* font_size_ = nullptr;
-    Fl_Choice* style_choice_ = nullptr;
-    std::vector<std::pair<Fl_Button*, typelior::ParagraphPreset>> style_buttons_;
+    fltk_ribbon::Gallery* style_gallery_ = nullptr;
+    std::vector<std::pair<fltk_ribbon::GalleryItem*, typelior::ParagraphPreset>> style_buttons_;
     struct Icon { fltk_toolbar::SvgButton* button; const char* markup; int size; };
     std::vector<Icon> icons_;
     std::vector<std::pair<Fl_Widget*, Command>> command_buttons_;
@@ -365,29 +365,20 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     paragraph.launcher(*launcher);
     auto& styles = home.add_group("Styles");
     styles.collapse_priority(30);
-    auto& gallery_column = styles.add_column(288);
-    auto* gallery = new fltk_ribbon::Gallery(0, 0, 288, 76);
-    gallery_column.add_control(*gallery, 3);
-    for (auto preset : {typelior::ParagraphPreset::normal, typelior::ParagraphPreset::heading1, typelior::ParagraphPreset::title}) {
-        auto* widget = new Fl_Button(0, 0, 1, 1);
-        widget->copy_label(typelior::preset_style(preset).name.c_str()); widget->type(FL_TOGGLE_BUTTON);
-        gallery->add_item(*widget, 88);
+    auto& gallery_column = styles.add_column(312);
+    style_gallery_ = new fltk_ribbon::Gallery(0, 0, 312, 76);
+    gallery_column.add_control(*style_gallery_, 3);
+    style_gallery_->expander().tooltip("More paragraph styles");
+    for (auto preset : {typelior::ParagraphPreset::normal, typelior::ParagraphPreset::heading1, typelior::ParagraphPreset::title,
+                        typelior::ParagraphPreset::heading2, typelior::ParagraphPreset::subtitle, typelior::ParagraphPreset::quote}) {
+        auto* widget = new fltk_ribbon::GalleryItem(0, 0, 1, 1, typelior::preset_style(preset).name.c_str());
+        style_gallery_->add_item(*widget, 88);
         style_buttons_.push_back({widget, preset});
         widget->callback([](Fl_Widget* source, void* p) {
             auto& app = *static_cast<Application*>(p);
             for (const auto& [button, preset] : app.style_buttons_) if (button == source) { app.choose_style(preset); return; }
         }, this);
     }
-    auto& preset_column = styles.add_column(104);
-    style_choice_ = new Fl_Choice(0, 0, 1, 1);
-    preset_column.add_control(*style_choice_);
-    style_choice_->tooltip("Apply a paragraph preset; blank means mixed or not in the preset list");
-    for (auto preset : typelior::paragraph_presets) style_choice_->add(typelior::preset_style(preset).name.c_str());
-    style_choice_->callback([](Fl_Widget*, void* p) {
-        auto& app = *static_cast<Application*>(p);
-        const auto index = app.style_choice_->value();
-        if (index >= 0 && index < 6) app.choose_style(typelior::paragraph_presets[index]);
-    }, this);
     menu->add("&Format/&Paragraph...", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->paragraph_dialog(); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
     auto& insert_page = ribbon_->add_page("&Insert");
@@ -486,8 +477,13 @@ void Application::theme(bool dark) {
         if (auto* button = dynamic_cast<Fl_Button*>(widget); button && button->type() == FL_TOGGLE_BUTTON) button->selection_color(selected_button);
     for (const auto& [button, preset] : style_buttons_) {
         button->selection_color(selected_button);
-        button->labelfont(typelior::preset_style(preset).character.bold ? FL_HELVETICA_BOLD : FL_HELVETICA);
-        button->labelsize(preset == typelior::ParagraphPreset::title ? 18 : 13);
+        const auto character = typelior::preset_style(preset).character;
+        Fl_Font face = character.family == "Liberation Serif" ? FL_TIMES : character.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
+        if (character.bold) face += 1;
+        if (character.italic) face += 2;
+        button->labelfont(FL_HELVETICA);
+        button->labelsize(11);
+        button->preview("AaBbCc", face, std::clamp(static_cast<int>(character.size / 20), 14, 22));
     }
     for (const auto& icon : icons_) icon.button->svg(typelior::icons::themed(icon.markup, dark), icon.size);
     ribbon_->layout();
@@ -508,10 +504,6 @@ void Application::retranslate() {
     left_->pending_label(presentation_.tr("Laying out document..."));
     for (auto& extra : extra_windows_) extra.view->pending_label(presentation_.tr("Laying out document..."));
 #endif
-    const auto selected_style = style_choice_->value();
-    style_choice_->clear();
-    for (auto preset : typelior::paragraph_presets) style_choice_->add(presentation_.tr(typelior::preset_style(preset).name).c_str());
-    style_choice_->value(selected_style);
     ribbon_->layout();
     window_.redraw();
 }
@@ -665,16 +657,19 @@ void Application::status() {
         break;
     }
     const auto values = typelior::paragraph_format(state, format_range());
-    int family = -1, preset_index = -1;
+    int family = -1;
     for (int i = 0; i < 3; ++i) if (values.family == typelior::document_font_families[i]) family = i;
     if (font_choice_->value() != family) font_choice_->value(family);
     const auto size_text = typelior::point_text(values.size);
     if (!(font_size_->contains(Fl::focus()) && font_size_->changed()) && std::string_view(font_size_->value()) != size_text) {
         font_size_->value(size_text.c_str()); font_size_->update_menubutton(); font_size_->clear_changed();
     }
-    for (int i = 0; i < 6; ++i) if (values.style == typelior::preset_style(typelior::paragraph_presets[i]).name) preset_index = i;
-    if (style_choice_->value() != preset_index) style_choice_->value(preset_index);
-    for (const auto& [button, preset] : style_buttons_) button->value(values.style == typelior::preset_style(preset).name);
+    for (const auto& [item, preset] : style_buttons_) {
+        const bool selected_style = values.style == typelior::preset_style(preset).name;
+        const bool newly_selected = selected_style && !item->value();
+        item->value(selected_style);
+        if (newly_selected) style_gallery_->reveal(*item);
+    }
     bold_button_->value(values.bold.value_or(false)); italic_button_->value(values.italic.value_or(false));
     const auto bold_tip = presentation_.tr(values.bold ? "Bold for selected paragraphs" : "Mixed paragraph bold; click to make all bold");
     const auto italic_tip = presentation_.tr(values.italic ? "Italic for selected paragraphs" : "Mixed paragraph italic; click to make all italic");
@@ -924,7 +919,7 @@ int Application::run(bool smoke, const char* capture) {
             if (id == "Undo" && std::string_view(widget->label()) == "Ongedaan maken") translated = true;
         if (!translated) throw std::runtime_error("Runtime host translation did not refresh labels");
         if (std::string(ribbon_->selected()->label()) != "&Start") throw std::runtime_error("Ribbon tab translation did not refresh");
-        if (std::string(style_choice_->text(1)) != "Kop 1" || std::string(style_buttons_[1].first->label()) != "Kop 1")
+        if (std::string(style_buttons_[1].first->label()) != "Kop 1")
             throw std::runtime_error("Home style dropdown/gallery translation did not refresh");
         presentation_.translator({}); retranslate();
         const auto fonts = preview_fonts();
@@ -965,8 +960,51 @@ int Application::run(bool smoke, const char* capture) {
         execute(undo);
         style_buttons_[1].first->do_callback(); wait_layout();
         if (find_paragraph(*document_->snapshot(), 1).style.name != "Heading 1" ||
-            find_paragraph(*document_->snapshot(), second).style.character.size != 400 || style_choice_->value() != 1)
+            find_paragraph(*document_->snapshot(), second).style.character.size != 400 || !style_buttons_[1].first->value())
             throw std::runtime_error("Home style gallery did not apply a complete named preset");
+        execute(undo); wait_layout();
+        // Expanded styles reuse all six preview items and the canonical command.
+        struct StylePopupProbe { Application* app; bool apply; bool observed = false; const char* capture; bool dark; };
+        auto style_popup_action = [](void* context) {
+            auto& probe = *static_cast<StylePopupProbe*>(context);
+            auto* panel = Fl::modal();
+            if (!panel) return;
+            probe.observed = probe.app->style_buttons_.size() == 6;
+            for (const auto& [item, preset] : probe.app->style_buttons_) probe.observed = probe.observed && panel->contains(item);
+#ifdef TYPELIOR_TEST_CAPTURE
+            if (probe.capture) {
+                Fl::check();
+                std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(panel, 0, 0, panel->w(), panel->h()));
+                const auto path = std::string(probe.capture) + (probe.dark ? ".styles-popup-dark.png" : ".styles-popup.png");
+                if (!image || fl_write_png(path.c_str(), image.get()) != 0) probe.observed = false;
+            }
+#endif
+            const int key = Fl::e_keysym, state = Fl::e_state;
+            Fl::e_state = 0;
+            if (probe.apply) {
+                auto* quote = probe.app->style_buttons_.back().first;
+                quote->take_focus(); Fl::e_keysym = FL_Enter; quote->handle(FL_KEYDOWN);
+            } else {
+                Fl::e_keysym = FL_Escape; Fl::handle(FL_SHORTCUT, panel);
+            }
+            Fl::e_keysym = key; Fl::e_state = state;
+        };
+        for (bool dark : {false, true}) {
+            if (dark) theme(true);
+            const auto original = document_->snapshot();
+            StylePopupProbe probe{this, false, false, capture, dark};
+            Fl::add_timeout(.02, style_popup_action, &probe);
+            style_gallery_->expander().do_callback();
+            Fl::remove_timeout(style_popup_action, &probe);
+            if (!probe.observed || document_->snapshot() != original) throw std::runtime_error("Style grid cancel changed document or lost its items");
+            if (dark) theme(false);
+        }
+        StylePopupProbe style_apply{this, true, false, nullptr, false};
+        Fl::add_timeout(.02, style_popup_action, &style_apply);
+        style_gallery_->expander().do_callback();
+        Fl::remove_timeout(style_popup_action, &style_apply);
+        if (!style_apply.observed || find_paragraph(*document_->snapshot(), 1).style.name != "Quote")
+            throw std::runtime_error("Expanded style grid did not apply Quote");
         execute(undo); wait_layout();
         left_->select({{{1, 0}}, {{1, 0}}});
         font_size_->value("19"); font_size_->set_changed(); Fl::focus(font_size_->input());
@@ -1115,7 +1153,7 @@ int Application::run(bool smoke, const char* capture) {
             left_->select({{{sample, 0}}, {{sample, 0}}}); font_choice_->value(2); font_choice_->do_callback();
             font_size_->value("11.5"); font_size_->set_changed(); font_size_->input()->do_callback();
             wait_layout(); left_->select({{{1, 0}}, {{1, 0}}}); selection();
-            if (font_choice_->value() != 1 || std::string_view(font_size_->value()) != "28" || style_choice_->value() != 3)
+            if (font_choice_->value() != 1 || std::string_view(font_size_->value()) != "28" || !style_buttons_[2].first->value())
                 throw std::runtime_error("Home state differs from the captured title caret");
             turjan::PageRenderer renderer; renderer.write_pdf(*left_->layout(), std::string(capture) + ".pdf");
             theme(true); Fl::check();

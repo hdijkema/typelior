@@ -95,3 +95,9 @@ into a private generated header. No additional GUI/rasterizer dependency or fetc
 is added. Theme configure dependencies use absolute source paths, so editing either
 CSS file actually regenerates preview-theme.h during the next build. This also
 prevents stale compiled theme data from masking a corrected source stylesheet.
+
+## Gallery SDK 0.2
+
+Installed ribbon discovery now requires 0.2, matching its composed Gallery API and
+flat preview/grid implementation. Both source/installed consumers are rebuilt;
+no engine, persistence, font or standard-library dependency changes.

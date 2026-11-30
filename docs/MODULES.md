@@ -155,3 +155,11 @@ Home formatting modules:
 
 Application commands/history remain in main/formatting; the component owns no
 Document or style definitions. fltk-cell is not used for widget layout.
+
+## Style gallery previews and grid
+
+The reusable ribbon's [GalleryItem painter](../../fltk-ribbon/src/gallery_item.cpp.design.md)
+and [grid controller](../../fltk-ribbon/src/gallery_popup.cpp.design.md) replace the
+old plain-button gallery/separate choice. The host owns preset names, approximate
+native preview typography, translations, checked state and canonical commands.
+The API 0.2 viewport is explicitly lent through scroll(), and clients rebuild.

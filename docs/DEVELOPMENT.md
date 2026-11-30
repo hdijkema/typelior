@@ -330,3 +330,21 @@ canonical edit. Optional actual captures include home.png.font-panel.png. Group
 panels currently use Close/Escape and block outside clicks; modeless dismissal,
 key tips, richer previews, full installed-font choice and character-run formatting
 remain explicit future work.
+
+## Flat style previews and expanded grid (2026-11-30)
+
+The separate style Fl_Choice is replaced by one six-preset Gallery with flat
+GalleryItem tiles, independent AaBbCc samples/captions and fixed paging/expand
+arrows. Normal/Heading 1/Title remain first in the strip; the grid also exposes
+Heading 2/Subtitle/Quote. Translation copies captions; status sets checked state
+from canonical paragraph styles and reveals newly selected items. Native UI sample
+fonts illustrate serif/sans/mono, weight and size; exact bundled-face document
+shaping remains the renderer's responsibility. This is not linked-style inheritance.
+
+The actual expander opens the same items in a grid. Escape/outside click cancel;
+Enter/Space applies the existing choose_style command with one undo entry. Smoke
+verifies both light/dark opening cancels without a revision, then applies Quote and
+undoes it. Capture mode writes .styles-popup.png and .styles-popup-dark.png. The
+component's scoped dispatcher and nested-panel lifetime contracts are documented
+in its 0.2 API/ADR-003. Installed consumption now requires 0.2. Unsupported create/
+edit-style bottom commands and live document hover previews are not presented.
