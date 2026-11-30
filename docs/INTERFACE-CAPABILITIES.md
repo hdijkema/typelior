@@ -3,6 +3,27 @@
 Date: 2026-11-30. Status: implementation direction and capability assessment,
 not a claim that the planned controls or engine features are implemented.
 
+## Product focus
+
+The owner's scope refinement prioritizes writing, document structure, typography,
+review and dependable publishing. Word references inform useful behavior; its
+entire Insert menu is not a required feature checklist.
+
+Native shape drawing, SmartArt, flowchart/diagram design, chart authoring and 3D/
+presentation tools are outside the core product plan. They are not deferred core
+milestones. Specialized external tools can produce illustrations for insertion.
+Image/vector import is a document feature; reproducing the source editor is not.
+SVG import/source preservation still needs its own bounded resource/render profile.
+
+Text boxes remain in scope for captions, callouts and page composition, alongside
+inline/floating illustrations, tables, fields and cross-references. Their purpose
+is document layout, not a general drawing canvas. Equations can be assessed as a
+separate optional writing/typography feature when a concrete need exists.
+
+Import compatibility is a separate contract: excluding a native authoring feature
+does not permit silent loss of existing content. Future DOCX profiles must explicitly
+preserve unsupported source content where promised or report a limitation/loss.
+
 The owner's Word screenshots establish the intended breadth: Insert, Table Design
 and Table Layout need coherent commands, contextual tools, popups and property
 editing. Exact Word appearance is a later visual pass. Reuse public behavior as a
@@ -37,8 +58,8 @@ possible model feature before adding useful controls.
 | Insert table grid and dimensions dialog | Atomic body/nested table insertion already works | Generic dimensions picker with highlight, keyboard and cancel/commit; reuse current insert command |
 | Page break, blank page, cover page | Paragraph split and page-break-before property exist | Define insertion behavior at a caret, implement commands; cover pages additionally need reusable document content/templates |
 | Pictures | Owned decoded pixels, anchors and recovery | Inline object model/flow, paint/PDF, file import and clipboard insertion; floating wrap afterward |
-| Shapes and text boxes | Anchored frame geometry and linked text-box stories | Shape/resource semantics, frame flow, selection/resize handles and wrapping |
-| Icons, charts, SmartArt and embedded objects | No complete production path | Separate reuse studies and bounded format/object profiles; keep later than ordinary text/tables/images |
+| Text boxes and placed illustrations | Anchored frame geometry and linked text-box stories | Document frame flow, selection/resize handles and wrapping; free-form shape drawing is outside core scope |
+| Shapes, SmartArt, diagrams and chart authoring | No native authoring path planned | Use external tools and insert their illustrations; future import preservation/reporting is a separate declared compatibility contract |
 | Hyperlinks | Stable text positions/bookmarks | Semantic target/range model, commands, painting and activation |
 | Bookmarks and cross-references | Bookmark/REF/PAGEREF semantic core | Authoring dialogs, inline field placement, field update and visible error/result behavior |
 | Header/footer/page numbers | PAGE/NUMPAGES semantic evaluation | Section/header/footer model and layout occurrences, inline fields and editing workflows |
@@ -131,8 +152,10 @@ flowchart LR
 - [ ] Connect image resources to inline layout/painting and authoring input.
 - [ ] Add visible hyperlinks/bookmarks/field workflows, sections/header/footer/page
   numbering, text boxes and review in bounded slices with model/output evidence.
-- [ ] Assess equations/charts/advanced embedded objects with Make or Reuse Open
-  Source ADRs when their concrete requirements are implemented.
+- [ ] Support illustrations produced in external tools through a declared image/
+  vector import profile, without introducing a diagram/chart editor.
+- [ ] Assess equations as an optional semantic/typographic component with a Make
+  or Reuse Open Source ADR when a concrete writing requirement is selected.
 
 Packages may overlap where independent. The fine details of Word-like ribbon
 painting remain a later visual pass; usable command composition and consistent

@@ -6,6 +6,15 @@ each capability and its measured evidence; a successful small fixture does not
 prove equivalence for arbitrary documents. No essential function may require a
 proprietary SDK, commercial component or external cloud service.
 
+The qualification scope is declared word-processing workflows: writing, document
+structure, typography, tables/illustrations, review, compatibility and publishing.
+It does not require copying Word's complete feature inventory. Native shape drawing,
+SmartArt, flowchart/diagram design, chart authoring and 3D/presentation tools are
+outside the core product plan. Externally produced illustrations and document-layout
+text boxes remain in scope. Excluding native authoring does not waive explicit
+import preservation/loss-reporting contracts. See the
+[product focus and capability map](INTERFACE-CAPABILITIES.md#product-focus).
+
 | Axis | Evidence required | Current state |
 | --- | --- | --- |
 | Editing correctness | Unicode/IME/selection/undo, multiple windows, interruption/recovery tests | Model/history and headless caret geometry pass; interactive input/IME/recovery pending |
