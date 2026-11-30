@@ -41,3 +41,9 @@ New maintained sources grant LGPL-3.0-or-later. The original root GPLv2 LICENSE 
 retained; [license inventory](LICENSES/README.md) describes source/dependency scope.
 Preview fonts remain separately under SIL-OFL-1.1. Other platforms, clean-machine
 packaging, performance targets and Word equivalence remain release qualifications.
+
+Home now includes three bundled font families (Liberation Serif/Sans/Mono), editable
+point sizes, six paragraph-style presets, alignment/indent controls and paragraph
+spacing settings. Current formatting applies to touched paragraphs; character-run
+formatting and linked style inheritance remain later work. See the
+[Home implementation/limits](docs/DEVELOPMENT.md#functional-home-paragraph-formatting-2026-11-30).

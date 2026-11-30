@@ -41,3 +41,12 @@ The standalone headless suite now contains five tests.
 typelior-image-model-tests adds a sixth standalone core-only CTest,
 typelior-image-resources. It checks decoded RGBA ownership, alpha, history/snapshot
 lifetime, deep checkpoint import and bounds without GUI, codecs, files or fonts.
+
+## Application paragraph-formatting policy
+
+typelior-formatting-tests compiles formatting.cpp with ../../src/formatting.cpp and
+links only turjan::core. The same policy source is compiled by the application;
+there is no test-side implementation fork. typelior-paragraph-formatting is a
+bounded 20-second core-only CTest. Standalone suite is seven tests; the app's full
+configured source/installed suites now contain thirteen. The optional Home PDF
+inspection script is an explicit separate tool, not a normal-build dependency.

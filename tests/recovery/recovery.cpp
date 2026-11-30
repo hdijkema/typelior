@@ -65,7 +65,9 @@ int main(int argc, char** argv) {
             const auto frame = edit.add_anchored_object(AnchoredKind::text_box, anchor);
             edit.link_text_box(frame, anchor, {});
             edit.add_field(FieldKind::bookmark_text, {{1, 0}}, anchor);
-            ParagraphStyle style; style.character.bold = true; style.layout.tabs = {720, 1440}; style.layout.first_line_indent = -100;
+            ParagraphStyle style; style.name = "Heading 1"; style.character.family = "Liberation Sans"; style.character.size = 290;
+            style.character.bold = true; style.character_origin = StyleOrigin::named_style;
+            style.layout.tabs = {720, 1440}; style.layout.first_line_indent = -100;
             edit.set_style(1, style);
         });
         const auto original = document->checkpoint();

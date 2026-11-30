@@ -17,11 +17,11 @@ import preservation/loss-reporting contracts. See the
 
 | Axis | Evidence required | Current state |
 | --- | --- | --- |
-| Editing correctness | Unicode/IME/selection/undo, multiple windows, interruption/recovery tests | Model/history and headless caret geometry pass; interactive input/IME/recovery pending |
+| Editing correctness | Unicode/IME/selection/undo, multiple windows, interruption/recovery tests | Basic native editing/shared history/recovery and whole-paragraph Home controls pass; real OS IME/clipboard and character runs remain open |
 | DOCX compatibility | Declared supported profiles, both-direction roundtrip, no silent loss | Six synthetic inputs; production reader/writer pending |
 | Layout fidelity | Word-version/font/settings-pinned lines/pages/object geometry | Six completed Word captures/observations; engine layout comparison pending |
 | Typography | Explicit book rules, reproducible line breaking, hyphenation, justification and embedded-font PDF | Basic headless flow and canonical embedded-font PDF pass; book typography/hyphenation pending |
-| Rich documents | Interacting tables/floats/text boxes/stories/notes/fields | Canonical topology/history and structural edits pass; rich-object layout/UI pending |
+| Rich documents | Interacting tables/floats/text boxes/stories/notes/fields | Editable nested tables, insertion and image-resource ownership pass; richer tables/image/frame/field layout remain open |
 | Review | Comments/replies, author-attributed tracked text/format changes, accept/reject roundtrip | Transient range attachment tested, not review metadata |
 | Performance | Documented hardware/fonts/data; warm p50/p95, startup, memory and incremental-vs-full correctness | No representative performance result yet |
 | Automation and AI | Scheme object API, safe grouped edits, optional host-selected AI providers, stale-result handling | Stale proposal contract tested; runtime/provider pending |

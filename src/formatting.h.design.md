@@ -1,0 +1,38 @@
+# Headless application paragraph-formatting policy
+
+This application module resolves touched paragraphs, common/mixed values and
+formatting commands without a widget, font resolver, file or second document model.
+It uses public turjan::core types. GUI controls and tests call the same functions.
+
+paragraph_targets uses owning story blocks, supports reversed ranges and excludes
+a final paragraph when its endpoint is at offset zero. A caret targets one paragraph.
+Endpoints must be scalar-aligned UTF-8 within one body/cell story. A property edit
+does not split text, so it need not reject a scalar endpoint inside a grapheme
+formed by external text changes. Intervening tables and cross-story ranges reject.
+
+ParagraphFormat holds one optional common value per property plus target count.
+An empty value means mixed, never an inferred/default value. ParagraphFormatPatch
+changes only its present properties; empty preserves existing values. apply_format
+issues one atomic Document edit, retaining text, identities, references and live
+selections. Only the overridden character/layout group becomes direct formatting.
+An empty patch or already equal complete styles creates no revision.
+
+apply_preset resolves one of six application presets: Normal, Heading 1/2, Title,
+Subtitle and Quote. It replaces resolved paragraph formatting while preserving an
+explicit page-break-before. Names/origins persist in existing fields. These are
+copied presets, not a linked stylesheet, inheritance/definition editor or automatic
+next-paragraph style. change_indent keeps relative differences and clamps left
+indent to 0..14400 twips; an unchanged clamp is a no-op.
+
+parse_points accepts dot/comma decimals and surrounding ASCII whitespace, rounds
+to authored twips and rejects malformed/nonfinite/overflow input. Empty means keep
+existing/mixed. point_text returns normalized decimal points or empty for mixed.
+The GUI separately limits font sizes to 1..200 pt; model style validation remains
+the authority for semantic property values. Actual layout still enforces page/cell
+width and overflow limits. Character-run/word-only formatting remains unimplemented.
+
+Ownership: snapshots are retained owning values; returned IDs/summary values are
+owned. Document commands require its owner thread and publish through Edit::set_style.
+There is no GUI/thread worker/IO. Headless tests cover mixed values, Unicode/range
+boundaries, patches, presets/provenance, exact atomic undo, references, cells, empty
+and invalid operations, point parsing, indent clamps and checkpoint import.

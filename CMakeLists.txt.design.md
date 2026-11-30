@@ -28,8 +28,9 @@ can also configure standalone against an installed headless core SDK.
 
 TYPELIOR_REFERENCE_PYTHON is an opt-in executable path for the standard-library
 verify-baseline.py test. It regenerates synthetic inputs and checks reviewed Word
-metadata without COM or a Word installation. The configured source/installed suites
-now contain four tests when native, model and offline reference options are enabled.
+metadata without COM or a Word installation. With the current model/recovery,
+native and offline reference options enabled, each source/installed suite contains
+thirteen tests; the standalone headless model configuration contains seven.
 
 ## Paginated preview
 
@@ -77,3 +78,12 @@ the ribbon itself does not require toolbar/CSS/engine libraries.
 Native smoke checks real ribbon callbacks, collapse/focus/workspace geometry,
 translation and contextual table availability in addition to existing editing and
 recovery tests. Source and installed app suites contain twelve tests.
+
+## Home paragraph formatting
+
+The executable compiles src/formatting.cpp as the shared headless host policy for
+font/style/paragraph controls. tests/model compiles the same source against core
+without a display/font dependency. The application suite now includes a thirteenth
+test, typelior-paragraph-formatting; standalone headless tests contain seven.
+The compiled font catalog expands to twelve verified Serif/Sans/Mono faces. No
+engine/widget dependency or download is added to ordinary configure/build/use.

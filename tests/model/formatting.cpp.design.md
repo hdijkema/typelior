@@ -1,0 +1,17 @@
+# Paragraph formatting policy qualification
+
+Synthetic core-only tests exercise the same formatting.cpp used by the application.
+They verify half-open and reversed paragraph targeting, independent mixed values
+across three paragraphs (including disagreement followed by agreement), selected
+patch application and exclusions, text/bookmark/other-view preservation and atomic
+undo. Invalid changes publish nothing; an empty patch creates no revision.
+
+Named presets retain origin/name and preserve individual explicit page breaks.
+Relative indent clamps are no-op at zero. Dot/comma/negative point values roundtrip;
+malformed, nonfinite and overflowing values reject. Cell formatting works while
+cross-cell and intervening table ranges reject. Checkpoint import retains resolved
+styles. This is whole-paragraph formatting, not mixed character-style support.
+
+No display, physical keyboard, fonts, clipboard, files or recovery store is used.
+The executable links only the installed or source turjan::core target and the app's
+formatting source. Actual native choices/gallery/modal dialog are in app smoke.

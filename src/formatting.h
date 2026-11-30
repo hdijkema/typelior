@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#pragma once
+#include <turjan/document.h>
+#include <optional>
+
+namespace typelior {
+inline constexpr const char* document_font_families[]{"Liberation Serif", "Liberation Sans", "Liberation Mono"};
+// Resolved values across touched paragraphs. Empty means mixed, not a default.
+// This initial profile formats complete paragraphs, not character runs.
+struct ParagraphFormat {
+    std::size_t count = 0;
+    std::optional<std::string> family, style;
+    std::optional<turjan::Twips> size, before, after, left, right, first;
+    std::optional<bool> bold, italic;
+    std::optional<turjan::Alignment> alignment;
+};
+
+// Only present properties change; an empty patch is a no-op. Origins change only
+// for the character/layout property group actually overridden.
+struct ParagraphFormatPatch {
+    std::optional<std::string> family;
+    std::optional<turjan::Twips> size, before, after, left, right, first;
+    std::optional<bool> bold, italic;
+    std::optional<turjan::Alignment> alignment;
+};
+enum class ParagraphPreset { normal, heading1, heading2, title, subtitle, quote };
+inline constexpr ParagraphPreset paragraph_presets[]{ParagraphPreset::normal, ParagraphPreset::heading1,
+    ParagraphPreset::heading2, ParagraphPreset::title, ParagraphPreset::subtitle, ParagraphPreset::quote};
+
+// goal: Resolve/apply paragraph-formatting policy without a GUI or another model.
+// pre: Valid same-story body/cell range; owner thread for Document commands.
+// result: Targets follow authored order, excluding a final paragraph at offset 0.
+//         Reversed selections work. Intervening tables/cross-story ranges reject.
+//         apply_* uses one atomic history entry; invalid input publishes nothing.
+// internals: Snapshot queries and canonical Edit::set_style, preserving text/IDs
+//            and live selections. Presets are copied values, not linked definitions.
+std::vector<turjan::ParagraphId> paragraph_targets(const turjan::Snapshot& state, turjan::TextRange range);
+ParagraphFormat paragraph_format(const turjan::Snapshot& state, turjan::TextRange range);
+void apply_format(turjan::Document& document, turjan::TextRange range, const ParagraphFormatPatch& patch);
+void apply_preset(turjan::Document& document, turjan::TextRange range, ParagraphPreset preset);
+// Relative left indent, clamped to 0..14400 twips; an unchanged clamp is a no-op.
+void change_indent(turjan::Document& document, turjan::TextRange range, turjan::Twips delta);
+turjan::ParagraphStyle preset_style(ParagraphPreset preset);
+
+// Parse invariant point values (dot or Dutch comma), rounding to authored twips.
+// Empty means keep existing/mixed; malformed/nonfinite/out-of-range input throws.
+std::optional<turjan::Twips> parse_points(std::string_view text);
+std::string point_text(std::optional<turjan::Twips> value);
+} // namespace typelior

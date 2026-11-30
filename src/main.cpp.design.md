@@ -124,3 +124,49 @@ The smoke inserts an inner 1x2 table, types, checks six canonical rectangles, de
 only the inner owner and undoes removal/text/insertion back to the parent caret.
 Optional .nested.png captures the actual nested viewport before undo. No stored
 field or SQLite payload version changes; existing topology already represented it.
+
+## Functional Home font/style/paragraph controls
+
+Home now contains native Fl_Choice font selection, an editable Fl_Input_Choice size,
+B/I and relative size commands, alignment/indent controls, a paragraph dialog and
+six style presets (Normal, Heading 1/2, Title, Subtitle, Quote). Three gallery
+buttons expose common presets. All Home groups fit the initial 1100-pixel window;
+the existing native horizontal overflow handles narrow windows. Reuse ordinary
+controls and Group::add_control; no new widget subclass or command framework.
+
+format_range uses the active shared view's live selection. formatting/choose_style
+call the shared headless policy and return focus to that editor. Existing B/I now
+apply uniformly across touched paragraphs (mixed toggles to on); relative font sizes
+and indents retain individual values. Font size accepts dot/comma and 1..200 pt.
+Family choices are backed by twelve actual bundled faces, not simulated UI names.
+
+Status resolves each property's common/mixed state across the complete paragraph
+target range. Mixed size/family/style values are blank; unsupported common font/
+preset names are also blank with explicit tooltip wording. Mixed B/I is unpressed
+with an explanatory tooltip and status indication. Updating controls never invokes
+their authored callback. A focused dirty size input is left alone by polling; typed
+input commits on Enter and menu choice commits immediately. Internal native callback
+behavior was checked against FLTK release-1.4.5 Fl_Input_Choice.cxx. Typed values
+are normalized only after commitment. Programmatic select requires an explicit
+host selection refresh; native mouse/key paths already notify the host.
+
+paragraph_settings_dialog edits before/after spacing and left/right/first-line
+indents in points. Blank mixed fields preserve each target's value. Cancel leaves
+canonical state untouched; Apply parses/validates first, then one patch command
+publishes all properties atomically. Negative first-line (hanging) indents are valid;
+spacing/side indents must be nonnegative. Existing layout width/overflow errors remain
+separate from semantic property validation. Character-run formatting is not added.
+
+Preset names remain persisted English semantic labels; dropdown/gallery captions
+and copied tooltips participate in tr() refresh. Theme changes reapply readable
+toggle colors and gallery preview font weight/size without touching the document.
+Presets are resolved copies, not live inherited definitions or automatic next-style
+rules. The footer explicitly describes paragraph scope rather than implying word-only
+formatting. Programmatic/source diagnostics still use the same command authority.
+
+Smoke tests invoke font/size/gallery callbacks, exact Sans face selection, decimal
+normalization, mixed size/B state, pending-input preservation, translated dropdown/
+gallery captions, indent and actual modal Cancel/Apply. Capture mode additionally
+creates a synthetic styled example and real PDF using all three families; it waits
+for current geometry before programmatic selection and refreshes Home state for
+the final title caret. Normal startup never seeds this sample or touches test paths.

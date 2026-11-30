@@ -281,3 +281,35 @@ Windows Release checks pass: headless 6/6, layout/independent PDF 7/7, native
 editing/repaint/screen-PDF 4/4 and source/installed app 12/12 each. The nested PDF
 and actual nested Typelior capture were visually inspected. No new C++ compiler
 warnings were found; the old MSBuild intermediate-path warnings remain.
+
+## Functional Home font/style/paragraph controls (2026-11-30)
+
+Home now offers actual Serif/Sans/Mono choices, an editable/menu point-size control,
+six paragraph-style presets and three gallery buttons, selected-paragraph B/I and
+alignment, relative indentation and a native spacing/indent dialog. Mixed values
+reflect the complete target range; typed size text survives polling until Enter.
+Cancel changes nothing; Apply publishes one atomic property update. Translation
+refreshes dropdown/gallery captions and copied tooltips. Source policy and native
+callbacks share canonical history; explicit page breaks survive preset application.
+
+The three font families use twelve unmodified pinned Liberation 2.1.5 OFL files.
+Normal builds verify the local hashes and embed them; font bytes are initialized
+once and shared. A real styled PDF contains embedded Serif/Sans/Mono faces and
+ToUnicode, independently inspected with pypdf and rendered with Poppler. Optional
+light/dark/narrow captures and the PDF first page were visually inspected.
+
+Scope remains whole touched paragraphs and resolved copied presets. Character runs,
+word-only formatting, underline/color/highlight, linked style definitions, automatic
+next-style and a complete font browser are not implemented by this slice. No
+canonical field, checkpoint version, SQLite schema or engine/widget API changes.
+The existing frozen v1 checkpoint remains the exact-byte compatibility gate.
+
+Windows Release qualification passes: source app 13/13, separately installed app
+13/13 and standalone headless policy/model 7/7. The optional actual-controls PDF
+proof passes with all three families embedded and Unicode extraction retained.
+Latest light/dark/narrow captures and the independently rendered PDF were reviewed;
+the active Title caret correctly reports Sans 28 pt and the Title preset. Native
+modal Cancel/Apply, fractional sizes, mixed state, translated captions and exact
+Sans bold/Mono bold-italic faces are exercised. No new C++ compiler warnings were
+found; existing MSBuild intermediate-path warnings remain. No user documents,
+normal recovery store, patient data, system clipboard or Word session were used.

@@ -279,3 +279,30 @@ identity/content version and publish one result; preserve the original on cancel
 failure. Display/PDF should use a retained representation without requiring an editor.
 No process is launched and no generic plugin framework or OLE adapter is added by
 this architecture update.
+
+## Functional Home paragraph formatting (2026-11-30)
+
+The Home ribbon now provides real family/size controls, six copied paragraph-style
+presets, a three-button gallery, selected-paragraph B/I/alignment, indent controls
+and a modal spacing/indent dialog. src/formatting.h/.cpp contains reusable headless
+host policy over canonical Edit::set_style; menus and controls preserve the same
+history/storage authority. Mixed values are queried across all touched paragraphs;
+an uncommitted focused size entry is not overwritten by status polling.
+
+Font families are Liberation Serif, Sans and Mono, with twelve exact bundled OFL
+2.1.5 faces. The pinned original archive and all TTF hashes are recorded; no runtime
+OS lookup/download is needed for these choices. Generated bindings cache owned font
+bytes and share faces. The optional Home PDF proof independently requires embedded
+faces from all three families and renders the production PDF for visual QA.
+
+The formatting scope is whole touched paragraphs in one body/cell story, including
+half-open/reversed selection rules. This delivers usable existing model properties;
+mixed character runs/word-only formatting, underline/color/highlight, a linked
+stylesheet, automatic next-style and full font discovery remain later work. Preset
+application preserves explicit page-break-before. Existing v1 encoding retains all
+resolved values; no schema/model or engine SDK changes.
+
+Source/installed app suites contain thirteen tests; the standalone core policy
+suite has seven. See [Home policy API](../src/formatting.h.design.md),
+[implementation](../src/formatting.cpp.design.md) and the optional
+[actual-controls/PDF proof](../tests/model/verify-home-output.py.design.md).

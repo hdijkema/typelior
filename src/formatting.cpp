@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include "formatting.h"
+#include <algorithm>
+#include <charconv>
+#include <cmath>
+#include <limits>
+
+namespace typelior {
+using namespace turjan;
+namespace {
+template<class T> void common(std::optional<T>& result, const T& value, bool first) {
+    if (first) result = value;
+    else if (result && *result != value) result.reset();
+}
+}
+
+// The half-open endpoint policy matches native paragraph alignment commands.
+// Resolve blocks, never storage-registry adjacency, to retain table boundaries.
+std::vector<ParagraphId> paragraph_targets(const Snapshot& state, TextRange range) {
+    if (!state) throw std::invalid_argument("Formatting needs a document snapshot");
+    const auto owner = paragraph_story(*state, range.first.position.paragraph);
+    if (owner != paragraph_story(*state, range.last.position.paragraph)) throw std::invalid_argument("Formatting cannot cross stories/cells");
+    const auto& story = find_story(*state, owner);
+    if (story.kind != StoryKind::body && story.kind != StoryKind::table_cell) throw std::invalid_argument("Unsupported formatting story");
+    const auto& blocks = story.blocks;
+    auto locate = [&](Position at) {
+        const auto& text = find_paragraph(*state, at.paragraph).text;
+        if (at.byte_offset > text.size() || (at.byte_offset < text.size() && (static_cast<unsigned char>(text[at.byte_offset]) & 0xc0) == 0x80))
+            throw std::invalid_argument("Formatting endpoint splits UTF-8");
+        return std::find(blocks.begin(), blocks.end(), Block{BlockKind::paragraph, at.paragraph});
+    };
+    auto first = locate(range.first.position), last = locate(range.last.position);
+    if (first == blocks.end() || last == blocks.end()) throw std::invalid_argument("Formatting paragraph is missing");
+    if (first > last || (first == last && range.first.position.byte_offset > range.last.position.byte_offset)) {
+        std::swap(first, last); std::swap(range.first, range.last);
+    }
+    if (first != last && range.last.position.byte_offset == 0) --last;
+    std::vector<ParagraphId> result;
+    for (auto block = first; block <= last; ++block) {
+        if (block->kind != BlockKind::paragraph) throw std::invalid_argument("Paragraph formatting cannot cross a table");
+        result.push_back(block->id);
+    }
+    return result;
+}
+
+// Mixed property state is independent per property; it must not inherit the first
+// paragraph's value after later paragraphs disagree.
+ParagraphFormat paragraph_format(const Snapshot& state, TextRange range) {
+    ParagraphFormat result;
+    for (auto id : paragraph_targets(state, range)) {
+        const auto& style = find_paragraph(*state, id).style;
+        const bool first = result.count++ == 0;
+        common(result.family, style.character.family, first); common(result.size, style.character.size, first);
+        common(result.style, style.name, first); common(result.bold, style.character.bold, first); common(result.italic, style.character.italic, first);
+        common(result.alignment, style.layout.alignment, first);
+        common(result.before, style.layout.space_before, first); common(result.after, style.layout.space_after, first);
+        common(result.left, style.layout.left_indent, first); common(result.right, style.layout.right_indent, first);
+        common(result.first, style.layout.first_line_indent, first);
+    }
+    return result;
+}
+
+// Preserve unmentioned properties and references. Core validates the whole draft
+// before a single publication, including an invalid later target.
+void apply_format(Document& document, TextRange range, const ParagraphFormatPatch& patch) {
+    const auto source = document.snapshot();
+    const auto targets = paragraph_targets(source, range);
+    document.edit("Paragraph formatting", [&](Edit& edit) {
+        for (auto id : targets) {
+            auto style = find_paragraph(*source, id).style;
+            if (patch.family) style.character.family = *patch.family;
+            if (patch.size) style.character.size = *patch.size;
+            if (patch.bold) style.character.bold = *patch.bold;
+            if (patch.italic) style.character.italic = *patch.italic;
+            if (patch.alignment) style.layout.alignment = *patch.alignment;
+            if (patch.before) style.layout.space_before = *patch.before;
+            if (patch.after) style.layout.space_after = *patch.after;
+            if (patch.left) style.layout.left_indent = *patch.left;
+            if (patch.right) style.layout.right_indent = *patch.right;
+            if (patch.first) style.layout.first_line_indent = *patch.first;
+            if (patch.family || patch.size || patch.bold || patch.italic) style.character_origin = StyleOrigin::direct;
+            if (patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first) style.layout_origin = StyleOrigin::direct;
+            edit.set_style(id, style);
+        }
+    });
+}
+
+// These initial named presets resolve directly to persisted paragraph values;
+// changing a preset definition does not silently rewrite older documents.
+ParagraphStyle preset_style(ParagraphPreset preset) {
+    ParagraphStyle style;
+    style.character_origin = StyleOrigin::named_style; style.layout_origin = StyleOrigin::named_style;
+    switch (preset) {
+    case ParagraphPreset::normal: break;
+    case ParagraphPreset::heading1:
+        style.name = "Heading 1"; style.character = {"Liberation Sans", 400, true, false};
+        style.layout.space_before = 240; style.layout.space_after = 120; break;
+    case ParagraphPreset::heading2:
+        style.name = "Heading 2"; style.character = {"Liberation Sans", 300, true, false};
+        style.layout.space_before = 200; style.layout.space_after = 80; break;
+    case ParagraphPreset::title:
+        style.name = "Title"; style.character = {"Liberation Sans", 560, false, false}; style.layout.space_after = 240; break;
+    case ParagraphPreset::subtitle:
+        style.name = "Subtitle"; style.character = {"Liberation Serif", 320, false, true}; style.layout.space_after = 160; break;
+    case ParagraphPreset::quote:
+        style.name = "Quote"; style.character.italic = true;
+        style.layout.left_indent = 240; style.layout.right_indent = 240; style.layout.space_before = 120; style.layout.space_after = 120; break;
+    default: throw std::invalid_argument("Unknown paragraph preset");
+    }
+    return style;
+}
+
+// Retain an explicit page boundary when replacing formatting; a style selection
+// must not accidentally remove an authored section-opening break.
+void apply_preset(Document& document, TextRange range, ParagraphPreset preset) {
+    const auto source = document.snapshot();
+    const auto targets = paragraph_targets(source, range);
+    const auto resolved = preset_style(preset);
+    document.edit("Apply paragraph style", [&](Edit& edit) {
+        for (auto id : targets) {
+            auto style = resolved; style.layout.page_break_before = find_paragraph(*source, id).style.layout.page_break_before;
+            edit.set_style(id, style);
+        }
+    });
+}
+
+// Relative indent keeps differences across a mixed selection; clamp the authored
+// nonnegative property without overflowing. Layout still enforces usable width.
+void change_indent(Document& document, TextRange range, Twips delta) {
+    const auto source = document.snapshot();
+    const auto targets = paragraph_targets(source, range);
+    document.edit("Change paragraph indent", [&](Edit& edit) {
+        for (auto id : targets) {
+            auto style = find_paragraph(*source, id).style;
+            const auto next = static_cast<Twips>(std::clamp<std::int64_t>(std::int64_t(style.layout.left_indent) + delta, 0, 14400));
+            if (next == style.layout.left_indent) continue;
+            style.layout.left_indent = next;
+            style.layout_origin = StyleOrigin::direct; edit.set_style(id, style);
+        }
+    });
+}
+
+// Locale-independent authored points, accepting a decimal comma without treating
+// it as a thousands separator. Reject invalid/overflow input before casting.
+std::optional<Twips> parse_points(std::string_view input) {
+    const auto first = input.find_first_not_of(" \t");
+    if (first == std::string_view::npos) return {};
+    std::string text(input.substr(first, input.find_last_not_of(" \t") - first + 1));
+    std::replace(text.begin(), text.end(), ',', '.');
+    double value = 0;
+    const auto parsed = std::from_chars(text.data(), text.data() + text.size(), value);
+    if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size() || !std::isfinite(value) ||
+        value * 20 < std::numeric_limits<Twips>::min() || value * 20 > std::numeric_limits<Twips>::max())
+        throw std::invalid_argument("Enter a valid point value");
+    return static_cast<Twips>(std::llround(value * 20));
+}
+
+std::string point_text(std::optional<Twips> value) {
+    if (!value) return {};
+    char buffer[48];
+    const auto result = std::to_chars(buffer, buffer + sizeof buffer, *value / 20., std::chars_format::fixed, 2);
+    std::string text(buffer, result.ptr);
+    while (text.back() == '0') text.pop_back();
+    if (text.back() == '.') text.pop_back();
+    return text;
+}
+} // namespace typelior

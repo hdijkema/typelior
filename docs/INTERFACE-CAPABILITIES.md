@@ -75,8 +75,8 @@ possible model feature before adding useful controls.
 | Header/footer/page numbers | PAGE/NUMPAGES semantic evaluation | Section/header/footer model and layout occurrences, inline fields and editing workflows |
 | Comments/review | Stable range machinery | Persistent comments/authors/replies and tracked changes; range machinery alone is not review support |
 | Symbols and equations | UTF-8 insertion with explicit font coverage | Symbol picker; equations require a separate semantic/typographic component decision |
-| Font and character formatting | Whole-paragraph font/size/bold/italic commands | Character runs, selected-range formatting, typing attributes, underline/color/highlight and mixed-selection state |
-| Paragraph/style formatting | Alignment, spacing, indents and tab inputs | UI commands for existing values; list semantics and actual style definitions/inheritance/gallery afterward |
+| Font and character formatting | Home family/size/B/I controls and paragraph-level mixed state | Character runs, word-only selected-range formatting, typing attributes and underline/color/highlight |
+| Paragraph/style formatting | Home alignment/indent controls, spacing/indent dialog and six copied presets/gallery | Linked style definitions/inheritance, next-style, lists and remaining paragraph controls |
 | Select cell/row/column/table | Cell text and owning-table identity | Structural selection, highlighted geometry, navigation and command/copy/delete semantics |
 | Insert/delete table rows and columns | Four insertion commands and whole-table deletion | Row/column deletion preserving nested ownership and exact undo |
 | Merge/split cells; split table | Rectangular canonical membership and stable IDs | Explicit span/grid/content-preservation design and commands; layout/hit/selection/export must agree |
@@ -143,10 +143,12 @@ flowchart LR
 - [ ] Add canonical character runs and selected-range format/typing-attribute
   commands, including split/join/replace/history and recovery compatibility.
 - [ ] Make shaping, caret/selection and RGB/PDF honor mixed character formatting.
-- [ ] Add font/size controls and bold/italic/underline with effective/mixed values.
-  A selection containing different values must not display a misleading single value.
-- [ ] Add paragraph spacing/indent controls over existing geometry, then actual
-  named-style definitions/inheritance and a style gallery.
+- [x] Add whole-paragraph family/size/B/I controls, mixed-property state, spacing/
+  indent settings and six copied presets with a small gallery (initial Home slice).
+- [ ] Upgrade these controls to character-run/word-only formatting and add underline/
+  color/highlight. Preserve effective/mixed values for the finer selection scope.
+- [ ] Add actual named-style definitions/inheritance, next-style rules and a richer
+  linked-style gallery, plus lists and remaining paragraph controls.
 
 ### 3. Complete basic table editing before elaborate table style galleries
 

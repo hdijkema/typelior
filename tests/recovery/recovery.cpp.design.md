@@ -54,3 +54,11 @@ The grown 3x3 fixture now also inserts a 1x1 inner table and Nested recovery tex
 After reopening/editing/flushing, both table identities, outer membership, original
 cell text and inner text must remain. Existing v1 topology encoding already stores
 these relationships, so no schema/version or frozen-fixture change is needed.
+
+## Expanded Home style values
+
+The full-graph synthetic fixture now includes a named Heading 1 style, Liberation
+Sans family, 14.5 pt size, bold/named character origin, tabs and hanging indent.
+Existing codec/reopen/background-publication comparisons retain these exact fields.
+No payload field/version is added. The separate frozen pre-extraction fixture still
+must re-encode to its exact original bytes.

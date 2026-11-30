@@ -130,3 +130,14 @@ Image resource persistence is tested headlessly; image layout/input are still op
 Insert/Table Design/Table Layout workflows to their actual engine, viewport,
 reusable-control and host responsibilities. It is a direction document, not a
 qualification result for unimplemented controls.
+
+Home formatting modules:
+
+- [formatting.h](../src/formatting.h), [API design](../src/formatting.h.design.md),
+  [implementation](../src/formatting.cpp), [design](../src/formatting.cpp.design.md):
+  touched paragraph targets, mixed summary, optional patches, copied presets and units.
+- [Formatting tests](../tests/model/formatting.cpp), [design](../tests/model/formatting.cpp.design.md):
+  shared headless policy and atomic/history/reference contracts.
+- [Actual Home/PDF proof](../tests/model/verify-home-output.py),
+  [design](../tests/model/verify-home-output.py.design.md): native smoke plus independent
+  embedded-font/text inspection and optional render/capture artifacts.

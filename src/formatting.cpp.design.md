@@ -1,0 +1,32 @@
+# Paragraph target, summary and command implementation
+
+paragraph_targets resolves each endpoint through paragraph_story and the owning
+Story::blocks, validates UTF-8 byte boundaries and normalizes logical order. The
+half-open paragraph-start rule is applied after reversal. No paragraph registry
+ordering or cross-cell text flattening substitutes for authored topology.
+
+paragraph_format visits those paragraphs once. common seeds on the first paragraph
+only, clears a differing optional value and never repopulates it after a later
+agreement. Each font/style/layout property is independent. This prevents a mixed
+selection from falsely adopting the final paragraph's value.
+
+apply_format captures one source snapshot and applies optional changes to copies
+of its resolved styles in one Document transaction. Absent properties remain intact;
+only a touched provenance group becomes direct. Core validates every result before
+publication, so failures cannot leave an earlier paragraph partly formatted.
+
+preset_style owns six concrete host presets using the checked-in Serif/Sans faces.
+apply_preset copies the selected definition into all touched paragraphs, preserving
+each explicit page boundary and retaining canonical IDs/text. Definitions are not
+stored as shared named-style objects, so modifying one later does not rewrite
+existing documents. change_indent uses widened arithmetic, preserves relative
+differences and skips unchanged clamped values before setting direct origin.
+
+parse_points replaces decimal comma with dot, uses locale-independent from_chars,
+checks finite/Twips bounds before rounding and treats blank as no override.
+point_text formats two twip-precision decimals then trims trailing zeros. No process
+locale is changed. No fonts, GUI, storage or background mutation is involved.
+
+tests/model/formatting.cpp consumes the same source as the app and checks authored
+behavior/history, not an alternate implementation. Mixed character runs, linked
+style definitions and layout preflight are outside this initial policy layer.
