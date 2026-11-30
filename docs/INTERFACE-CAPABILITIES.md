@@ -24,6 +24,16 @@ Import compatibility is a separate contract: excluding a native authoring featur
 does not permit silent loss of existing content. Future DOCX profiles must explicitly
 preserve unsupported source content where promised or report a limitation/loss.
 
+Future specialized objects may be edited by separate open-source programs or
+reusable components. An explicit double-click/Edit object may launch their editor
+or open a compatible component in a subwindow. Retain both owned native data and
+a renderable representation so the document remains viewable/printable without
+that editor. The host applies validated results as one canonical undoable edit;
+cancel/failure preserves the original and concurrent target changes require conflict
+handling. This is an optional extension direction, not native diagram authoring in
+the core or an implemented Word/OLE interface. See
+[ADR-039](../../fltk-writer/docs/adr/039-hosted-object-editors.md).
+
 The owner's Word screenshots establish the intended breadth: Insert, Table Design
 and Table Layout need coherent commands, contextual tools, popups and property
 editing. Exact Word appearance is a later visual pass. Reuse public behavior as a

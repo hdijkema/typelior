@@ -267,3 +267,15 @@ styles and transient structural selection. The next direction combines useful
 insertion controls/icons with mixed character formatting and richer table commands;
 full Word-like ribbon painting remains a later pass. No new command, model field
 or widget is implemented by this planning update.
+
+## Future hosted object editors (2026-11-30)
+
+[ADR-039](../../fltk-writer/docs/adr/039-hosted-object-editors.md) records the owner's
+external-editor/subwindow proposal. Typelior owns explicit activation and provider
+adapters; the engine owns typed native object resources, renderable representation
+and atomic commands/history. That typed payload/exchange model is still future work.
+Editors return data rather than writing live Document/recovery state. Validate target
+identity/content version and publish one result; preserve the original on cancel or
+failure. Display/PDF should use a retained representation without requiring an editor.
+No process is launched and no generic plugin framework or OLE adapter is added by
+this architecture update.
