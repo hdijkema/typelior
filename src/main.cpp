@@ -26,6 +26,10 @@
 #include <FL/Fl_Double_Window.H>
 #include <fltk_toolbar_svg.h>
 #include <fltk_css_widgets.h>
+#include <fltk_tristate_check_button.h>
+#include <FL/Fl_Hold_Browser.H>
+#include <FL/Fl_Check_Button.H>
+#include <FL/Fl_Menu_Button.H>
 #include <fltk_ribbon/ribbon.h>
 #include "ribbon_icons.h"
 #include <FL/Fl_Menu_Bar.H>
@@ -930,7 +934,9 @@ int Application::run(bool smoke, const char* capture) {
             const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
             while (!session_->result() && session_->error().empty() && std::chrono::steady_clock::now() < deadline) Fl::wait(.01);
             left_->refresh();
-            if (!left_->layout()) throw std::runtime_error("Application layout did not finish: " + session_->error());
+            const auto current = session_->result();
+            if (!current || left_->layout() != current)
+                throw std::runtime_error("Application current layout did not finish: " + session_->error());
         };
         wait_layout();
         if (!left_->layout() || left_->layout()->pages.size() < 2)
@@ -972,6 +978,8 @@ int Application::run(bool smoke, const char* capture) {
             throw std::runtime_error("Justify toolbar did not format all selected paragraphs");
         execute(undo); wait_layout(); left_->select({{{1, 0}}, {{1, 0}}});
         const auto geometry = session_->result();
+        const auto theme_snapshot = document_->snapshot();
+        if (!geometry || geometry->document != theme_snapshot) throw std::runtime_error("Theme check requires current canonical geometry");
         new_window();
         if (extra_windows_.size() != 1 || extra_windows_[0].view->session() != session_)
             throw std::runtime_error("Secondary window did not share the document session");
@@ -991,7 +999,12 @@ int Application::run(bool smoke, const char* capture) {
         if (left_->selection_color() != fl_rgb_color(0, 102, 204)) throw std::runtime_error("Light CSS selection accent did not reach the writer");
         extra_windows_[0].window->do_callback(); Fl::check();
         if (!extra_windows_.empty()) throw std::runtime_error("Secondary window ownership was not released");
-        if (session_->result() != geometry) throw std::runtime_error("UI theme changed authored layout");
+        if (session_->result() != geometry) {
+            const auto current = session_->result();
+            throw std::runtime_error("UI theme/layout identity changed: before=" + std::to_string(theme_snapshot->revision) +
+                " document=" + std::to_string(document_->snapshot()->revision) +
+                " layout=" + (current ? std::to_string(current->document->revision) : std::string("pending")));
+        }
         presentation_.translator([](std::string_view id) {
             if (id == "Undo") return std::string("Ongedaan maken");
             if (id == "&Home") return std::string("&Start");
@@ -1149,8 +1162,63 @@ int Application::run(bool smoke, const char* capture) {
             if (probe.mode <= 1) control("New")->do_callback();
             if (probe.mode != 3) {
                 dynamic_cast<Fl_Input*>(control("Name"))->value(probe.mode == 2 ? "Renamed managed" : "Smoke managed");
-                dynamic_cast<Fl_Choice*>(control("Font"))->value(2);
-                auto* size = dynamic_cast<Fl_Input*>(control("Size (pt)")); size->value(probe.mode == 2 ? "20" : "18"); size->do_callback();
+                auto* format = dynamic_cast<Fl_Menu_Button*>(control("Format"));
+                struct ChildProbe { int page, mode; bool cancel, verify_empty, invoked = false; const char* capture; bool dark; };
+                auto child_action = [](void* context) {
+                    auto& child = *static_cast<ChildProbe*>(context);
+                    auto* modal = Fl::modal();
+                    const char* titles[]{"Style font", "Style paragraph", "Style tabs"};
+                    if (!modal || !modal->label() || std::string_view(modal->label()) != titles[child.page]) { if (modal) modal->do_callback(); return; }
+                    auto field = [&](const char* label) -> Fl_Widget* {
+                        for (int i = 0; i < modal->children(); ++i) if (modal->child(i)->label() && std::string_view(modal->child(i)->label()) == label) return modal->child(i);
+                        return nullptr;
+                    };
+                    child.invoked = true;
+                    if (child.page == 0) {
+                        auto* font = dynamic_cast<Fl_Choice*>(field("Font"));
+                        auto* size = dynamic_cast<Fl_Input*>(field("Size (pt)"));
+                        using Check = Fl_Tristate_Check_Button;
+                        auto* bold = dynamic_cast<Check*>(field("Bold")); auto* italic = dynamic_cast<Check*>(field("Italic"));
+                        if (child.verify_empty && (font->value() != 0 || std::string_view(size->value()) != "" || bold->state() != Check::State::mixed)) child.invoked = false;
+                        font->value(2); size->value(child.cancel ? "31" : child.mode == 2 ? "20" : "18");
+                        bold->state(child.mode == 2 ? Check::State::mixed : Check::State::on);
+                        italic->state(child.mode == 2 ? Check::State::off : Check::State::mixed); size->do_callback();
+                    } else if (child.page == 1) {
+                        dynamic_cast<Fl_Choice*>(field("Alignment"))->value(2);
+                        dynamic_cast<Fl_Input*>(field("Before (pt)"))->value("12");
+                        dynamic_cast<Fl_Input*>(field("After (pt)"))->value("6");
+                        dynamic_cast<Fl_Tristate_Check_Button*>(field("Page break before"))->state(Fl_Tristate_Check_Button::State::mixed);
+                    } else {
+                        auto* inherit = dynamic_cast<Fl_Check_Button*>(field("Use tabs from base style")); inherit->value(0); inherit->do_callback();
+                        field("Clear all")->do_callback();
+                        auto* position = dynamic_cast<Fl_Input*>(field("Position (pt)")); position->value("36"); field("Set")->do_callback();
+                        position->value("72"); field("Set")->do_callback();
+                        Fl_Hold_Browser* list = nullptr;
+                        for (int i = 0; i < modal->children(); ++i) if (auto* browser = dynamic_cast<Fl_Hold_Browser*>(modal->child(i))) list = browser;
+                        if (!list || list->size() != 2) child.invoked = false;
+                        else { list->value(2); field("Delete")->do_callback(); if (list->size() != 1) child.invoked = false; }
+                        position->value("72"); field("Set")->do_callback();
+                    }
+#ifdef TYPELIOR_TEST_CAPTURE
+                    if (child.capture && !child.cancel) {
+                        Fl::check();
+                        std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal, 0, 0, modal->w(), modal->h()));
+                        const char* suffix[]{".style-font", ".style-paragraph", ".style-tabs"};
+                        const auto path = std::string(child.capture) + suffix[child.page] + (child.dark ? "-dark.png" : ".png");
+                        if (!image || fl_write_png(path.c_str(), image.get()) != 0) child.invoked = false;
+                    }
+#endif
+                    field(child.cancel ? "Cancel" : "OK")->do_callback();
+                };
+                auto open = [&](int page, bool cancel, bool verify) {
+                    ChildProbe child{page, probe.mode, cancel, verify, false, probe.mode == 0 ? probe.capture : nullptr, probe.dark};
+                    Fl::add_timeout(.02, child_action, &child); format->menu()[page].do_callback(format); Fl::remove_timeout(child_action, &child);
+                    return child.invoked;
+                };
+                if (probe.mode <= 1 && !open(0, true, false)) { modal->do_callback(); return; }
+                if (!open(0, false, probe.mode <= 1)) { modal->do_callback(); return; }
+                if (probe.mode <= 1 && (!open(1, false, false) || !open(2, false, false))) { modal->do_callback(); return; }
+
             }
 #ifdef TYPELIOR_TEST_CAPTURE
             if (probe.capture && probe.mode == 0) {
@@ -1183,8 +1251,12 @@ int Application::run(bool smoke, const char* capture) {
         if (!managed || find_named_style(*document_->snapshot(), managed).name != "Smoke managed" || style_at(1, 0).size != 360)
             throw std::runtime_error("Style manager did not create/apply an actual definition");
         run_manager(2);
-        if (find_paragraph(*document_->snapshot(), 1).style.name != "Renamed managed" || style_at(1, 0).size != 400)
-            throw std::runtime_error("Style manager did not update existing usages");
+        const auto& managed_definition = find_named_style(*document_->snapshot(), managed);
+        if (find_paragraph(*document_->snapshot(), 1).style.name != "Renamed managed" || style_at(1, 0).size != 400 ||
+            managed_definition.character.bold.has_value() || managed_definition.character.italic != false ||
+            managed_definition.layout.tabs != std::optional<std::vector<Twips>>{{720, 1440}} ||
+            find_paragraph(*document_->snapshot(), 1).style.layout.space_before != 240)
+            throw std::runtime_error("Style subdialogs lost inheritance or another property group");
         execute(undo); wait_layout();
         run_manager(3);
         if (find_paragraph(*document_->snapshot(), 1).style_definition || style_at(1, 0).size != 360)

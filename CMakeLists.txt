@@ -45,7 +45,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/themes/office-dark.css")
 configure_file(cmake/preview-theme.h.in generated/preview-theme.h @ONLY)
 include(cmake/embed-icons.cmake)
-add_executable(typelior src/main.cpp src/presentation.cpp src/formatting.cpp src/style_dialog.cpp)
+add_executable(typelior src/main.cpp src/presentation.cpp src/formatting.cpp src/style_dialog.cpp src/style_properties.cpp)
 target_include_directories(typelior PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(typelior PRIVATE cxx_std_20)
 target_link_libraries(typelior PRIVATE fltk-writer::view typelior-recovery typelior-css fltk-toolbar::fltk-toolbar fltk-ribbon::fltk-ribbon)

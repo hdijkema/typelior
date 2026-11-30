@@ -52,3 +52,9 @@ per word additionally lives in tests/layout/verify-characters.py.
 Optional smoke captures now include actual light/dark style-manager drafts. Both
 files must exist alongside selected-character output; the report states the actual
 paragraph-definition inheritance profile without claiming full Word precedence.
+
+## Nested editor artifacts
+
+The optional production smoke must emit light/dark Font, Paragraph and Tabs images
+alongside the main style manager. It still independently inspects actual embedded
+fonts/Unicode PDF; native dialog previews do not assert exact document shaping.

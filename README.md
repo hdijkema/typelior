@@ -70,3 +70,8 @@ updates reach linked usages and undo restores the entire operation. Existing
 copied presets become linked only when explicitly applied. See the
 [style capability map](docs/STYLE-CAPABILITIES.md) for the supplied Word options,
 engine responsibilities and remaining scope.
+
+The style manager's bottom-left **Format** menu now opens **Font**, **Paragraph**
+and **Tabs** editors. Checkbox states mean checked=on, empty=off, gray dash=inherit.
+Child changes remain private until the main style is saved. The remaining property
+windows are planned; unsupported menu entries are disabled.

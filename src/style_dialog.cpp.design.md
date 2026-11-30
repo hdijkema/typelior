@@ -1,34 +1,33 @@
-# Native managed-paragraph-style dialog
+# Managed style metadata, summaries and Format menu
 
-Form owns its modal Fl_Double_Window, captured Snapshot, copied actual definitions,
-virtual default presets and one NamedStyle draft. The window owns heap controls;
-Form borrows pointers and owns five stable callback bindings. Presentation/GUI
-thread outlive the modal call. No callbacks survive Form destruction.
+Form owns its modal window, immutable snapshot, definition choices and one private
+NamedStyle draft. Native controls edit name/base/next; summaries and a larger
+illustrative paper preview show resolved font/paragraph values. The bottom-left
+Format menu opens Font, Paragraph and Tabs through style_properties. Unsupported
+borders/language/frame/numbering/shortcut entries are disabled and listed in the
+capability map; no empty child windows imply support.
 
-The style choice loads copied properties, New creates an unsaved draft based on
-the current existing style, and name/base/next/font/size/B/I/alignment/spacing/
-indents/left-tab stops/page-break choices edit only that draft. Blank properties
-and tri-state Inherit preserve absence; explicit Off remains false. Save/Apply
-parse into owned optional fields and perform pure resolution against a private
-state copy. The host validates names, keys, references, cycles and stale revisions
-again in the canonical command. Delete returns the selected existing identity;
-dependent-definition deletion can be rejected by the host. Cancel is side-effect-free.
+properties reads current metadata into a copy. A nested OK updates that copy;
+Cancel preserves the original font/layout group. Main Save/Apply/Delete returns
+one owned StyleChange; only the host's revision-checked command authors state.
+Main Cancel discards accepted nested draft changes too. Stable callback bindings
+outlive the modal loop, widgets are parent-owned and Presentation is borrowed on
+the GUI thread. Errors retain the dialog/draft.
 
-Native choice replace preserves literal display names without parsing menu paths.
-Labels are copied from tr; semantic keys/IDs remain untranslated. The font preview
-uses native illustrative Times/Helvetica/Courier families and bounded size, not
-canonical document shaping. The actual document and PDF use Turjan's supplied fonts.
-Draft preview errors do not modify authored state. Switching the selected style
-loads its saved draft; drafts are not autosaved. Save closes the dialog.
+Actual definitions and virtual default-key presets supply choices. Names are
+literal native menu entries and unique across existing/default choices. New is an
+unsaved draft based on the selected existing identity; loading another saved style
+replaces the draft. Keys/IDs remain untranslated. Dependent deletion rejects before
+closing; engine validation repeats at the host boundary. Native preview fonts are
+illustrative, while document layout/PDF remain canonical. Property controls and
+tri-state mappings are documented in style_properties.cpp.design.md.
 
-Current UI covers paragraph styles and three bundled fonts. Tabs are increasing
-left stops in points, separated by semicolons; empty inherits and none clears.
-Named character/list styles, linked direct-property masks, custom gallery flags,
-templates, font enumeration and advanced pagination/decorations remain open.
-Actual app smoke exercises private Cancel/light/dark captures, new/apply, rename/
-size updates, deletion retaining ink and exact undo through these controls.
+## Preview placement
 
-Draft name checks also reserve existing virtual default-preset names. Selecting
-the matching preset edits it; creating a duplicate custom name is rejected inside
-the dialog, retaining the draft. Dependent deletion also reports in the dialog
-before returning; canonical validation still repeats in the host transaction.
+Two native boxes compose paper border and an inset clearable white text area in
+both themes. Bounded short sample text follows effective left/center/right alignment
+(justified is illustrated as left, never reimplemented). Section headings restore
+bold after palette application. These are native compositions, not new widget types.
+
+The paper text area uses short sample lines and a bounded pixel size to retain
+inset margins for larger font presets; actual document font size is unchanged.

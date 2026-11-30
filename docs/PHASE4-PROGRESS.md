@@ -462,3 +462,33 @@ precedence, custom gallery flags, templates and the remaining Word properties ar
 open. See [the complete style map](STYLE-CAPABILITIES.md) and
 [ADR-043](../../fltk-writer/docs/adr/043-managed-paragraph-styles.md). Phase 4.1 is
 still in progress; this is not complete Word style equivalence.
+
+## Focused style editors and three-state inheritance (2026-12-01)
+
+The main manager now contains metadata, resolved summaries and a larger inset paper
+preview. Bottom-left Format opens real Font, Paragraph and Tabs children. Native
+three-state Bold/Italic/page-break controls use checked=on, empty=off, gray dash=
+inherit. The generic header-only control is shipped by fltk-css and preserves native
+mouse/Space/focus behavior, commit notification and drag/hide cancellation. Tooltip
+and legend explain inheritance independently of color.
+
+Children edit copies: OK changes one private group, child Cancel preserves it and
+main Cancel discards even accepted child changes. Tabs uses a native list and Set/
+Delete/Clear all with distinct inherited/explicitly empty stops. Source/installed
+app smoke invokes actual menu entries/controls and verifies preserved inheritance,
+explicit false, other groups, history and cancellation. The asynchronous layout
+wait now requires current canonical output, not merely a retained previous page;
+theme identity errors include authored/result revisions for diagnosis.
+
+Windows/MSVC results: source/installed suites **15/15 each**; CSS parser/native/
+tri-state contracts **3/3** and a separately installed consumer **1/1**. Actual
+production Home embedded-font/Unicode PDF proof passes. Main, Font, Paragraph and
+Tabs light/dark captures are visually reviewed. No new C++ compiler warnings;
+previous relocation-related MSB8028 warnings remain. Tests use synthetic isolated
+data, never the default recovery store, patient data or OS clipboard.
+
+No engine SDK, authored property, schema or payload changes. Remaining rich property
+menu entries are disabled pending actual engine support. The exact dialog preview
+uses native illustrative fonts, with complete Word/accessibility/platform parity
+still unqualified. See [ADR-044](../../fltk-writer/docs/adr/044-style-format-subdialogs.md)
+and the [style map](STYLE-CAPABILITIES.md).

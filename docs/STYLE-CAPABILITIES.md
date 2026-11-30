@@ -42,3 +42,14 @@ names/keys, missing references, duplicate identities and base cycles reject an
 entire command. Ordinary edits/history, multi-window snapshots and host recovery
 remain the only publication paths. See
 [ADR-043](../../fltk-writer/docs/adr/043-managed-paragraph-styles.md).
+
+## Focused dialog composition (2026-12-01)
+
+Format at the bottom-left now opens implemented Font, Paragraph and Tabs children.
+Metadata and resolved summaries stay in the compact main manager. Boolean style
+values use an active three-state checkbox: check=on, empty=off, gray dash=inherit.
+The tooltip/legend explains this without relying only on gray color. Tabs now uses
+explicit list/Set/Delete/Clear all actions with an inheritance checkbox. Child OK
+is private until main Save/Apply, and both cancellation levels preserve authored
+state. Border/language/frame/list/shortcut entries remain disabled pending the
+engine/property packages in the table above. No property or persistence changes.

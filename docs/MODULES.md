@@ -192,3 +192,13 @@ formatting.cpp registers default definitions on use; Turjan owns all resolution 
 usage/history semantics. checkpoint_codec persists optional fields/links in v4.
 [styles.cpp](../tests/model/styles.cpp.design.md), actual app manager smoke and
 layout/PDF/recovery consumers qualify those boundaries.
+
+## Nested property editors
+
+[style_properties.h](../src/style_properties.h.design.md) defines private page and
+pure draft-resolution contracts. [style_properties.cpp](../src/style_properties.cpp.design.md)
+composes Font/Paragraph/Tabs and maps tri-state controls to existing optional engine
+properties. style_dialog.cpp owns the main draft/Format menu; main.cpp alone commits
+it. The standalone checkbox lives in
+[fltk-css](../../fltk-css/fltk_tristate_check_button.h.design.md), not Typelior.
+The original style_dialog result API, engine SDK 0.3 and host payload v4 are retained.

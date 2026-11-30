@@ -6,3 +6,9 @@ remove) or null on Cancel/Escape/close. The caller retains the snapshot revision
 selection, then commits one checked command; the dialog never owns or changes a
 Document. New virtual preset drafts have id zero and a stable key. The API is
 application-specific: ordinary reusable FLTK controls supply its widgets.
+
+## Focused editors
+
+The returned draft now includes accepted nested Font/Paragraph/Tabs changes. All
+nested actions are private until the main result is committed; main Cancel discards
+them. This refinement changes no result types, engine ABI or recovery payload.

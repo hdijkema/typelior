@@ -246,3 +246,20 @@ pending-font-specific caret height remain later work.
 ## Managed styles, SDK 0.3
 
 Format/Styles and the Styles caption launcher open the private style dialog. manage_styles captures revision/range, commits definition save/remove plus optional paragraph apply atomically, and clears pending typing state. Gallery preset keys remain stable across rename; labels and previews resolve current definitions. Preview metadata is cached by the definition vector, so ordinary typing/status polling does not redraw gallery samples. Native smoke covers manager cancellation/light/dark, create/apply, rename/size update, delete preserving ink and exact undo.
+
+## Style Format-menu qualification
+
+Synthetic manager smoke invokes actual Font/Paragraph/Tabs menu entries and their
+child controls. Font Cancel is reopened to verify no leaked group changes, and
+outer Cancel discards accepted child drafts. Apply/save checks inherited bold versus
+explicit italic false, spacing and sorted tab stops survive independent group edits.
+Optional child light/dark captures show actual tri-state rendering. The generic
+checkbox comes from fltk-css, not application-specific document logic.
+
+## Current geometry in smoke
+
+wait_layout now requires both a current LayoutSession result and the view sharing
+that result, so the retained previous page cannot satisfy a pending-layout wait.
+The theme check captures a nonnull current snapshot/result pair and reports before/
+document/result revisions on identity failures. It still rejects authored changes
+or recomputation during UI-only theme/window actions; no sleep masks a failed check.

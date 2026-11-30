@@ -105,3 +105,9 @@ no engine, persistence, font or standard-library dependency changes.
 ## Style definition SDK boundary
 
 Managed styles change native document/paragraph layout. Consumers require Turjan SDK 0.3 and rebuild statically. Normal configuration remains offline. Typelior owns the new core-only style feature contract; source/installed consumers use the same authority.
+
+## Focused property dialogs
+
+Add style_properties.cpp beside style_dialog.cpp in the application target. It
+composes existing FLTK controls and the standalone header from TYPELIOR_CSS_SOURCE;
+no extra engine, static ABI, file-format or runtime dependency is introduced.

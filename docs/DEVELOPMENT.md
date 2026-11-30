@@ -409,3 +409,23 @@ See the [capability map](STYLE-CAPABILITIES.md) and
 [ADR-043](../../fltk-writer/docs/adr/043-managed-paragraph-styles.md) for supplied
 Word options and limits. Direct paragraph groups/text spans retain their existing
 coarse/full-resolved precedence; complete Word styles are not claimed.
+
+## Style Format menu and three-state controls (2026-12-01)
+
+The compact manager now separates identity/base/next and resolved summaries from
+Font, Paragraph and Tabs in its bottom-left Format menu. style_properties.h/cpp
+owns private focused editors. Font B/I and paragraph page-break use the reusable
+fltk-css Fl_Tristate_Check_Button; mixed is a gray dash meaning an absent inherited
+property, off is explicit false. Labels/tooltips/legend explain the state.
+
+Child OK modifies only the copied group; child Cancel preserves it and main Cancel
+also discards accepted child drafts. Tabs has a native list and Set/Delete/Clear
+all, with inheritance separate from explicit empty stops. Remaining rich property
+entries are disabled until engine/layout support exists. The native paper preview
+is illustrative and bounded, not a second document layout engine. Metadata/menu
+labels use tr and parent ownership/modal lifetimes remain explicit in the designs.
+
+Source/installed app suites pass 15/15 each; component contracts 3/3 and installed
+checkbox consumer 1/1 pass. Actual optional child light/dark captures and production
+PDF/font/Unicode proof qualify this Windows profile. No engine/API/payload change.
+See [ADR-044](../../fltk-writer/docs/adr/044-style-format-subdialogs.md).
