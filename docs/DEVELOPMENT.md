@@ -257,3 +257,13 @@ up, placing whole outer rows through existing pagination. Deepest rectangles dri
 hits; unchanged Cairo/native damage handles nested clipping/grid. Independent nested
 PDF/raster and actual app captures qualify the new path, with explicit 16-level,
 page-fit and same-story selection limits. Recovery still uses existing v1 fields.
+
+## Insertion and formatting direction (2026-11-30)
+
+The [capability map](INTERFACE-CAPABILITIES.md) translates the owner's Word ribbon
+references into current model support, missing properties and concrete delivery
+packages. It distinguishes reusable interaction controls from authored document
+styles and transient structural selection. The next direction combines useful
+insertion controls/icons with mixed character formatting and richer table commands;
+full Word-like ribbon painting remains a later pass. No new command, model field
+or widget is implemented by this planning update.

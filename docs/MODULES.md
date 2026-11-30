@@ -125,3 +125,8 @@ Image resource persistence is tested headlessly; image layout/input are still op
   original app SVG geometry, rendered/owned by reusable SvgButton.
 - [fltk-ribbon](../../fltk-ribbon/API.md): native presentation-only Group/Page/Ribbon;
   the app owns command bindings, context state and translated/theme values.
+
+[Insertion/formatting capability map](INTERFACE-CAPABILITIES.md) connects the planned
+Insert/Table Design/Table Layout workflows to their actual engine, viewport,
+reusable-control and host responsibilities. It is a direction document, not a
+qualification result for unimplemented controls.

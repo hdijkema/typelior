@@ -1,0 +1,150 @@
+# Insertion, formatting and contextual table tools
+
+Date: 2026-11-30. Status: implementation direction and capability assessment,
+not a claim that the planned controls or engine features are implemented.
+
+The owner's Word screenshots establish the intended breadth: Insert, Table Design
+and Table Layout need coherent commands, contextual tools, popups and property
+editing. Exact Word appearance is a later visual pass. Reuse public behavior as a
+reference; do not copy proprietary assets or implementation.
+
+The existing engine is a usable foundation for continued interface development.
+It is not yet a complete rich-document model. Build each next capability through
+model/commands, layout/output and interface together rather than finish every
+possible model feature before adding useful controls.
+
+## Current model evidence
+
+- [Paragraph](../../../turjan-docengine/include/turjan/document.h) stores UTF-8 text
+  and one resolved ParagraphStyle. There are no mixed character-format runs yet.
+- [CharacterStyle/ParagraphStyle](../../../turjan-docengine/include/turjan/style.h)
+  provide whole-paragraph family, size, bold/italic and paragraph geometry. Named
+  styles are copied resolved values, not a stylesheet with property inheritance.
+- [Table](../../../turjan-docengine/include/turjan/structure.h) stores dimensions
+  and row-major cell stories. Nested tables, insertion and atomic history work.
+  The model lacks authored column widths, spans/merged cells, border/shading
+  properties, vertical cell alignment and table-style definitions.
+- ImageData owns pixels and recovery retains them. Image flow/painting/input,
+  frame/note layout, headers/footers and inline field geometry remain incomplete.
+- Ordinary TextRange selection stays in one story. Selecting complete rows,
+  columns or tables needs a declared structural selection contract; do not flatten
+  it into an invalid text range crossing cell stories.
+
+## Command and property matrix
+
+| Area from the reference | Existing usable foundation | Work before complete UI support |
+| --- | --- | --- |
+| Insert table grid and dimensions dialog | Atomic body/nested table insertion already works | Generic dimensions picker with highlight, keyboard and cancel/commit; reuse current insert command |
+| Page break, blank page, cover page | Paragraph split and page-break-before property exist | Define insertion behavior at a caret, implement commands; cover pages additionally need reusable document content/templates |
+| Pictures | Owned decoded pixels, anchors and recovery | Inline object model/flow, paint/PDF, file import and clipboard insertion; floating wrap afterward |
+| Shapes and text boxes | Anchored frame geometry and linked text-box stories | Shape/resource semantics, frame flow, selection/resize handles and wrapping |
+| Icons, charts, SmartArt and embedded objects | No complete production path | Separate reuse studies and bounded format/object profiles; keep later than ordinary text/tables/images |
+| Hyperlinks | Stable text positions/bookmarks | Semantic target/range model, commands, painting and activation |
+| Bookmarks and cross-references | Bookmark/REF/PAGEREF semantic core | Authoring dialogs, inline field placement, field update and visible error/result behavior |
+| Header/footer/page numbers | PAGE/NUMPAGES semantic evaluation | Section/header/footer model and layout occurrences, inline fields and editing workflows |
+| Comments/review | Stable range machinery | Persistent comments/authors/replies and tracked changes; range machinery alone is not review support |
+| Symbols and equations | UTF-8 insertion with explicit font coverage | Symbol picker; equations require a separate semantic/typographic component decision |
+| Font and character formatting | Whole-paragraph font/size/bold/italic commands | Character runs, selected-range formatting, typing attributes, underline/color/highlight and mixed-selection state |
+| Paragraph/style formatting | Alignment, spacing, indents and tab inputs | UI commands for existing values; list semantics and actual style definitions/inheritance/gallery afterward |
+| Select cell/row/column/table | Cell text and owning-table identity | Structural selection, highlighted geometry, navigation and command/copy/delete semantics |
+| Insert/delete table rows and columns | Four insertion commands and whole-table deletion | Row/column deletion preserving nested ownership and exact undo |
+| Merge/split cells; split table | Rectangular canonical membership and stable IDs | Explicit span/grid/content-preservation design and commands; layout/hit/selection/export must agree |
+| Width/height, AutoFit, distribute | Derived equal columns and auto row height | Authored dimensions and sizing modes, minimum/exact row rules, measured layout and drag/numeric commands |
+| Cell alignment, margins, text direction | Paragraph horizontal alignment; fixed derived padding | Per-cell vertical alignment/margins/direction properties and layout, not just button state |
+| Borders, shading and table styles | One derived uniform grid | Authored border/shading/style properties and precedence, canonical RGB/PDF painting and style gallery |
+| Header/total/first/last/banded options | No authored table-style roles | Persistent semantic/style flags and style resolution; document appearance is separate from UI CSS |
+| Repeated headers, sorting, text conversion, formulas | Cell content graph | Pagination rules, explicit typed/value/conversion policies and atomic commands; qualify separately |
+
+## Ownership of the implementation
+
+**Turjan** owns authored properties, stable identities, commands, validation,
+history, resolved document styles and canonical layout/output. New table styling
+must survive recovery/undo and print in PDF, independent of UI theme.
+
+**fltk-writer** owns transient view selection, geometry interaction, cursor/drag
+behavior and editor input. A structural table selection may differ from TextRange;
+the widget must still submit validated canonical commands rather than author a
+parallel table model.
+
+**fltk-ribbon and reusable FLTK controls** own presentation and interaction only:
+dropdown/split-button composition, dimension-grid choice, galleries, color/line
+choices and numeric controls. A new control's packaging/reuse decision must be
+documented before implementation. Applications provide captions, icons and callbacks.
+Reuse native FLTK and suitable existing open-source controls first.
+
+**Typelior** defines Insert/Home/Table Design/Table Layout pages, maps controls to
+commands, supplies translation/themes and refreshes enabled, checked and mixed
+property state from the active view. The generic ribbon does not know document types.
+The existing Table tools page can evolve into two contextual pages when their
+actual commands/properties are ready. Do not add empty tabs that suggest support.
+
+```mermaid
+flowchart LR
+    U[Popup / ribbon / direct manipulation] --> H[Typelior command binding]
+    H --> C[Turjan validated atomic command]
+    C --> S[Snapshot and exact history]
+    S --> L[Canonical layout and RGB/PDF]
+    S --> R[Recovery checkpoint]
+    S --> V[Active-view property and mixed-state query]
+    V --> U
+```
+
+## Next implementation packages
+
+### 1. Useful insertion controls and consistent icons
+
+- [ ] Provide a reusable table dimension-grid picker plus the existing numeric
+  dialog. Highlight is transient preview; commit calls insert_table once. Escape,
+  outside dismissal and focus loss cancel without changing document/history.
+- [ ] Support keyboard dimension choice, Enter/Escape, clear dimension labels,
+  light/dark contrast and narrow-window placement without stealing later typing.
+- [ ] Select a small coherent SVG subset for actual commands. Preferred candidate:
+  [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons),
+  whose [MIT license](https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE)
+  and notices must accompany reused assets. Pin source revision/hashes, document
+  any transformations, render through existing SvgButton and require no network
+  access during normal build/use. Theme and disabled-state handling need visual QA.
+- [ ] Define and connect page-break-at-caret insertion using existing primitives,
+  with explicit split/style/caret/undo rules and body/cell context restrictions.
+
+### 2. Normal text formatting through model and interface
+
+- [ ] Add canonical character runs and selected-range format/typing-attribute
+  commands, including split/join/replace/history and recovery compatibility.
+- [ ] Make shaping, caret/selection and RGB/PDF honor mixed character formatting.
+- [ ] Add font/size controls and bold/italic/underline with effective/mixed values.
+  A selection containing different values must not display a misleading single value.
+- [ ] Add paragraph spacing/indent controls over existing geometry, then actual
+  named-style definitions/inheritance and a style gallery.
+
+### 3. Complete basic table editing before elaborate table style galleries
+
+- [ ] Add structural cell/row/column/table selection and row/column deletion.
+- [ ] Add authored column widths, cell margins and vertical alignment with numeric
+  and direct-manipulation commands; maintain whole-row limits until split flow exists.
+- [ ] Add borders/shading and table-style resolution, then the contextual Table
+  Design gallery/flags. Add merges/splits through a separately reviewed span model.
+- [ ] Add repeated headers/row splitting and independent screen/PDF fixtures.
+
+### 4. Broader insertion and document structure
+
+- [ ] Connect image resources to inline layout/painting and authoring input.
+- [ ] Add visible hyperlinks/bookmarks/field workflows, sections/header/footer/page
+  numbering, text boxes and review in bounded slices with model/output evidence.
+- [ ] Assess equations/charts/advanced embedded objects with Make or Reuse Open
+  Source ADRs when their concrete requirements are implemented.
+
+Packages may overlap where independent. The fine details of Word-like ribbon
+painting remain a later visual pass; usable command composition and consistent
+icons can improve now. This order does not mark unfinished roadmap phases complete.
+
+## Acceptance for every feature
+
+One shared command must work from ribbon, menu, shortcut or direct manipulation
+where applicable. Verify context/disabled/mixed states, keyboard/focus, cancellation,
+Unicode and theme/DPI behavior. Authored changes must preserve stable references,
+shared-view correctness, atomic undo and compatible recovery. Changes affecting
+document geometry/appearance also need canonical RGB/PDF and independent checks.
+Treat old payloads deliberately: defaults, encoding/version changes and backward
+reading need explicit decisions and fixtures; keeping SQLite alone is not a full
+schema-compatibility proof. Mandatory tests use synthetic isolated data only.
