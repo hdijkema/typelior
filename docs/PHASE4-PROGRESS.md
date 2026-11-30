@@ -368,3 +368,13 @@ Typelior source/installed suites 13/13 each. Latest strip/light/dark/grid/narrow
 captures are visually reviewed and the actual embedded-font/Unicode PDF proof
 passes. No new C++ compiler warnings were found. This qualifies the current
 synthetic workflows, not full Word, other-platform or accessibility parity.
+
+## Compact ribbon height (2026-11-30)
+
+Ribbon height now fits its selected page: normally 150 instead of 166 logical
+pixels, with additional clearance only for native horizontal overflow. After
+constructing/theming the actual view, Application calls layout_chrome to place it
+immediately beneath the fitted ribbon. Subsequent height callbacks resize only
+chrome/view geometry. Source/installed app tests pass 13/13 each; actual light/dark,
+grid/narrow captures and the embedded-font PDF proof pass. No authored layout or
+storage format changes.

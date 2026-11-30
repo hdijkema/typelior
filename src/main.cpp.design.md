@@ -212,3 +212,13 @@ undoes it. Capture mode writes .styles-popup.png and .styles-popup-dark.png. The
 component's scoped dispatcher and nested-panel lifetime contracts are documented
 in its 0.2 API/ADR-003. Installed consumption now requires 0.2. Unsupported create/
 edit-style bottom commands and live document hover previews are not presented.
+
+## Compact ribbon height (2026-11-30)
+
+Ribbon height now fits its selected page: normally 150 instead of 166 logical
+pixels, with additional clearance only for native horizontal overflow. After
+constructing/theming the actual view, Application calls layout_chrome to place it
+immediately beneath the fitted ribbon. Subsequent height callbacks resize only
+chrome/view geometry. Source/installed app tests pass 13/13 each; actual light/dark,
+grid/narrow captures and the embedded-font PDF proof pass. No authored layout or
+storage format changes.

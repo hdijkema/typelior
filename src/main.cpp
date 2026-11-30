@@ -461,6 +461,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     };
     labels(labels, window_);
     retranslate(); theme(false);
+    layout_chrome();
     if (!smoke || !recovery_override.empty()) {
         recovery_ = std::make_unique<typelior::RecoveryStore>(recovery_path, document_, recovery_sequence);
         Fl::add_timeout(.25, poll, this);
