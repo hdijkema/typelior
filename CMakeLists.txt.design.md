@@ -130,3 +130,7 @@ its 0.1 package through TYPELIOR_USE_INSTALLED_FONTCHOOSER (defaults to the writ
 package mode). The app alone links fltk-fontchooser::fltk-fontchooser and compiles
 font_chooser.cpp. No dependency enters writer/Turjan/headless model policy. Normal
 configuration stays offline; a new consumer package path must be explicit.
+
+The installed UI path now requires fltk-fontchooser 0.1.1 for native pointer/theme
+feedback and fltk-ribbon 0.2.1 for the public DialogLauncher. Source mode uses the
+same sibling repositories. No dependency is introduced into the engine/editor.

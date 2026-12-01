@@ -379,7 +379,10 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     settings->resize(88, 0, 48, 37); settings->tooltip("Paragraph formatting");
     indent_row->resizable(nullptr); indent_row->end();
     paragraph_column.add_control(*indent_row);
-    auto* launcher = action_button("↘", paragraph_settings);
+    auto* launcher = new Fl_Css_Widget<fltk_ribbon::DialogLauncher>(presentation_.stylesheet(),0,0,16,16);
+    launcher->css_classes({"ribbon"});
+    command_buttons_.push_back({launcher,paragraph_settings});
+    launcher->callback([](Fl_Widget*,void* p) { static_cast<Application*>(p)->execute(paragraph_settings); },this);
     launcher->tooltip("Paragraph formatting");
     paragraph.launcher(*launcher);
     auto& styles = home.add_group("Styles");
@@ -398,7 +401,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
             for (const auto& [button, preset] : app.style_buttons_) if (button == source) { app.choose_style(preset); return; }
         }, this);
     }
-    auto* manage = new Fl_Button(0, 0, 18, 18, "...");
+    auto* manage = new Fl_Css_Widget<fltk_ribbon::DialogLauncher>(presentation_.stylesheet(),0,0,16,16);
+    manage->css_classes({"ribbon"});
     manage->tooltip("Manage styles");
     manage->callback([](Fl_Widget*, void* context) { static_cast<Application*>(context)->manage_styles(); }, this);
     styles.launcher(*manage);
@@ -1082,6 +1086,22 @@ int Application::run(bool smoke, const char* capture) {
                     for (int i = 0; i < popup->children(); ++i) if (auto* field = dynamic_cast<Fl_Input*>(popup->child(i))) query = field;
                     if (!query) throw std::runtime_error("Font popup has no search field");
                     query->value(probe.query.c_str()); query->do_callback(); Fl::check();
+                    // Hover a different visible row without changing the pending
+                    // choice; cancel checks below retain snapshot/font identity.
+                    Fl_Hold_Browser* list = nullptr;
+                    for (int i = 0; i < popup->children(); ++i) if (auto* browser = dynamic_cast<Fl_Hold_Browser*>(popup->child(i))) list = browser;
+                    if (list && list->size() > 2) {
+                        int row = list->topline()+1; if (row == list->value()) ++row;
+                        if (row <= list->size()) {
+                            const auto selected = list->value();
+                            const int x = list->x()+12, y = list->y()+17+(row-1)*34-list->vposition();
+                            const int ox = Fl::e_x, oy = Fl::e_y, rx = Fl::e_x_root, ry = Fl::e_y_root;
+                            Fl::e_x = x; Fl::e_y = y; Fl::e_x_root = popup->x_root()+x; Fl::e_y_root = popup->y_root()+y;
+                            popup->handle(FL_MOVE); Fl::flush();
+                            Fl::e_x = ox; Fl::e_y = oy; Fl::e_x_root = rx; Fl::e_y_root = ry;
+                            if (list->value() != selected) throw std::runtime_error("Font hover changed pending choice");
+                        }
+                    }
 #ifdef TYPELIOR_TEST_CAPTURE
                     if (!probe.path.empty()) {
                         std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(popup,0,0,popup->w(),popup->h()));

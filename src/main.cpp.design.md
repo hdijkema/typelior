@@ -310,3 +310,15 @@ the actual installed catalog in --system-font-smoke. No default recovery is open
 Flag-driven paragraph/table dialog waits are bounded to 50 ms, as in the chooser,
 so timer/host callbacks need no subsequent physical input message to finish. Native
 events still wake immediately; the timeout does not impose a drawing/input delay.
+
+## Consistent launcher and hover adoption
+
+Paragraph and Styles use CSS-wrapped fltk_ribbon::DialogLauncher instead of Unicode
+arrow/ellipsis labels. Their original command/manager callbacks, enablement and
+tooltips remain; the ribbon owns the heap widgets. Section typography is owned by
+fltk-ribbon, not duplicated in the app.
+
+The synthetic FontPopupProbe moves through a visible unselected row using scoped
+native event coordinates, checks unchanged candidate state and captures its hover
+in both palettes. Existing cancel/commit snapshot and font-generation checks remain.
+This changes test UI feedback only; it adds no live document-preview-on-hover.

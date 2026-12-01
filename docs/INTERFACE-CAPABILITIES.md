@@ -278,3 +278,13 @@ UI. The style dialog previews now use actual engine resources and geometry.
 Anathrion's [interactive marker/menu contract](../../fltk-writer/docs/HOST-EXTENSIONS.md)
 is recorded separately and remains unimplemented; these picker changes add no
 Typelior-only dependency to the editor widget.
+
+## Theme-consistent feedback (2026-12-01)
+
+- [x] Use native-scheme choice arrows; lists get an arrow cursor and separate,
+  palette-derived row hover while search retains its insertion cursor.
+- [x] Replace Paragraph/Styles caption-corner labels with the same reusable settings
+  launcher and reduce section captions to about 80% of their former size.
+
+The font-size field is still Fl_Input_Choice, with its native scheme-dependent
+choice indicator. These UI refinements add no authored property or format change.

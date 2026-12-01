@@ -76,3 +76,13 @@ selected-character commands and restoration of nested style modals. Actual light
 dark row captures use canonical font bytes, with optional installed-OS coverage.
 The Anathrion custom menu/interactive drawing contract is design only; its public
 hooks/acceptance fixture are not implemented or qualified by these tests.
+
+## Theme feedback qualification (2026-12-01)
+
+Windows/MSVC Release: updated source/installed app suites pass 17/17 each, chooser
+native/example 2/2 and installed consumer 1/1, ribbon native/installed 1/1 each.
+Chooser tests verify a visible glyph, actual native arrow versus insertion cursor,
+hover pixels/clearing in both palettes and unchanged selection/callbacks without
+moving the desktop pointer. Actual Home light/dark captures show hovered canonical
+rows and matching launcher marks; the production PDF retains embedded fonts and
+Unicode. Only synthetic explicit paths are used. No Word equivalence is asserted.

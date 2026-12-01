@@ -572,3 +572,19 @@ and command/persistence decisions remain in each host. See
 [ADR-047](../../fltk-writer/docs/adr/047-host-menus-and-interactive-markers.md),
 [ADR-048](../../fltk-writer/docs/adr/048-font-chooser-host-adoption.md) and
 [font architecture](FONTS.md).
+
+## Theme-consistent controls and ribbon settings (2026-12-01)
+
+- [x] Fix the blank font arrow with native-scheme FLTK choice drawing.
+- [x] Use an arrow cursor over font rows, insertion cursor over search and a
+  palette-derived hover accent independent of selection/MRU/document commands.
+- [x] Reuse one public ribbon DialogLauncher for Paragraph and Styles settings.
+- [x] Reduce group section captions to about 80% while retaining action text sizes.
+- [x] Qualify light/dark output, source/installed SDKs and existing app workflows.
+
+Windows/MSVC Release: app source/installed 17/17 each; chooser native/example 2/2,
+installed 1/1; ribbon native/installed 1/1 each. Home production PDF/font checks
+pass. Hover targets old/new row damage and preserves snapshot/font generation.
+Engine SDK 0.3.2 and stored formats remain unchanged. See
+[ADR-049](../../fltk-writer/docs/adr/049-theme-feedback-and-dialog-launchers.md).
+Phase 4.1 and the remaining engine/style/interface capabilities stay in progress.
