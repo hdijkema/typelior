@@ -615,3 +615,13 @@ layout/PDF 9/9, native viewport 4/4 and engine core/full/installed core 1/1 each
 CSS 3/3 plus installed 1/1; ribbon source/installed 1/1 each. Exact native repaint
 now covers paint-only cache updates/clear and fractional-DPI caret removal.
 [Quality detail](QUALITY.md) records evidence and bounds.
+
+## Native dropdown consistency (2026-12-01)
+
+- [x] Retain FLTK widgets and unify compound-field frame, arrow size and fill.
+- [x] Style actual native split/command menus with the ribbon action rules.
+- [x] Clear menu press state after native cancellation, retain callback lifetimes.
+- [x] Reserve separate Aa label/arrow space and paint centered group captions once.
+
+CSS 0.1.3, fontchooser 0.1.2 and ribbon 0.3.1; no engine/checkpoint/SQLite changes.
+See [ADR-052](../../fltk-writer/docs/adr/052-consistent-native-dropdown-composition.md).

@@ -129,3 +129,17 @@ story" during paragraph formatting. Five subsequent consecutive focused runs, bo
 final 17-test suites and the instrumented smoke passed. The precise cause of that
 particular failure has not been isolated; passing repetitions do not prove its
 resolution. Keep the workflow-stage diagnostics for a future reproduction.
+
+## Native dropdown consistency (2026-12-01)
+
+CSS native 3/3 and installed 1/1; fontchooser native/example 2/2 and installed 1/1;
+ribbon native/installed 1/1 each. Tests retain editable values, cancel a real CSS
+menu with Space/Escape, check that its pressed state clears, open the font arrow
+on mouse press and retain callback/MRU state through cancellation/drag/release.
+A field-only repaint must preserve visible arrow pixels. Actual Home light/dark
+captures and the existing PDF/Unicode proof qualify app composition. Native widget
+implementations remain; no engine/checkpoint/SQLite format changes are introduced.
+
+Final Windows/MSVC source and installed app suites pass 17/17 each. Source-sidecar
+and local documentation links are checked. The earlier intermittent UI observation
+above remains recorded; this appearance update does not claim to resolve it.

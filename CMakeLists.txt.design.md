@@ -141,3 +141,6 @@ Appended engine character/shaping/layout/palette structures require consistently
 rebuilt 0.4 consumers. Explicit package requirements reject older 0.3 archives.
 Typelior's local CSS target includes the flat-scheme source; its installed ribbon
 path requires compact-profile 0.3. Normal dependency discovery remains offline.
+
+Current dropdown-composition update requires ribbon 0.3.1 / fontchooser 0.1.2. Source and installed
+consumers retain native FLTK controls and independently verify the updated package.

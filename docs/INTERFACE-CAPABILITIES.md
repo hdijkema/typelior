@@ -303,3 +303,12 @@ choice indicator. These UI refinements add no authored property or format change
 
 See [style detail](STYLE-CAPABILITIES.md). Native interaction remains in FLTK;
 UI CSS never authors document typography.
+
+## Consistent Font dropdowns
+
+- One compound-field frame for family and size, matching native arrow dimensions.
+- Native command menus share ribbon CSS and clear their pressed state after cancel.
+- Aa has separate label/arrow space; without selected text it is intentionally disabled.
+- Group captions are centered and painted once inside their own band.
+
+No engine, checkpoint or SQLite format change accompanies this refinement.

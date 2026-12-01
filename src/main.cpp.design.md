@@ -360,3 +360,14 @@ The paragraph-dialog timer probe retries until its own modal is ready. A single
 early timer notification can occur during native show; consuming it before the
 dialog exists would leave the fixture waiting for physical input. The caller
 removes any pending retry before the probe's stack context is destroyed.
+
+## Consistent native dropdown styling
+
+ribbon_menu creates a CSS wrapper around Fl_Menu_Button, with the same ribbon
+button class and zero content insets for its native label/arrow layout. Paste,
+underline, highlight and text-color splits adopt that actual menu through the
+ribbon's two-control constructor. Native menu selection/cancellation is unchanged.
+The Aa menu has 40 logical pixels, leaving a separate text/arrow area; it remains
+disabled without selected text. Grow/shrink fit alongside without overlap.
+Font/size fields retain native editing and chooser behavior; their shared component
+styling supplies one frame and matching arrow dimensions. No document/storage change.

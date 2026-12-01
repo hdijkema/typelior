@@ -318,6 +318,14 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         group.add_control(*widget, x, y, width, height);
         return widget;
     };
+    // Native menu behavior shares the action-button CSS, with compact content
+    // insets so the label and standard FLTK arrow each retain their own space.
+    auto ribbon_menu = [&](const char* label = nullptr) {
+        auto* widget = new Fl_Css_Widget<Fl_Menu_Button>(presentation_.stylesheet(),0,0,1,1,label);
+        widget->css_type("button"); widget->css_classes({"ribbon"});
+        widget->box(fltk_css_detail::box_type(false));
+        return widget;
+    };
     auto& home = ribbon_->add_page("&Home");
     auto& history = home.add_group("History");
     auto& history_column = history.add_column(62);
@@ -327,7 +335,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& clipboard = home.add_group("Clipboard");
     clipboard.collapse_priority(0);
     auto& paste_column = clipboard.add_column(64);
-    auto* paste_split = new fltk_ribbon::SplitButton(*action_button("Paste", paste, typelior::icons::paste, 28, true));
+    auto* paste_split = new fltk_ribbon::SplitButton(*action_button("Paste", paste, typelior::icons::paste, 28, true),*ribbon_menu());
     paste_menu_ = &paste_split->menu();
     paste_split->menu().add("Paste plain text", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(paste); }, this);
     paste_column.add_control(*paste_split, 3);
@@ -349,9 +357,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     font_size_->input()->when(FL_WHEN_ENTER_KEY_ALWAYS);
     font_size_->tooltip("Point size for selected text or new typing (1-200); Enter applies; empty means mixed");
     font_size_->callback([](Fl_Widget*,void* p) { static_cast<Application*>(p)->choose_size(); },this);
-    auto* grow = action_button("A+",larger); grow->resize(218,0,28,28); grow->tooltip("Grow font");
-    auto* shrink = action_button("A-",smaller); shrink->resize(248,0,28,28); shrink->tooltip("Shrink font");
-    case_menu_ = new Fl_Menu_Button(280,0,30,28,"Aa"); case_menu_->tooltip("Change selected text case");
+    auto* grow = action_button("A+",larger); grow->resize(218,0,24,28); grow->tooltip("Grow font");
+    auto* shrink = action_button("A-",smaller); shrink->resize(244,0,24,28); shrink->tooltip("Shrink font");
+    case_menu_ = ribbon_menu("Aa"); case_menu_->resize(270,0,40,28); case_menu_->tooltip("Change selected text case (requires a selection)");
     case_menu_->add("UPPERCASE",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->execute(case_upper); },this);
     case_menu_->add("lowercase",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->execute(case_lower); },this);
     case_menu_->add("tOGGLE cASE",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->execute(case_toggle); },this);
@@ -365,7 +373,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     bold_button_ = toggle(bold,typelior::icons::bold,0,"Bold");
     italic_button_ = toggle(italic,typelior::icons::italic,28,"Italic");
     underline_button_ = action_button("",underline,typelior::icons::underline,18); underline_button_->type(FL_TOGGLE_BUTTON);
-    auto* underline_split = new fltk_ribbon::SplitButton(*underline_button_,false); underline_split->resize(56,0,46,28);
+    auto* underline_split = new fltk_ribbon::SplitButton(*underline_button_,*ribbon_menu(),false); underline_split->resize(56,0,46,28);
     underline_button_->tooltip("Underline"); underline_split->menu().tooltip("Underline style");
     for (const auto& entry : {std::pair{"None",underline_none}, {"Single underline",underline_single}, {"Double underline",underline_double}})
         underline_split->menu().add(entry.first,0,[](Fl_Widget* widget,void* p) {
@@ -379,7 +387,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         auto* action = action_button("",highlight ? font_highlight : font_ink,highlight ? typelior::icons::highlight : typelior::icons::font_color,18);
         icons_.back().color = true; icons_.back().highlight = highlight;
         action->tooltip(highlight ? "Apply last highlight color" : "Apply last font color");
-        auto* split = new fltk_ribbon::SplitButton(*action,false); split->resize(x,0,48,28);
+        auto* split = new fltk_ribbon::SplitButton(*action,*ribbon_menu(),false); split->resize(x,0,48,28);
         split->menu().tooltip(highlight ? "Highlight color" : "Font color");
         for (auto* label : {highlight ? "No highlight" : "Automatic","Black","Red","Blue","Green","Yellow","Purple","More colors..."}) split->menu().add(label);
         split->menu().callback(highlight ? +[](Fl_Widget* widget,void* p) { static_cast<Application*>(p)->choose_color(true,static_cast<Fl_Menu_Button*>(widget)->value()); }

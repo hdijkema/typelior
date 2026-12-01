@@ -468,3 +468,11 @@ stays offline. The shared Font property editor uses inheritance for definitions 
 keep-existing for direct selection. UI theme CSS, last-color preferences and authored
 document paint remain separate. See [capabilities](STYLE-CAPABILITIES.md) and
 [progress](PHASE4-PROGRESS.md).
+
+## Font dropdown composition
+
+Home reuses Fl_Input_Choice for sizes, Fl_Font_Chooser for searchable font names
+and CSS-wrapped Fl_Menu_Button for commands. fltk-css normalizes native compound
+field chrome; fontchooser follows that field geometry. fltk-ribbon adopts actual
+host-styled menu controls instead of constructing a differently styled inner menu.
+The native FLTK event loop, items, keyboard and callback ownership remain intact.
