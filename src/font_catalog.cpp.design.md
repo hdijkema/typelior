@@ -38,3 +38,12 @@ The Windows synthetic probe proves discovery, four real Arial variants, lazy
 resource replacement, Bahnschrift variable output, forced fallback over bundled
 regular outlines and actual Century fallback where installed. It does not prove every
 installed font, every glyph/script or other operating systems.
+
+## Separate load from retention
+
+load now owns the actual face-selection/stream-copy path, returning a binding while
+a local Fragment guard releases the borrowed native stream fragment on all exits.
+It first reuses a loaded binding where available. ensure returns for known keys or
+publishes load's successful result and increments generation once. Chooser previews
+therefore do not accumulate document font bindings, change its generation or queue
+background document layout. The synthetic font probe asserts this separation.

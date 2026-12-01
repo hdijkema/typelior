@@ -264,3 +264,17 @@ The [font boundary](FONTS.md) describes supported faces and failures. The catalo
 contains 281 bundled/OS families on the qualified Windows machine; that count is
 not a portable constant. Gallery thumbnail typography is still native illustrative
 UI. The style dialog previews now use actual engine resources and geometry.
+
+## Searchable font-family control (2026-12-01)
+
+- [x] Editable known-family input, Unicode substring search and alphabetic dropdown.
+- [x] Visible per-face name previews in the actual engine, clipped native scrolling,
+  shared session recent fonts, light/dark palette and keyboard confirmation/cancel.
+- [x] Use the independent FLTK-only widget in Home and both style editors; ensure
+  browsing/nested cancellation leaves document/font generation unchanged.
+- [ ] Add font-theme/document groups and separately qualify accessibility, physical
+  IME/native input details and non-Windows platforms.
+
+Anathrion's [interactive marker/menu contract](../../fltk-writer/docs/HOST-EXTENSIONS.md)
+is recorded separately and remains unimplemented; these picker changes add no
+Typelior-only dependency to the editor widget.

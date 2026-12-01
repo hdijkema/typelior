@@ -450,3 +450,12 @@ Run the existing font resource/UI tests and optional independent verifier. Force
 fallback always uses bundled regular outlines, and actual Century coverage is
 conditional on installation and explicitly reported. All test documents/output
 remain synthetic/isolated; neither Word nor user recovery is opened.
+
+## Font chooser source/SDK modes
+
+TYPELIOR_FONTCHOOSER_SOURCE points to the sibling repository. Installed mode uses
+fltk-fontchooser_DIR (or prefix path) and defaults to TYPELIOR_USE_INSTALLED_WRITER.
+Build/install the new component before the installed app; no normal-build network
+fallback exists. Widget-native contracts live in that repository; actual canonical
+row/command/nested-modal tests live in Typelior's existing app smoke. Use explicit
+capture directories and run GUI suites sequentially after all builds finish.

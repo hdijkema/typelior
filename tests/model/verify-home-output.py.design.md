@@ -58,3 +58,12 @@ paragraph-definition inheritance profile without claiming full Word precedence.
 The optional production smoke must emit light/dark Font, Paragraph and Tabs images
 alongside the main style manager. It still independently inspects actual embedded
 fonts/Unicode PDF; native dialog previews do not assert exact document shaping.
+
+## Searchable font popup artifacts
+
+The same explicit smoke now also captures .font-chooser.png and
+.font-chooser-dark.png; both must exist. Actual search/Enter/Escape handlers run in
+Home and nested style modals. The app asserts unchanged snapshots/font generation
+on browsing/cancel, while confirmed selection uses the real character command.
+These row samples now use exact canonical fonts through the host adapter; the
+separate production PDF verification still checks retained embedded fonts/text.

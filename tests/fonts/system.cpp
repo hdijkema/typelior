@@ -31,6 +31,9 @@ int system_font_probe(const std::filesystem::path& output) {
             if (std::find(catalog.families().begin(), catalog.families().end(), name) != catalog.families().end()) { family = name; break; }
         }
         require(!family.empty(), "No standard Windows test family is installed");
+        const auto generation = catalog.generation();
+        const auto preview = catalog.load({family,240,false,false});
+        require(preview.family == family && catalog.generation() == generation,"Preview load changed document font generation");
         auto document = std::make_shared<Document>();
         document->edit("Font fixture", [&](Edit& edit) {
             edit.set_page({9000,6000,600,600,600,600}); edit.insert({1,0}, "Regular: caf\xC3\xA9");

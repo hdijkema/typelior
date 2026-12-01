@@ -30,3 +30,7 @@ A same-size single-glyph fixture must gain at least 10% ink for bold and change
 outline pixels for italic, isolating real painting from labels/advance changes.
 No Office/Word process or font installation is required; absent Century is not
 misrepresented as tested. The forced fallback fixture still runs on that machine.
+
+The resource fixture also calls FontCatalog.load before retaining a family and
+requires unchanged generation, proving preview loads cannot invalidate document
+layout. The returned owning resource is usable independently of catalog retention.

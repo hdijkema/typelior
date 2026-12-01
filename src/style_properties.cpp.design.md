@@ -28,3 +28,14 @@ optional engine values are qualified in Typelior's synthetic native app smoke.
 Light/dark captures visually qualify gray states, labels and placement. Font
 resource replacement/variation support now requires SDK 0.3.1; these controls add
 no authored properties or payload versions. Unsupported effects remain unimplemented.
+
+## Nested picker composition
+
+Font uses the same reusable chooser with inherited first option, canonical previews
+and shared session MRU. A nested chooser is a menu within the parent style modal;
+closing it restores the live parent without publishing a draft. The synthetic app
+probe opens/cancels it before editing Font values and verifies modal identity.
+Existing child/main OK/Cancel and optional-value semantics remain unchanged.
+
+The flag-driven modal wait is bounded to 50 ms so completion from a host/timer
+callback cannot remain blocked waiting for an unrelated native input message.

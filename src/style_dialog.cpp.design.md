@@ -33,3 +33,15 @@ Type is currently Paragraph only; no fake template, gallery-membership or automa
 update controls are shown. Underline/color/effects are still future engine work.
 Native smoke verifies direct size changes, nested cancellation and inheritance,
 create/update/delete/undo; actual light/dark captures cover the composed window.
+
+## Shared reusable font picker
+
+The direct family control is now Fl_Font_Chooser rather than Fl_Choice, configured
+with the inherited first choice and the same original family indexes. It shares
+the app session MRU and canonical row preview adapter while the main draft remains
+private. Filtering/cancel does not invoke refresh/author callbacks; one confirmed
+choice updates that draft. Font/group labels and remaining metadata choices retain
+their existing translated/ownership/validation contracts.
+
+The flag-driven main loop uses a bounded 50 ms wait, matching nested dialogs and
+the chooser, so callback completion does not depend on another native input event.

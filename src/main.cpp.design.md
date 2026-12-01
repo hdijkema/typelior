@@ -294,3 +294,19 @@ resolved resource identity. Optional .synthetic-font.png/.pdf captures show the
 actual document. Real-face Arial checks remain, so fallback does not silently
 replace real designs. The dedicated font probe always tests forced fallback over
 pinned regular outlines, independently of optional Century installation.
+
+## Reusable font control and actual popup workflow
+
+Home owns a Fl_Font_Chooser configured by the host adapter, retaining original
+catalog indexes/selected-character command semantics. Programmatic status updates
+remain silent; only confirmed menu/input actions author. Source smoke now searches
+and confirms the actual Home popup rather than assigning its first family choice.
+Light/dark cancellation checks both snapshot and font generation unchanged.
+Nested Font popup tests require the parent style modal to remain intact. Timed
+probes wait for native readiness and operate real search/Enter/Escape handlers.
+Optional .font-chooser[-dark].png captures show canonical row previews, including
+the actual installed catalog in --system-font-smoke. No default recovery is opened.
+
+Flag-driven paragraph/table dialog waits are bounded to 50 ms, as in the chooser,
+so timer/host callbacks need no subsequent physical input message to finish. Native
+events still wake immediately; the timeout does not impose a drawing/input delay.

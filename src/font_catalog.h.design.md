@@ -22,3 +22,11 @@ other OS discovery adapters have not been implemented or qualified.
 
 See [implementation](font_catalog.cpp.design.md) and
 [font architecture](../docs/FONTS.md) for loading, failure and export limits.
+
+## Preview-only owning loads
+
+load returns an owning FontBinding without retaining new resources or changing
+generation. It reuses an existing exact binding where possible and otherwise loads
+the same byte/index/axes/effect/fallback plan transiently. It is const but still
+GUI-thread-only due to the host OS adapter. ensure is the only persistent catalog
+publication path; previews can discard returned resources without relayout.

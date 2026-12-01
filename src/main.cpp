@@ -12,6 +12,8 @@
 #include "fonts.h"
 #include "font_catalog.h"
 #endif
+#include "font_chooser.h"
+#include <fltk_fontchooser/font_chooser.h>
 #include <chrono>
 #include <cmath>
 #include <algorithm>
@@ -85,7 +87,7 @@ static std::optional<std::pair<std::size_t, std::size_t>> table_dimensions(typel
         return result;
     };
     for (;;) {
-        while (!action) Fl::wait();
+        while (!action) Fl::wait(.05);
         if (action == 2) return {};
         const auto r = number(rows->value()), c = number(columns->value());
         if (r && c) return std::pair{*r, *c};
@@ -120,7 +122,7 @@ static std::optional<typelior::ParagraphFormatPatch> paragraph_settings_dialog(
     dialog.callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 2; }, &action);
     dialog.end(); dialog.set_modal(); presentation.apply(dialog, dark); dialog.show();
     for (;;) {
-        while (!action) Fl::wait();
+        while (!action) Fl::wait(.05);
         if (action == 2) return {};
         try {
             typelior::ParagraphFormatPatch patch;
@@ -190,7 +192,7 @@ private:
     fltk_ribbon::Ribbon* ribbon_ = nullptr;
     fltk_ribbon::Page* table_page_ = nullptr;
     Fl_Menu_Button* paste_menu_ = nullptr;
-    Fl_Choice* font_choice_ = nullptr;
+    Fl_Font_Chooser* font_choice_ = nullptr;
     Fl_Input_Choice* font_size_ = nullptr;
     fltk_ribbon::Gallery* style_gallery_ = nullptr;
     std::vector<std::pair<fltk_ribbon::GalleryItem*, typelior::ParagraphPreset>> style_buttons_;
@@ -325,8 +327,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     font.collapse_priority(10);
     auto& font_column = font.add_column(234, 2);
     auto* font_row = new Fl_Group(0, 0, 234, 37);
-    font_choice_ = new Fl_Choice(0, 0, 164, 37);
-    for (const auto& family : typelior::font_families()) { const auto index = font_choice_->add(" "); font_choice_->replace(index, family.c_str()); }
+    font_choice_ = new Fl_Font_Chooser(0, 0, 164, 37);
+    typelior::configure_font_chooser(*font_choice_,presentation_);
     font_choice_->tooltip("Font family for selected text or new typing; blank means mixed or unavailable");
     font_choice_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->choose_font(); }, this);
     font_size_ = new Fl_Input_Choice(170, 0, 64, 37);
@@ -1069,7 +1071,40 @@ int Application::run(bool smoke, const char* capture) {
             throw std::runtime_error("Bold command did not reach canonical glyph font");
         left_->select({{{1, 0}}, {{second, 5}}});
         if (std::string_view(font_size_->value()) != "11") throw std::runtime_error("Home font size did not resolve the selection");
-        font_choice_->value(1); font_choice_->do_callback(); wait_layout();
+        struct FontPopupProbe {
+            bool accept, invoked = false;
+            std::string query, path, error;
+            static void invoke(void* context) {
+                auto& probe = *static_cast<FontPopupProbe*>(context); auto* popup = Fl::grab();
+                if (!popup) { Fl::repeat_timeout(.02,invoke,context); return; }
+                try {
+                    Fl_Input* query = nullptr;
+                    for (int i = 0; i < popup->children(); ++i) if (auto* field = dynamic_cast<Fl_Input*>(popup->child(i))) query = field;
+                    if (!query) throw std::runtime_error("Font popup has no search field");
+                    query->value(probe.query.c_str()); query->do_callback(); Fl::check();
+#ifdef TYPELIOR_TEST_CAPTURE
+                    if (!probe.path.empty()) {
+                        std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(popup,0,0,popup->w(),popup->h()));
+                        if (!image || fl_write_png(probe.path.c_str(),image.get())) throw std::runtime_error("Cannot capture font chooser");
+                    }
+#endif
+                    probe.invoked = true;
+                } catch (const std::exception& error) { probe.error = error.what(); }
+                const int saved = Fl::e_keysym; Fl::e_keysym = probe.accept && probe.error.empty() ? FL_Enter : FL_Escape;
+                popup->handle(FL_KEYDOWN); Fl::e_keysym = saved;
+            }
+        };
+        for (bool dark : {false,true}) {
+            theme(dark); const auto before = document_->snapshot(); const auto generation = typelior::font_catalog().generation();
+            FontPopupProbe probe{false}; if (capture) probe.path = std::string(capture)+(dark ? ".font-chooser-dark.png" : ".font-chooser.png");
+            Fl::add_timeout(.02,FontPopupProbe::invoke,&probe); font_choice_->popup(); Fl::remove_timeout(FontPopupProbe::invoke,&probe);
+            if (!probe.invoked || !probe.error.empty() || document_->snapshot() != before || typelior::font_catalog().generation() != generation)
+                throw std::runtime_error("Font browsing/cancel changed document resources: "+probe.error);
+        }
+        theme(false);
+        FontPopupProbe choose{true}; choose.query = "liberation sans";
+        Fl::add_timeout(.02,FontPopupProbe::invoke,&choose); font_choice_->popup(); Fl::remove_timeout(FontPopupProbe::invoke,&choose); wait_layout();
+        if (!choose.invoked || !choose.error.empty() || font_choice_->value() != 1) throw std::runtime_error("Font search did not commit actual Home control: "+choose.error);
         const auto& sans = left_->layout()->pages[0].lines[0].runs[0].shaped.face;
         if (style_at(second, 0).family != "Liberation Sans" ||
             sans.bytes().size() != fonts[5].faces[0].bytes().size() || !std::equal(sans.bytes().begin(), sans.bytes().end(), fonts[5].faces[0].bytes().begin()))
@@ -1216,7 +1251,10 @@ int Application::run(bool smoke, const char* capture) {
                     };
                     child.invoked = true;
                     if (child.page == 0) {
-                        auto* font = dynamic_cast<Fl_Choice*>(field("Font"));
+                        auto* font = dynamic_cast<Fl_Font_Chooser*>(field("Font"));
+                        FontPopupProbe nested{false};
+                        Fl::add_timeout(.02,FontPopupProbe::invoke,&nested); font->popup(); Fl::remove_timeout(FontPopupProbe::invoke,&nested);
+                        if (!nested.invoked || !nested.error.empty() || Fl::modal() != modal) child.invoked = false;
                         auto* size = dynamic_cast<Fl_Input*>(field("Size (pt)"));
                         using Check = Fl_Tristate_Check_Button;
                         auto* bold = dynamic_cast<Check*>(field("Bold")); auto* italic = dynamic_cast<Check*>(field("Italic"));

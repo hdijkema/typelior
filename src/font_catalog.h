@@ -19,6 +19,9 @@ public:
     ~FontCatalog();
     const std::vector<std::string>& families() const;
     void ensure(const turjan::CharacterStyle& style);
+    // Load owning resources without retaining them or changing generation; previews
+    // can discard these bytes without expanding the document's resource catalog.
+    turjan::FontBinding load(const turjan::CharacterStyle& style) const;
     void ensure_document(const turjan::Snapshot& state);
     std::vector<turjan::FontBinding> bindings() const;
     std::size_t generation() const;

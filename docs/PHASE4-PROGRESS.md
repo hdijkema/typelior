@@ -544,3 +544,31 @@ the stricter 1/255 bound; actual italic matrix is verified. SDK 0.3.2 changes on
 resource inputs, not the document/SQLite/payload. This supersedes the earlier
 real-face-only error policy; exact Word synthesis strength/geometry is unqualified.
 See [ADR-046](../../fltk-writer/docs/adr/046-missing-font-style-synthesis.md).
+
+## Independent searchable font chooser (2026-12-01)
+
+Windows/MSVC Release: source/installed app **17/17 each**; standalone chooser
+contracts/example **2/2**, installed chooser consumer **1/1**. Actual Home embedded-
+font/Unicode PDF proof and light/dark bundled/OS dropdown captures pass. The native
+timer-close regression passes five consecutive focused runs. Parent draft-dialog
+waits use the same bounded event-loop policy so host/timer actions complete without
+requiring another physical input event.
+
+- [x] Build a standalone FLTK/C++17 chooser with editable known-family input,
+  filtered alphabetic preview dropdown, recent rows and native keyboard/scrolling.
+- [x] Integrate Home/Modify style/Font with one host adapter and shared session MRU.
+- [x] Render exact font-name masks lazily, bounded to 48 rows/16 MiB pixel estimate,
+  without retaining preview fonts in the document catalog or advancing generation.
+- [x] Qualify actual popup commit/cancel and nested modal restoration with snapshot/
+  generation invariants; source/installed widget and app paths remain independent.
+- [x] Record required Anathrion fully replaceable menus, interactive markers, custom
+  paint/hit/drag/capture/tooltips and scoped lifetimes as an explicit future contract.
+- [ ] Implement those writer hooks/two-host fixture; no public menu/marker providers
+  are claimed delivered. More font grouping/accessibility/platform work remains.
+
+No engine SDK, authored property, SQLite schema or payload changes. The new chooser
+depends only on FLTK and can be used without the document engine. Actual rendering
+and command/persistence decisions remain in each host. See
+[ADR-047](../../fltk-writer/docs/adr/047-host-menus-and-interactive-markers.md),
+[ADR-048](../../fltk-writer/docs/adr/048-font-chooser-host-adoption.md) and
+[font architecture](FONTS.md).

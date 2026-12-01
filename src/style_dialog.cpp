@@ -2,6 +2,8 @@
 #include "style_dialog.h"
 #include "style_properties.h"
 #include "style_preview.h"
+#include "font_chooser.h"
+#include <fltk_fontchooser/font_chooser.h>
 #include "ribbon_icons.h"
 #include <fltk_toolbar_svg.h>
 #include <fltk_tristate_check_button.h>
@@ -34,7 +36,8 @@ struct Form {
     NamedStyle draft;
     bool dark;
     Fl_Double_Window window{740, 630};
-    Fl_Choice *list, *base, *next, *font;
+    Fl_Choice *list, *base, *next;
+    Fl_Font_Chooser* font;
     Fl_Input *name, *size, *before, *after;
     Check *bold, *italic;
     Fl_Check_Button* apply;
@@ -78,8 +81,8 @@ Form::Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool 
     next = choice(146, "Next paragraph"); option(*next, presentation.tr("Same style"));
     for (const auto& entry : state->styles) { option(*base, entry.name); option(*next, entry.name); }
     heading(180, "Formatting");
-    font = new Fl_Choice(16, 204, 244, 26); option(*font, presentation.tr("Inherit font"));
-    for (const auto& family : font_families()) option(*font, family);
+    font = new Fl_Font_Chooser(16, 204, 244, 26);
+    configure_font_chooser(*font,presentation,true);
     font->copy_tooltip(presentation.tr("Font family").c_str());
     size = new Fl_Input(268, 204, 58, 26); size->copy_tooltip(presentation.tr("Size (pt)").c_str());
     bold = new Check(342, 204, 62, 26); bold->copy_label(presentation.tr("Bold").c_str());
@@ -229,7 +232,7 @@ void Form::refresh_preview() {
 std::optional<StyleChange> edit_styles(const Snapshot& state, StyleId selected, Presentation& presentation, bool dark) {
     Form form(state, selected, presentation, dark); form.window.show();
     for (;;) {
-        while (!form.action) Fl::wait();
+        while (!form.action) Fl::wait(.05);
         if (form.action == 4) return {};
         try {
             if (form.action == 3) {

@@ -76,6 +76,12 @@ std::size_t FontCatalog::generation() const { return data_->generation; }
 // Prefer real matching faces; retain explicit engine synthesis for missing effects.
 void FontCatalog::ensure(const CharacterStyle& style) {
     for (const auto& binding : data_->bindings) if (binding.family == style.family && binding.bold == style.bold && binding.italic == style.italic) return;
+    data_->bindings.push_back(load(style)); ++data_->generation;
+}
+
+// Preview callers retain only their returned resource, not the document catalog.
+FontBinding FontCatalog::load(const CharacterStyle& style) const {
+    for (const auto& binding : data_->bindings) if (binding.family == style.family && binding.bold == style.bold && binding.italic == style.italic) return binding;
 #ifdef _WIN32
     const auto known = data_->indexes.find(style.family);
     if (known == data_->indexes.end()) throw std::invalid_argument("Font family is unavailable: " + style.family);
@@ -127,13 +133,11 @@ void FontCatalog::ensure(const CharacterStyle& style) {
     if (!size || size > 128 * 1024 * 1024) throw std::invalid_argument("Font resource exceeds supported size");
     const void* bytes = nullptr; void* context = nullptr;
     checked(stream->ReadFileFragment(&bytes, 0, size, &context), "Cannot read font data");
-    try {
-        FontBinding binding{style.family, style.bold, style.italic, {FontFace(std::span(static_cast<const std::uint8_t*>(bytes), static_cast<std::size_t>(size)), face->GetIndex(), variations, synthesis)}};
-        // Explicit Latin fallback is part of the immutable job resources.
-        for (const auto& fallback : data_->bindings) if (fallback.family == "Liberation Serif" && fallback.bold == style.bold && fallback.italic == style.italic) { binding.faces.push_back(fallback.faces.front()); break; }
-        data_->bindings.push_back(std::move(binding)); ++data_->generation;
-    } catch (...) { stream->ReleaseFileFragment(context); throw; }
-    stream->ReleaseFileFragment(context);
+    struct Fragment { IDWriteFontFileStream* stream; void* context; ~Fragment() { stream->ReleaseFileFragment(context); } } fragment{stream.Get(),context};
+    FontBinding binding{style.family, style.bold, style.italic, {FontFace(std::span(static_cast<const std::uint8_t*>(bytes), static_cast<std::size_t>(size)), face->GetIndex(), variations, synthesis)}};
+    // Explicit Latin fallback is part of the immutable job resources.
+    for (const auto& fallback : data_->bindings) if (fallback.family == "Liberation Serif" && fallback.bold == style.bold && fallback.italic == style.italic) { binding.faces.push_back(fallback.faces.front()); break; }
+    return binding;
 #else
     throw std::invalid_argument("OS font discovery is not available on this platform");
 #endif

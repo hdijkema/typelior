@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "style_properties.h"
 #include "style_preview.h"
+#include "font_chooser.h"
+#include <fltk_fontchooser/font_chooser.h>
 #include "formatting.h"
 #include "presentation.h"
 #include <fltk_tristate_check_button.h>
@@ -44,7 +46,7 @@ struct Dialog {
         window.callback([](Fl_Widget*, void* p) { static_cast<Dialog*>(p)->action = 2; }, this);
     }
     void show(Presentation& text, bool dark) { window.end(); window.set_modal(); text.apply(window, dark); window.show(); }
-    bool accepted() { while (!action) Fl::wait(); return action == 1; }
+    bool accepted() { while (!action) Fl::wait(.05); return action == 1; }
     void error(const std::exception& error, Presentation& text) { fl_alert("%s", text.tr(error.what()).c_str()); action = 0; }
 };
 void option(Fl_Choice& field, const std::string& value) { const auto index = field.add(" "); field.replace(index, value.c_str()); }
@@ -71,8 +73,8 @@ void on_change(Fl_Widget& widget, std::function<void()>& action) {
 // Font changes are private until OK; inherited booleans retain their gray state.
 bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark) {
     Dialog form(540, 340, "Style font", text);
-    auto* font = choice(130, 26, 380, "Font", text); option(*font, text.tr("Inherit from base style"));
-    for (const auto& family : font_families()) option(*font, family);
+    auto* font = new Fl_Font_Chooser(130,26,380,28); font->copy_label(text.tr("Font").c_str());
+    configure_font_chooser(*font,text,true);
     font->value(0);
     if (draft.character.family) {
         font->value(-1);

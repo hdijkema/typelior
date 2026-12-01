@@ -54,3 +54,20 @@ See [catalog contract](../src/font_catalog.h.design.md),
 [preview resources](../src/style_preview.cpp.design.md),
 [engine font boundary](../../../turjan-docengine/docs/FONTS.md) and
 [ADR-045](../../fltk-writer/docs/adr/045-system-fonts-and-style-preview.md).
+
+## Editable chooser and row previews
+
+Home and both style editors now use the independent FLTK font chooser. Search and
+case-folded alphabetic rows retain original catalog indexes; each visible family
+name is rendered using the canonical engine at 13 pt where supported. Unsupported
+row rendering falls back to native names. Shared session recents are UI state,
+not document content; no new persistent preference or format field is introduced.
+
+FontCatalog.load returns preview-only bindings without retaining them/advancing
+document generation. The app caches at most 48 name masks with a 16 MiB RGB+RGBA
+pixel estimate; actual resolved RGB handles theme-index changes. Exact font plan
+validation still occurs when a user confirms a command. Browsing, hover and popup
+cancel never mutate the document or queue a font-resource relayout.
+See [ADR-048](../../fltk-writer/docs/adr/048-font-chooser-host-adoption.md).
+Cloud fonts, theme-font grouping, physical IME/accessibility and other platforms
+remain outside the qualified first chooser profile.

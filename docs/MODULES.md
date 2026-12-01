@@ -225,3 +225,13 @@ ink/PDF behavior. The same StylePreview automatically follows this policy. No UI
 widget, authored property or persistence layer is added. SDK 0.3.2 and
 [ADR-046](../../fltk-writer/docs/adr/046-missing-font-style-synthesis.md) record the
 correction to the earlier strict real-face policy.
+
+## Reusable font-family chooser
+
+[font_chooser.h](../src/font_chooser.h.design.md) configures the independent widget;
+[font_chooser.cpp](../src/font_chooser.cpp.design.md) owns bounded canonical name
+masks and session MRU wiring. [fltk-fontchooser](../../fltk-fontchooser/README.md)
+owns native input/lists/events only. FontCatalog.load supplies preview-only exact
+resources without advancing document generation; main.cpp alone applies confirmed
+character commands. Home, Modify style and Font all use the same host adapter.
+Writer/Turjan remain independent of this host UI component.

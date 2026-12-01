@@ -122,3 +122,11 @@ The paginated app compiles FontCatalog and StylePreview, linking Windows dwrite
 only at the host boundary. Native Windows tests additionally compile the synthetic
 font probe and register resource/UI CTests. The independent pypdf/Pillow/Poppler
 proof stays an optional developer invocation; no new runtime package is introduced.
+
+## Independent font chooser
+
+Source mode adds the local fltk-fontchooser subdirectory; installed mode resolves
+its 0.1 package through TYPELIOR_USE_INSTALLED_FONTCHOOSER (defaults to the writer
+package mode). The app alone links fltk-fontchooser::fltk-fontchooser and compiles
+font_chooser.cpp. No dependency enters writer/Turjan/headless model policy. Normal
+configuration stays offline; a new consumer package path must be explicit.

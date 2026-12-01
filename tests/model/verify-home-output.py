@@ -29,7 +29,7 @@ def verify(executable, directory):
                    check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     for suffix in ('', '.styled-dark.png', '.narrow.png', '.characters.png', '.style-manager.png', '.style-manager-dark.png',
                    '.style-font.png', '.style-font-dark.png', '.style-paragraph.png', '.style-paragraph-dark.png',
-                   '.style-tabs.png', '.style-tabs-dark.png'):
+                   '.style-tabs.png', '.style-tabs-dark.png', '.font-chooser.png', '.font-chooser-dark.png'):
         assert Path(str(capture) + suffix).stat().st_size > 0
     report = {'pages': len(reader.pages), 'embedded_fonts': sorted(names), 'unicode_text': True,
               'actual_home_callbacks_and_modal_cancel_apply': True, 'selected_character_capture': True,

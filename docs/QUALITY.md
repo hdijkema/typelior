@@ -65,3 +65,14 @@ The explicit oblique PDF matrix is checked separately: the initial global raster
 tolerance alone did not catch a reversed slant found during visual inspection.
 Final fallback/Century errors are 0.635/255 and 0.679/255. Real Arial variants remain
 unsynthesized; actual Century Home B/I callbacks use the resolved engine face.
+
+## Font picker versus embedding extension evidence
+
+The independent chooser tests actual search/commit/cancel/outside behavior, shared
+MRU with independent selections, clipped visible-row drawing, themes, host teardown
+and a separately installed consumer. Typelior's actual popup probes additionally
+assert unchanged snapshots/resource generation on browsing, correct confirmed
+selected-character commands and restoration of nested style modals. Actual light/
+dark row captures use canonical font bytes, with optional installed-OS coverage.
+The Anathrion custom menu/interactive drawing contract is design only; its public
+hooks/acceptance fixture are not implemented or qualified by these tests.
