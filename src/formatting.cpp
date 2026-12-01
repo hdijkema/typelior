@@ -92,13 +92,21 @@ void apply_format(Document& document, TextRange range, const ParagraphFormatPatc
             if (patch.color) style.character.color = *patch.color;
             if (patch.highlight) style.character.highlight = *patch.highlight;
             if (patch.script) style.character.script = *patch.script;
+            if (patch.underline_color) style.character.underline_color = *patch.underline_color;
+            if (patch.shadow) style.character.shadow = *patch.shadow;
+            if (patch.outline) style.character.outline = *patch.outline;
+            if (patch.emboss) style.character.emboss = *patch.emboss;
+            if (patch.engrave) style.character.engrave = *patch.engrave;
+            if (patch.small_caps) style.character.small_caps = *patch.small_caps;
+            if (patch.all_caps) style.character.all_caps = *patch.all_caps;
+            if (patch.hidden) style.character.hidden = *patch.hidden;
             if (patch.alignment) style.layout.alignment = *patch.alignment;
             if (patch.before) style.layout.space_before = *patch.before;
             if (patch.after) style.layout.space_after = *patch.after;
             if (patch.left) style.layout.left_indent = *patch.left;
             if (patch.right) style.layout.right_indent = *patch.right;
             if (patch.first) style.layout.first_line_indent = *patch.first;
-            if (patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script) style.character_origin = StyleOrigin::direct;
+            if (patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden) style.character_origin = StyleOrigin::direct;
             if (patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first) style.layout_origin = StyleOrigin::direct;
             edit.set_style(id, style);
         }

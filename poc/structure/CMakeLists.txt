@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-structure-probe LANGUAGES CXX)
-find_package(turjan-docengine 0.4.0 CONFIG REQUIRED COMPONENTS core)
+find_package(turjan-docengine 0.5.0 CONFIG REQUIRED COMPONENTS core)
 add_executable(typelior-structure-probe main.cpp)
 target_compile_features(typelior-structure-probe PRIVATE cxx_std_20)
 target_link_libraries(typelior-structure-probe PRIVATE turjan::core)

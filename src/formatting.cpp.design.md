@@ -53,3 +53,9 @@ and refreshing background resources belong to the app boundary.
 Paragraph fallback applies appearance fields only when present and marks character
 provenance. Paginated Typelior instead routes character selections through TextEditor;
 no additional text model or document renderer is introduced.
+
+## Font tab and effect delivery (2026-12-01)
+
+Paragraph fallback commands preserve unmentioned new properties, apply explicit
+false/color values and mark the character origin only when a character patch is present.
+Canonical engine validation remains the publication boundary.

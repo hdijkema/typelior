@@ -95,8 +95,23 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         const auto& c = style.character;
         extended |= bool(c.underline || c.strike || c.color || c.highlight || c.script);
     }
+    auto advanced = [](const CharacterStyle& c) {
+        return c.underline > TextLine::double_line || c.underline_color != automatic_color ||
+            c.shadow || c.outline || c.emboss || c.engrave || c.small_caps || c.all_caps || c.hidden;
+    };
+    bool effects = false;
+    for (const auto& p : s.paragraphs) {
+        effects |= advanced(p->style.character);
+        for (const auto& span : p->characters) effects |= advanced(span.style);
+    }
+    for (const auto& style : s.styles) {
+        const auto& c = style.character;
+        effects |= bool(c.underline_color || c.shadow || c.outline || c.emboss || c.engrave || c.small_caps || c.all_caps || c.hidden);
+        effects |= c.underline && *c.underline > TextLine::double_line;
+    }
+    extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -174,6 +189,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         auto appearance = [&](const CharacterStyle& c) {
             e.number(static_cast<unsigned>(c.underline)); e.number(static_cast<unsigned>(c.strike));
             e.number(c.color); e.number(c.highlight); e.number(static_cast<unsigned>(c.script));
+            if (effects) {
+                e.number(c.underline_color);
+                for (bool flag : {c.shadow,c.outline,c.emboss,c.engrave,c.small_caps,c.all_caps,c.hidden}) e.number(flag);
+            }
         };
         e.number(s.paragraphs.size());
         for (const auto& p : s.paragraphs) {
@@ -186,6 +205,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             auto value = [&](const auto& property) { e.number(bool(property)); if (property) e.number(static_cast<std::uint32_t>(*property)); };
             const auto& c = style.character;
             value(c.underline); value(c.strike); value(c.color); value(c.highlight); value(c.script);
+            if (effects) {
+                value(c.underline_color); value(c.shadow); value(c.outline); value(c.emboss); value(c.engrave);
+                value(c.small_caps); value(c.all_caps); value(c.hidden);
+            }
         }
     }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
@@ -199,7 +222,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version != 1 && version != 2 && version != 3 && version != 4 && version != 5) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version != 1 && version != 2 && version != 3 && version != 4 && version != 5 && version != 6) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -295,15 +318,19 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             *owner = std::move(p);
         }
     }
-    if (version == 5) {
+    if (version >= 5) {
         auto color = [&] {
             const auto value = d.number();
             if (value > automatic_color) throw std::invalid_argument("Invalid checkpoint text color");
             return static_cast<std::uint32_t>(value);
         };
         auto appearance = [&](CharacterStyle& c) {
-            c.underline = static_cast<TextLine>(d.kind(2)); c.strike = static_cast<TextLine>(d.kind(2));
+            c.underline = static_cast<TextLine>(d.kind(version >= 6 ? 17 : 2)); c.strike = static_cast<TextLine>(d.kind(2));
             c.color = color(); c.highlight = color(); c.script = static_cast<ScriptPosition>(d.kind(2));
+            if (version >= 6) {
+                c.underline_color = color(); c.shadow = d.flag(); c.outline = d.flag(); c.emboss = d.flag(); c.engrave = d.flag();
+                c.small_caps = d.flag(); c.all_caps = d.flag(); c.hidden = d.flag();
+            }
         };
         if (d.count() != s->paragraphs.size()) throw std::invalid_argument("Incomplete appearance paragraph set");
         std::unordered_set<ParagraphId> seen;
@@ -323,11 +350,21 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto at = std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& style) { return style.id == id; });
             if (at == s->styles.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate appearance style");
             auto& c = at->character;
-            if (d.flag()) c.underline = static_cast<TextLine>(d.kind(2));
+            if (d.flag()) c.underline = static_cast<TextLine>(d.kind(version >= 6 ? 17 : 2));
             if (d.flag()) c.strike = static_cast<TextLine>(d.kind(2));
             if (d.flag()) c.color = color();
             if (d.flag()) c.highlight = color();
             if (d.flag()) c.script = static_cast<ScriptPosition>(d.kind(2));
+            if (version >= 6) {
+                if (d.flag()) c.underline_color = color();
+                if (d.flag()) c.shadow = d.flag();
+                if (d.flag()) c.outline = d.flag();
+                if (d.flag()) c.emboss = d.flag();
+                if (d.flag()) c.engrave = d.flag();
+                if (d.flag()) c.small_caps = d.flag();
+                if (d.flag()) c.all_caps = d.flag();
+                if (d.flag()) c.hidden = d.flag();
+            }
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

@@ -29,3 +29,9 @@ configure_font_sizes supplies the same fixed point list to Home, Modify style
 and Font/Style font. It creates no custom widget, model state or persistence.
 Fl_Input_Choice retains free text, so sizes outside the list and decimal commas
 continue through the existing parse_points and 1-200 point validation paths.
+
+## Font tab and effect delivery (2026-12-01)
+
+configure_font_sizes consumes the shared point list; Font/Style font uses that same list
+in its native always-visible browser. The existing OS catalog, MRU and canonical popup
+preview policy is retained.

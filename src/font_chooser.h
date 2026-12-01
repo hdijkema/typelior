@@ -11,4 +11,5 @@ void configure_font_chooser(Fl_Font_Chooser& chooser, Presentation& text, bool i
 // Populate a parent-owned native editable point-size choice. Silent setup only;
 // caller supplies callbacks, validation and the meaning of an empty value.
 void configure_font_sizes(Fl_Input_Choice& chooser);
+inline constexpr const char* font_point_sizes[]{"8","9","10","11","12","14","16","18","20","24","28","36","48","72"};
 }

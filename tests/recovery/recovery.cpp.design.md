@@ -81,3 +81,11 @@ A combined image/direct-span/named-definition state roundtrips v4 exactly and tr
 v5 appearance roundtrips exactly with no named styles and with inherited
 definitions/usages. Truncation rejects. Immutable historical SQLite/payload fixtures
 still prove exact prior v1 bytes. These tests never open the user's recovery.
+
+## Font tab and effect delivery (2026-12-01)
+
+The existing v1-v5 exact roundtrips remain. A v6 fixture exercises authored
+defaults/spans/named styles, extended underline color/pattern and optional false flags,
+byte-exact re-encoding and truncated-extension rejection.
+The v6 snapshot also passes through the actual background SQLite store, flush,
+close and independent reopen, with byte-exact payload comparison.

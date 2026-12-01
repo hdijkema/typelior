@@ -69,3 +69,16 @@ existing bounds and private preview validation are preserved. The unchanged
 on_change callback handles both native menu selection and text edits. Font/color
 component popups are temporary modal menus above this dialog and restore it on
 close. No host-specific z-order workaround or engine/schema change is added.
+
+## Font tab and effect delivery (2026-12-01)
+
+The Font tab composes expanded Fl_Font_Chooser, an editable point input with visible
+size list, and a native four-face browser/output. Font family indexes stay compatible
+with inheritance; unresolved typed families reject. Text-color and underline-color
+buttons edit private optional RGB values; an independent graphic underline menu uses
+owned SVG images retained until after the modal dies. Highlight is deliberately absent
+and its existing property is preserved. Three columns of tri-state effects share one
+private read/preview path. Strike/script pairs share one optional enum, while
+caps/relief pairs exclude conflicting flags when enabled. Reset returns font controls to
+inherit/keep. Only OK returns a validated character patch; Cancel discards every
+intermediate edit.

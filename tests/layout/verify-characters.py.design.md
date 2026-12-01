@@ -25,3 +25,12 @@ Independently inspect actual PDF Tm/Tf shown-text operators: high-level text vis
 may coalesce several Tm changes within one face. Require 14/9.1 pt, opposite script
 baselines, searchable text and independent yellow/red pixels. Poppler at 96 dpi
 renders the same 600x400 viewport; mean RGB error must stay below 1/255.
+
+## Font tab and effect delivery (2026-12-01)
+
+Poppler rasterization is compared with the production raster, using a mean RGB tolerance
+below 2/255 plus ink-box agreement within one pixel for dense pattern/outline
+antialiasing. Blue underline pixels are required. pypdf checks one searchable text
+instance per paint effect; pdftotext additionally verifies original Unicode through
+Cairo PDF ActualText, which pypdf does not interpret. Hidden text must be absent. No
+Word equivalence is inferred.

@@ -141,6 +141,33 @@ int main() {
         auto late_growth = growing->track({{{1,3},Affinity::before},{{1,4},Affinity::before}});
         require(growing->undo() && late_growth.value().first.position.byte_offset == 2 && late_growth.value().last.position.byte_offset == 3,
             "Inverse case growth lost late boundary positions");
+
+        auto effects_doc = std::make_shared<Document>(); TextEditor effects_editor(effects_doc);
+        effects_editor.insert("effect normal"); effects_editor.select({{{1,0}},{{1,6}}});
+        CharacterFormatPatch effects;
+        effects.underline = TextLine::wave; effects.underline_color = 0x0070c0;
+        effects.shadow = true; effects.outline = true; effects.emboss = false; effects.engrave = false;
+        effects.small_caps = true; effects.all_caps = false; effects.hidden = true;
+        effects_editor.format_characters(effects);
+        const auto applied_effects = effects_doc->snapshot();
+        const auto projected_effects = effects_editor.character_format();
+        require(projected_effects.underline_color == std::uint32_t{0x0070c0} && projected_effects.shadow == true &&
+            projected_effects.small_caps == true && projected_effects.hidden == true,"Effect query lost authored values");
+        effects_editor.select({{{1,0}},{{1,13}}});
+        require(!effects_editor.character_format().shadow && !effects_editor.character_format().underline_color,
+            "Mixed effect selection was flattened");
+        effects_editor.select({{{1,0}},{{1,6}}});
+        CharacterFormatPatch conflict; conflict.all_caps = true;
+        bool bad_effect = false; try { effects_editor.format_characters(conflict); } catch (const std::invalid_argument&) { bad_effect = true; }
+        require(bad_effect && effects_doc->snapshot() == applied_effects,"Conflicting caps published a draft");
+        conflict.small_caps = false; effects_editor.format_characters(conflict);
+        require(effects_editor.character_format().all_caps == true && effects_editor.character_format().small_caps == false,
+            "Explicit false did not override inherited small caps");
+        require(effects_doc->undo() && character_style_at(find_paragraph(*effects_doc->snapshot(),1),0).small_caps,
+            "Effect undo lost the original flag");
+        const auto retained = character_style_at(find_paragraph(*effects_doc->snapshot(),1),0);
+        require(apply_character_patch({},character_patch(retained)) == retained,"Full typing patch lost font effects");
+
         std::cout << "PASS word/letter formatting, mixed state, typing, Unicode, split/join, history and checkpoint import\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

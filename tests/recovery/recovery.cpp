@@ -218,6 +218,29 @@ int main(int argc, char** argv) {
         auto truncated_appearance = appearance_bytes; truncated_appearance.pop_back(); bool bad_appearance = false;
         try { (void)decode_checkpoint(truncated_appearance); } catch (const std::invalid_argument&) { bad_appearance = true; }
         require(bad_appearance,"Truncated appearance extension was accepted");
+
+        effects.underline = TextLine::double_wave; effects.underline_color = 0x0070c0;
+        effects.shadow = true; effects.outline = true; effects.emboss = false; effects.engrave = true;
+        effects.small_caps = true; effects.all_caps = false; effects.hidden = false;
+        paint.format_characters(effects);
+        appearance->edit("Extended effect definition",[&](Edit& edit) {
+            auto definition = find_named_style(edit.state(),decorated_style); definition.character = effects; edit.update_named_style(definition);
+        });
+        const auto effect_bytes = encode_checkpoint(appearance->checkpoint());
+        require(effect_bytes[version_offset] == 6,"New effects did not select checkpoint v6");
+        auto restored_effects = std::make_shared<Document>(decode_checkpoint(effect_bytes));
+        require(encode_checkpoint(restored_effects->checkpoint()) == effect_bytes &&
+            find_named_style(*restored_effects->snapshot(),decorated_style).character == effects,
+            "v6 default/span/style/optional-false roundtrip was not exact");
+        const auto effect_database = directory / "font-effects.sqlite";
+        { RecoveryStore effect_store(effect_database,appearance); effect_store.flush(); }
+        const auto reopened_effects = read_recovery(effect_database);
+        require(reopened_effects && encode_checkpoint(reopened_effects->checkpoint) == effect_bytes,
+            "SQLite publication/reopen lost font effects");
+        auto truncated_effects = effect_bytes; truncated_effects.pop_back(); bad_appearance = false;
+        try { (void)decode_checkpoint(truncated_effects); } catch (const std::invalid_argument&) { bad_appearance = true; }
+        require(bad_appearance,"Truncated font effects were silently accepted");
+
         std::cout << "PASS full graph codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

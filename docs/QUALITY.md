@@ -184,3 +184,39 @@ passes native/example 2/2 and installed-consumer 1/1. The Home output proof reta
 embedded fonts and searchable Unicode text in PDF. Source sidecars and local
 documentation links are checked. Non-Windows behavior, Word parity and the earlier
 unresolved intermittent paragraph-formatting observation remain unqualified.
+
+## Font tab and canonical effects (2026-12-01)
+
+The Font page now uses visible native family/face/point lists, full text/underline
+color buttons, illustrated underline choices and three columns of tri-state effect
+checkboxes. Highlight remains on the ribbon. Actual native probes enforce all four
+exclusion pairs, apply the resulting canonical properties and retain Cancel/undo.
+Light/dark synthetic captures were visually inspected.
+
+Pinned-font output covers 18 underline profiles, separate underline ink, shadow,
+contour/opposing relief, simple display capitals and synthetic small capitals.
+Hidden text retains zero-width logical endpoints and is absent from default PDF.
+Original variable-width UTF-8 is unchanged; Poppler verifies Cairo ActualText
+extraction where pypdf does not interpret it. Independent PDF/RGB mean difference
+is 1.721/255 with ink bounds agreeing within one pixel; 4691 blue underline pixels
+are independently detected. These tolerances qualify this dense synthetic profile,
+not Word typography or arbitrary rendering.
+
+Windows/MSVC source and installed-package app suites pass 17/17 each. The installed
+qualification uses build/installed-font-tab because the existing installed EXE was
+open; that application was left running. Headless model 9/9, layout/output 9/9,
+viewport/repaint 4/4, writer native 2/2, chooser native 2/2 and installed 1/1 pass.
+Core, full and installed core-only engine fixtures pass 1/1 each. v1-v6 payload
+roundtrips retain older encodings; new effects also publish/reopen through SQLite.
+Source designs and local documentation links are checked.
+
+The ASAN synthetic native smoke passes in 64.8 seconds with an explicit 150-second
+harness and the MSVC ASAN runtime on the child PATH. The earlier 60-second run
+expired before completion; added stage markers show progress through table editing
+and normal window close. No ASAN finding was reported. External static dependency
+libraries are not instrumented. Ordinary native smoke remains around four seconds;
+this is not a representative performance benchmark.
+
+Font-designed OpenType small caps, richer hidden visibility/structure, locale
+casing and Word parity remain open. The earlier unrelated intermittent observation
+above remains recorded. See the shared roadmap and ADR-054.

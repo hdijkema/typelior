@@ -133,3 +133,13 @@ Legacy-only content keeps exact v1-v4 writing and all earlier profiles remain
 readable. Older applications reject v5 rather than silently dropping appearance.
 SQLite application_id/user_version/checkpoints layout are unchanged. No real user
 recovery/patient stores or keys participate in qualification.
+
+## Font effects extension, payload v6
+
+Extended underlines/own color and seven effect flags conditionally select v6.
+v5 records append underline_color plus resolved flags for defaults/spans and
+optional counterparts for named definitions. Counts, identities, enum bounds and
+explicit false are preserved; truncated/invalid data rejects before engine import.
+Documents using only earlier properties retain their exact prior v1-v5 encoding.
+All six versions remain readable; older applications reject v6 rather than discard
+effects. SQLite schema, transactions and retention/concurrency behavior are unchanged.

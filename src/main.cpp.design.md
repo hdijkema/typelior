@@ -393,3 +393,12 @@ require actual Fl_Input_Choice controls with nonempty native menus, exercise a
 native picked-item callback, enter a decimal-comma value and retain final canonical
 size/cancel/history checks. Component tests independently check modal ownership
 and native Windows stacking; application captures alone do not prove occlusion.
+
+## Font tab and effect delivery (2026-12-01)
+
+Selection queries, Font draft construction and both validation/actual TextEditor
+commands project every new property. The Font workflow preserves the separate marker
+value. Synthetic probes traverse native tab groups, exercise visible face/point lists
+and color controls, reject a Highlight field, verify all four exclusion pairs and check
+the resulting canonical properties plus Cancel/undo. The compact style-manager Font row
+continues using its ordinary dropdowns.

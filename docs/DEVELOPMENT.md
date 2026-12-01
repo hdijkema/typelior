@@ -500,3 +500,16 @@ dialogs must not compensate with global always-on-top flags.
 Home, Modify style and Font/Style font share one point-size list through the host
 font adapter. All size fields are editable native Fl_Input_Choice controls; empty,
 decimal-comma parsing and private draft validation retain their existing meaning.
+
+## Word-style Font page (2026-12-01)
+
+The host composes native controls in one Font tab. fltk-fontchooser 0.2 supplies the
+expanded family list; native face/point lists and full color buttons keep the three
+columns and color/effect/preview hierarchy. Highlight remains a separate ribbon
+command. Effect checkboxes are tri-state for inherit/mixed and enforce enum/caps/
+relief exclusion. OK returns one validated draft; Reset and Cancel remain private.
+See [style scope](STYLE-CAPABILITIES.md) and the shared roadmap/ADR-054.
+
+Turjan 0.5 owns authored effects and common layout/paint; fltk-writer only presents
+that result. Host checkpoint v6 appends effects conditionally, preserving legacy
+readers/encodings and SQLite schema. Full static consumers must be rebuilt.

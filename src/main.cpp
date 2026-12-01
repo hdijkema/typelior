@@ -56,6 +56,18 @@ namespace typelior { int system_font_probe(const std::filesystem::path& output);
 
 using namespace fltk_writer;
 
+
+// Find semantic native controls inside tab/group compositions; decorative captions
+// and the tab page itself are not editable fields.
+static Fl_Widget* font_control(Fl_Group& group,const char* name) {
+    for (int i = 0; i < group.children(); ++i) {
+        auto* child = group.child(i);
+        if (child->tooltip() && std::string_view(child->tooltip()) == name) return child;
+        if (!dynamic_cast<Fl_Box*>(child) && !child->as_group() && child->label() && std::string_view(child->label()) == name) return child;
+        if (auto* nested = child->as_group()) if (auto* found = font_control(*nested,name)) return found;
+    }
+    return nullptr;
+}
 // FLTK environment values and argv are UTF-8; preserve them as Windows Unicode paths.
 std::filesystem::path utf8_path(const char* value) {
     const std::string_view text(value);
@@ -636,6 +648,14 @@ typelior::ParagraphFormat Application::format_values() const {
     values.bold = characters.bold; values.italic = characters.italic;
     values.underline = characters.underline; values.strike = characters.strike;
     values.color = characters.color; values.highlight = characters.highlight; values.script = characters.script;
+    values.underline_color = characters.underline_color;
+    values.shadow = characters.shadow;
+    values.outline = characters.outline;
+    values.emboss = characters.emboss;
+    values.engrave = characters.engrave;
+    values.small_caps = characters.small_caps;
+    values.all_caps = characters.all_caps;
+    values.hidden = characters.hidden;
 #endif
     return values;
 }
@@ -653,7 +673,7 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
     try {
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().break_group();
-        const bool character = patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script;
+        const bool character = patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden;
         const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first;
         if (character && paragraph) throw std::logic_error("Character and paragraph controls require separate commands");
         if (character) {
@@ -663,11 +683,11 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
             const auto insertion = active_->editor().insertion_style();
             if (editor.selection().first.position.paragraph == editor.selection().last.position.paragraph && editor.selection().first.position.byte_offset == editor.selection().last.position.byte_offset)
                 editor.format_characters(character_patch(insertion));
-            editor.format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script});
+            editor.format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden});
             typelior::font_catalog().ensure(editor.insertion_style());
             typelior::font_catalog().ensure_document(validation->snapshot());
             sync_font_resources();
-            active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script});
+            active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden});
         }
         else typelior::apply_format(*document_, format_range(), patch);
 #else
@@ -705,11 +725,20 @@ void Application::apply_color(bool highlight,std::uint32_t color) {
 void Application::font_dialog() {
     try {
         const auto values = format_values(); NamedStyle draft; draft.name = "Selected text";
-        draft.character = {values.family,values.size,values.bold,values.italic,values.underline,values.strike,values.color,values.highlight,values.script};
+        draft.character = {values.family,values.size,values.bold,values.italic,values.underline,values.strike,values.color,values.highlight,values.script,
+            values.underline_color,values.shadow,values.outline,values.emboss,values.engrave,values.small_caps,values.all_caps,values.hidden};
         if (!typelior::edit_style_properties(typelior::StylePropertyPage::font,draft,document_->snapshot(),presentation_,dark_,true)) return;
         const auto& c = draft.character; typelior::ParagraphFormatPatch patch;
         patch.family = c.family; patch.size = c.size; patch.bold = c.bold; patch.italic = c.italic;
         patch.underline = c.underline; patch.strike = c.strike; patch.color = c.color; patch.highlight = c.highlight; patch.script = c.script;
+        patch.underline_color = c.underline_color;
+        patch.shadow = c.shadow;
+        patch.outline = c.outline;
+        patch.emboss = c.emboss;
+        patch.engrave = c.engrave;
+        patch.small_caps = c.small_caps;
+        patch.all_caps = c.all_caps;
+        patch.hidden = c.hidden;
         formatting(patch);
     } catch (const std::exception& error) { report_error(error); }
 }
@@ -1189,20 +1218,35 @@ int Application::run(bool smoke, const char* capture) {
         auto font_settings_action = [](void* context) {
             auto& probe = *static_cast<FontSettingsProbe*>(context); auto* modal = Fl::modal();
             if (!modal || !modal->label() || std::string_view(modal->label()) != "Font") return;
-            Fl_Button* action = nullptr;
-            for (int i = 0; i < modal->children(); ++i) {
-                auto* widget = modal->child(i); const auto label = widget->label() ? std::string_view(widget->label()) : std::string_view{};
-                if (auto* field = dynamic_cast<Fl_Choice*>(widget); field && label == "Underline") field->value(2);
-                if (auto* field = dynamic_cast<Fl_Input*>(widget); field && label == "Text color") field->value("#0070c0");
-                if (label == (probe.accept ? "OK" : "Cancel")) action = dynamic_cast<Fl_Button*>(widget);
+            auto* underline = dynamic_cast<Fl_Choice*>(font_control(*modal,"Underline"));
+            auto* color = dynamic_cast<fltk_colorchooser::Button*>(font_control(*modal,"Text color"));
+            if (!underline || !color || font_control(*modal,"Highlight")) throw std::runtime_error("Font tab color/underline composition is incorrect");
+            underline->value(16); underline->do_callback();
+            color->selected_color(0x0070c0); color->do_callback();
+            auto* line_color = dynamic_cast<fltk_colorchooser::Button*>(font_control(*modal,"Underline color"));
+            line_color->selected_color(0xc00000); line_color->do_callback();
+            auto* shadow = dynamic_cast<Fl_Tristate_Check_Button*>(font_control(*modal,"Shadow"));
+            shadow->state(Fl_Tristate_Check_Button::State::on); shadow->do_callback();
+            for (auto names : {std::pair{"Strikethrough","Double strikethrough"},std::pair{"Superscript","Subscript"},
+                               std::pair{"Emboss","Engrave"},std::pair{"Small caps","All caps"}}) {
+                auto* first = dynamic_cast<Fl_Tristate_Check_Button*>(font_control(*modal,names.first));
+                auto* second = dynamic_cast<Fl_Tristate_Check_Button*>(font_control(*modal,names.second));
+                first->state(Fl_Tristate_Check_Button::State::on); first->do_callback();
+                second->state(Fl_Tristate_Check_Button::State::on); second->do_callback();
+                if (first->state() != Fl_Tristate_Check_Button::State::off) throw std::runtime_error("Font effects failed mutual exclusion");
             }
+            auto* action = font_control(*modal,probe.accept ? "OK" : "Cancel");
             probe.invoked = action != nullptr; if (action) action->do_callback();
         };
         const auto before_font_dialog = document_->snapshot();
         FontSettingsProbe cancel_font{false}; Fl::add_timeout(.02,font_settings_action,&cancel_font); font_dialog(); Fl::remove_timeout(font_settings_action,&cancel_font);
         if (!cancel_font.invoked || document_->snapshot() != before_font_dialog) throw std::runtime_error("Font dialog cancel authored changes");
         FontSettingsProbe accept_font{true}; Fl::add_timeout(.02,font_settings_action,&accept_font); font_dialog(); Fl::remove_timeout(font_settings_action,&accept_font);
-        if (!accept_font.invoked || active_->editor().character_format().color != std::uint32_t{0x0070c0}) throw std::runtime_error("Font dialog did not apply selected character properties");
+        const auto font_effects = active_->editor().character_format();
+        if (!accept_font.invoked || font_effects.color != std::uint32_t{0x0070c0} || font_effects.underline_color != std::uint32_t{0xc00000} ||
+            font_effects.underline != TextLine::wave || font_effects.strike != TextLine::double_line || font_effects.script != ScriptPosition::subscript ||
+            font_effects.all_caps != true || font_effects.small_caps != false || font_effects.engrave != true || font_effects.emboss != false)
+            throw std::runtime_error("Font dialog did not apply selected character effects");
         execute(undo); wait_layout();
         enter_stage("ribbon geometry");
         const auto ribbon_snapshot = document_->snapshot();
@@ -1498,26 +1542,20 @@ int Application::run(bool smoke, const char* capture) {
                     auto* modal = Fl::modal();
                     const char* titles[]{"Style font", "Style paragraph", "Style tabs"};
                     if (!modal || !modal->label() || std::string_view(modal->label()) != titles[child.page]) { if (modal) modal->do_callback(); return; }
-                    auto field = [&](const char* label) -> Fl_Widget* {
-                        for (int i = 0; i < modal->children(); ++i) if (modal->child(i)->label() && std::string_view(modal->child(i)->label()) == label) return modal->child(i);
-                        return nullptr;
-                    };
+                    auto field = [&](const char* label) { return font_control(*modal,label); };
                     child.invoked = true;
                     if (child.page == 0) {
-                        auto* font = dynamic_cast<Fl_Font_Chooser*>(field("Font"));
-                        FontPopupProbe nested{false};
-                        Fl::add_timeout(.02,FontPopupProbe::invoke,&nested); font->popup(); Fl::remove_timeout(FontPopupProbe::invoke,&nested);
-                        if (!nested.invoked || !nested.error.empty() || Fl::modal() != modal) child.invoked = false;
-                        auto* size = dynamic_cast<Fl_Input_Choice*>(field("Size (pt)"));
-                        if (!size || !size->menu() || !size->menu()[0].text) throw std::runtime_error("Style font size has no native dropdown");
-                        using Check = Fl_Tristate_Check_Button;
-                        auto* bold = dynamic_cast<Check*>(field("Bold")); auto* italic = dynamic_cast<Check*>(field("Italic"));
-                        if (child.verify_empty && (font->value() != 0 || std::string_view(size->value()) != "" || bold->state() != Check::State::mixed)) child.invoked = false;
-                        size->menubutton()->picked(size->menu()+7);
-                        if (std::string_view(size->value()) != "18") throw std::runtime_error("Style size menu did not publish its native selection");
+                        auto* font = dynamic_cast<Fl_Font_Chooser*>(field("Font family"));
+                        if (!font || !font->expanded()) throw std::runtime_error("Font dialog has no expanded family list");
+                        auto* size = dynamic_cast<Fl_Input*>(field("Size (pt)"));
+                        auto* faces = dynamic_cast<Fl_Hold_Browser*>(field("Font style"));
+                        auto* sizes = dynamic_cast<Fl_Hold_Browser*>(field("Point sizes"));
+                        if (!size || !faces || !sizes || sizes->size() != 14) throw std::runtime_error("Font dialog native lists are missing");
+                        if (child.verify_empty && (font->value() != 0 || std::string_view(size->value()) != "" || faces->value() != 0)) child.invoked = false;
+                        sizes->value(8); sizes->do_callback();
+                        if (std::string_view(size->value()) != "18") throw std::runtime_error("Point list did not update its editable field");
                         font->value(2); size->value(child.cancel ? "31" : child.mode == 2 ? "19" : "18,0");
-                        bold->state(child.mode == 2 ? Check::State::mixed : Check::State::on);
-                        italic->state(child.mode == 2 ? Check::State::off : Check::State::mixed); size->do_callback();
+                        faces->value(3); faces->do_callback(); size->do_callback();
                     } else if (child.page == 1) {
                         dynamic_cast<Fl_Choice*>(field("Alignment"))->value(2);
                         dynamic_cast<Fl_Input*>(field("Before (pt)"))->value("12");
@@ -1591,7 +1629,7 @@ int Application::run(bool smoke, const char* capture) {
         run_manager(2);
         const auto& managed_definition = find_named_style(*document_->snapshot(), managed);
         if (find_paragraph(*document_->snapshot(), 1).style.name != "Renamed managed" || style_at(1, 0).size != 400 ||
-            managed_definition.character.bold.has_value() || managed_definition.character.italic != false ||
+            managed_definition.character.bold != true || managed_definition.character.italic != false ||
             managed_definition.layout.tabs != std::optional<std::vector<Twips>>{{720, 1440}} ||
             find_paragraph(*document_->snapshot(), 1).style.layout.space_before != 240)
             throw std::runtime_error("Style subdialogs lost inheritance or another property group");
@@ -1642,6 +1680,7 @@ int Application::run(bool smoke, const char* capture) {
         execute(indent_more);
         if (find_paragraph(*document_->snapshot(), 1).style.layout.left_indent != 180) throw std::runtime_error("Home indent did not apply");
         execute(undo); wait_layout();
+        enter_stage("table editing");
         const auto end = find_paragraph(*document_->snapshot(), 1).text.size();
         left_->select({{{1, end}}, {{1, end}}}); insert_table(2, 2);
         const auto table_id = document_->snapshot()->tables.back().id;
@@ -1668,6 +1707,7 @@ int Application::run(bool smoke, const char* capture) {
             if (active_->selected_paragraph() != original_cell || left_->layout()->pages[0].cells.size() != 4)
                 throw std::runtime_error("Ribbon row/column undo lost original caret or geometry");
         }
+        enter_stage("nested table editing");
         insert_table(1, 2); active_->insert_text("Inner table"); wait_layout();
         if (document_->snapshot()->tables.size() != 2 || left_->layout()->pages[0].cells.size() != 6)
             throw std::runtime_error("App nested table did not reach canonical geometry");
@@ -1793,6 +1833,7 @@ int Application::run(bool smoke, const char* capture) {
             }
         }
 #endif
+        enter_stage("closing synthetic windows");
         Fl::add_timeout(0.2, [](void* p) { static_cast<Fl_Double_Window*>(p)->hide(); }, &window_);
     }
     return Fl::run();

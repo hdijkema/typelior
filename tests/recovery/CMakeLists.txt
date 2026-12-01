@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-recovery-tests LANGUAGES C CXX)
 if(NOT TARGET turjan::core)
-    find_package(turjan-docengine 0.4.0 CONFIG REQUIRED COMPONENTS core)
+    find_package(turjan-docengine 0.5.0 CONFIG REQUIRED COMPONENTS core)
 endif()
 if(NOT TARGET typelior-recovery)
     include(../../cmake/Recovery.cmake)

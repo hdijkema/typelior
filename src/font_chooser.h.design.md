@@ -10,3 +10,8 @@ Headless/non-paged consumers can retain native previews without renderer discove
 configure_font_sizes populates an existing parent-owned Fl_Input_Choice with
 the common point-size menu. It performs silent setup only. Callers retain callback,
 validation, inheritance/mixed semantics and native editing ownership.
+
+## Font tab and effect delivery (2026-12-01)
+
+font_point_sizes is the common immutable preset list for compact choices and visible
+dialog lists. Widgets retain free editing and caller-owned parsing/validation.

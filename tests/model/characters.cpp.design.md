@@ -22,3 +22,9 @@ tracks old and newly registered ranges with before affinity and checks forward/
 undo/redo positions. Long-s shrinking and A-with-stroke growth exercise both map
 directions. This rejects a whole-piece erase/insert implementation that would
 collapse internal anchors despite preserving visible text.
+
+## Font tab and effect delivery (2026-12-01)
+
+Canonical regressions cover mixed effect queries, explicit false, complete typing
+patches, rejection of conflicting effective caps without publication, and undo. Fixtures
+use only synthetic memory.

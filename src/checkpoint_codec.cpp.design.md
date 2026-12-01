@@ -72,3 +72,12 @@ it. Emit the previous v4 profile, then appearance by paragraph/style identity wi
 exact span counts. Legacy-only content retains exact v1-v4 encoding. Decode accepts
 an empty v5 style registry, checks complete/unique owners, enum/color/count bounds
 and truncation, then validates the whole graph. No native structs are serialized.
+
+## Font tab and effect delivery (2026-12-01)
+
+Conditional payload v6 extends each v5 appearance record with underline color and seven
+effect flags, and each named definition with optional counterparts. Extended underlines
+trigger v6 as well. v1-v5 remain readable and legacy-only documents retain their
+previous byte profile; explicit false definitions are not dropped. Decoder bounds enum
+values by payload version, validates RGB/counts/identities/flags, then imports through
+the complete engine boundary. SQLite schema is unchanged; older apps reject v6 safely.

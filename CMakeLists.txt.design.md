@@ -153,3 +153,10 @@ drafts. Installed ribbon minimum is 0.3.2 for caption/specialized chooser behavi
 Installed UI now requires fltk-fontchooser 0.1.3 and fltk-colorchooser 0.1.1
 so stale static archives cannot retain the modal popup stacking bug. Source mode
 uses the corresponding sibling implementations. No engine dependency changes.
+
+## Font tab and effect delivery (2026-12-01)
+
+Package discovery/export now requires rebuilt Turjan SDK 0.5 for appended
+character/shaping structures. Native fontchooser source/installed consumers use SDK 0.2
+for expanded list presentation. Core-only discovery still excludes GUI/layout/render
+dependencies; normal builds remain offline.

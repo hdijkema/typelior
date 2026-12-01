@@ -23,3 +23,11 @@ An additional named-style body/cell fixture updates its definition from 11 to 22
 An actual fixture paints double underline, strike, RGB ink/highlight and sub/super
 runs, writing production PDF/RGB. Checks retain canonical script geometry and actual
 colored pixels. No test-only renderer reconstructs successful expected output.
+
+## Font tab and effect delivery (2026-12-01)
+
+A pinned-font synthetic document outputs all 18 underline patterns, distinct underline
+ink and all four glyph paint effects. Caps are compared to actual uppercase glyph
+IDs/advances while original variable-width UTF-8 remains unchanged. Small-cap sizes and
+zero-width hidden carets/no painted runs are checked. PDF and RGB artifacts feed
+independent inspection.

@@ -93,6 +93,33 @@ def verify(directory):
         'limits': 'Canonical initial appearance profile; no Word metric/locale/accessibility parity claim.'}, indent=2)+'\n')
     (directory / 'verification.json').write_text(json.dumps({'mixed_words': sorted(seen), 'mean_rgb_error': error,
         'embedded_fonts_and_unicode': True, 'limits': 'Synthetic profile, no Word or cross-platform parity claim.'}, indent=2) + '\n')
+    effects = PdfReader(directory / 'font-effects.pdf')
+    effects_text = effects.pages[0].extract_text()
+    assert 'secret' not in effects_text and 's\u00e9' in effects_text
+    # Cairo uses PDF ActualText when one glyph represents different authored
+    # scalars. Poppler understands that mapping; pypdf alone ignores ActualText.
+    actual_text = subprocess.run(['pdftotext', str(directory / 'font-effects.pdf'), '-'],
+                                 check=True, stdout=subprocess.PIPE).stdout.decode('utf-8')
+    assert 's\u00e9 \u017f' in actual_text and 'secret' not in actual_text, actual_text
+    for index in range(4):
+        assert effects_text.count(f'Paint effect {index}') == 1, effects_text
+    subprocess.run(['pdftoppm', '-singlefile', '-r', '96', '-png', str(directory / 'font-effects.pdf'), str(directory / 'font-effects')],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    effect_direct = Image.open(directory / 'font-effects.ppm').convert('RGB')
+    effect_pdf = Image.open(directory / 'font-effects.png').convert('RGB').crop((0,0,800,1000))
+    effect_error = sum(ImageStat.Stat(ImageChops.difference(effect_direct,effect_pdf)).mean)/3
+    # Dense 18 pt outlines/patterns expose independent rasterizer antialiasing.
+    # Bound geometry separately instead of accepting a shifted high-error image.
+    ink_box = lambda image: image.convert('L').point(lambda value: 255 if value < 220 else 0).getbbox()
+    assert all(abs(a-b) <= 1 for a,b in zip(ink_box(effect_direct),ink_box(effect_pdf)))
+    assert effect_error < 2, effect_error
+    blue_pixels = sum(b > 120 and b > r*1.5 and b > g*1.1 for r,g,b in effect_pdf.getdata())
+    assert blue_pixels > 100, blue_pixels
+    (directory / 'font-effects-verification.json').write_text(json.dumps({
+        'mean_rgb_error': effect_error, 'blue_underline_pixels': blue_pixels,
+        'original_unicode_retained': True, 'hidden_text_omitted': True,
+        'limits': 'Synthetic simple-case/small-cap/paint profile; no locale or Word parity.'},indent=2)+'\n')
+
     print('PASS actual mixed-word PDF fonts/sizes/Unicode and independent raster ink')
 
 

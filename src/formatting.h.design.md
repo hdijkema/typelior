@@ -57,3 +57,8 @@ All UI family choices share these names; no authored format changes are needed.
 Projection/patch structs append independent underline/strike/color/highlight/script
 optionals. Missing selection values mean mixed; command absence means keep.
 Paragraph alignment/geometry semantics and the four font fields remain unchanged.
+
+## Font tab and effect delivery (2026-12-01)
+
+Host paragraph/character projections and patches include all SDK 0.5 effect properties
+without a second document model. Optional absence retains mixed/keep semantics.

@@ -136,6 +136,61 @@ int main(int argc, char** argv) {
         appearance_ppm << "P6\n600 400\n255\n";
         appearance_ppm.write(reinterpret_cast<const char*>(paint_image.rgb.data()),static_cast<std::streamsize>(paint_image.rgb.size()));
         require(bool(appearance_ppm),"Cannot write appearance raster");
+
+        Document effects;
+        const std::string caps_text = "s\xC3\xA9 \xC5\xBF";
+        ParagraphId caps_id = 0, small_id = 0, hidden_id = 0;
+        effects.edit("Font effects output",[&](Edit& edit) {
+            edit.set_page({12000,15000,600,600,600,600});
+            for (int pattern = 0; pattern <= static_cast<int>(TextLine::double_wave); ++pattern) {
+                const auto p = pattern ? edit.append_paragraph("Underline words "+std::to_string(pattern)) : ParagraphId{1};
+                if (!pattern) edit.insert({p,0},"Underline words 0");
+                auto style = find_paragraph(edit.state(),p).style; style.character.size = 360;
+                style.character.underline = static_cast<TextLine>(pattern); style.character.underline_color = 0x0070c0;
+                style.layout.space_after = 40; edit.set_style(p,style);
+            }
+            for (int effect = 0; effect < 4; ++effect) {
+                const auto p = edit.append_paragraph("Paint effect "+std::to_string(effect));
+                auto style = find_paragraph(edit.state(),p).style; style.character.size = 360;
+                style.character.shadow = effect == 0; style.character.outline = effect == 1;
+                style.character.emboss = effect == 2; style.character.engrave = effect == 3;
+                edit.set_style(p,style);
+            }
+            caps_id = edit.append_paragraph(caps_text);
+            CharacterFormatPatch caps_patch; caps_patch.all_caps = true; edit.format_characters(caps_id,0,caps_text.size(),caps_patch);
+            small_id = edit.append_paragraph("aBc");
+            CharacterFormatPatch small_patch; small_patch.small_caps = true; edit.format_characters(small_id,0,3,small_patch);
+            hidden_id = edit.append_paragraph("xsecret y");
+            CharacterFormatPatch hidden_patch; hidden_patch.hidden = true; edit.format_characters(hidden_id,1,7,hidden_patch);
+        });
+        const auto effect_layout = layout_document(effects.snapshot(),fonts);
+        require(effect_layout.pages.size() == 1,"Font-effect fixture unexpectedly paginated");
+        const auto& effect_lines = effect_layout.pages.front().lines;
+        const auto& cap_line = *std::find_if(effect_lines.begin(),effect_lines.end(),[&](const auto& value) { return value.paragraph == caps_id; });
+        const auto& cap_run = cap_line.runs.front().shaped;
+        const auto reference = shape_run(cap_run.face,"S\xC3\x89 S",cap_run.size);
+        require(cap_run.text == caps_text && cap_run.glyphs.size() == reference.glyphs.size() &&
+            find_paragraph(*effects.snapshot(),caps_id).text == caps_text,"Display caps changed authored UTF-8");
+        for (std::size_t i = 0; i < reference.glyphs.size(); ++i)
+            require(cap_run.glyphs[i].id == reference.glyphs[i].id && cap_run.glyphs[i].advance_x == reference.glyphs[i].advance_x,
+                "Display caps did not shape uppercase glyphs at original clusters");
+        const auto& small_line = *std::find_if(effect_lines.begin(),effect_lines.end(),[&](const auto& value) { return value.paragraph == small_id; });
+        require(small_line.runs.size() == 3 && small_line.runs[0].shaped.size == 176 && small_line.runs[1].shaped.size == 220,
+            "Synthetic small caps did not preserve original capital size");
+        const auto& hidden_line = *std::find_if(effect_lines.begin(),effect_lines.end(),[&](const auto& value) { return value.paragraph == hidden_id; });
+        require(std::none_of(hidden_line.runs.begin(),hidden_line.runs.end(),[](const auto& run) { return run.style.hidden; }),
+            "Hidden text reached the painter");
+        const auto hidden_first = std::find_if(hidden_line.carets.begin(),hidden_line.carets.end(),[](const auto& stop) { return stop.byte_offset == 1; });
+        const auto hidden_last = std::find_if(hidden_line.carets.begin(),hidden_line.carets.end(),[](const auto& stop) { return stop.byte_offset == 7; });
+        require(hidden_first != hidden_line.carets.end() && hidden_last != hidden_line.carets.end() && hidden_first->x == hidden_last->x,
+            "Hidden characters retained width or lost logical caret endpoints");
+        renderer.write_pdf(effect_layout,output/"font-effects.pdf");
+        const auto effect_image = renderer.rasterize(effect_layout,0,0,0,800,1000,96./1440);
+        std::ofstream effect_ppm(output/"font-effects.ppm",std::ios::binary);
+        effect_ppm << "P6\n800 1000\n255\n";
+        effect_ppm.write(reinterpret_cast<const char*>(effect_image.rgb.data()),static_cast<std::streamsize>(effect_image.rgb.size()));
+        require(bool(effect_ppm),"Cannot write font-effect raster");
+
         std::cout << "PASS actual mixed font faces/sizes, body/cell runs, caret geometry and canonical PDF/raster\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

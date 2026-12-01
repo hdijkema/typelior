@@ -18,7 +18,7 @@
 #endif
 namespace typelior {
 void configure_font_sizes(Fl_Input_Choice& chooser) {
-    for (auto* size : {"8","9","10","11","12","14","16","18","20","24","28","36","48","72"}) chooser.add(size);
+    for (auto* size : font_point_sizes) chooser.add(size);
 }
 namespace {
 #ifdef TYPELIOR_PAGED_PREVIEW
