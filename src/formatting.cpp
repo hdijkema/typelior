@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "formatting.h"
+#ifdef TYPELIOR_PAGED_PREVIEW
+#include "font_catalog.h"
+#endif
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -12,6 +15,16 @@ template<class T> void common(std::optional<T>& result, const T& value, bool fir
     if (first) result = value;
     else if (result && *result != value) result.reset();
 }
+}
+
+// Headless policy stays deterministic; only the UI build discovers OS metadata.
+const std::vector<std::string>& font_families() {
+#ifdef TYPELIOR_PAGED_PREVIEW
+    return font_catalog().families();
+#else
+    static const std::vector<std::string> families{"Liberation Serif", "Liberation Sans", "Liberation Mono"};
+    return families;
+#endif
 }
 
 // The half-open endpoint policy matches native paragraph alignment commands.

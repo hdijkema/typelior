@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include "style_preview.h"
+#include <FL/Fl.H>
+#include <FL/Fl_Window.H>
+#include <FL/Fl_Box.H>
+#include <FL/Fl_RGB_Image.H>
+#include <algorithm>
+#include <cmath>
+#ifdef TYPELIOR_PAGED_PREVIEW
+#include "font_catalog.h"
+#include <turjan/render.h>
+#endif
+namespace typelior {
+struct StylePreview::Data {
+    Fl_Box& box;
+    bool context;
+#ifdef TYPELIOR_PAGED_PREVIEW
+    turjan::PageRenderer renderer;
+    turjan::RasterImage pixels{};
+    std::unique_ptr<Fl_RGB_Image> image;
+#endif
+    Data(Fl_Box& widget, bool surrounding) : box(widget), context(surrounding) {}
+};
+StylePreview::StylePreview(Fl_Box& box, bool context) : data_(std::make_unique<Data>(box, context)) {}
+StylePreview::~StylePreview() { data_->box.image(nullptr); }
+
+// A fresh synthetic layout keeps metrics/indents/wrapping identical to document
+// output. Only raster palette/context coloring is presentation-specific.
+void StylePreview::update(const turjan::ParagraphStyle& style) {
+#ifdef TYPELIOR_PAGED_PREVIEW
+    using namespace turjan;
+    auto& data = *data_;
+    auto& catalog = font_catalog(); catalog.ensure(style.character);
+    Document document;
+    ParagraphId selected = 1;
+    document.edit("Style preview", [&](Edit& edit) {
+        edit.set_page({11906, 40000, 540, 540, 180, 180});
+        if (data.context) {
+            edit.insert({1, 0}, "Previous paragraph. Text surrounds the selected style, showing its place in a document. Previous paragraph. Text surrounds the selected style.");
+            selected = edit.append_paragraph("The writer finds the right words and gives each paragraph a clear place on the page.");
+            edit.append_paragraph("Following paragraph. The document continues with ordinary text. Following paragraph. The document continues with ordinary text.");
+        } else edit.insert({1, 0}, "AaBbCc 123 — Text");
+        edit.set_style(selected, style);
+    });
+    auto layout = layout_document(document.snapshot(), catalog.bindings());
+    std::size_t page = 0;
+    for (std::size_t i = 0; i < layout.pages.size(); ++i)
+        if (std::any_of(layout.pages[i].lines.begin(), layout.pages[i].lines.end(), [&](const auto& line) { return line.paragraph == selected; })) { page = i; break; }
+    double top = 40000, bottom = 0;
+    for (const auto& line : layout.pages[page].lines) { top = std::min(top, line.top); bottom = std::max(bottom, line.top + line.height); }
+    top = std::max(0., top - 120);
+    const auto scale = std::min(double(data.box.w()) / 11906, double(data.box.h()) / std::max(1., bottom - top + 120));
+    const auto device = std::max(1.f, Fl::screen_scale(data.box.window() ? data.box.window()->screen_num() : 0));
+    const int width = static_cast<int>(std::ceil(data.box.w() * device)), height = static_cast<int>(std::ceil(data.box.h() * device));
+    auto pixels = data.renderer.rasterize(layout, page, 0, top, width, height, scale * device, {{1,1,1},{.7,.7,.7}});
+    auto focus = layout;
+    std::erase_if(focus.pages[page].lines, [&](const auto& line) { return line.paragraph != selected; });
+    const auto ink = data.renderer.rasterize(focus, page, 0, top, width, height, scale * device, {{1,1,1},{0,0,0}});
+    for (std::size_t i = 0; i < pixels.rgb.size(); ++i) pixels.rgb[i] = std::min(pixels.rgb[i], ink.rgb[i]);
+    data.box.image(nullptr); data.image.reset(); data.pixels = std::move(pixels);
+    data.image = std::make_unique<Fl_RGB_Image>(data.pixels.rgb.data(), width, height, 3);
+    data.image->scale(data.box.w(), data.box.h(), 0, 1);
+    data.box.copy_label(nullptr); data.box.image(data.image.get()); data.box.redraw();
+#else
+    data_->box.copy_label("Exact preview requires the paginated build");
+    (void)style;
+#endif
+}
+}

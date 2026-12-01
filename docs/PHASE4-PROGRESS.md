@@ -492,3 +492,33 @@ menu entries are disabled pending actual engine support. The exact dialog previe
 uses native illustrative fonts, with complete Word/accessibility/platform parity
 still unqualified. See [ADR-044](../../fltk-writer/docs/adr/044-style-format-subdialogs.md)
 and the [style map](STYLE-CAPABILITIES.md).
+
+## Installed fonts and direct Modify-style controls (2026-12-01)
+
+- [x] Share all discovered Windows family names between Home, Modify style and Font.
+- [x] Load real OpenType faces lazily; retain collection indices and variable axes.
+- [x] Replace background font resources without replacing document/views/history.
+- [x] Add direct family/size/B/I, alignment, spacing and indent controls over the
+  same private style draft, plus real OK/apply-checkbox semantics.
+- [x] Replace native approximate dialog samples with canonical font/layout/raster,
+  including dim surrounding paragraphs in the main editor and actual font summary.
+- [x] Qualify OS selection, four actual variants, variable output and independent
+  PDF/font/Unicode/point-size/raster checks; document the SDK 0.3.1 resource boundary.
+- [ ] Implement underline/color/effects, richer paragraph rules and remaining style
+  semantics from the [capability map](STYLE-CAPABILITIES.md).
+
+Windows/MSVC Release: source/installed app **17/17 each**, model **9/9**, layout/PDF
+**9/9**, native input/repaint **4/4**, engine full/core and installed core consumer
+**1/1 each**. Home production PDF proof passes; actual main/Font light/dark and
+system-font captures are reviewed. Catalog count on this machine: **281** including
+bundles. Arial regular/bold/italic/bold-italic embed as distinct fonts, with Unicode
+and 12/14/16/18 pt verified independently. Poppler-vs-RGB mean channel error is
+**0.419/255**, and **0.255/255** for Bahnschrift wght=700.
+
+No authored property, SQLite schema or payload changes. Font files remain OS
+resources; unsupported/missing faces report errors. Other OS discovery, complete
+multilingual fallback, font-substitution/embedding policies and representative
+performance are not qualified. This supersedes earlier native-only dialog preview
+and three-family UI descriptions; gallery thumbnails remain illustrative. Effects
+from the user's screenshot are recorded as engine work, not claimed delivered.
+See [ADR-045](../../fltk-writer/docs/adr/045-system-fonts-and-style-preview.md).

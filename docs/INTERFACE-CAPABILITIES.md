@@ -250,3 +250,17 @@ same-story/intervening-table selection restrictions remain; no Word parity claim
 [The style map](STYLE-CAPABILITIES.md) classifies all supplied Word options and their
 engine versus host responsibility, including language/proofing, line/pagination
 rules, borders/shading, list definitions, frames, tabs/leaders and shortcuts.
+
+## Installed fonts and style composition delivered (2026-12-01)
+
+- [x] Full Windows family catalog in Home and both style font selectors, lazy exact
+  face loading and actual selected-character/caret resource preparation.
+- [x] Direct Modify-style font/size/B/I, SVG alignment/indent and spacing controls.
+- [x] Canonical contextual main preview, actual Font sample and resolved summary.
+- [ ] Underline/color/effects, named character styles, custom gallery flags,
+  templates, richer paragraph properties and full Word precedence remain open.
+
+The [font boundary](FONTS.md) describes supported faces and failures. The catalog
+contains 281 bundled/OS families on the qualified Windows machine; that count is
+not a portable constant. Gallery thumbnail typography is still native illustrative
+UI. The style dialog previews now use actual engine resources and geometry.

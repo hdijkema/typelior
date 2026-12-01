@@ -1,0 +1,22 @@
+# Same-engine draft preview
+
+Data owns PageRenderer, RGB storage and the FLTK image borrowing those pixels.
+update resolves font resources through FontCatalog and creates an A4-width
+synthetic page. It applies the supplied style to the central sample and invokes
+canonical layout_document: real font bytes, axes, authored size, alignment,
+indentation, spacing, wrapping and glyph placements are shared with the editor/PDF.
+
+The page containing the sample is fitted into the borrowed box at its screen
+scale. The shared renderer draws gray context; a filtered copy of the canonical
+line list draws the selected paragraph black. Pixel composition changes palette,
+not shaping or line positions. Replacing an image detaches the old borrowed pointer
+before freeing its backing store. Clearing the label to null avoids FLTK reserving
+an empty text line beside the image; the flat white box clears old preview ink.
+The box image is detached on destruction.
+
+This is a fitted synthetic illustration, not a crop of the live document. Very
+large geometry may show only the sample's first page; pagination, neighboring live
+content and arbitrary rich objects are not demonstrated by the small sample.
+Diagnostic non-paged builds show an explicit unavailable-preview message.
+Actual light/dark main/Font captures and the production font/PDF tests qualify the
+Windows path. No Helvetica/Times approximation is used for these dialog previews.

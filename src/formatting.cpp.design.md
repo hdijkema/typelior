@@ -42,3 +42,8 @@ this module remains the explicit paragraph/default/preset layer.
 ## Managed styles, SDK 0.3
 
 apply_preset now registers/reuses immutable preset keys on demand and applies actual document definitions in one transaction. Non-Normal initial presets use Normal as next style. Existing edited/renamed definitions are respected. paragraph_format reports common/mixed definition ID separately from display name.
+
+font_families uses the host FontCatalog only under TYPELIOR_PAGED_PREVIEW. Otherwise
+its static three-family vector keeps headless builds deterministic and independent
+of DirectWrite/GUI. Pure authored paragraph policy remains unchanged; loading bytes
+and refreshing background resources belong to the app boundary.

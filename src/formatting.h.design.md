@@ -46,3 +46,8 @@ each touched paragraph, with the original page-break preservation contract.
 ## Managed styles, SDK 0.3
 
 The preset_style helper remains default resolved UI data; preset_definition produces an optional-property NamedStyle specification and ensure_preset registers/reuses it within an Edit. Actual apply_preset is linked, not copied. ParagraphFormat adds optional style_id; mixed IDs are absent.
+
+font_families borrows the application catalog in paginated builds (bundled plus
+installed Windows names); headless/diagnostic consumers retain three bundled
+families. It discovers metadata only: exact-face acquisition stays in FontCatalog.
+All UI family choices share these names; no authored format changes are needed.

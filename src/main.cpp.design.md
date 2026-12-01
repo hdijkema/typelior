@@ -263,3 +263,24 @@ that result, so the retained previous page cannot satisfy a pending-layout wait.
 The theme check captures a nonnull current snapshot/result pair and reports before/
 document/result revisions on identity failures. It still rejects authored changes
 or recomputation during UI-only theme/window actions; no sleep masks a failed check.
+
+## Installed-family command preparation
+
+Home uses the same full font_families catalog as style dialogs. Normal startup
+ensures recovered used fonts before creating LayoutSession. For selected characters
+or caret typing, a private checkpoint/TextEditor receives the proposed patch first,
+including the active selection and pending insertion values. ensure checks actual
+resulting resources before the real editor command. Preset and style-definition
+commands similarly validate a private candidate. sync_font_resources updates the
+existing session only when the catalog generation changed; views/history survive.
+
+Normal startup enables Windows discovery; --smoke and explicit recovery fixtures
+pin bundled fonts. --system-font-smoke explicitly enables discovery over synthetic
+state, invokes actual Home selection and asserts exact Arial face identity.
+--font-probe OUTPUT runs the dedicated font fixture before Application creation.
+These modes never open the user's default recovery. Optional captures include
+actual style main/children and system-font document/PDF output.
+
+The main style probe now uses Modify style, real OK/apply-checkbox semantics and
+direct size controls after child edits; this proves direct and nested draft paths
+compose. All canonical authoring still uses captured revisions/one atomic command.

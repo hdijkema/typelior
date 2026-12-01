@@ -46,3 +46,13 @@ The initial step 3.1 body profile now has actual full line/page flow, hit/select
 geometry and canonical bitmap/PDF proof; see [current progress](PHASE3-PROGRESS.md).
 This establishes bounded native-engine evidence, not Word layout equality or an
 interactive paginated editor. Advanced object/review and performance gates stay open.
+
+## Actual installed-font evidence
+
+Windows SDK 0.3.1 qualification adds two app tests: resource discovery/replacement
+and actual Home font selection. Source/installed apps pass 17/17 each. Model 9/9,
+layout/PDF 9/9, native 4/4 and engine/installed core contracts also pass. The optional
+independent font proof checks embedded Arial's four faces, Unicode and authored
+point sizes; screen/PDF mean raster error is 0.419/255 and variable Bahnschrift
+0.255/255. Main/Font light/dark and actual Arial captures are visually reviewed.
+These are synthetic Windows cases, not every-font/script/performance evidence.

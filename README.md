@@ -75,3 +75,7 @@ The style manager's bottom-left **Format** menu now opens **Font**, **Paragraph*
 and **Tabs** editors. Checkbox states mean checked=on, empty=off, gray dash=inherit.
 Child changes remain private until the main style is saved. The remaining property
 windows are planned; unsupported menu entries are disabled.
+
+The Windows paginated UI now offers installed font families in Home and style
+editors, with lazy exact-face acquisition and canonical style samples. See
+[font behavior/limits](docs/FONTS.md) and [current progress](docs/PHASE4-PROGRESS.md).

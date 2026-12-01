@@ -111,3 +111,14 @@ Managed styles change native document/paragraph layout. Consumers require Turjan
 Add style_properties.cpp beside style_dialog.cpp in the application target. It
 composes existing FLTK controls and the standalone header from TYPELIOR_CSS_SOURCE;
 no extra engine, static ABI, file-format or runtime dependency is introduced.
+
+## Font-resource SDK update
+
+Static engine consumers now require turjan-docengine 0.3.1 for immutable font
+resource replacement/variation inputs. Rebuild consumers consistently; no normal
+configuration download or authored/persistent format change is introduced.
+
+The paginated app compiles FontCatalog and StylePreview, linking Windows dwrite
+only at the host boundary. Native Windows tests additionally compile the synthetic
+font probe and register resource/UI CTests. The independent pypdf/Pillow/Poppler
+proof stays an optional developer invocation; no new runtime package is introduced.

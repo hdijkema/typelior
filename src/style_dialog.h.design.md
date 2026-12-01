@@ -12,3 +12,8 @@ application-specific: ordinary reusable FLTK controls supply its widgets.
 The returned draft now includes accepted nested Font/Paragraph/Tabs changes. All
 nested actions are private until the main result is committed; main Cancel discards
 them. This refinement changes no result types, engine ABI or recovery payload.
+
+Modify style now exposes direct formatting controls and uses a canonical contextual
+preview. Main OK returns save/apply according to the real apply checkbox; it also
+validates actual font use without committing a document. The underlying result
+contract is unchanged; OS-font resource support requires engine SDK 0.3.1.

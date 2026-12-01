@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "style_properties.h"
+#include "style_preview.h"
 #include "formatting.h"
 #include "presentation.h"
 #include <fltk_tristate_check_button.h>
@@ -67,47 +68,40 @@ std::optional<bool> optional(const Check& field) {
 void on_change(Fl_Widget& widget, std::function<void()>& action) {
     widget.when(static_cast<unsigned char>(dynamic_cast<Fl_Button*>(&widget) ? FL_WHEN_RELEASE : FL_WHEN_CHANGED)); widget.callback([](Fl_Widget*, void* p) { (*static_cast<std::function<void()>*>(p))(); }, &action);
 }
-void sample(Fl_Box& preview, const CharacterStyle& style, Presentation& text) {
-    Fl_Font face = style.family == "Liberation Serif" ? FL_TIMES : style.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
-    if (style.bold) face += 1;
-    if (style.italic) face += 2;
-    preview.labelfont(face); preview.labelsize(std::clamp(static_cast<int>(style.size / 15), 10, 32));
-    preview.copy_label(text.tr("AaBbCc 123").c_str()); preview.redraw();
-}
-
 // Font changes are private until OK; inherited booleans retain their gray state.
 bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark) {
     Dialog form(540, 340, "Style font", text);
     auto* font = choice(130, 26, 380, "Font", text); option(*font, text.tr("Inherit from base style"));
-    for (auto family : document_font_families) option(*font, family);
+    for (const auto& family : font_families()) option(*font, family);
     font->value(0);
     if (draft.character.family) {
         font->value(-1);
-        for (int i = 0; i < 3; ++i) if (*draft.character.family == document_font_families[i]) font->value(i + 1);
+        for (std::size_t i = 0; i < font_families().size(); ++i) if (*draft.character.family == font_families()[i]) font->value(static_cast<int>(i) + 1);
     }
     auto* size = input(130, 68, 110, "Size (pt)", text); size->value(point_text(draft.character.size).c_str());
     auto* note = new Fl_Box(250, 68, 260, 28); note->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); note->copy_label(text.tr("Empty size inherits from base.").c_str());
     auto* bold = boolean(28, 118, 205, "Bold", draft.character.bold, text);
     auto* italic = boolean(275, 118, 230, "Italic", draft.character.italic, text);
     auto* legend = new Fl_Box(28, 158, 480, 28); legend->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); legend->copy_label(text.tr("Gray dash: inherit from base style.").c_str());
-    auto* preview = new Fl_Box(28, 204, 484, 66); preview->box(FL_BORDER_BOX);
+    auto* preview = new Fl_Box(28, 204, 484, 66); preview->box(FL_FLAT_BOX);
+    StylePreview rendering(*preview, false);
     auto read = [&] {
         auto value = draft;
         if (!font->value()) value.character.family.reset();
-        else if (font->value() > 0) value.character.family = document_font_families[font->value() - 1];
+        else if (font->value() > 0) value.character.family = font_families().at(static_cast<std::size_t>(font->value() - 1));
         value.character.size = parse_points(size->value());
         if (value.character.size && (*value.character.size < 20 || *value.character.size > 4000)) throw std::invalid_argument("Font size must be 1 to 200 points");
         value.character.bold = optional(*bold); value.character.italic = optional(*italic);
         return value;
     };
     std::function<void()> update = [&] {
-        try { sample(*preview, style_draft_values(state, read()).character, text); }
-        catch (const std::exception&) { preview->copy_label(text.tr("Check font properties").c_str()); }
+        try { rendering.update(style_draft_values(state, read())); }
+        catch (const std::exception& error) { preview->image(nullptr); preview->copy_label(text.tr(error.what()).c_str()); }
     };
     for (auto* field : {static_cast<Fl_Widget*>(font), static_cast<Fl_Widget*>(size), static_cast<Fl_Widget*>(bold), static_cast<Fl_Widget*>(italic)}) on_change(*field, update);
-    form.show(text, dark); font->take_focus(); update();
+    form.show(text, dark); preview->color(FL_WHITE); font->take_focus(); update();
     while (form.accepted()) {
-        try { const auto value = read(); (void)style_draft_values(state, value); draft.character = value.character; return true; }
+        try { const auto value = read(); rendering.update(style_draft_values(state, value)); draft.character = value.character; return true; }
         catch (const std::exception& error) { form.error(error, text); }
     }
     return false;

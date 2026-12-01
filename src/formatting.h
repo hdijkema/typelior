@@ -41,6 +41,8 @@ void apply_format(turjan::Document& document, turjan::TextRange range, const Par
 void apply_preset(turjan::Document& document, turjan::TextRange range, ParagraphPreset preset);
 // Relative left indent, clamped to 0..14400 twips; an unchanged clamp is a no-op.
 void change_indent(turjan::Document& document, turjan::TextRange range, turjan::Twips delta);
+// Bundled names first, followed by OS metadata in the native paginated build.
+const std::vector<std::string>& font_families();
 turjan::ParagraphStyle preset_style(ParagraphPreset preset);
 // Stable preset keys are not translated. First application registers its definition
 // atomically; existing definitions are reused, including user-edited/renamed values.

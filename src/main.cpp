@@ -10,6 +10,7 @@
 #include <fltk_writer/paged_view.h>
 #include <turjan/render.h>
 #include "fonts.h"
+#include "font_catalog.h"
 #endif
 #include <chrono>
 #include <cmath>
@@ -44,6 +45,10 @@
 #include <string>
 #include <string_view>
 #include <sstream>
+
+#if defined(TYPELIOR_TEST_CAPTURE) && defined(TYPELIOR_PAGED_PREVIEW) && defined(_WIN32)
+namespace typelior { int system_font_probe(const std::filesystem::path& output); }
+#endif
 
 using namespace fltk_writer;
 
@@ -154,6 +159,7 @@ private:
     void choose_style(typelior::ParagraphPreset preset);
     void paragraph_dialog();
     void manage_styles();
+    void sync_font_resources();
     void refresh_style_previews();
 #ifdef TYPELIOR_PAGED_PREVIEW
     void new_window();
@@ -190,6 +196,7 @@ private:
     std::vector<std::pair<fltk_ribbon::GalleryItem*, typelior::ParagraphPreset>> style_buttons_;
     std::vector<NamedStyle> gallery_definitions_;
     bool gallery_initialized_ = false;
+    std::size_t font_generation_ = 0;
     struct Icon { fltk_toolbar::SvgButton* button; const char* markup; int size; };
     std::vector<Icon> icons_;
     std::vector<std::pair<Fl_Widget*, Command>> command_buttons_;
@@ -319,7 +326,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     auto& font_column = font.add_column(234, 2);
     auto* font_row = new Fl_Group(0, 0, 234, 37);
     font_choice_ = new Fl_Choice(0, 0, 164, 37);
-    for (auto* family : typelior::document_font_families) font_choice_->add(family);
+    for (const auto& family : typelior::font_families()) { const auto index = font_choice_->add(" "); font_choice_->replace(index, family.c_str()); }
     font_choice_->tooltip("Font family for selected text or new typing; blank means mixed or unavailable");
     font_choice_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->choose_font(); }, this);
     font_size_ = new Fl_Input_Choice(170, 0, 64, 37);
@@ -421,7 +428,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) {
     menu->add("&View/Collapse &ribbon", FL_CTRL + FL_F + 1, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(toggle_ribbon); }, this);
     menu->add("&View/Focus ribbon", FL_F + 6, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(focus_ribbon); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
-    session_ = std::make_shared<LayoutSession>(document_, preview_fonts());
+    typelior::font_catalog().ensure_document(document_->snapshot());
+    session_ = std::make_shared<LayoutSession>(document_, typelior::font_catalog().bindings());
+    font_generation_ = typelior::font_catalog().generation();
     left_ = new Fl_Paged_Writer_View(0, 194, 1100, 540, session_);
     left_->zoom(1.0);
     active_ = left_;
@@ -578,7 +587,19 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
         const bool character = patch.family || patch.size || patch.bold || patch.italic;
         const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first;
         if (character && paragraph) throw std::logic_error("Character and paragraph controls require separate commands");
-        if (character) active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic});
+        if (character) {
+            // Validate exact resources on a private candidate before changing authored state.
+            auto validation = std::make_shared<Document>(document_->checkpoint());
+            TextEditor editor(validation); editor.select(active_->editor().selection());
+            const auto insertion = active_->editor().insertion_style();
+            if (editor.selection().first.position.paragraph == editor.selection().last.position.paragraph && editor.selection().first.position.byte_offset == editor.selection().last.position.byte_offset)
+                editor.format_characters({insertion.family, insertion.size, insertion.bold, insertion.italic});
+            editor.format_characters({patch.family, patch.size, patch.bold, patch.italic});
+            typelior::font_catalog().ensure(editor.insertion_style());
+            typelior::font_catalog().ensure_document(validation->snapshot());
+            sync_font_resources();
+            active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic});
+        }
         else typelior::apply_format(*document_, format_range(), patch);
 #else
         typelior::apply_format(*document_, format_range(), patch);
@@ -591,8 +612,8 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
 }
 
 void Application::choose_font() {
-    if (font_choice_->value() < 0 || font_choice_->value() >= 3) return;
-    typelior::ParagraphFormatPatch patch; patch.family = typelior::document_font_families[font_choice_->value()]; formatting(patch);
+    if (font_choice_->value() < 0 || static_cast<std::size_t>(font_choice_->value()) >= typelior::font_families().size()) return;
+    typelior::ParagraphFormatPatch patch; patch.family = typelior::font_families().at(static_cast<std::size_t>(font_choice_->value())); formatting(patch);
 }
 
 // Typed values commit on Enter; choosing a standard menu value commits directly.
@@ -615,6 +636,9 @@ void Application::choose_style(typelior::ParagraphPreset preset) {
     try {
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().break_group();
+        Document validation(document_->checkpoint());
+        typelior::apply_preset(validation, format_range(), preset);
+        typelior::font_catalog().ensure_document(validation.snapshot()); sync_font_resources();
 #endif
         typelior::apply_preset(*document_, format_range(), preset);
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -625,6 +649,16 @@ void Application::choose_style(typelior::ParagraphPreset preset) {
     } catch (const std::exception& error) { fl_alert("%s", error.what()); }
 }
 
+// New resources invalidate shared layout once, without replacing any view/history.
+void Application::sync_font_resources() {
+#ifdef TYPELIOR_PAGED_PREVIEW
+    auto& catalog = typelior::font_catalog();
+    if (catalog.generation() != font_generation_) {
+        session_->set_fonts(catalog.bindings()); font_generation_ = catalog.generation();
+    }
+#endif
+}
+
 // Dialog drafts are private; Save/Apply/Delete becomes one revision-checked edit.
 void Application::manage_styles() {
     try {
@@ -633,7 +667,7 @@ void Application::manage_styles() {
         const auto values = typelior::paragraph_format(state, range);
         if (auto change = typelior::edit_styles(state, values.style_id.value_or(0), presentation_, dark_)) {
             const auto targets = change->action == typelior::StyleAction::apply ? typelior::paragraph_targets(state, range) : std::vector<ParagraphId>{};
-            document_->edit(state->revision, "Manage paragraph style", [&](Edit& edit) {
+            auto action = [&](Edit& edit) {
                 auto style = change->definition;
                 if (change->action == typelior::StyleAction::remove) edit.remove_named_style(style.id);
                 else {
@@ -641,7 +675,14 @@ void Application::manage_styles() {
                     else style.id = edit.add_named_style(style);
                     for (auto target : targets) edit.apply_named_style(target, style.id);
                 }
-            });
+            };
+#ifdef TYPELIOR_PAGED_PREVIEW
+            Document validation({state, document_->checkpoint().next_id});
+            validation.edit("Validate style fonts", action);
+            typelior::font_catalog().ensure_document(validation.snapshot());
+            sync_font_resources();
+#endif
+            document_->edit(state->revision, "Manage paragraph style", action);
 #ifdef TYPELIOR_PAGED_PREVIEW
             active_->editor().break_group(); active_->editor().clear_typing_format();
 #endif
@@ -729,7 +770,7 @@ void Application::status() {
     const auto values = format_values();
     if (values.family && values.size) message += " | " + *values.family + " " + typelior::point_text(values.size) + " pt";
     int family = -1;
-    for (int i = 0; i < 3; ++i) if (values.family == typelior::document_font_families[i]) family = i;
+    for (std::size_t i = 0; i < typelior::font_families().size(); ++i) if (values.family == typelior::font_families()[i]) family = static_cast<int>(i);
     if (font_choice_->value() != family) font_choice_->value(family);
     const auto size_text = typelior::point_text(values.size);
     if (!(font_size_->contains(Fl::focus()) && font_size_->changed()) && std::string_view(font_size_->value()) != size_text) {
@@ -1154,9 +1195,9 @@ int Application::run(bool smoke, const char* capture) {
         auto manager_action = [](void* context) {
             auto& probe = *static_cast<StyleManagerProbe*>(context);
             auto* modal = Fl::modal();
-            if (!modal || !modal->label() || std::string_view(modal->label()) != "Manage styles") return;
+            if (!modal || !modal->label() || std::string_view(modal->label()) != "Modify style") return;
             auto control = [&](const char* label) -> Fl_Widget* {
-                for (int i = 0; i < modal->children(); ++i) if (modal->child(i)->label() && std::string_view(modal->child(i)->label()) == label) return modal->child(i);
+                for (int i = 0; i < modal->children(); ++i) if ((modal->child(i)->label() && std::string_view(modal->child(i)->label()) == label) || (modal->child(i)->tooltip() && std::string_view(modal->child(i)->tooltip()) == label)) return modal->child(i);
                 return nullptr;
             };
             if (probe.mode <= 1) control("New")->do_callback();
@@ -1180,7 +1221,7 @@ int Application::run(bool smoke, const char* capture) {
                         using Check = Fl_Tristate_Check_Button;
                         auto* bold = dynamic_cast<Check*>(field("Bold")); auto* italic = dynamic_cast<Check*>(field("Italic"));
                         if (child.verify_empty && (font->value() != 0 || std::string_view(size->value()) != "" || bold->state() != Check::State::mixed)) child.invoked = false;
-                        font->value(2); size->value(child.cancel ? "31" : child.mode == 2 ? "20" : "18");
+                        font->value(2); size->value(child.cancel ? "31" : child.mode == 2 ? "19" : "18");
                         bold->state(child.mode == 2 ? Check::State::mixed : Check::State::on);
                         italic->state(child.mode == 2 ? Check::State::off : Check::State::mixed); size->do_callback();
                     } else if (child.page == 1) {
@@ -1218,6 +1259,8 @@ int Application::run(bool smoke, const char* capture) {
                 if (probe.mode <= 1 && !open(0, true, false)) { modal->do_callback(); return; }
                 if (!open(0, false, probe.mode <= 1)) { modal->do_callback(); return; }
                 if (probe.mode <= 1 && (!open(1, false, false) || !open(2, false, false))) { modal->do_callback(); return; }
+                auto* direct_size = dynamic_cast<Fl_Input*>(control("Size (pt)"));
+                direct_size->value(probe.mode == 2 ? "20" : "18"); direct_size->do_callback();
 
             }
 #ifdef TYPELIOR_TEST_CAPTURE
@@ -1228,7 +1271,7 @@ int Application::run(bool smoke, const char* capture) {
                 if (!image || fl_write_png(path.c_str(), image.get()) != 0) { modal->do_callback(); return; }
             }
 #endif
-            auto* action = control(probe.mode == 0 ? "Cancel" : probe.mode == 1 ? "Save and apply" : probe.mode == 2 ? "Save" : "Delete");
+            auto* action = control(probe.mode == 0 ? "Cancel" : probe.mode == 1 ? "OK" : probe.mode == 2 ? "OK" : "Delete");
             probe.invoked = action != nullptr;
             if (action) action->do_callback(); else modal->do_callback();
         };
@@ -1411,6 +1454,28 @@ int Application::run(bool smoke, const char* capture) {
                 throw std::runtime_error("Cannot capture Typelior preview");
         }
 #endif
+#ifdef TYPELIOR_PAGED_PREVIEW
+        if (typelior::font_families().size() > 3) {
+            const auto& families = typelior::font_families();
+            auto chosen = std::find(families.begin(), families.end(), "Arial");
+            if (chosen == families.end()) throw std::runtime_error("OS font UI probe requires Arial");
+            active_ = left_; active_->editor().select({{{1,0}},{{1,find_paragraph(*document_->snapshot(),1).text.size()}}});
+            typelior::ParagraphFormatPatch normal; normal.bold = false; normal.italic = false; formatting(normal);
+            font_choice_->value(static_cast<int>(chosen - families.begin())); font_choice_->do_callback(); wait_layout();
+            const auto& run = left_->layout()->pages[0].lines.front().runs.front();
+            bool matched = false;
+            for (const auto& binding : typelior::font_catalog().bindings()) if (binding.family == "Arial" && !binding.bold && !binding.italic)
+                matched = run.shaped.face.bytes().data() == binding.faces.front().bytes().data();
+            if (!matched || style_at(1,0).family != "Arial") throw std::runtime_error("OS font choice did not reach actual document glyphs");
+#ifdef TYPELIOR_TEST_CAPTURE
+            if (capture) {
+                Fl::check(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
+                if (!image || fl_write_png((std::string(capture) + ".system-font.png").c_str(), image.get())) throw std::runtime_error("Cannot capture OS font UI");
+                PageRenderer renderer; renderer.write_pdf(*left_->layout(), std::string(capture) + ".system-font.pdf");
+            }
+#endif
+        }
+#endif
         Fl::add_timeout(0.2, [](void* p) { static_cast<Fl_Double_Window*>(p)->hide(); }, &window_);
     }
     return Fl::run();
@@ -1434,7 +1499,13 @@ int Application::recovery_test() {
 int main(int argc, char** argv) {
     try {
 #ifdef TYPELIOR_TEST_CAPTURE
+#if defined(TYPELIOR_PAGED_PREVIEW) && defined(_WIN32)
+        if (argc == 3 && std::string_view(argv[1]) == "--font-probe") return typelior::system_font_probe(utf8_path(argv[2]));
+#endif
         if (argc == 3 && std::string_view(argv[1]) == "--recovery-smoke") {
+#ifdef TYPELIOR_PAGED_PREVIEW
+            typelior::use_system_fonts(false);
+#endif
             Application application(true, utf8_path(argv[2]));
             return application.recovery_test();
         }
@@ -1443,10 +1514,13 @@ int main(int argc, char** argv) {
 #ifdef TYPELIOR_TEST_CAPTURE
         maximum_arguments = 3;
 #endif
-        if (argc > maximum_arguments || (argc >= 2 && std::string_view(argv[1]) != "--smoke")) {
+        if (argc > maximum_arguments || (argc >= 2 && std::string_view(argv[1]) != "--smoke" && std::string_view(argv[1]) != "--system-font-smoke")) {
             std::cerr << "Usage: typelior [--smoke]\n";
             return 2;
         }
+#ifdef TYPELIOR_PAGED_PREVIEW
+        typelior::use_system_fonts(argc < 2 || (argc >= 2 && std::string_view(argv[1]) == "--system-font-smoke"));
+#endif
         Fl::scheme("gtk+");
         Application application(argc >= 2);
         return application.run(argc >= 2, argc == 3 ? argv[2] : nullptr);

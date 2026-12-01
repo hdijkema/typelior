@@ -1,33 +1,35 @@
-# Managed style metadata, summaries and Format menu
+# Modify-style composition and private draft
 
-Form owns its modal window, immutable snapshot, definition choices and one private
-NamedStyle draft. Native controls edit name/base/next; summaries and a larger
-illustrative paper preview show resolved font/paragraph values. The bottom-left
-Format menu opens Font, Paragraph and Tabs through style_properties. Unsupported
-borders/language/frame/numbering/shortcut entries are disabled and listed in the
-capability map; no empty child windows imply support.
+Form owns its modal window, retained immutable snapshot, definition choices and
+one private NamedStyle. FLTK owns its heap child widgets; Presentation is borrowed
+on the GUI thread. Fixed callback bindings remain alive through the modal loop.
+StylePreview is destroyed before the window, detaching its borrowed image safely.
 
-properties reads current metadata into a copy. A nested OK updates that copy;
-Cancel preserves the original font/layout group. Main Save/Apply/Delete returns
-one owned StyleChange; only the host's revision-checked command authors state.
-Main Cancel discards accepted nested draft changes too. Stable callback bindings
-outlive the modal loop, widgets are parent-owned and Presentation is borrowed on
-the GUI thread. Errors retain the dialog/draft.
+Properties contains saved/default style choices, name, supported Paragraph type,
+base and next references. Direct formatting contains the entire available family
+catalog, inherited/explicit point size, tri-state B/I, alignment SVG actions,
+before/after spacing and relative indent controls. Base font/alignment explicitly
+clear those overrides. sync_formatting preserves absent values as inherit/blank/
+gray. read overlays direct controls onto the private draft; change and nested
+properties both read first, so direct edits and child edits cannot lose each other.
 
-Actual definitions and virtual default-key presets supply choices. Names are
-literal native menu entries and unique across existing/default choices. New is an
-unsaved draft based on the selected existing identity; loading another saved style
-replaces the draft. Keys/IDs remain untranslated. Dependent deletion rejects before
-closing; engine validation repeats at the host boundary. Native preview fonts are
-illustrative, while document layout/PDF remain canonical. Property controls and
-tri-state mappings are documented in style_properties.cpp.design.md.
+Font/Paragraph/Tabs children edit copies through style_properties. Their OK updates
+only a private group; child Cancel preserves it and main Cancel discards accepted
+child changes too. Main OK validates names/references/geometry and actual font
+rendering, then returns one owned StyleChange. The apply checkbox distinguishes
+save from apply; virtual/new styles default to apply. Delete rejects dependent
+definitions. Only main.cpp's captured-revision command authors state/history.
+Invalid input retains the dialog/draft rather than closing it.
 
-## Preview placement
+refresh_preview resolves the draft with the canonical graph resolver, renders a
+white contextual sample through StylePreview and updates a readable font/layout/
+base/next summary. Errors detach stale ink and display their message. Preview font
+cache warming is the only resource side effect. The preview is fitted synthetic
+content, not live-document text. See [preview design](style_preview.cpp.design.md).
 
-Two native boxes compose paper border and an inset clearable white text area in
-both themes. Bounded short sample text follows effective left/center/right alignment
-(justified is illustrated as left, never reimplemented). Section headings restore
-bold after palette application. These are native compositions, not new widget types.
-
-The paper text area uses short sample lines and a bounded pixel size to retain
-inset margins for larger font presets; actual document font size is unchanged.
+Bottom-left Format retains real Font/Paragraph/Tabs entries. Borders, language,
+frame, numbering and shortcut entries remain disabled pending actual semantics.
+Type is currently Paragraph only; no fake template, gallery-membership or automatic
+update controls are shown. Underline/color/effects are still future engine work.
+Native smoke verifies direct size changes, nested cancellation and inheritance,
+create/update/delete/undo; actual light/dark captures cover the composed window.

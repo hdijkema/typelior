@@ -202,3 +202,17 @@ properties. style_dialog.cpp owns the main draft/Format menu; main.cpp alone com
 it. The standalone checkbox lives in
 [fltk-css](../../fltk-css/fltk_tristate_check_button.h.design.md), not Typelior.
 The original style_dialog result API, engine SDK 0.3 and host payload v4 are retained.
+
+## Installed fonts and canonical draft previews
+
+[FontCatalog](../src/font_catalog.h.design.md) discovers Windows metadata and lazily
+owns exact faces; its [implementation](../src/font_catalog.cpp.design.md) alone
+depends on DirectWrite. formatting.font_families supplies shared UI names while
+headless tests retain bundled names. main.cpp validates candidate edits, ensures
+resources and advances the shared LayoutSession font generation before authoring.
+[StylePreview](../src/style_preview.h.design.md) composes a borrowed Fl_Box with
+canonical synthetic layout/raster; [implementation](../src/style_preview.cpp.design.md).
+The direct Modify-style controls and nested Font child use it instead of native
+approximation. [OS proof](../tests/fonts/system.cpp.design.md) and
+[independent verifier](../tests/fonts/verify.py.design.md) keep feature tests here.
+See [font architecture](FONTS.md) for the complete action/data flow and limits.

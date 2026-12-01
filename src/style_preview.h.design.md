@@ -1,0 +1,12 @@
+# Private canonical style-preview resources
+
+StylePreview owns rendering resources around a borrowed parent-owned Fl_Box.
+The box must outlive the adapter; destruction detaches its image before owned
+pixels/image are freed. This is application composition of an existing widget,
+not a new FLTK widget API.
+
+update accepts resolved paragraph values, loads their actual font and renders an
+isolated synthetic document. It never mutates the user's document/history. Errors
+propagate so callers can retain the draft and show a useful error. All calls are
+on the GUI thread. context adds dim preceding/following paragraphs; the font child
+uses one sample. See [implementation](style_preview.cpp.design.md).

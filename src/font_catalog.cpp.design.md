@@ -1,0 +1,36 @@
+# Windows metadata and lazy exact-face acquisition
+
+Data owns DirectWrite factory/collection COM references, family-name/index mapping,
+loaded bindings and a monotonically increasing resource generation. Construction
+enumerates names only; UTF-16 metadata is converted to canonical UTF-8. English
+family names are preferred where present. Font bytes are not eagerly loaded.
+
+ensure first checks the loaded key, then selects the closest real 400/700-weight,
+normal-stretch face matching the requested B/I flags. DirectWrite simulations are
+rejected. It acquires a single-file OpenType stream, bounds its size to 128 MiB,
+copies bytes into FontFace and retains its collection index. A matching bundled
+Liberation Serif face is the explicit Latin-coverage fallback. Native stream
+fragments are released on success and exception; COM references use RAII. Adding
+a binding is the final publication step, so failure leaves the generation intact.
+
+Variable instances retain real fvar coordinates. DirectWrite also exposes static
+axis descriptors; zero-range axes are excluded, and little-endian DirectWrite tags
+are converted to big-endian OpenType tags. Turjan validates and applies identical
+coordinates in HarfBuzz shaping and FreeType/Cairo output.
+
+The host prepares candidate formatting/style edits, ensures their used resources,
+then updates LayoutSession before publishing the actual command. Failed loading
+does not partly author the document. Accepted preview loads may warm this cache
+even when the dialog is cancelled; they do not author or persist anything.
+
+Limitations: startup catalog only; no family refresh UI, faux faces, weight/stretch/
+axis controls, multi-file/legacy bitmap faces, comprehensive script fallback or
+missing-font substitution workflow. Existing documents naming an unavailable font
+can fail to open; a future explicit substitution policy must address that. Family
+names use the existing codec; OS font files are neither bundled nor stored there.
+PDF uses the existing subset embedder; font-specific embedding permissions still
+need a dedicated policy before general font redistribution/export qualification.
+
+The Windows synthetic probe proves discovery, four real Arial variants, lazy
+resource replacement and Bahnschrift variable output. It does not prove every
+installed font, every glyph/script or other operating systems.

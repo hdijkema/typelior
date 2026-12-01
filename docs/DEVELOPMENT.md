@@ -429,3 +429,16 @@ Source/installed app suites pass 15/15 each; component contracts 3/3 and install
 checkbox consumer 1/1 pass. Actual optional child light/dark captures and production
 PDF/font/Unicode proof qualify this Windows profile. No engine/API/payload change.
 See [ADR-044](../../fltk-writer/docs/adr/044-style-format-subdialogs.md).
+
+## System fonts, SDK 0.3.1
+
+The Windows paginated app additionally links the platform dwrite library; Turjan
+and core-only tests do not. Rebuild/install engine and writer, then source/installed
+Typelior. All consumers request engine 0.3.1. No normal configuration downloads a
+dependency. New per-source designs are linked from [modules](MODULES.md).
+
+Native CTest includes --font-probe EXPLICIT_OUTPUT and --system-font-smoke. Ordinary
+smoke/recovery fixtures keep deterministic bundles. The optional independent proof
+uses developer pypdf/Pillow/Poppler: run tests/fonts/verify.py on font-proof after
+CTest. Do not start the normal app merely to test; it would open user recovery.
+Actual system-font captures use --system-font-smoke EXPLICIT_CAPTURE_PNG.
