@@ -245,3 +245,8 @@ CSS and runtime icon swatches stay host presentation. The
 [capability map](STYLE-CAPABILITIES.md) records limits; the
 [engine architecture](../../../turjan-docengine/docs/CHARACTER-APPEARANCE.md) explains
 independent model/layout/paint ownership.
+
+- [fltk-colorchooser](../../fltk-colorchooser/docs/MODULES.md) owns reusable native
+  palette/byte-RGB/hex/standard/custom interaction. main applies confirmed colors;
+  style_properties keeps them in a private draft until parent OK. The engine owns
+  their existing canonical RGB/automatic properties, persistence and output.

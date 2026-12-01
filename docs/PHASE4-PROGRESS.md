@@ -625,3 +625,19 @@ now covers paint-only cache updates/clear and fractional-DPI caret removal.
 
 CSS 0.1.3, fontchooser 0.1.2 and ribbon 0.3.1; no engine/checkpoint/SQLite changes.
 See [ADR-052](../../fltk-writer/docs/adr/052-consistent-native-dropdown-composition.md).
+
+## Color palettes and font hierarchy (2026-12-01)
+
+- [x] Add standalone fltk-colorchooser with native palette/button/editor contracts.
+- [x] Integrate visual highlight/text palettes, shade rows, automatic/no-fill,
+  optional document-reference contrast and More colors.
+- [x] Provide Standard/Custom tabs, 0-255 RGB, hex, New/Current and a rectangular
+  plane with accessible white/black edges, separate hue and keyboard adjustment.
+- [x] Raise caption size to 90%, align its baseline with the launcher stroke.
+- [x] Group native Font settings and center a natural-size exact-font preview;
+  keep nested palette edits private until parent OK.
+- [ ] Implement book tracking/condensing, horizontal scale and custom baseline in
+  canonical styles, shaping, flow, output and recovery. No inert Advanced tab.
+
+Engine SDK/checkpoint/SQLite are unchanged. See the shared roadmap and
+[ADR-053](../../fltk-writer/docs/adr/053-color-palettes-font-dialog-and-book-typography.md).

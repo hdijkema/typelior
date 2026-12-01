@@ -143,3 +143,23 @@ implementations remain; no engine/checkpoint/SQLite format changes are introduce
 Final Windows/MSVC source and installed app suites pass 17/17 each. Source-sidecar
 and local documentation links are checked. The earlier intermittent UI observation
 above remains recorded; this appearance update does not claim to resolve it.
+
+## Reusable color and font presentation (2026-12-01)
+
+The separate color component's native/example tests pass 2/2; its installed consumer
+passes 1/1. Actual fixtures cover palette selection/filtering/cancel, integer 0-255
+RGB, invalid/valid hex, exact white/black via mouse and keyboard, More colors inside
+a parent modal, anchor deletion and construction/translator failure restoration.
+Ribbon source/installed fixtures cover specialized Alt+Down dispatch and native
+fallback. Home opens actual text/highlight palettes, selects red/yellow, cancels in
+dark mode with unchanged canonical snapshots and reverses the character history.
+
+Explicit Home/palette/private Font and Standard/Custom captures qualify Windows
+presentation, including natural-size centered preview and caption baseline. No
+engine/checkpoint/SQLite format change is involved. Book tracking/scale/kerning
+authoring remains open; earlier intermittent UI observations remain recorded.
+
+Final Windows/MSVC source and installed app suites pass 17/17 each. The actual
+Home output check retains embedded fonts and searchable Unicode PDF text. The
+new component's native/example 2/2 and installed 1/1 plus ribbon source/installed
+1/1 each pass; per-source designs/local documentation links are checked.

@@ -144,3 +144,8 @@ path requires compact-profile 0.3. Normal dependency discovery remains offline.
 
 Current dropdown-composition update requires ribbon 0.3.1 / fontchooser 0.1.2. Source and installed
 consumers retain native FLTK controls and independently verify the updated package.
+
+The reusable fltk-colorchooser 0.1.0 is a separate source/installed dependency,
+controlled by TYPELIOR_USE_INSTALLED_COLORCHOOSER and TYPELIOR_COLORCHOOSER_SOURCE.
+It links only FLTK, while the app owns canonical color commands and private style
+drafts. Installed ribbon minimum is 0.3.2 for caption/specialized chooser behavior.

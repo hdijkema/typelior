@@ -3,6 +3,7 @@
 #include "style_preview.h"
 #include "font_chooser.h"
 #include <fltk_fontchooser/font_chooser.h>
+#include <fltk_colorchooser/color_chooser.h>
 #include "formatting.h"
 #include "presentation.h"
 #include <fltk_tristate_check_button.h>
@@ -89,10 +90,18 @@ std::optional<std::uint32_t> color_value(std::string_view text) {
     return value;
 }
 
+// Ordinary native boxes provide a labeled separator; no new widget type is needed.
+void section(int y,const char* title,Presentation& text) {
+    auto* caption = new Fl_Box(28,y-7,90,20); caption->copy_label(text.tr(title).c_str());
+    caption->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    auto* rule = new Fl_Box(126,y+3,386,1); rule->box(FL_DOWN_FRAME);
+}
+
 // Font changes are private until OK; inherited booleans retain their gray state.
 bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
-    Dialog form(540,480,selection ? "Font" : "Style font",text);
-    auto* font = new Fl_Font_Chooser(130,26,380,28); font->copy_label(text.tr("Font").c_str());
+    Dialog form(540,516,selection ? "Font" : "Style font",text);
+    section(18,"Typeface",text);
+    auto* font = new Fl_Font_Chooser(130,42,380,28); font->copy_label(text.tr("Font").c_str());
     configure_font_chooser(*font,text,true);
     if (selection) { auto choices = font->fonts(); choices[0] = text.tr("Keep existing"); font->fonts(std::move(choices)); }
     font->value(0);
@@ -100,25 +109,31 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         font->value(-1);
         for (std::size_t i = 0; i < font_families().size(); ++i) if (*draft.character.family == font_families()[i]) font->value(static_cast<int>(i) + 1);
     }
-    auto* size = input(130, 68, 110, "Size (pt)", text); size->value(point_text(draft.character.size).c_str());
-    auto* note = new Fl_Box(250, 68, 260, 28); note->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); note->copy_label(text.tr(selection ? "Empty keeps existing." : "Empty size inherits from base.").c_str());
-    auto* bold = boolean(28, 118, 205, "Bold", draft.character.bold, text);
-    auto* italic = boolean(275, 118, 230, "Italic", draft.character.italic, text);
-    auto* underline = choice(130,158,130,"Underline",text);
-    auto* strike = choice(370,158,140,"Strikethrough",text);
+    auto* size = input(130,84,90,"Size (pt)",text); size->value(point_text(draft.character.size).c_str());
+    auto* bold = boolean(250,84,110,"Bold",draft.character.bold,text);
+    auto* italic = boolean(380,84,130,"Italic",draft.character.italic,text);
+    section(130,"Effects",text);
+    auto* underline = choice(130,154,130,"Underline",text);
+    auto* strike = choice(370,154,140,"Strikethrough",text);
     for (auto* field : {underline,strike}) for (auto* label : {selection ? "Keep existing" : "Inherit","None","Single","Double"}) option(*field,text.tr(label));
     underline->value(draft.character.underline ? static_cast<int>(*draft.character.underline)+1 : 0);
     strike->value(draft.character.strike ? static_cast<int>(*draft.character.strike)+1 : 0);
-    auto* script = choice(130,200,380,"Position",text);
+    auto* script = choice(130,196,380,"Position",text);
     for (auto* label : {selection ? "Keep existing" : "Inherit","Normal","Superscript","Subscript"}) option(*script,text.tr(label));
     script->value(draft.character.script ? static_cast<int>(*draft.character.script)+1 : 0);
-    auto* color = input(130,242,130,"Text color",text); color->value(color_text(draft.character.color).c_str());
-    auto* highlight = input(370,242,140,"Highlight",text); highlight->value(color_text(draft.character.highlight).c_str());
+    section(244,"Colors",text);
+    auto* color = input(130,268,100,"Text color",text); color->value(color_text(draft.character.color).c_str());
+    auto* highlight = input(370,268,104,"Highlight",text); highlight->value(color_text(draft.character.highlight).c_str());
+    auto* ink_picker = new fltk_colorchooser::Button(236,268,24,28);
+    auto* highlight_picker = new fltk_colorchooser::Button(480,268,30,28);
+    highlight_picker->kind(fltk_colorchooser::Kind::highlight);
+    for (auto* picker : {ink_picker,highlight_picker}) picker->translator([&text](std::string_view id) { return text.tr(id); });
     for (auto* field : {color,highlight}) field->copy_tooltip(text.tr("#RRGGBB, auto, or empty to inherit/keep existing").c_str());
-    auto* legend = new Fl_Box(28,282,484,28); legend->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+    auto* legend = new Fl_Box(28,306,484,28); legend->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     legend->copy_label(text.tr(selection ? "Gray dash / empty: keep existing formatting." : "Gray dash / empty: inherit from base style.").c_str());
     if (selection) for (auto* field : {bold,italic}) field->copy_tooltip(text.tr("Gray dash keeps existing selected values; on/off explicitly changes them.").c_str());
-    auto* preview = new Fl_Box(28,320,484,90); preview->box(FL_FLAT_BOX);
+    section(346,"Preview",text);
+    auto* preview = new Fl_Box(28,364,484,90); preview->box(FL_FLAT_BOX);
     StylePreview rendering(*preview, false);
     auto read = [&] {
         auto value = draft;
@@ -134,11 +149,21 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         return value;
     };
     std::function<void()> update = [&] {
-        try { rendering.update(style_draft_values(state, read())); }
+        try {
+            const auto value = read();
+            ink_picker->selected_color(value.character.color.value_or(automatic_color));
+            highlight_picker->selected_color(value.character.highlight.value_or(automatic_color));
+            const auto resolved = style_draft_values(state,value);
+            highlight_picker->contrast_color(resolved.character.color == automatic_color ? 0 : resolved.character.color);
+            rendering.update(resolved);
+        }
         catch (const std::exception& error) { preview->image(nullptr); preview->copy_label(text.tr(error.what()).c_str()); }
     };
     Fl_Widget* fields[]{font,size,bold,italic,underline,strike,script,color,highlight};
     for (auto* field : fields) on_change(*field,update);
+    std::function<void()> pick_ink = [&] { color->value(color_text(ink_picker->selected_color()).c_str()); update(); };
+    std::function<void()> pick_highlight = [&] { highlight->value(color_text(highlight_picker->selected_color()).c_str()); update(); };
+    on_change(*ink_picker,pick_ink); on_change(*highlight_picker,pick_highlight);
     form.show(text, dark); preview->color(FL_WHITE); font->take_focus(); update();
     while (form.accepted()) {
         try { const auto value = read(); rendering.update(style_draft_values(state, value)); draft.character = value.character; return true; }

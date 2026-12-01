@@ -31,16 +31,19 @@ void StylePreview::update(const turjan::ParagraphStyle& style) {
     using namespace turjan;
     auto& data = *data_;
     auto& catalog = font_catalog(); catalog.ensure(style.character);
+    const int page_width = data.context ? 11906 : std::max(1440,data.box.w()*15);
     Document document;
     ParagraphId selected = 1;
     document.edit("Style preview", [&](Edit& edit) {
-        edit.set_page({11906, 40000, 540, 540, 180, 180});
+        edit.set_page({page_width, 40000, 540, 540, 180, 180});
         if (data.context) {
             edit.insert({1, 0}, "Previous paragraph. Text surrounds the selected style, showing its place in a document. Previous paragraph. Text surrounds the selected style.");
             selected = edit.append_paragraph("The writer finds the right words and gives each paragraph a clear place on the page.");
             edit.append_paragraph("Following paragraph. The document continues with ordinary text. Following paragraph. The document continues with ordinary text.");
         } else edit.insert({1, 0}, "AaBbCc 123 — Text");
-        edit.set_style(selected, style);
+        auto example = style;
+        if (!data.context) { example.layout = {}; example.layout.alignment = Alignment::center; }
+        edit.set_style(selected, example);
     });
     auto layout = layout_document(document.snapshot(), catalog.bindings());
     std::size_t page = 0;
@@ -48,8 +51,11 @@ void StylePreview::update(const turjan::ParagraphStyle& style) {
         if (std::any_of(layout.pages[i].lines.begin(), layout.pages[i].lines.end(), [&](const auto& line) { return line.paragraph == selected; })) { page = i; break; }
     double top = 40000, bottom = 0;
     for (const auto& line : layout.pages[page].lines) { top = std::min(top, line.top); bottom = std::max(bottom, line.top + line.height); }
+    const double content_top = top;
     top = std::max(0., top - 120);
-    const auto scale = std::min(double(data.box.w()) / 11906, double(data.box.h()) / std::max(1., bottom - top + 120));
+    const auto scale = std::min(data.context ? double(data.box.w())/page_width : 1./15,
+        double(data.box.h())/std::max(1.,bottom-top+120));
+    if (!data.context) top = (content_top+bottom)/2-data.box.h()/(2*scale);
     const auto device = std::max(1.f, Fl::screen_scale(data.box.window() ? data.box.window()->screen_num() : 0));
     const int width = static_cast<int>(std::ceil(data.box.w() * device)), height = static_cast<int>(std::ceil(data.box.h() * device));
     auto context = layout;

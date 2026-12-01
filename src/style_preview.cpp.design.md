@@ -26,3 +26,10 @@ Windows path. No Helvetica/Times approximation is used for these dialog previews
 Dim context is rendered without the selected paragraph before full-color focus
 compositing. Otherwise min-compositing gray and explicit colored glyphs would darken
 selected ink. Context overrides authored paint; focus keeps actual color/highlight.
+
+Font-only preview uses a synthetic page matching the preview's width at 96 dpi,
+normal paragraph geometry and centered alignment. It draws up to natural point size
+and centers vertically, shrinking only to fit the sample height. Contextual paragraph
+previews keep their authored indents/alignment/page-width policy. This is presentation
+over a private synthetic document; selected definitions and canonical layout are not
+modified. Exact face/appearance, device scale and shared RGB renderer remain in use.

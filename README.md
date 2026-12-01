@@ -11,7 +11,8 @@ family/size/B/I, underline/strike, colors/highlight and super/subscript use the
 same document authority. Clear, selected-text case conversion and paragraph alignment
 also use canonical commands. View/New window opens
 another native view of the same document and history. Office light/dark chrome
-uses the reusable fltk-css and fltk-toolbar components.
+uses the reusable fltk-css and fltk-toolbar components. Visual color palettes and
+Standard/Custom RGB editing use the independent fltk-colorchooser component.
 
 Normal startup restores one local working document automatically from
 `%LOCALAPPDATA%/Typelior/recovery/document.sqlite`, or starts empty. Recovery is

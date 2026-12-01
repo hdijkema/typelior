@@ -47,3 +47,16 @@ RGB/auto highlight/color inputs with canonical preview. Empty differs from expli
 auto. Selection mode changes inherit captions to keep-existing. Complete read
 validation precedes returning a draft; intermediate invalid input can show a preview
 diagnostic without publishing. Host decides named-style versus direct application.
+
+## Grouped Font dialog and nested color editing
+
+Native Fl_Box captions/lines visually separate Typeface, Effects, Colors and Preview;
+they do not introduce a custom group widget. Family/size/B/I share the upper area,
+effects are adjacent and the sample is centered at a useful natural size. Existing
+native controls retain labels, values, callbacks and private draft semantics.
+
+Color fields preserve explicit #RRGGBB/auto/empty semantics. Adjacent reusable palette
+buttons update these private fields and the same preview; parent OK remains the only
+publication boundary. Cancel at either level retains the original definition or
+selection. Resolved draft ink supplies highlighter contrast. Translators/callback
+functions live through all nested dialogs and no engine property is added here.

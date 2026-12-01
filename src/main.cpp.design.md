@@ -371,3 +371,17 @@ The Aa menu has 40 logical pixels, leaving a separate text/arrow area; it remain
 disabled without selected text. Grow/shrink fit alongside without overlap.
 Font/size fields retain native editing and chooser behavior; their shared component
 styling supplies one frame and matching arrow dimensions. No document/storage change.
+
+## Reusable color palettes
+
+Home split arrows are CSS wrappers around fltk_colorchooser::Button, preserving
+native arrow drawing and the common ribbon rules. The widget owns popup/editor
+interaction and returns explicit RGB/automatic only after confirmation. apply_color
+updates host last-color swatches and submits the existing canonical character patch;
+cancel/browse never reaches it. Status projects current selected ink/highlight into
+the palette control independently of last-used action colors. Highlighter contrast
+uses the common selected ink, falling back to automatic black when mixed.
+
+Actual smoke opens both palettes, chooses red/yellow through real swatches, cancels
+both in dark mode and verifies canonical snapshot unchanged. Optional light/dark
+captures use explicit synthetic output paths. Engine/checkpoint/SQLite are unchanged.

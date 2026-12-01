@@ -312,3 +312,17 @@ UI CSS never authors document typography.
 - Group captions are centered and painted once inside their own band.
 
 No engine, checkpoint or SQLite format change accompanies this refinement.
+
+## Palettes and grouped Font dialog
+
+Highlight has a compact visual grid; text color has palette/shade/standard rows,
+automatic and More colors. The separate editor has Standard/Custom tabs, exact
+0-255 RGB, hex and New/Current samples. Its free plane puts white at top-left and
+black along the bottom, with edge snapping and a separate hue bar. High contrast
+uses explicit document colors; this is not full accessibility qualification.
+
+Font settings are grouped with native captions/rules and a centered larger sample;
+the same palettes are available beside private color fields. Ribbon captions use
+90% size and meet the launcher's bottom stroke. These are native FLTK compositions.
+Advanced Word effects and book tracking/scale/kerning authoring are not delivered
+by this UI work; the current canonical RGB/automatic model and file format remain.

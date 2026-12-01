@@ -107,9 +107,24 @@ and preserves styled pieces after byte-width changes.
 
 Still open: dotted/dashed/wavy/word-only underline and its own color, font-specific
 script policies, contextual/multi-scalar/locale-sensitive casing, caps-as-display,
-hidden/shadow/outline/relief, advanced OpenType controls, richer color menus and
+hidden/shadow/outline/relief, advanced OpenType controls and
 Word-equivalent precedence/typography. Case menu is disabled at an empty selection.
 Script policy is 65% size and -35%/+20% baseline. Paint boundaries currently split
 shaping, so cross-color kerning/ligatures need qualification. Font dialog colors
-currently accept #RRGGBB/auto; ribbon adds palettes/native custom color chooser.
+retain #RRGGBB/auto/empty and add reusable visual palettes plus byte-RGB/hex editing.
 This is a functional initial profile, not full Word parity.
+
+## Book typography priority
+
+Character tracking is a concrete book-composition requirement. The next typography
+package must author expanded/condensed spacing in points, carry inheritance/mixed/
+typing/undo state, and update cluster advances/carets, line breaks, pagination,
+tables, screen/PDF and recovery together. Horizontal scale, custom raise/lower and
+kerning thresholds are separate authored properties, not substitutes for tracking.
+OpenType ligature/figure/stylistic controls must reflect real font capabilities.
+
+These properties are not yet implemented. Existing HarfBuzz shaping does not by
+itself provide Word's configurable tracking/scale/kerning-threshold controls. The
+new grouped Font dialog therefore presents only effective existing properties.
+Color palettes now come from the separate native component; no new canonical
+properties or payload version accompany that UI refinement.

@@ -476,3 +476,16 @@ and CSS-wrapped Fl_Menu_Button for commands. fltk-css normalizes native compound
 field chrome; fontchooser follows that field geometry. fltk-ribbon adopts actual
 host-styled menu controls instead of constructing a differently styled inner menu.
 The native FLTK event loop, items, keyboard and callback ownership remain intact.
+
+## Color component and grouped font settings
+
+fltk-colorchooser supplies independent palettes/editor (FLTK only); Home and private
+Font dialogs translate and consume its results. Source builds expect the sibling
+checkout; installed builds need fltk-colorchooser 0.1.0 and ribbon 0.3.2. The color
+component's API/modules/individual designs explain its native numeric reuse and
+rectangular plane. apply_color remains the canonical host command boundary.
+
+Font sections use ordinary label/line boxes. Font-only preview resets only synthetic
+paragraph geometry, uses natural point scale where possible and centers the sample.
+Advanced tracking/scale/baseline/OpenType authoring remains engine work, not an empty
+Advanced tab. See STYLE-CAPABILITIES and the shared roadmap.

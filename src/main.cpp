@@ -5,7 +5,7 @@
 #include "formatting.h"
 #include "style_dialog.h"
 #include "style_properties.h"
-#include <FL/Fl_Color_Chooser.H>
+#include <fltk_colorchooser/color_chooser.h>
 #include <cstdlib>
 #include <filesystem>
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -160,7 +160,7 @@ private:
     void formatting(const typelior::ParagraphFormatPatch& patch);
     void choose_font();
     void choose_size();
-    void choose_color(bool highlight,int item);
+    void apply_color(bool highlight,std::uint32_t color);
     void font_dialog();
     void choose_style(typelior::ParagraphPreset preset);
     void paragraph_dialog();
@@ -216,6 +216,8 @@ private:
     Fl_Button* super_button_ = nullptr;
     Fl_Button* sub_button_ = nullptr;
     Fl_Menu_Button* case_menu_ = nullptr;
+    fltk_colorchooser::Button* ink_choice_ = nullptr;
+    fltk_colorchooser::Button* highlight_choice_ = nullptr;
     std::uint32_t last_ink_ = 0xc00000, last_highlight_ = 0xffff00;
     std::string command_text_ = "New text ";
     Fl_Box* status_ = nullptr;
@@ -387,11 +389,16 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         auto* action = action_button("",highlight ? font_highlight : font_ink,highlight ? typelior::icons::highlight : typelior::icons::font_color,18);
         icons_.back().color = true; icons_.back().highlight = highlight;
         action->tooltip(highlight ? "Apply last highlight color" : "Apply last font color");
-        auto* split = new fltk_ribbon::SplitButton(*action,*ribbon_menu(),false); split->resize(x,0,48,28);
+        auto* picker = new Fl_Css_Widget<fltk_colorchooser::Button>(presentation_.stylesheet(),0,0,1,1);
+        picker->css_type("button"); picker->css_classes({"ribbon"}); picker->box(fltk_css_detail::box_type(false));
+        picker->kind(highlight ? fltk_colorchooser::Kind::highlight : fltk_colorchooser::Kind::text);
+        picker->selected_color(highlight ? last_highlight_ : last_ink_);
+        picker->translator([this](std::string_view id) { return presentation_.tr(id); });
+        if (highlight) highlight_choice_ = picker; else ink_choice_ = picker;
+        auto* split = new fltk_ribbon::SplitButton(*action,*picker,false); split->resize(x,0,48,28);
         split->menu().tooltip(highlight ? "Highlight color" : "Font color");
-        for (auto* label : {highlight ? "No highlight" : "Automatic","Black","Red","Blue","Green","Yellow","Purple","More colors..."}) split->menu().add(label);
-        split->menu().callback(highlight ? +[](Fl_Widget* widget,void* p) { static_cast<Application*>(p)->choose_color(true,static_cast<Fl_Menu_Button*>(widget)->value()); }
-            : +[](Fl_Widget* widget,void* p) { static_cast<Application*>(p)->choose_color(false,static_cast<Fl_Menu_Button*>(widget)->value()); },this);
+        picker->callback(highlight ? +[](Fl_Widget* widget,void* p) { static_cast<Application*>(p)->apply_color(true,static_cast<fltk_colorchooser::Button*>(widget)->selected_color()); }
+            : +[](Fl_Widget* widget,void* p) { static_cast<Application*>(p)->apply_color(false,static_cast<fltk_colorchooser::Button*>(widget)->selected_color()); },this);
     };
     color_split(true,204); color_split(false,258);
     character_row->resizable(nullptr); character_row->end(); font_column.add_control(*character_row);
@@ -678,20 +685,14 @@ void Application::choose_font() {
     typelior::ParagraphFormatPatch patch; patch.family = typelior::font_families().at(static_cast<std::size_t>(font_choice_->value())); formatting(patch);
 }
 
-// Typed values commit on Enter; choosing a standard menu value commits directly.
-// Polling never replaces an unfinished value while this field is being edited.
-// Menu choices are host UI state; cancellation never reaches document commands.
-void Application::choose_color(bool highlight,int item) {
+// A confirmed palette/dialog color updates the last-color swatch and canonical
+// selection/typing patch. Browsing and cancellation never reach this command.
+void Application::apply_color(bool highlight,std::uint32_t color) {
     try {
-        static constexpr std::uint32_t colors[]{automatic_color,0x000000,0xc00000,0x0070c0,0x008040,0xffff00,0x7030a0};
-        auto color = highlight ? last_highlight_ : last_ink_;
-        if (item >= 0 && item < 7) color = colors[item];
-        else if (item == 7) {
-            double red = ((color>>16)&255)/255., green = ((color>>8)&255)/255., blue = (color&255)/255.;
-            if (!fl_color_chooser(presentation_.tr(highlight ? "Highlight color" : "Font color").c_str(),red,green,blue)) return;
-            color = (std::uint32_t(std::lround(red*255))<<16) | (std::uint32_t(std::lround(green*255))<<8) | std::uint32_t(std::lround(blue*255));
-        } else return;
+        static_assert(fltk_colorchooser::automatic == automatic_color);
+        if (color > automatic_color) throw std::invalid_argument("Invalid RGB color");
         if (highlight) last_highlight_ = color; else last_ink_ = color;
+        if (highlight) highlight_choice_->selected_color(color); else ink_choice_->selected_color(color);
         for (const auto& icon : icons_) if (icon.color) icon.button->svg(typelior::icons::accented(icon.markup,dark_,icon.highlight ? last_highlight_ : last_ink_,icon.highlight),icon.size);
         typelior::ParagraphFormatPatch patch;
         if (highlight) patch.highlight = color; else patch.color = color;
@@ -896,6 +897,9 @@ void Application::status() {
     strike_button_->value(values.strike && *values.strike != TextLine::none);
     super_button_->value(values.script == ScriptPosition::superscript);
     sub_button_->value(values.script == ScriptPosition::subscript);
+    ink_choice_->selected_color(values.color.value_or(automatic_color));
+    highlight_choice_->selected_color(values.highlight.value_or(automatic_color));
+    highlight_choice_->contrast_color(values.color.value_or(automatic_color) == automatic_color ? 0 : *values.color);
 #ifdef TYPELIOR_PAGED_PREVIEW
     const auto text_range = active_->editor().selection();
     if (text_range.first.position.paragraph != text_range.last.position.paragraph || text_range.first.position.byte_offset != text_range.last.position.byte_offset) case_menu_->activate();
@@ -1128,7 +1132,47 @@ int Application::run(bool smoke, const char* capture) {
         left_->select({{{1,0}},{{1,3}}});
         const auto before_effects = find_paragraph(*document_->snapshot(),1).characters;
         underline_button_->do_callback(); strike_button_->do_callback();
-        choose_color(false,2); choose_color(true,5); wait_layout();
+        struct ColorProbe {
+            const char* tile;
+            bool cancel = false, invoked = false;
+            std::string path, error;
+            static void invoke(void* context) {
+                auto& probe = *static_cast<ColorProbe*>(context); auto* popup = Fl::grab();
+                if (!popup) { Fl::add_timeout(.01,invoke,context); return; }
+                try {
+                    fltk_colorchooser::Palette* palette = nullptr;
+                    for (int i = 0; i < popup->children(); ++i) if (auto* p = dynamic_cast<fltk_colorchooser::Palette*>(popup->child(i))) palette = p;
+                    if (!palette) throw std::runtime_error("Missing actual color palette");
+#ifdef TYPELIOR_TEST_CAPTURE
+                    if (!probe.path.empty()) {
+                        Fl::check(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(popup,0,0,popup->w(),popup->h()));
+                        if (!image || fl_write_png(probe.path.c_str(),image.get())) throw std::runtime_error("Cannot capture color palette");
+                    }
+#endif
+                    probe.invoked = true;
+                    if (!probe.cancel) {
+                        Fl_Widget* tile = nullptr;
+                        for (int i = 0; i < palette->children(); ++i) if (palette->child(i)->tooltip() && std::string_view(palette->child(i)->tooltip()) == probe.tile) tile = palette->child(i);
+                        if (!tile) throw std::runtime_error("Color palette lacks requested swatch");
+                        tile->do_callback(); return;
+                    }
+                } catch (const std::exception& error) { probe.error = error.what(); }
+                const int old = Fl::e_keysym; Fl::e_keysym = FL_Escape; popup->handle(FL_KEYDOWN); Fl::e_keysym = old;
+            }
+        };
+        auto choose_color = [&](fltk_colorchooser::Button& picker,const char* tile,const char* suffix,bool cancel = false) {
+            ColorProbe probe{tile,cancel}; if (capture) probe.path = std::string(capture)+suffix;
+            Fl::add_timeout(.01,ColorProbe::invoke,&probe); picker.open(); Fl::remove_timeout(ColorProbe::invoke,&probe);
+            if (!probe.invoked || !probe.error.empty()) throw std::runtime_error("Actual color palette failed: "+probe.error);
+        };
+        choose_color(*ink_choice_,"#C00000",".ink-palette.png");
+        choose_color(*highlight_choice_,"#FFFF00",".highlight-palette.png"); wait_layout();
+        const auto color_snapshot = document_->snapshot();
+        theme(true);
+        choose_color(*ink_choice_,nullptr,".ink-palette-dark.png",true);
+        choose_color(*highlight_choice_,nullptr,".highlight-palette-dark.png",true);
+        theme(false);
+        if (document_->snapshot() != color_snapshot) throw std::runtime_error("Palette cancel/theme authored a color");
         const auto appearance = active_->editor().character_format();
         if (appearance.underline != TextLine::single || appearance.strike != TextLine::single ||
             appearance.color != std::uint32_t{0xc00000} || appearance.highlight != std::uint32_t{0xffff00})
