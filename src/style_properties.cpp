@@ -15,6 +15,7 @@
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Hold_Browser.H>
 #include <FL/Fl_Input.H>
+#include <FL/Fl_Input_Choice.H>
 #include <FL/Fl_Return_Button.H>
 #include <FL/fl_ask.H>
 #include <algorithm>
@@ -109,7 +110,8 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         font->value(-1);
         for (std::size_t i = 0; i < font_families().size(); ++i) if (*draft.character.family == font_families()[i]) font->value(static_cast<int>(i) + 1);
     }
-    auto* size = input(130,84,90,"Size (pt)",text); size->value(point_text(draft.character.size).c_str());
+    auto* size = new Fl_Input_Choice(130,84,90,28); size->copy_label(text.tr("Size (pt)").c_str());
+    configure_font_sizes(*size); size->value(point_text(draft.character.size).c_str());
     auto* bold = boolean(250,84,110,"Bold",draft.character.bold,text);
     auto* italic = boolean(380,84,130,"Italic",draft.character.italic,text);
     section(130,"Effects",text);

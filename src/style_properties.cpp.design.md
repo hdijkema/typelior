@@ -60,3 +60,12 @@ buttons update these private fields and the same preview; parent OK remains the 
 publication boundary. Cancel at either level retains the original definition or
 selection. Resolved draft ink supplies highlighter contrast. Translators/callback
 functions live through all nested dialogs and no engine property is added here.
+
+## Editable size dropdown and nested palettes
+
+Font/Style font uses a native Fl_Input_Choice for points, with the shared point
+menu and free editing. Empty retains inherit/keep-existing; decimal comma input,
+existing bounds and private preview validation are preserved. The unchanged
+on_change callback handles both native menu selection and text edits. Font/color
+component popups are temporary modal menus above this dialog and restore it on
+close. No host-specific z-order workaround or engine/schema change is added.

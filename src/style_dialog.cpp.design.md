@@ -45,3 +45,12 @@ their existing translated/ownership/validation contracts.
 
 The flag-driven main loop uses a bounded 50 ms wait, matching nested dialogs and
 the chooser, so callback completion does not depend on another native input event.
+
+## Editable size dropdown
+
+The compact size field is a native Fl_Input_Choice populated by configure_font_sizes.
+Its internal menu publishes through the same refresh_preview callback as typing;
+its empty value continues to inherit. The common field styling applies one native
+frame and inset arrow. The font palette uses the component's corrected temporary
+modal menu, so the active Modify style dialog remains its native owner.
+Private draft, child Cancel/OK and final publication boundaries are unchanged.

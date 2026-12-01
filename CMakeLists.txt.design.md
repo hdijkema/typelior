@@ -149,3 +149,7 @@ The reusable fltk-colorchooser 0.1.0 is a separate source/installed dependency,
 controlled by TYPELIOR_USE_INSTALLED_COLORCHOOSER and TYPELIOR_COLORCHOOSER_SOURCE.
 It links only FLTK, while the app owns canonical color commands and private style
 drafts. Installed ribbon minimum is 0.3.2 for caption/specialized chooser behavior.
+
+Installed UI now requires fltk-fontchooser 0.1.3 and fltk-colorchooser 0.1.1
+so stale static archives cannot retain the modal popup stacking bug. Source mode
+uses the corresponding sibling implementations. No engine dependency changes.

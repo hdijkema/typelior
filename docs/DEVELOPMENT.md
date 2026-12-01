@@ -489,3 +489,14 @@ Font sections use ordinary label/line boxes. Font-only preview resets only synth
 paragraph geometry, uses natural point scale where possible and centers the sample.
 Advanced tracking/scale/baseline/OpenType authoring remains engine work, not an empty
 Advanced tab. See STYLE-CAPABILITIES and the shared roadmap.
+
+## Dropdowns inside modal dialogs (2026-12-01)
+
+The family and color component popups now use FLTK's own modal-menu mechanism,
+which gives native Windows ownership and restores the containing modal on close.
+Installed minimum versions are fontchooser 0.1.3 and colorchooser 0.1.1. Application
+dialogs must not compensate with global always-on-top flags.
+
+Home, Modify style and Font/Style font share one point-size list through the host
+font adapter. All size fields are editable native Fl_Input_Choice controls; empty,
+decimal-comma parsing and private draft validation retain their existing meaning.

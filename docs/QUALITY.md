@@ -163,3 +163,24 @@ Final Windows/MSVC source and installed app suites pass 17/17 each. The actual
 Home output check retains embedded fonts and searchable Unicode PDF text. The
 new component's native/example 2/2 and installed 1/1 plus ribbon source/installed
 1/1 each pass; per-source designs/local documentation links are checked.
+
+## Modal dropdown stacking and size choices (2026-12-01)
+
+The reported color-popup failure was reproduced before the fix: the new native
+fixture failed because the palette did not become the active modal. Font/color
+popups now follow FLTK's own modal-menu construction. Synthetic large modal-parent
+fixtures assert active modal identity, Windows GW_OWNER and popup-above-parent
+ordering after raising the parent with SetWindowPos. Closing restores the parent
+and releases the grab. This qualifies native stacking rather than inferring it
+from an isolated popup image; no desktop/user-document capture is used.
+
+The actual style integration requires editable native Fl_Input_Choice size fields,
+publishes a menu selection through the native callback and accepts decimal-comma
+input while retaining empty/inherit, cancel, preview and canonical history checks.
+Updated light/dark synthetic dialog captures show visible point-size arrows.
+
+Windows/MSVC source and installed application suites pass 17/17 each. Each chooser
+passes native/example 2/2 and installed-consumer 1/1. The Home output proof retains
+embedded fonts and searchable Unicode text in PDF. Source sidecars and local
+documentation links are checked. Non-Windows behavior, Word parity and the earlier
+unresolved intermittent paragraph-formatting observation remain unqualified.

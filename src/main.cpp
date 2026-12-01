@@ -354,7 +354,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     font_choice_->tooltip("Font family for selected text or new typing; blank means mixed or unavailable");
     font_choice_->callback([](Fl_Widget*,void* p) { static_cast<Application*>(p)->choose_font(); },this);
     font_size_ = new Fl_Input_Choice(160,0,54,28);
-    for (auto* size : {"8","9","10","11","12","14","16","18","20","24","28","36","48","72"}) font_size_->add(size);
+    typelior::configure_font_sizes(*font_size_);
     font_size_->when(FL_WHEN_CHANGED | FL_WHEN_NOT_CHANGED);
     font_size_->input()->when(FL_WHEN_ENTER_KEY_ALWAYS);
     font_size_->tooltip("Point size for selected text or new typing (1-200); Enter applies; empty means mixed");
@@ -1508,11 +1508,14 @@ int Application::run(bool smoke, const char* capture) {
                         FontPopupProbe nested{false};
                         Fl::add_timeout(.02,FontPopupProbe::invoke,&nested); font->popup(); Fl::remove_timeout(FontPopupProbe::invoke,&nested);
                         if (!nested.invoked || !nested.error.empty() || Fl::modal() != modal) child.invoked = false;
-                        auto* size = dynamic_cast<Fl_Input*>(field("Size (pt)"));
+                        auto* size = dynamic_cast<Fl_Input_Choice*>(field("Size (pt)"));
+                        if (!size || !size->menu() || !size->menu()[0].text) throw std::runtime_error("Style font size has no native dropdown");
                         using Check = Fl_Tristate_Check_Button;
                         auto* bold = dynamic_cast<Check*>(field("Bold")); auto* italic = dynamic_cast<Check*>(field("Italic"));
                         if (child.verify_empty && (font->value() != 0 || std::string_view(size->value()) != "" || bold->state() != Check::State::mixed)) child.invoked = false;
-                        font->value(2); size->value(child.cancel ? "31" : child.mode == 2 ? "19" : "18");
+                        size->menubutton()->picked(size->menu()+7);
+                        if (std::string_view(size->value()) != "18") throw std::runtime_error("Style size menu did not publish its native selection");
+                        font->value(2); size->value(child.cancel ? "31" : child.mode == 2 ? "19" : "18,0");
                         bold->state(child.mode == 2 ? Check::State::mixed : Check::State::on);
                         italic->state(child.mode == 2 ? Check::State::off : Check::State::mixed); size->do_callback();
                     } else if (child.page == 1) {
@@ -1550,7 +1553,8 @@ int Application::run(bool smoke, const char* capture) {
                 if (probe.mode <= 1 && !open(0, true, false)) { modal->do_callback(); return; }
                 if (!open(0, false, probe.mode <= 1)) { modal->do_callback(); return; }
                 if (probe.mode <= 1 && (!open(1, false, false) || !open(2, false, false))) { modal->do_callback(); return; }
-                auto* direct_size = dynamic_cast<Fl_Input*>(control("Size (pt)"));
+                auto* direct_size = dynamic_cast<Fl_Input_Choice*>(control("Size (pt)"));
+                if (!direct_size || !direct_size->menu() || !direct_size->menu()[0].text) throw std::runtime_error("Style size has no native dropdown");
                 direct_size->value(probe.mode == 2 ? "20" : "18"); direct_size->do_callback();
 
             }

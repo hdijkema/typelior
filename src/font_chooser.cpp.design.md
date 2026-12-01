@@ -24,3 +24,8 @@ Actual Home popup tests assert no snapshot/resource-generation changes on cancel
 commit through the real host callback, nested style-modal restoration and light/
 dark captures. Font resource tests separately prove load leaves generation intact.
 No existing authored property, schema, payload or selected-character policy changes.
+
+configure_font_sizes supplies the same fixed point list to Home, Modify style
+and Font/Style font. It creates no custom widget, model state or persistence.
+Fl_Input_Choice retains free text, so sizes outside the list and decimal commas
+continue through the existing parse_points and 1-200 point validation paths.

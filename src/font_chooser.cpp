@@ -4,6 +4,7 @@
 #include "presentation.h"
 #include <fltk_fontchooser/font_chooser.h>
 #include <FL/Fl.H>
+#include <FL/Fl_Input_Choice.H>
 #include <FL/Fl_Window.H>
 #include <FL/Fl_RGB_Image.H>
 #include <FL/fl_draw.H>
@@ -16,6 +17,9 @@
 #include <turjan/render.h>
 #endif
 namespace typelior {
+void configure_font_sizes(Fl_Input_Choice& chooser) {
+    for (auto* size : {"8","9","10","11","12","14","16","18","20","24","28","36","48","72"}) chooser.add(size);
+}
 namespace {
 #ifdef TYPELIOR_PAGED_PREVIEW
 struct Sample {

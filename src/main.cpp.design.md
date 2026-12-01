@@ -385,3 +385,11 @@ uses the common selected ink, falling back to automatic black when mixed.
 Actual smoke opens both palettes, chooses red/yellow through real swatches, cancels
 both in dark mode and verifies canonical snapshot unchanged. Optional light/dark
 captures use explicit synthetic output paths. Engine/checkpoint/SQLite are unchanged.
+
+## Modal dropdown regression integration
+
+Home and both style dialogs share configure_font_sizes. Synthetic style probes
+require actual Fl_Input_Choice controls with nonempty native menus, exercise a
+native picked-item callback, enter a decimal-comma value and retain final canonical
+size/cancel/history checks. Component tests independently check modal ownership
+and native Windows stacking; application captures alone do not prove occlusion.

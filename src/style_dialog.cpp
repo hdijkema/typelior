@@ -17,6 +17,7 @@
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Input.H>
+#include <FL/Fl_Input_Choice.H>
 #include <FL/Fl_Menu_Button.H>
 #include <FL/Fl_Return_Button.H>
 #include <FL/fl_ask.H>
@@ -38,7 +39,8 @@ struct Form {
     Fl_Double_Window window{740, 630};
     Fl_Choice *list, *base, *next;
     Fl_Font_Chooser* font;
-    Fl_Input *name, *size, *before, *after;
+    Fl_Input *name, *before, *after;
+    Fl_Input_Choice* size;
     Check *bold, *italic;
     Fl_Check_Button* apply;
     Fl_Box* preview;
@@ -84,7 +86,8 @@ Form::Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool 
     font = new Fl_Font_Chooser(16, 204, 244, 26);
     configure_font_chooser(*font,presentation,true);
     font->copy_tooltip(presentation.tr("Font family").c_str());
-    size = new Fl_Input(268, 204, 58, 26); size->copy_tooltip(presentation.tr("Size (pt)").c_str());
+    size = new Fl_Input_Choice(268, 204, 66, 26); size->copy_tooltip(presentation.tr("Size (pt)").c_str());
+    configure_font_sizes(*size);
     bold = new Check(342, 204, 62, 26); bold->copy_label(presentation.tr("Bold").c_str());
     italic = new Check(414, 204, 66, 26); italic->copy_label(presentation.tr("Italic").c_str());
     for (auto* check : {bold, italic}) check->copy_tooltip(presentation.tr("Gray dash inherits; click or Space cycles inherit, on, off.").c_str());
