@@ -75,3 +75,9 @@ user recovery, password/patient data or operating-system clipboard is accessed.
 ## Managed styles, SDK 0.3
 
 A combined image/direct-span/named-definition state roundtrips v4 exactly and truncated style links reject. Existing v1/v2/v3 expectations remain unchanged. Actual application recovery now stores a linked Normal style as well as a bold span.
+
+## Compact Font group and appearance
+
+v5 appearance roundtrips exactly with no named styles and with inherited
+definitions/usages. Truncation rejects. Immutable historical SQLite/payload fixtures
+still prove exact prior v1 bytes. These tests never open the user's recovery.

@@ -195,6 +195,29 @@ int main(int argc, char** argv) {
         rejected = false;
         try { (void)decode_checkpoint(truncated_style); } catch (const std::invalid_argument&) { rejected = true; }
         require(rejected, "Truncated style link was accepted");
+        auto appearance = std::make_shared<Document>(); TextEditor paint(appearance);
+        paint.insert("appearance body"); paint.select({{{1,0}},{{1,10}}});
+        CharacterFormatPatch effects; effects.underline = TextLine::double_line; effects.strike = TextLine::single;
+        effects.color = 0x123456; effects.highlight = 0xffff00; effects.script = ScriptPosition::subscript;
+        paint.format_characters(effects);
+        const auto unlinked_appearance = encode_checkpoint(appearance->checkpoint());
+        require(encode_checkpoint(decode_checkpoint(unlinked_appearance)) == unlinked_appearance,
+            "Appearance-only v5 without named definitions did not roundtrip");
+        StyleId decorated_style = 0;
+        appearance->edit("Appearance definition",[&](Edit& edit) {
+            NamedStyle style; style.name = "Decorated"; style.character = effects;
+            decorated_style = edit.add_named_style(style);
+            edit.apply_named_style(edit.append_paragraph("inherited appearance"),decorated_style);
+        });
+        const auto appearance_bytes = encode_checkpoint(appearance->checkpoint());
+        require(appearance_bytes[version_offset] == 5,"New appearance did not use v5");
+        auto recovered_appearance = std::make_shared<Document>(decode_checkpoint(appearance_bytes));
+        require(encode_checkpoint(recovered_appearance->checkpoint()) == appearance_bytes &&
+            find_named_style(*recovered_appearance->snapshot(),decorated_style).character == effects,
+            "v5 appearance/default/span/style roundtrip was not exact");
+        auto truncated_appearance = appearance_bytes; truncated_appearance.pop_back(); bool bad_appearance = false;
+        try { (void)decode_checkpoint(truncated_appearance); } catch (const std::invalid_argument&) { bad_appearance = true; }
+        require(bad_appearance,"Truncated appearance extension was accepted");
         std::cout << "PASS full graph codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

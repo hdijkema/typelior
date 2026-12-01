@@ -1,6 +1,6 @@
 # Ribbon SVG assets
 
-Fourteen unmodified regular 24-pixel assets from
+A pinned subset of unmodified regular 24-pixel assets from
 [Microsoft Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons),
 pinned to revision `a3de63245b4fa49c30e20d9838593a105affe774`.
 [manifest.json](manifest.json) records exact upstream paths and SHA256 hashes;
@@ -16,5 +16,5 @@ subset. No document appearance or font selection is derived from icon assets.
 
 .gitattributes disables line-ending conversion for pinned external SVG/license/notice
 bytes. Actual Git index blobs and a separate Windows checkout-index copy retain all
-fourteen upstream SVG hashes. This is resource reproducibility qualification, not
+the upstream SVG hashes. This is resource reproducibility qualification, not
 a clean-machine distribution test.

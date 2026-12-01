@@ -12,6 +12,7 @@
 #include <iostream>
 #include <iterator>
 #include <thread>
+#include <source_location>
 
 using namespace fltk_writer;
 namespace {
@@ -21,6 +22,7 @@ struct DamageWindow : Fl_Double_Window {
     using Fl_Double_Window::Fl_Double_Window;
     Fl_Widget* canvas = nullptr;
     bool recording = false;
+    std::string capture_prefix;
     int largest_area = 0, paints = 0;
     int local_largest_area = 0, local_paints = 0;
     // Record the real window paint clip, including any accidental full damage
@@ -71,12 +73,16 @@ bool equal(const Fl_RGB_Image& a, const Fl_RGB_Image& b) {
 
 // Partial repaint must have exactly the same final pixels as an explicit full
 // repaint. This catches missed old ink, stale tiles and undersized dirty bounds.
-void compare_full(DamageWindow& window) {
+void compare_full(DamageWindow& window, std::source_location at = std::source_location::current()) {
     Fl::flush();
     const auto partial = capture(window);
     window.canvas->redraw(); Fl::flush();
     const auto full = capture(window);
-    require(equal(*partial, *full), "Partial repaint differs from complete current rendering");
+    if (!equal(*partial,*full)) {
+        fl_write_png((window.capture_prefix+"-partial.png").c_str(),partial.get());
+        fl_write_png((window.capture_prefix+"-full.png").c_str(),full.get());
+        throw std::runtime_error("Partial repaint differs from complete rendering at test line "+std::to_string(at.line()));
+    }
 }
 
 // Inspect actual themed selection pixels, not only equality with the same full
@@ -121,6 +127,7 @@ int main(int argc, char** argv) {
         auto session = std::make_shared<LayoutSession>(document, std::vector<FontBinding>{{"Liberation Serif", false, false, {FontFace(bytes)}}});
         ready(*session);
         DamageWindow window(940, 760, "Incremental repaint contracts");
+        window.capture_prefix = argv[2];
         auto* view = new Fl_Paged_Writer_View(17, 13, 900, 720, session);
         view->selection_color(fl_rgb_color(0, 102, 204));
         window.end(); window.canvas = view->child(0);
@@ -189,6 +196,32 @@ int main(int argc, char** argv) {
         require(window.local_paints > 0 && window.local_largest_area < window.canvas->w() * window.canvas->h() / 20,
             "Caret blink repainted more than its local overlay");
         compare_full(window);
+        // A paint-only edit can retain every glyph metric. Its cached pixels
+        // must still change, and removing the effect must clear old ink/fill.
+        auto paint = [&](const CharacterFormatPatch& patch) {
+            view->editor().select({{{1,0}},{{1,3}}}); view->editor().format_characters(patch);
+            view->editor().select({{{1,3}},{{1,3}}});
+            ready(*session); view->refresh(); view->scroll_to(0,0);
+            Fl::focus(nullptr); window.canvas->handle(FL_UNFOCUS); compare_full(window);
+        };
+        auto colored_pixels = [&](bool yellow) {
+            const auto image = capture(window); int count = 0;
+            const int stride = image->ld() ? image->ld() : image->data_w()*3;
+            for (int y = 0; y < image->data_h(); ++y) for (int x = 0; x < image->data_w(); ++x) {
+                const auto* pixel = reinterpret_cast<const unsigned char*>(image->data()[0])+y*stride+x*3;
+                if (yellow ? pixel[0] > 240 && pixel[1] > 240 && pixel[2] < 30 : pixel[0] > 120 && pixel[1] < 50 && pixel[2] < 50) ++count;
+            }
+            return count;
+        };
+        CharacterFormatPatch appearance; appearance.color = 0xc00000; paint(appearance);
+        require(colored_pixels(false) > 5,"Paint-only text color retained stale cached pixels");
+        appearance = {}; appearance.highlight = 0xffff00; paint(appearance);
+        require(colored_pixels(true) > 30,"Paint-only highlight retained stale cached pixels");
+        appearance = {}; appearance.underline = TextLine::double_line; appearance.strike = TextLine::single;
+        appearance.script = ScriptPosition::superscript; paint(appearance);
+        view->editor().select({{{1,0}},{{1,3}}}); view->editor().clear_character_formatting();
+        view->editor().select({{{1,3}},{{1,3}}}); ready(*session); view->refresh(); compare_full(window);
+        require(colored_pixels(false) == 0 && colored_pixels(true) == 0,"Clearing appearance left old colored pixels");
         const auto canonical = session->result();
         view->select_all(); compare_full(window); check_selection(*view, window, std::string(argv[2]) + "-light.png");
         view->dark_workspace(true); view->selection_color(fl_rgb_color(71, 116, 168));

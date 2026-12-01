@@ -90,6 +90,57 @@ int main() {
         invalid_paragraph->characters = {{0, 100000, {"Liberation Serif", 220, true, false}}};
         invalid_state->paragraphs.back() = invalid_paragraph;
         rejects([&] { Document invalid({invalid_state, cells->checkpoint().next_id}); });
+        auto appearance = std::make_shared<Document>(); TextEditor decorated(appearance);
+        decorated.insert("caf\xC3\xA9 Ab9");
+        decorated.select({{{1,0}},{{1,5}}});
+        CharacterFormatPatch paint; paint.underline = TextLine::double_line; paint.strike = TextLine::single;
+        paint.color = 0xc00000; paint.highlight = 0xffff00; paint.script = ScriptPosition::superscript;
+        decorated.format_characters(paint);
+        require(decorated.character_format().color == std::uint32_t{0xc00000} && decorated.character_format().underline == TextLine::double_line,
+            "Appearance query lost explicit properties");
+        const auto painted = appearance->snapshot();
+        auto invalid_paint = paint; invalid_paint.color = automatic_color+1;
+        rejects([&] { decorated.format_characters(invalid_paint); });
+        require(appearance->snapshot() == painted,"Invalid appearance published a revision");
+        decorated.clear_character_formatting();
+        require(find_paragraph(*appearance->snapshot(),1).characters.empty(),"Clear formatting retained direct appearance");
+        require(appearance->undo() && appearance->snapshot()->paragraphs.front()->characters == painted->paragraphs.front()->characters,
+            "Undo failed to restore complete appearance");
+        decorated.select({{{1,0}},{{1,9}}});
+        require(!decorated.character_format().underline && !decorated.character_format().color,"Mixed appearance was reported as uniform");
+        auto case_doc = std::make_shared<Document>(); TextEditor case_editor(case_doc);
+        case_editor.insert("\xC5\xBF\xC3\xA9" "clair"); // long s changes from two bytes to one.
+        case_editor.select({{{1,0}},{{1,2}}}); case_editor.format_characters({{},{},true,{}});
+        case_doc->edit("Case anchors",[&](Edit& edit) {
+            const auto bookmark = edit.add_bookmark("inside",{{{1,5},Affinity::after},{{1,8},Affinity::before}});
+            edit.add_field(FieldKind::bookmark_text,{{1,6}},bookmark);
+        });
+        auto tracked = case_doc->track({{{1,2},Affinity::before},{{1,4},Affinity::after}});
+        case_editor.select({{{1,0}},{{1,9}}}); const auto before_case = case_doc->snapshot();
+        case_editor.change_case(CaseChange::upper);
+        const auto& converted = find_paragraph(*case_doc->snapshot(),1);
+        require(converted.text == "S\xC3\x89" "CLAIR" && character_style_at(converted,0).bold && !character_style_at(converted,1).bold &&
+            case_editor.selection().last.position.byte_offset == 8,"Case conversion lost styles or variable-width UTF-8 selection");
+        const auto& bookmark = case_doc->snapshot()->bookmarks.front();
+        require(bookmark.range.first.position.byte_offset == 4 && bookmark.range.last.position.byte_offset == 7 &&
+            case_doc->snapshot()->fields.front().at.position.byte_offset == 5 && tracked.value().first.position.byte_offset == 1 &&
+            tracked.value().last.position.byte_offset == 3,"Case conversion collapsed internal bookmark/field/live positions");
+        auto late = case_doc->track({{{1,1},Affinity::before},{{1,3},Affinity::before}});
+        require(case_doc->undo() && find_paragraph(*case_doc->snapshot(),1).text == before_case->paragraphs.front()->text &&
+            late.value().first.position.byte_offset == 2 && late.value().last.position.byte_offset == 4 &&
+            case_doc->snapshot()->fields.front().at.position.byte_offset == 6,"Case undo failed to invert newly tracked endpoints");
+        require(case_doc->redo() && late.value().first.position.byte_offset == 1 && late.value().last.position.byte_offset == 3,
+            "Case redo failed to preserve inverse-mapped endpoints");
+        auto growing = std::make_shared<Document>(); TextEditor grow_case(growing);
+        grow_case.insert("\xC8\xBA" "q"); // A with stroke lowercases to a three-byte scalar.
+        auto growth_range = growing->track({{{1,2},Affinity::before},{{1,3},Affinity::before}});
+        grow_case.select({{{1,0}},{{1,3}}}); grow_case.change_case(CaseChange::lower);
+        require(find_paragraph(*growing->snapshot(),1).text == "\xE2\xB1\xA5" "q" &&
+            growth_range.value().first.position.byte_offset == 3 && growth_range.value().last.position.byte_offset == 4,
+            "Case growth failed to map boundary positions");
+        auto late_growth = growing->track({{{1,3},Affinity::before},{{1,4},Affinity::before}});
+        require(growing->undo() && late_growth.value().first.position.byte_offset == 2 && late_growth.value().last.position.byte_offset == 3,
+            "Inverse case growth lost late boundary positions");
         std::cout << "PASS word/letter formatting, mixed state, typing, Unicode, split/join, history and checkpoint import\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

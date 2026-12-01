@@ -58,6 +58,46 @@
     "remove_table": {
       "path": "assets/Table Dismiss/SVG/ic_fluent_table_dismiss_24_regular.svg",
       "sha256": "12ad8e4e15cfb762b92a02bed65a24d791cc7528ed4464a96850d5038846e0e8"
+    },
+    "bold": {
+      "path": "assets/Text Bold/SVG/ic_fluent_text_bold_24_regular.svg",
+      "sha256": "b9af3ca180a23b9ac644160701fbdeb9944b09796919aed343c2c1cf1fcd94d6"
+    },
+    "italic": {
+      "path": "assets/Text Italic/SVG/ic_fluent_text_italic_24_regular.svg",
+      "sha256": "63b5cf5c4addee1bba7c94a493df86b55c06456d703146560f266be7d64aa069"
+    },
+    "underline": {
+      "path": "assets/Text Underline/SVG/ic_fluent_text_underline_24_regular.svg",
+      "sha256": "64aa5bac04dd3088731fc9da5d564bdcaecc036b3d783aa46120796133419a21"
+    },
+    "strike": {
+      "path": "assets/Text Strikethrough/SVG/ic_fluent_text_strikethrough_24_regular.svg",
+      "sha256": "b62ed0fa4ea84444898eb80fdb5ba6b147c0a0d9f87e41aaa047312fad6f7069"
+    },
+    "subscript": {
+      "path": "assets/Text Subscript/SVG/ic_fluent_text_subscript_24_regular.svg",
+      "sha256": "8ffb7a10347ab62a68e6ee4984ca41b36849a3f81518110052a3fc09f2b71183"
+    },
+    "superscript": {
+      "path": "assets/Text Superscript/SVG/ic_fluent_text_superscript_24_regular.svg",
+      "sha256": "08b755f85953dba89727441ecaf421b19c822373d4fcc84f9b0ecbdb94bf44ca"
+    },
+    "font_color": {
+      "path": "assets/Text Color/SVG/ic_fluent_text_color_24_regular.svg",
+      "sha256": "af1f32bfa4b45d38d7b39858934cb46c68ae2fe582d14e674adffaf3fbe7d077"
+    },
+    "highlight": {
+      "path": "assets/Highlight/SVG/ic_fluent_highlight_24_regular.svg",
+      "sha256": "3f8a4a70e38399927c1de9d61608c54c2f97624209e5c81ef4b3700bceb2199a"
+    },
+    "clear_format": {
+      "path": "assets/Text Clear Formatting/SVG/ic_fluent_text_clear_formatting_24_regular.svg",
+      "sha256": "e5aa50704cb17c82ddf6ffba3850c10591bf70286249a46a7d0bb3b458e046ca"
+    },
+    "change_case": {
+      "path": "assets/Text Case Title/SVG/ic_fluent_text_case_title_24_regular.svg",
+      "sha256": "16cb971d8e38c2a77f3487d007cadacf7fc2c17b7410f732120ef591431b7eaf"
     }
   }
 }

@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 * { selection-color: #0066cc; }
-window { background: #f3f3f3; color: #202124; font-family: "Segoe UI", sans-serif; font-size: 14px; }
+window { background: #f7f8fa; color: #202124; font-family: "Segoe UI", sans-serif; font-size: 14px; }
 tabs, group { background: inherit; color: inherit; }
 tabs { selection-color: #ffffff; }
-button { background: #ffffff; color: #202124; border: 1px solid #c8c8c8; border-radius: 3px; font-size: 13px; }
+button { background: #ffffff; color: #202124; border: 1px solid #cbd1d9; border-radius: 4px; font-size: 13px; }
 input { background: #ffffff; color: #202124; selection-color: #c9def5; border: 1px solid #b8b8b8; font-size: 14px; }
 menu { background: #ffffff; color: #202124; }
 scrollbar { background: #eeeeee; selection-color: #b5bac1; color: #4e535b; }
 label { background: inherit; color: #202124; }
-button.ribbon { background: #f3f3f3; border: 1px solid #f3f3f3; border-radius: 2px; }
+button.ribbon { background: #f7f8fa; border: 1px solid #f7f8fa; border-radius: 2px; }
 button.ribbon:hover { background: #e4edf7; border: 1px solid #bed0e5; }
-button.ribbon:checked { background: #d6e6f9; border: 1px solid #9fbadd; }
+button.ribbon:checked { background: #e2e8f0; border: 1px solid #a9b7c8; }
 button.ribbon:active { background: #c4d9ef; border: 1px solid #7d9cbe; }
 button.bold { font-weight: bold; }
 button.italic { font-style: italic; }

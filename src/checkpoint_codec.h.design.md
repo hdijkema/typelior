@@ -42,3 +42,9 @@ Pending view-local typing attributes are not persisted until text is inserted.
 ## Managed styles, SDK 0.3
 
 The codec now reads v1/v2/v3/v4. Named definition states use v4; plain, image and direct-character states retain their previous writer versions. Old binaries are not forward compatible with v4.
+
+## Compact Font group and appearance
+
+Appearance is encoded in bounded v5 extensions; all v1-v4 input stays readable.
+Legacy-only content retains its former version/bytes. Older applications reject v5
+rather than silently losing properties. The SQLite schema/container is unchanged.

@@ -8,6 +8,7 @@ import unicodedata
 from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 from pypdf import PdfReader
+from pypdf.generic import ContentStream
 
 
 def verify(directory):
@@ -52,6 +53,44 @@ def verify(directory):
     named_text = '\n'.join(page.extract_text(visitor_text=named_run) for page in named.pages)
     assert 'style body' in named_text and 'style cell' in named_text and named_sizes
     assert all(abs(size - 22) < .01 for size in named_sizes), named_sizes
+    # Read actual vector output and render it independently; do not reconstruct
+    # its text colors, baseline shifts or decoration geometry in this verifier.
+    appearance = PdfReader(directory / 'appearance.pdf')
+    appearance_text = appearance.pages[0].extract_text()
+    assert all(word in appearance_text for word in ('Under', 'Strike', 'Color', 'High'))
+    # The high-level visitor can coalesce several Tm changes into one callback.
+    # Inspect actual shown-text operators to check each script glyph's matrix.
+    appearance_sizes = []
+    script_baselines = []
+    matrix = [1, 0, 0, 1, 0, 0]
+    font_size = 1
+    for operands, operator in ContentStream(appearance.pages[0]['/Contents'], appearance).operations:
+        if operator == b'Tm': matrix = list(map(float, operands))
+        elif operator == b'Tf': font_size = float(operands[1])
+        elif operator in (b'Tj', b'TJ'):
+            points = font_size * math.hypot(matrix[2], matrix[3])
+            appearance_sizes.append(points)
+            if abs(points-9.1) < .01: script_baselines.append(matrix[5])
+    assert len(script_baselines) == 2 and max(script_baselines)-min(script_baselines) > 5, script_baselines
+    assert any(abs(size-9.1) < .01 for size in appearance_sizes), appearance_sizes
+    assert any(abs(size-14) < .01 for size in appearance_sizes), appearance_sizes
+    subprocess.run(['pdftoppm', '-singlefile', '-r', '96', '-png', str(directory / 'appearance.pdf'), str(directory / 'appearance-full')],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    direct_appearance = Image.open(directory / 'appearance.ppm').convert('RGB')
+    independent_appearance = Image.open(directory / 'appearance-full.png').convert('RGB').crop((0, 0, 600, 400))
+    appearance_error = sum(ImageStat.Stat(ImageChops.difference(direct_appearance, independent_appearance)).mean)/3
+    assert appearance_error < 1, appearance_error
+    rgb = independent_appearance.tobytes()
+    yellow = red = 0
+    for r, g, b in zip(rgb[0::3], rgb[1::3], rgb[2::3]):
+        yellow += r > 240 and g > 240 and b < 30
+        red += r > 100 and g < 40 and b < 40
+    assert yellow > 30 and red > 10, (yellow, red)
+    (directory / 'appearance-verification.json').write_text(json.dumps({
+        'mean_rgb_error': appearance_error, 'searchable_text': True,
+        'nominal_and_script_point_sizes': sorted(set(round(size, 2) for size in appearance_sizes)),
+        'independent_highlight_and_color_pixels': [yellow, red],
+        'limits': 'Canonical initial appearance profile; no Word metric/locale/accessibility parity claim.'}, indent=2)+'\n')
     (directory / 'verification.json').write_text(json.dumps({'mixed_words': sorted(seen), 'mean_rgb_error': error,
         'embedded_fonts_and_unicode': True, 'limits': 'Synthetic profile, no Word or cross-platform parity claim.'}, indent=2) + '\n')
     print('PASS actual mixed-word PDF fonts/sizes/Unicode and independent raster ink')

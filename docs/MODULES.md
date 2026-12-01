@@ -235,3 +235,13 @@ owns native input/lists/events only. FontCatalog.load supplies preview-only exac
 resources without advancing document generation; main.cpp alone applies confirmed
 character commands. Home, Modify style and Font all use the same host adapter.
 Writer/Turjan remain independent of this host UI component.
+
+## Appearance workflow
+
+Home -> private candidate/font validation -> canonical TextEditor patch -> immutable
+layout -> shared renderer -> paginated view. Style Font uses the same property draft/
+preview with inherited definitions. checkpoint_codec appends bounded v5 data; theme
+CSS and runtime icon swatches stay host presentation. The
+[capability map](STYLE-CAPABILITIES.md) records limits; the
+[engine architecture](../../../turjan-docengine/docs/CHARACTER-APPEARANCE.md) explains
+independent model/layout/paint ownership.

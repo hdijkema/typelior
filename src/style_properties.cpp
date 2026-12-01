@@ -18,6 +18,9 @@
 #include <FL/fl_ask.H>
 #include <algorithm>
 #include <array>
+#include <charconv>
+#include <iomanip>
+#include <sstream>
 #include <functional>
 
 namespace typelior {
@@ -70,22 +73,52 @@ std::optional<bool> optional(const Check& field) {
 void on_change(Fl_Widget& widget, std::function<void()>& action) {
     widget.when(static_cast<unsigned char>(dynamic_cast<Fl_Button*>(&widget) ? FL_WHEN_RELEASE : FL_WHEN_CHANGED)); widget.callback([](Fl_Widget*, void* p) { (*static_cast<std::function<void()>*>(p))(); }, &action);
 }
+// Empty colors inherit/keep; auto is an explicit automatic ink/no-highlight value.
+std::string color_text(std::optional<std::uint32_t> value) {
+    if (!value) return {};
+    if (*value == automatic_color) return "auto";
+    std::ostringstream out; out << '#' << std::hex << std::setfill('0') << std::setw(6) << *value; return out.str();
+}
+std::optional<std::uint32_t> color_value(std::string_view text) {
+    if (text.empty()) return {};
+    if (text == "auto") return automatic_color;
+    if (text.size() != 7 || text.front() != '#') throw std::invalid_argument("Color must be #RRGGBB, auto or empty");
+    std::uint32_t value = 0;
+    const auto parsed = std::from_chars(text.data()+1,text.data()+text.size(),value,16);
+    if (parsed.ec != std::errc{} || parsed.ptr != text.data()+text.size()) throw std::invalid_argument("Invalid RGB color");
+    return value;
+}
+
 // Font changes are private until OK; inherited booleans retain their gray state.
-bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark) {
-    Dialog form(540, 340, "Style font", text);
+bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
+    Dialog form(540,480,selection ? "Font" : "Style font",text);
     auto* font = new Fl_Font_Chooser(130,26,380,28); font->copy_label(text.tr("Font").c_str());
     configure_font_chooser(*font,text,true);
+    if (selection) { auto choices = font->fonts(); choices[0] = text.tr("Keep existing"); font->fonts(std::move(choices)); }
     font->value(0);
     if (draft.character.family) {
         font->value(-1);
         for (std::size_t i = 0; i < font_families().size(); ++i) if (*draft.character.family == font_families()[i]) font->value(static_cast<int>(i) + 1);
     }
     auto* size = input(130, 68, 110, "Size (pt)", text); size->value(point_text(draft.character.size).c_str());
-    auto* note = new Fl_Box(250, 68, 260, 28); note->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); note->copy_label(text.tr("Empty size inherits from base.").c_str());
+    auto* note = new Fl_Box(250, 68, 260, 28); note->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); note->copy_label(text.tr(selection ? "Empty keeps existing." : "Empty size inherits from base.").c_str());
     auto* bold = boolean(28, 118, 205, "Bold", draft.character.bold, text);
     auto* italic = boolean(275, 118, 230, "Italic", draft.character.italic, text);
-    auto* legend = new Fl_Box(28, 158, 480, 28); legend->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); legend->copy_label(text.tr("Gray dash: inherit from base style.").c_str());
-    auto* preview = new Fl_Box(28, 204, 484, 66); preview->box(FL_FLAT_BOX);
+    auto* underline = choice(130,158,130,"Underline",text);
+    auto* strike = choice(370,158,140,"Strikethrough",text);
+    for (auto* field : {underline,strike}) for (auto* label : {selection ? "Keep existing" : "Inherit","None","Single","Double"}) option(*field,text.tr(label));
+    underline->value(draft.character.underline ? static_cast<int>(*draft.character.underline)+1 : 0);
+    strike->value(draft.character.strike ? static_cast<int>(*draft.character.strike)+1 : 0);
+    auto* script = choice(130,200,380,"Position",text);
+    for (auto* label : {selection ? "Keep existing" : "Inherit","Normal","Superscript","Subscript"}) option(*script,text.tr(label));
+    script->value(draft.character.script ? static_cast<int>(*draft.character.script)+1 : 0);
+    auto* color = input(130,242,130,"Text color",text); color->value(color_text(draft.character.color).c_str());
+    auto* highlight = input(370,242,140,"Highlight",text); highlight->value(color_text(draft.character.highlight).c_str());
+    for (auto* field : {color,highlight}) field->copy_tooltip(text.tr("#RRGGBB, auto, or empty to inherit/keep existing").c_str());
+    auto* legend = new Fl_Box(28,282,484,28); legend->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+    legend->copy_label(text.tr(selection ? "Gray dash / empty: keep existing formatting." : "Gray dash / empty: inherit from base style.").c_str());
+    if (selection) for (auto* field : {bold,italic}) field->copy_tooltip(text.tr("Gray dash keeps existing selected values; on/off explicitly changes them.").c_str());
+    auto* preview = new Fl_Box(28,320,484,90); preview->box(FL_FLAT_BOX);
     StylePreview rendering(*preview, false);
     auto read = [&] {
         auto value = draft;
@@ -94,13 +127,18 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         value.character.size = parse_points(size->value());
         if (value.character.size && (*value.character.size < 20 || *value.character.size > 4000)) throw std::invalid_argument("Font size must be 1 to 200 points");
         value.character.bold = optional(*bold); value.character.italic = optional(*italic);
+        value.character.underline = underline->value() ? std::optional{static_cast<TextLine>(underline->value()-1)} : std::nullopt;
+        value.character.strike = strike->value() ? std::optional{static_cast<TextLine>(strike->value()-1)} : std::nullopt;
+        value.character.script = script->value() ? std::optional{static_cast<ScriptPosition>(script->value()-1)} : std::nullopt;
+        value.character.color = color_value(color->value()); value.character.highlight = color_value(highlight->value());
         return value;
     };
     std::function<void()> update = [&] {
         try { rendering.update(style_draft_values(state, read())); }
         catch (const std::exception& error) { preview->image(nullptr); preview->copy_label(text.tr(error.what()).c_str()); }
     };
-    for (auto* field : {static_cast<Fl_Widget*>(font), static_cast<Fl_Widget*>(size), static_cast<Fl_Widget*>(bold), static_cast<Fl_Widget*>(italic)}) on_change(*field, update);
+    Fl_Widget* fields[]{font,size,bold,italic,underline,strike,script,color,highlight};
+    for (auto* field : fields) on_change(*field,update);
     form.show(text, dark); preview->color(FL_WHITE); font->take_focus(); update();
     while (form.accepted()) {
         try { const auto value = read(); rendering.update(style_draft_values(state, value)); draft.character = value.character; return true; }
@@ -185,9 +223,9 @@ bool tabs_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
 }
 }
 
-bool edit_style_properties(StylePropertyPage page, NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark) {
+bool edit_style_properties(StylePropertyPage page, NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
     switch (page) {
-    case StylePropertyPage::font: return font_dialog(draft, state, text, dark);
+    case StylePropertyPage::font: return font_dialog(draft, state, text, dark,selection);
     case StylePropertyPage::paragraph: return paragraph_dialog(draft, state, text, dark);
     case StylePropertyPage::tabs: return tabs_dialog(draft, state, text, dark);
     }

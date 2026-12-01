@@ -134,3 +134,10 @@ configuration stays offline; a new consumer package path must be explicit.
 The installed UI path now requires fltk-fontchooser 0.1.1 for native pointer/theme
 feedback and fltk-ribbon 0.2.1 for the public DialogLauncher. Source mode uses the
 same sibling repositories. No dependency is introduced into the engine/editor.
+
+## SDK 0.4 integration
+
+Appended engine character/shaping/layout/palette structures require consistently
+rebuilt 0.4 consumers. Explicit package requirements reject older 0.3 archives.
+Typelior's local CSS target includes the flat-scheme source; its installed ribbon
+path requires compact-profile 0.3. Normal dependency discovery remains offline.

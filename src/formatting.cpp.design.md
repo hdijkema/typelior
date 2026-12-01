@@ -47,3 +47,9 @@ font_families uses the host FontCatalog only under TYPELIOR_PAGED_PREVIEW. Other
 its static three-family vector keeps headless builds deterministic and independent
 of DirectWrite/GUI. Pure authored paragraph policy remains unchanged; loading bytes
 and refreshing background resources belong to the app boundary.
+
+## Compact Font group and appearance
+
+Paragraph fallback applies appearance fields only when present and marks character
+provenance. Paginated Typelior instead routes character selections through TextEditor;
+no additional text model or document renderer is introduced.

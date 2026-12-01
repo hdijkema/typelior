@@ -18,3 +18,10 @@ test tooling and add no runtime application dependency.
 ## Managed styles, SDK 0.3
 
 The independent reader also inspects named-style.pdf, requiring actual body/cell text and transformed 22-point PDF glyphs after a definition update.
+
+## Compact Font group and appearance
+
+Independently inspect actual PDF Tm/Tf shown-text operators: high-level text visitors
+may coalesce several Tm changes within one face. Require 14/9.1 pt, opposite script
+baselines, searchable text and independent yellow/red pixels. Poppler at 96 dpi
+renders the same 600x400 viewport; mean RGB error must stay below 1/255.

@@ -4,10 +4,12 @@ Typelior is a native word processor built on fltk-writer. Your typing companion 
 The current version is an early working application, with Word parity or better as
 its long-term qualification target.
 
-It now starts with one central editable page view, a native menu/toolbar and a
+It now starts with one central editable page view, a native menu/ribbon and a
 status bar. Type directly; use Enter for a paragraph, Shift+Enter for a line break
 and Ctrl+wheel to zoom. Undo/redo, plain cut/copy/paste, selected-character
-family/size/bold/italic and paragraph alignment use the same document authority. View/New window opens
+family/size/B/I, underline/strike, colors/highlight and super/subscript use the
+same document authority. Clear, selected-text case conversion and paragraph alignment
+also use canonical commands. View/New window opens
 another native view of the same document and history. Office light/dark chrome
 uses the reusable fltk-css and fltk-toolbar components.
 
@@ -19,9 +21,9 @@ revision. See [recovery behavior and limits](docs/RECOVERY.md).
 Step 4.1 remains in progress: basic editing/recovery is implemented, while real
 Windows IME candidate UI, external clipboard and navigation refinements remain
 unqualified/open. DOCX opening/save-as, rich-object editing,
-Scheme and AI providers are not implemented yet. Font resources stabilize the
-initial preview/reference profile; general installed/document font resolution is
-still to be built.
+Scheme and AI providers are not implemented yet. Windows installed-family discovery, lazy exact-face loading and a searchable
+font chooser are implemented. The bundled fonts stabilize the reference profile;
+portable document-font packaging and full Word typography remain later work.
 
 - [Build, run and architecture](docs/DEVELOPMENT.md)
 - [Shared roadmap and checkboxes](../fltk-writer/roadmap.md)

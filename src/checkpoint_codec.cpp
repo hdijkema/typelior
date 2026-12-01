@@ -4,6 +4,7 @@
 #include <bit>
 #include <iomanip>
 #include <sstream>
+#include <unordered_set>
 
 namespace typelior {
 using namespace turjan;
@@ -81,8 +82,21 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     const auto& s = *checkpoint.state;
     const auto images = std::count_if(s.objects.begin(), s.objects.end(), [](const auto& object) { return bool(object.image); });
     const auto styled = std::count_if(s.paragraphs.begin(), s.paragraphs.end(), [](const auto& p) { return !p->characters.empty(); });
+    auto extra = [](const CharacterStyle& c) {
+        return c.underline != TextLine::none || c.strike != TextLine::none || c.color != automatic_color ||
+            c.highlight != automatic_color || c.script != ScriptPosition::normal;
+    };
+    bool extended = false;
+    for (const auto& p : s.paragraphs) {
+        extended |= extra(p->style.character);
+        for (const auto& span : p->characters) extended |= extra(span.style);
+    }
+    for (const auto& style : s.styles) {
+        const auto& c = style.character;
+        extended |= bool(c.underline || c.strike || c.color || c.highlight || c.script);
+    }
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(!s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -118,13 +132,13 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     for (const auto& b : s.bookmarks) { e.number(b.id); e.text(b.name); e.anchor(b.range.first); e.anchor(b.range.last); }
     e.number(s.fields.size());
     for (const auto& f : s.fields) { e.number(f.id); e.number(static_cast<unsigned>(f.kind)); e.anchor(f.at); e.number(f.target); }
-    if (images || styled || !s.styles.empty()) {
+    if (extended || images || styled || !s.styles.empty()) {
         e.number(images);
         for (const auto& object : s.objects) if (object.image) {
             e.number(object.id); e.number(object.image->width()); e.number(object.image->height()); e.blob(object.image->pixels());
         }
     }
-    if (styled || !s.styles.empty()) {
+    if (extended || styled || !s.styles.empty()) {
         e.number(styled);
         for (const auto& p : s.paragraphs) if (!p->characters.empty()) {
             e.number(p->id); e.number(p->characters.size());
@@ -134,7 +148,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             }
         }
     }
-    if (!s.styles.empty()) {
+    if (extended || !s.styles.empty()) {
         e.number(s.styles.size());
         for (const auto& style : s.styles) {
             e.number(style.id); e.text(style.key); e.text(style.name); e.number(style.based_on); e.number(style.next);
@@ -154,6 +168,26 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             if (p->page_break_override) e.number(*p->page_break_override);
         }
     }
+    // v5 appends appearance records to the existing v4 profile. Legacy-only
+    // documents retain their exact prior encoder/version without a migration.
+    if (extended) {
+        auto appearance = [&](const CharacterStyle& c) {
+            e.number(static_cast<unsigned>(c.underline)); e.number(static_cast<unsigned>(c.strike));
+            e.number(c.color); e.number(c.highlight); e.number(static_cast<unsigned>(c.script));
+        };
+        e.number(s.paragraphs.size());
+        for (const auto& p : s.paragraphs) {
+            e.number(p->id); appearance(p->style.character); e.number(p->characters.size());
+            for (const auto& span : p->characters) appearance(span.style);
+        }
+        e.number(s.styles.size());
+        for (const auto& style : s.styles) {
+            e.number(style.id);
+            auto value = [&](const auto& property) { e.number(bool(property)); if (property) e.number(static_cast<std::uint32_t>(*property)); };
+            const auto& c = style.character;
+            value(c.underline); value(c.strike); value(c.color); value(c.highlight); value(c.script);
+        }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -165,7 +199,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version != 1 && version != 2 && version != 3 && version != 4) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version != 1 && version != 2 && version != 3 && version != 4 && version != 5) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -230,7 +264,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         }
         *owner = std::move(p);
     }
-    if (version == 4) {
+    if (version >= 4) {
         for (auto count = d.count(); count; --count) {
             NamedStyle style; style.id = d.number(); style.key = d.text(); style.name = d.text();
             style.based_on = d.number(); style.next = d.number();
@@ -251,7 +285,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             if (d.flag()) style.layout.page_break_before = d.flag();
             s->styles.push_back(std::move(style));
         }
-        if (s->styles.empty()) throw std::invalid_argument("Empty v4 style registry");
+        if (version == 4 && s->styles.empty()) throw std::invalid_argument("Empty v4 style registry");
         for (auto count = d.count(); count; --count) {
             const auto id = d.number(), definition = d.number();
             const auto owner = std::find_if(s->paragraphs.begin(), s->paragraphs.end(), [&](const auto& p) { return p->id == id; });
@@ -259,6 +293,41 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             auto p = std::make_shared<Paragraph>(**owner); p->style_definition = definition;
             if (d.flag()) p->page_break_override = d.flag();
             *owner = std::move(p);
+        }
+    }
+    if (version == 5) {
+        auto color = [&] {
+            const auto value = d.number();
+            if (value > automatic_color) throw std::invalid_argument("Invalid checkpoint text color");
+            return static_cast<std::uint32_t>(value);
+        };
+        auto appearance = [&](CharacterStyle& c) {
+            c.underline = static_cast<TextLine>(d.kind(2)); c.strike = static_cast<TextLine>(d.kind(2));
+            c.color = color(); c.highlight = color(); c.script = static_cast<ScriptPosition>(d.kind(2));
+        };
+        if (d.count() != s->paragraphs.size()) throw std::invalid_argument("Incomplete appearance paragraph set");
+        std::unordered_set<ParagraphId> seen;
+        for (std::size_t i = 0; i < s->paragraphs.size(); ++i) {
+            const auto id = d.number();
+            const auto at = std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id == id; });
+            if (at == s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate appearance paragraph");
+            auto p = std::make_shared<Paragraph>(**at); appearance(p->style.character);
+            if (d.count() != p->characters.size()) throw std::invalid_argument("Appearance span count mismatch");
+            for (auto& span : p->characters) appearance(span.style);
+            *at = std::move(p);
+        }
+        if (d.count() != s->styles.size()) throw std::invalid_argument("Incomplete appearance style set");
+        seen.clear();
+        for (std::size_t i = 0; i < s->styles.size(); ++i) {
+            const auto id = d.number();
+            const auto at = std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& style) { return style.id == id; });
+            if (at == s->styles.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate appearance style");
+            auto& c = at->character;
+            if (d.flag()) c.underline = static_cast<TextLine>(d.kind(2));
+            if (d.flag()) c.strike = static_cast<TextLine>(d.kind(2));
+            if (d.flag()) c.color = color();
+            if (d.flag()) c.highlight = color();
+            if (d.flag()) c.script = static_cast<ScriptPosition>(d.kind(2));
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

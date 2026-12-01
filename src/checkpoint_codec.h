@@ -9,6 +9,8 @@ namespace typelior {
 //         frontier. Decode validates the whole graph before returning ownership.
 //         Without named definitions: plain v1, pixels v2, character spans v3.
 //         Named definitions/links use v4; all previous versions remain readable.
+//         Appearance uses bounded v5 extensions; legacy-only content retains its
+//         prior version/bytes. Older applications reject v5; SQLite is unchanged.
 // internals: Explicit bounded field codec, UTF-8 and Document restore validation;
 //            no GUI, database, history stack or live selection is serialized.
 std::vector<unsigned char> encode_checkpoint(const turjan::DocumentCheckpoint& checkpoint);

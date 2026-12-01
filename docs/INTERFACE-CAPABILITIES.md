@@ -288,3 +288,18 @@ Typelior-only dependency to the editor widget.
 
 The font-size field is still Fl_Input_Choice, with its native scheme-dependent
 choice indicator. These UI refinements add no authored property or format change.
+
+## Compact working Font group (2026-12-01)
+
+- [x] Flat native boxes/light-dark CSS; 130-pixel expanded ribbon, aligned captions
+  and smaller composed fields/buttons.
+- [x] B/I/U, underline variants, strike, sub/super, color/highlight split controls,
+  custom/automatic/none choices and last-color indication.
+- [x] Selection-only Unicode simple case, clear direct formatting and private
+  Font dialog shared with style editing, with actual OK/Cancel semantics.
+- [x] Canonical editing/history, RGB/PDF and bounded appearance recovery.
+- [ ] Advanced Word effects/menus, full Unicode/locale casing, font-specific
+  script/kerning policies and dialog/accessibility/shortcut parity.
+
+See [style detail](STYLE-CAPABILITIES.md). Native interaction remains in FLTK;
+UI CSS never authors document typography.

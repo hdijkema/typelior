@@ -39,3 +39,11 @@ Existing child/main OK/Cancel and optional-value semantics remain unchanged.
 
 The flag-driven modal wait is bounded to 50 ms so completion from a host/timer
 callback cannot remain blocked waiting for an unrelated native input message.
+
+## Compact Font group and appearance
+
+Font adds none/single/double underline/strike, one normal/super/sub position and
+RGB/auto highlight/color inputs with canonical preview. Empty differs from explicit
+auto. Selection mode changes inherit captions to keep-existing. Complete read
+validation precedes returning a draft; intermediate invalid input can show a preview
+diagnostic without publishing. Host decides named-style versus direct application.

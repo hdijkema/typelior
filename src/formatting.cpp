@@ -87,13 +87,18 @@ void apply_format(Document& document, TextRange range, const ParagraphFormatPatc
             if (patch.size) style.character.size = *patch.size;
             if (patch.bold) style.character.bold = *patch.bold;
             if (patch.italic) style.character.italic = *patch.italic;
+            if (patch.underline) style.character.underline = *patch.underline;
+            if (patch.strike) style.character.strike = *patch.strike;
+            if (patch.color) style.character.color = *patch.color;
+            if (patch.highlight) style.character.highlight = *patch.highlight;
+            if (patch.script) style.character.script = *patch.script;
             if (patch.alignment) style.layout.alignment = *patch.alignment;
             if (patch.before) style.layout.space_before = *patch.before;
             if (patch.after) style.layout.space_after = *patch.after;
             if (patch.left) style.layout.left_indent = *patch.left;
             if (patch.right) style.layout.right_indent = *patch.right;
             if (patch.first) style.layout.first_line_indent = *patch.first;
-            if (patch.family || patch.size || patch.bold || patch.italic) style.character_origin = StyleOrigin::direct;
+            if (patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script) style.character_origin = StyleOrigin::direct;
             if (patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first) style.layout_origin = StyleOrigin::direct;
             edit.set_style(id, style);
         }

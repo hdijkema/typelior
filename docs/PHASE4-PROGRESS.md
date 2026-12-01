@@ -588,3 +588,30 @@ pass. Hover targets old/new row damage and preserves snapshot/font generation.
 Engine SDK 0.3.2 and stored formats remain unchanged. See
 [ADR-049](../../fltk-writer/docs/adr/049-theme-feedback-and-dialog-launchers.md).
 Phase 4.1 and the remaining engine/style/interface capabilities stay in progress.
+
+## Flat native appearance and compact functional Font group (2026-12-01)
+
+- [x] Add optional flat native scheme to fltk-css.
+- [x] Reduce ribbon content/group/expanded heights to 64/88/130 logical pixels;
+  shorten composed controls and align caption baselines.
+- [x] Add pinned SVG font icons, underline menu, strike, sub/super, colors/highlight,
+  native custom chooser, swatches, clear and simple selected-text case.
+- [x] Add independent canonical properties, complete typing copies, clear/case
+  history, exact font decoration/script geometry and common RGB/PDF/ink damage.
+- [x] Extend private Font dialogs for definitions/direct selection and preview,
+  distinguishing keep-existing/inheritance from explicit none/automatic.
+- [x] Add bounded v5 appearance recovery while retaining exact legacy encodings.
+- [ ] Complete advanced Word effects/menu/dialog/typography/locale/accessibility parity.
+
+SDK 0.4 requires rebuilding static clients. SQLite schema is unchanged; old apps
+reject v5 while this version reads v1-v5. Independent PDF retains 14/9.1 pt, opposite
+script baselines, searchable text/color/highlight and about 0.197/255 mean RGB error.
+See [ADR-050](../../fltk-writer/docs/adr/050-flat-native-font-chrome.md),
+[ADR-051](../../fltk-writer/docs/adr/051-character-appearance-font-group.md) and
+[limits](STYLE-CAPABILITIES.md). Phase 4.1 remains in progress.
+
+Qualification: Windows/MSVC source/installed app 17/17 each, standalone model 9/9,
+layout/PDF 9/9, native viewport 4/4 and engine core/full/installed core 1/1 each.
+CSS 3/3 plus installed 1/1; ribbon source/installed 1/1 each. Exact native repaint
+now covers paint-only cache updates/clear and fractional-DPI caret removal.
+[Quality detail](QUALITY.md) records evidence and bounds.

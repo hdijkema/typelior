@@ -17,3 +17,9 @@ still contribute their authored size to line metrics and caret/selection height.
 ## Managed styles, SDK 0.3
 
 An additional named-style body/cell fixture updates its definition from 11 to 22 pt, verifies old layout immutability and all new shaped sizes, and writes named-style.pdf through the production renderer.
+
+## Compact Font group and appearance
+
+An actual fixture paints double underline, strike, RGB ink/highlight and sub/super
+runs, writing production PDF/RGB. Checks retain canonical script geometry and actual
+colored pixels. No test-only renderer reconstructs successful expected output.

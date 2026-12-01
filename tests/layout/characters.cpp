@@ -103,6 +103,39 @@ int main(int argc, char** argv) {
         ppm << "P6\n600 400\n255\n";
         ppm.write(reinterpret_cast<const char*>(image.rgb.data()), static_cast<std::streamsize>(image.rgb.size()));
         require(bool(ppm), "Cannot write mixed-character raster");
+        Document appearance;
+        appearance.edit("Appearance fixture",[&](Edit& edit) {
+            edit.insert({1,0},"Under Strike Color High H2O x2");
+            auto style = edit.state().paragraphs.front()->style; style.character.size = 280; edit.set_style(1,style);
+            CharacterFormatPatch patch; patch.underline = TextLine::double_line; edit.format_characters(1,0,5,patch);
+            patch = {}; patch.strike = TextLine::single; edit.format_characters(1,6,12,patch);
+            patch = {}; patch.color = 0xc00000; edit.format_characters(1,13,18,patch);
+            patch = {}; patch.highlight = 0xffff00; edit.format_characters(1,19,23,patch);
+            patch = {}; patch.script = ScriptPosition::subscript; edit.format_characters(1,25,26,patch);
+            patch.script = ScriptPosition::superscript; edit.format_characters(1,29,30,patch);
+        });
+        const auto painted = layout_document(appearance.snapshot(),fonts);
+        bool raised = false, lowered = false;
+        for (const auto& run : painted.pages.front().lines.front().runs) {
+            if (run.style.script == ScriptPosition::superscript) raised = run.baseline_shift < 0 && run.shaped.size < 280;
+            if (run.style.script == ScriptPosition::subscript) lowered = run.baseline_shift > 0 && run.shaped.size < 280;
+        }
+        require(raised && lowered,"Script layout did not retain scaled/shifted canonical runs");
+        renderer.write_pdf(painted,output/"appearance.pdf");
+        const auto paint_image = renderer.rasterize(painted,0,0,0,600,400,96./1440);
+        std::size_t yellow = 0, red = 0;
+        for (std::size_t at = 0; at < paint_image.rgb.size(); at += 3) {
+            if (paint_image.rgb[at] > 240 && paint_image.rgb[at+1] > 240 && paint_image.rgb[at+2] < 30) ++yellow;
+            if (paint_image.rgb[at] > 100 && paint_image.rgb[at+1] < 40 && paint_image.rgb[at+2] < 40) ++red;
+        }
+        require(yellow > 30 && red > 10,"Authored highlight/text color did not reach actual pixels");
+        auto selection_palette = RasterPalette{}; selection_palette.paper = {.1,.3,.6}; selection_palette.ink = {1,1,1}; selection_palette.override_text_paint = true;
+        const auto selected_image = renderer.rasterize(painted,0,0,0,600,400,96./1440,selection_palette);
+        require(selected_image.rgb != paint_image.rgb,"Selection palette failed to replace authored paint");
+        std::ofstream appearance_ppm(output/"appearance.ppm",std::ios::binary);
+        appearance_ppm << "P6\n600 400\n255\n";
+        appearance_ppm.write(reinterpret_cast<const char*>(paint_image.rgb.data()),static_cast<std::streamsize>(paint_image.rgb.size()));
+        require(bool(appearance_ppm),"Cannot write appearance raster");
         std::cout << "PASS actual mixed font faces/sizes, body/cell runs, caret geometry and canonical PDF/raster\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

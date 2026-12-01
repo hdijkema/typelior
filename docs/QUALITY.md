@@ -86,3 +86,40 @@ hover pixels/clearing in both palettes and unchanged selection/callbacks without
 moving the desktop pointer. Actual Home light/dark captures show hovered canonical
 rows and matching launcher marks; the production PDF retains embedded fonts and
 Unicode. Only synthetic explicit paths are used. No Word equivalence is asserted.
+
+## Font appearance and local repaint qualification (2026-12-01)
+
+Windows/MSVC Release: app source/installed 17/17 each; standalone core-only model
+9/9; layout/PDF 9/9; viewport/editing/repaint/output 4/4; engine core/full and independent
+core consumer 1/1 each. CSS native 3/3 and installed consumer 1/1; ribbon native and
+installed 1/1 each. Actual Home light/dark/narrow/Font-dialog captures and the Home
+embedded-font/Unicode PDF are reviewed.
+
+Real font callbacks and direct Font OK/Cancel are tested. v5 appearance roundtrips
+with/without definitions; prior fixtures/legacy encodings remain exact. Independent
+PDF operators retain 14/9.1 pt and opposing baselines; Poppler mean error is about
+0.197/255 with explicit red/yellow pixels. Actual paint-only cache changes/clear,
+strict partial/full equality and a bounded caret at 125% DPI pass. Observed typing
+damage is 2340/622336 logical pixels and retained RGB 2552640/2859840 bytes; this is
+a fixture result, not a production latency/large-document benchmark.
+
+Source-sidecar/local-link checks and new C++ compiler diagnostics are checked.
+Only synthetic/explicit paths are used. Scope/Word/locale/accessibility limits are
+recorded in [capabilities](STYLE-CAPABILITIES.md).
+
+Case conversion additionally preserves interior bookmark/field anchors and both
+old/new live ranges through UTF-8 length changes. Core-only fixtures cover shrink,
+growth and inverse history. The canonical transformation retains span styles and
+range identities without publishing a temporary delete/insert state.
+
+An additional MSVC AddressSanitizer source build completes the synthetic application
+smoke with no sanitizer report (36.2 s, explicit 60 s harness bound). Its ordinary
+20 s CTest budget is insufficient under instrumentation. An earlier unbounded
+paragraph-modal probe could consume its timer before native show completed; it
+now retries for its own modal. This is not a qualified sanitizer build of third-
+party DLLs, a race detector or a performance result.
+
+Extra-window callbacks are detached before deferred destruction; a closing view
+notification is exercised explicitly. Unexpected smoke command errors propagate
+with workflow stages instead of blocking inside native alerts. State-poll timers
+schedule after completed work, avoiding catch-up refreshes after slow callbacks.

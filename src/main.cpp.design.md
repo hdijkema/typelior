@@ -322,3 +322,41 @@ The synthetic FontPopupProbe moves through a visible unselected row using scoped
 native event coordinates, checks unchanged candidate state and captures its hover
 in both palettes. Existing cancel/commit snapshot and font-generation checks remain.
 This changes test UI feedback only; it adds no live document-preview-on-hover.
+
+## Compact Font group and appearance
+
+Startup explicitly selects CSS's flat native scheme. The smaller ribbon band uses
+28-pixel composed font/paragraph controls and aligned captions. Font supplies real
+B/I/U, underline menu, strike, super/sub, case menu, clear, font/highlight palettes,
+native custom-color chooser, last-color swatches and a shared Font settings dialog.
+
+Only confirmed choices submit canonical property patches. Case is enabled for
+selected text and preserves styled pieces after Unicode byte-width changes. Clear
+uses paragraph bases; caret formatting remains local until insertion. Private font
+candidate validation copies every character property before live publication.
+Font selection mode uses keep-existing/mixed semantics; Cancel publishes nothing.
+
+Smoke invokes actual U/strike/colors/script callbacks, verifies selected state and
+five exact history reversals, then direct Font OK/Cancel. Optional captures and all
+recovery tests use synthetic explicit paths. Advanced Word effects/menu/typography
+and accessibility parity remain open. No Anathrion custom marker/menu hooks are
+implemented by this UI work.
+
+## Callback lifetime and smoke diagnostics
+
+An extra view is registered before showing its window. Its change callback accepts
+only a registered, visible source. Closing clears the view callback, restores the
+primary active editor and removes ownership before deferred native destruction.
+The synthetic smoke invokes a closing view notification to check that it cannot
+reactivate the released editor.
+
+Smoke command failures propagate to stderr with the current workflow stage instead
+of opening a blocking alert. Production errors retain translated native alerts.
+Stage output also locates timeouts in nested UI fixtures. Application status polling
+uses add_timeout after each observation rather than catching up missed intervals;
+status observes current state and does not need a periodic clock.
+
+The paragraph-dialog timer probe retries until its own modal is ready. A single
+early timer notification can occur during native show; consuming it before the
+dialog exists would leave the fixture waiting for physical input. The caller
+removes any pending retry before the probe's stack context is destroyed.

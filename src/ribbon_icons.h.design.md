@@ -12,3 +12,10 @@ theme switch. Existing fltk-toolbar::SvgButton retains image ownership, DPI-awar
 rendering and disabled/selected background refresh; Fl_Css_Widget supplies native
 hover/checked/active appearance. No icon policy is added to the generic ribbon.
 Normal builds are offline. Light/dark/narrow/panel captures check actual rendering.
+
+## Compact Font group and appearance
+
+The pinned Fluent subset now includes font controls. themed retains UI foreground
+substitution; accented adds a host-owned last-color swatch to a runtime copy.
+Automatic/no-highlight keeps an outline. Pinned MIT source bytes/hashes stay unchanged;
+icon colors are host UI state, never document formatting authority.

@@ -31,3 +31,10 @@ letter styling through CSS redraw. SvgButton recolors artwork in the host and
 refreshes composed images against the current state background. Native fields,
 menus and gallery buttons retain ordinary controls. Actual light/dark captures
 qualify contrast; UI CSS still never reaches document shaping or PDF.
+
+## Flat native baseline
+
+The host opts into flat standard FLTK boxes; this paired CSS supplies the palette.
+Chrome/checked shades are quieter; wrapped buttons use four-pixel CSS radii.
+Native inner fields/menus keep solid scheme boxes rather than arbitrary CSS radii/
+states. Authored color/highlight belongs to the engine, not UI theme CSS.

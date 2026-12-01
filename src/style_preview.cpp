@@ -52,7 +52,9 @@ void StylePreview::update(const turjan::ParagraphStyle& style) {
     const auto scale = std::min(double(data.box.w()) / 11906, double(data.box.h()) / std::max(1., bottom - top + 120));
     const auto device = std::max(1.f, Fl::screen_scale(data.box.window() ? data.box.window()->screen_num() : 0));
     const int width = static_cast<int>(std::ceil(data.box.w() * device)), height = static_cast<int>(std::ceil(data.box.h() * device));
-    auto pixels = data.renderer.rasterize(layout, page, 0, top, width, height, scale * device, {{1,1,1},{.7,.7,.7}});
+    auto context = layout;
+    std::erase_if(context.pages[page].lines,[&](const auto& line) { return line.paragraph == selected; });
+    auto pixels = data.renderer.rasterize(context, page, 0, top, width, height, scale * device, {{1,1,1},{.7,.7,.7},true});
     auto focus = layout;
     std::erase_if(focus.pages[page].lines, [&](const auto& line) { return line.paragraph != selected; });
     const auto ink = data.renderer.rasterize(focus, page, 0, top, width, height, scale * device, {{1,1,1},{0,0,0}});

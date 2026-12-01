@@ -65,3 +65,17 @@ size while retaining a different default for its suffix. Existing partial/full
 pixel equality, blink bounds and themed filled-selection checks therefore exercise
 multiple shaped sizes within a line. No new custom renderer or UI style model is
 introduced; the same cached glyph/font/size comparison governs invalidation.
+
+## Appearance and fractional-DPI qualification
+
+The fixture now changes color/highlight with unchanged glyph geometry, checks
+actual red/yellow pixels, applies decorations/scripts and clears old paint. This
+catches stale cache entries even when both partial and forced redraw would reuse
+the same stale tile. Existing exact equality remains strict.
+
+Failure diagnostics report the comparison's source line and write partial/full
+PNGs under the explicit supplied artifact prefix. They exposed one black device
+pixel outside a native caret stroke's dirty clip at 125% scale. The bounded filled
+caret plus small damage fringe correct it. Tests continue to require local damage:
+observed typing 2340/622336 logical pixels, retaining 2552640/2859840 RGB bytes.
+These are fixture observations, not a general performance guarantee.

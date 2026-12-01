@@ -459,3 +459,12 @@ Build/install the new component before the installed app; no normal-build networ
 fallback exists. Widget-native contracts live in that repository; actual canonical
 row/command/nested-modal tests live in Typelior's existing app smoke. Use explicit
 capture directories and run GUI suites sequentially after all builds finish.
+
+## Character appearance and compact Font group
+
+Use engine 0.4 and rebuild static clients, writer UI, CSS 0.1.2 and ribbon 0.3 before
+installed Typelior. Source mode compiles the corresponding local code; all discovery
+stays offline. The shared Font property editor uses inheritance for definitions and
+keep-existing for direct selection. UI theme CSS, last-color preferences and authored
+document paint remain separate. See [capabilities](STYLE-CAPABILITIES.md) and
+[progress](PHASE4-PROGRESS.md).

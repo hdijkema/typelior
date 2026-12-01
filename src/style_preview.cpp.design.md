@@ -20,3 +20,9 @@ content and arbitrary rich objects are not demonstrated by the small sample.
 Diagnostic non-paged builds show an explicit unavailable-preview message.
 Actual light/dark main/Font captures and the production font/PDF tests qualify the
 Windows path. No Helvetica/Times approximation is used for these dialog previews.
+
+## Compact Font group and appearance
+
+Dim context is rendered without the selected paragraph before full-color focus
+compositing. Otherwise min-compositing gray and explicit colored glyphs would darken
+selected ink. Context overrides authored paint; focus keeps actual color/highlight.

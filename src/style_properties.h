@@ -12,6 +12,7 @@ turjan::ParagraphStyle style_draft_values(const turjan::Snapshot& state, const t
 // result: OK replaces only this group; Cancel/Escape/close preserves the draft.
 // internals: Native font/paragraph/tab controls and reusable tri-state checkbox;
 //            optional engine values remain inheritance, never inferred booleans.
+//            In Font selection mode, absent values mean keep existing instead.
 bool edit_style_properties(StylePropertyPage page, turjan::NamedStyle& draft,
-    const turjan::Snapshot& state, Presentation& presentation, bool dark);
+    const turjan::Snapshot& state, Presentation& presentation, bool dark, bool selection = false);
 }

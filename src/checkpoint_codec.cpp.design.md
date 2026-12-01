@@ -64,3 +64,11 @@ No SQL table/schema or patient/ZC4 format is changed by this Typelior host codec
 ## Managed styles, SDK 0.3
 
 Payload v4 is conditional on a nonempty definition registry. It retains v1 graph/v2 resources/v3 spans (possibly empty), then definition IDs/keys/names/base/next and per-property presence/value data, followed by paragraph links and explicit page-break override flags. Readers accept v1-v4; legacy bytes stay exact without definitions. Duplicate/unknown links, bad flags/counts and graph/cache inconsistency reject before publication. SQLite schema is unchanged; old readers cannot read v4.
+
+## Compact Font group and appearance
+
+Select v5 only when defaults/spans use appearance or definitions explicitly specify
+it. Emit the previous v4 profile, then appearance by paragraph/style identity with
+exact span counts. Legacy-only content retains exact v1-v4 encoding. Decode accepts
+an empty v5 style registry, checks complete/unique owners, enum/color/count bounds
+and truncation, then validates the whole graph. No native structs are serialized.

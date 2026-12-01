@@ -14,6 +14,9 @@ struct ParagraphFormat {
     std::optional<turjan::Twips> size, before, after, left, right, first;
     std::optional<bool> bold, italic;
     std::optional<turjan::Alignment> alignment;
+    std::optional<turjan::TextLine> underline, strike;
+    std::optional<std::uint32_t> color, highlight;
+    std::optional<turjan::ScriptPosition> script;
 };
 
 // Only present properties change; an empty patch is a no-op. Origins change only
@@ -23,6 +26,9 @@ struct ParagraphFormatPatch {
     std::optional<turjan::Twips> size, before, after, left, right, first;
     std::optional<bool> bold, italic;
     std::optional<turjan::Alignment> alignment;
+    std::optional<turjan::TextLine> underline, strike;
+    std::optional<std::uint32_t> color, highlight;
+    std::optional<turjan::ScriptPosition> script;
 };
 enum class ParagraphPreset { normal, heading1, heading2, title, subtitle, quote };
 inline constexpr ParagraphPreset paragraph_presets[]{ParagraphPreset::normal, ParagraphPreset::heading1,

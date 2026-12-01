@@ -51,3 +51,9 @@ font_families borrows the application catalog in paginated builds (bundled plus
 installed Windows names); headless/diagnostic consumers retain three bundled
 families. It discovers metadata only: exact-face acquisition stays in FontCatalog.
 All UI family choices share these names; no authored format changes are needed.
+
+## Compact Font group and appearance
+
+Projection/patch structs append independent underline/strike/color/highlight/script
+optionals. Missing selection values mean mixed; command absence means keep.
+Paragraph alignment/geometry semantics and the four font fields remain unchanged.

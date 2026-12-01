@@ -25,7 +25,8 @@ additional writer. The adapter rejects a foreign nonempty SQLite database.
 Payload schema v1 uses explicit little-endian values and UTF-8 strings, preserving
 canonical text, styles/page values, IDs, stories/tables/frames,
 bookmarks and fields. Owned image pixels use the conditional v2 extension below;
-selected-character spans use v3. All three exclude undo stacks, transient selections,
+selected-character spans use v3, named definitions/links v4 and authored appearance
+the bounded v5 extension. All profiles exclude undo stacks, transient selections,
 pending typing attributes, fonts and
 widgets. Limits are 64 MiB per payload, 8 MiB per string and 100,000 entries per
 list. Decode rejects unsupported/truncated/trailing data and validates the full
@@ -118,3 +119,17 @@ SQLite schema/user_version, WAL/CAS/retention remain unchanged. Tests qualify ex
 combined pixels/spans/definitions roundtrip, truncation rejection and isolated
 application restart with linked Normal plus a direct bold span. Dialog drafts and
 pending typing attributes are not authored or persisted until a command commits.
+
+## Appearance extension, payload v5
+
+Underline/strike/text color/highlight/script properties use a v5 profile only when
+needed in paragraph defaults, spans or explicit definition patches. A prior v4
+prefix is followed by complete paragraph/style appearance records. Decoder checks
+unique/known owners, exact counts, enum/RGB bounds and truncation before full graph
+validation. Empty v5 style registries are valid. Both unlinked and inherited-style
+fixtures roundtrip byte-for-byte; malformed tails reject.
+
+Legacy-only content keeps exact v1-v4 writing and all earlier profiles remain
+readable. Older applications reject v5 rather than silently dropping appearance.
+SQLite application_id/user_version/checkpoints layout are unchanged. No real user
+recovery/patient stores or keys participate in qualification.
