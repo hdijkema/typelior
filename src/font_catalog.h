@@ -9,7 +9,8 @@ namespace typelior {
 // pre: Application owner thread. Windows uses DirectWrite; other builds retain
 //      bundled families. Offline/synthetic tests can disable OS discovery.
 // result: Bundled families first, then sorted OS families. Resource loads retain
-//         collection indices and real B/I faces; unsupported faces fail explicitly.
+//         collection indices, prefers real B/I faces and synthesizes missing
+//         effects explicitly. Unsupported font formats still fail visibly.
 // internals: OS metadata stays in this host adapter; Turjan receives only immutable
 //            FontBindings. No system font is copied into application resources.
 class FontCatalog {

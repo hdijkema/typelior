@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <limits>
 #include <stdexcept>
 #ifdef _WIN32
 #define NOMINMAX
@@ -72,7 +73,7 @@ const std::vector<std::string>& FontCatalog::families() const { return data_->fa
 std::vector<FontBinding> FontCatalog::bindings() const { return data_->bindings; }
 std::size_t FontCatalog::generation() const { return data_->generation; }
 
-// Do not pretend simulated/unavailable styles are real matching font resources.
+// Prefer real matching faces; retain explicit engine synthesis for missing effects.
 void FontCatalog::ensure(const CharacterStyle& style) {
     for (const auto& binding : data_->bindings) if (binding.family == style.family && binding.bold == style.bold && binding.italic == style.italic) return;
 #ifdef _WIN32
@@ -80,17 +81,19 @@ void FontCatalog::ensure(const CharacterStyle& style) {
     if (known == data_->indexes.end()) throw std::invalid_argument("Font family is unavailable: " + style.family);
     ComPtr<IDWriteFontFamily> family; checked(data_->collection->GetFontFamily(known->second, &family), "Cannot open font family");
     ComPtr<IDWriteFont> selected;
-    int score = 100000;
+    int score = std::numeric_limits<int>::max();
     for (UINT32 i = 0; i < family->GetFontCount(); ++i) {
         ComPtr<IDWriteFont> candidate; checked(family->GetFont(i, &candidate), "Cannot open font face");
         if (candidate->GetSimulations() != DWRITE_FONT_SIMULATIONS_NONE) continue;
         const bool bold = candidate->GetWeight() >= DWRITE_FONT_WEIGHT_SEMI_BOLD;
         const bool italic = candidate->GetStyle() != DWRITE_FONT_STYLE_NORMAL;
-        if (bold != style.bold || italic != style.italic) continue;
-        const auto distance = std::abs(static_cast<int>(candidate->GetWeight()) - (style.bold ? 700 : 400)) + 100 * std::abs(static_cast<int>(candidate->GetStretch()) - 5);
+        const auto mismatches = (bold != style.bold ? 1 : 0) + (italic != style.italic ? 1 : 0);
+        const auto distance = mismatches * 100000 + std::abs(static_cast<int>(candidate->GetWeight()) - (style.bold ? 700 : 400)) + 100 * std::abs(static_cast<int>(candidate->GetStretch()) - 5);
         if (distance < score) { selected = candidate; score = distance; }
     }
-    if (!selected) throw std::invalid_argument("This family has no real requested bold/italic face: " + style.family);
+    if (!selected) throw std::invalid_argument("No usable face for requested style: " + style.family);
+    const FontSynthesis synthesis{style.bold && selected->GetWeight() < DWRITE_FONT_WEIGHT_SEMI_BOLD,
+                                  style.italic && selected->GetStyle() == DWRITE_FONT_STYLE_NORMAL};
     ComPtr<IDWriteFontFace> face; checked(selected->CreateFontFace(&face), "Cannot create font face");
     const auto type = face->GetType();
     if (type != DWRITE_FONT_FACE_TYPE_TRUETYPE && type != DWRITE_FONT_FACE_TYPE_CFF && type != DWRITE_FONT_FACE_TYPE_OPENTYPE_COLLECTION)
@@ -125,7 +128,7 @@ void FontCatalog::ensure(const CharacterStyle& style) {
     const void* bytes = nullptr; void* context = nullptr;
     checked(stream->ReadFileFragment(&bytes, 0, size, &context), "Cannot read font data");
     try {
-        FontBinding binding{style.family, style.bold, style.italic, {FontFace(std::span(static_cast<const std::uint8_t*>(bytes), static_cast<std::size_t>(size)), face->GetIndex(), variations)}};
+        FontBinding binding{style.family, style.bold, style.italic, {FontFace(std::span(static_cast<const std::uint8_t*>(bytes), static_cast<std::size_t>(size)), face->GetIndex(), variations, synthesis)}};
         // Explicit Latin fallback is part of the immutable job resources.
         for (const auto& fallback : data_->bindings) if (fallback.family == "Liberation Serif" && fallback.bold == style.bold && fallback.italic == style.italic) { binding.faces.push_back(fallback.faces.front()); break; }
         data_->bindings.push_back(std::move(binding)); ++data_->generation;

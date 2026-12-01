@@ -53,6 +53,57 @@ int system_font_probe(const std::filesystem::path& output) {
         require(invalid && session.result() == refreshed, "Invalid font update discarded usable layout");
         PageRenderer renderer; renderer.write_pdf(*refreshed, output / "os-fonts.pdf");
         ppm(renderer.rasterize(*refreshed,0,0,0,600,400,96./1440), output / "direct.ppm");
+        for (const auto& binding : catalog.bindings()) if (binding.family == family)
+            require(binding.faces.front().synthesis() == FontSynthesis{}, "Real face was unnecessarily synthesized");
+        const bool century = std::find(catalog.families().begin(), catalog.families().end(), "Century") != catalog.families().end();
+        // Always qualify fallback with pinned regular outlines; additionally use
+        // the actual reported family when installed, without requiring Office.
+        for (const auto& name : {std::string("Synthetic Serif"), std::string("Century")}) {
+            if (name == "Century" && !century) continue;
+            std::vector<FontBinding> fonts;
+            for (int i = 0; i < 4; ++i) {
+                const bool bold = bool(i & 1), italic = bool(i & 2);
+                if (name == "Century") {
+                    catalog.ensure({name,240,bold,italic});
+                    for (const auto& binding : catalog.bindings()) if (binding.family == name && binding.bold == bold && binding.italic == italic) fonts.push_back(binding);
+                } else {
+                    for (const auto& binding : catalog.bindings()) if (binding.family == "Liberation Serif" && !binding.bold && !binding.italic) {
+                        const auto& base = binding.faces.front();
+                        fonts.push_back({name,bold,italic,{FontFace(base.bytes(),base.index(),base.variations(),{bold,italic})}});
+                        break;
+                    }
+                }
+            }
+            require(fonts.size() == 4, "Missing fallback face binding");
+            const auto normal = shape_run(fonts[0].faces.front(), "Words", 240);
+            const auto strong = shape_run(fonts[1].faces.front(), "Words", 240);
+            double normal_width = 0, strong_width = 0;
+            for (const auto& glyph : normal.glyphs) normal_width += glyph.advance_x;
+            for (const auto& glyph : strong.glyphs) strong_width += glyph.advance_x;
+            if (fonts[1].faces.front().synthesis().bold) require(strong_width > normal_width, "Synthetic bold did not affect canonical advances");
+            // Same glyph/point size isolates actual ink from advance or label changes.
+            Document glyph; glyph.edit("Fallback ink", [](Edit& edit) { edit.set_page({9000,6000,600,600,600,600}); edit.insert({1,0}, "I"); auto style = edit.state().paragraphs.front()->style; style.character.size = 960; edit.set_style(1, style); });
+            std::vector<RasterImage> samples;
+            std::vector<std::uint64_t> darkness;
+            for (const auto& font : fonts) {
+                const auto ink = layout_document(glyph.snapshot(), {{"Liberation Serif",false,false,{font.faces.front()}}});
+                samples.push_back(renderer.rasterize(ink,0,0,0,600,400,96./1440));
+                std::uint64_t total = 0; for (auto channel : samples.back().rgb) total += 255 - channel;
+                darkness.push_back(total);
+            }
+            require(darkness[0] && darkness[1] > darkness[0] * 1.1, "Bold fallback did not make actual glyph ink heavier");
+            require(samples[0].rgb != samples[2].rgb, "Italic fallback did not change actual glyph outlines");
+            Document sample(document->checkpoint());
+            sample.edit("Fallback styles", [&](Edit& edit) {
+                for (const auto& paragraph : edit.state().paragraphs) {
+                    auto style = paragraph->style; style.character.family = name; edit.set_style(paragraph->id, style);
+                }
+            });
+            const auto result = layout_document(sample.snapshot(), fonts);
+            const auto stem = name == "Century" ? "century" : "synthetic";
+            renderer.write_pdf(result, output / (std::string(stem) + ".pdf"));
+            ppm(renderer.rasterize(result,0,0,0,600,400,96./1440), output / (std::string(stem) + ".ppm"));
+        }
         bool variable_test = false;
         if (std::find(catalog.families().begin(), catalog.families().end(), "Bahnschrift") != catalog.families().end()) {
             catalog.ensure({"Bahnschrift",240,false,false});
@@ -71,7 +122,7 @@ int system_font_probe(const std::filesystem::path& output) {
                 break;
             }
         }
-        std::ofstream report(output / "report.txt"); report << "families=" << catalog.families().size() << "\nfamily=" << family << "\nvariable=" << variable_test << '\n';
+        std::ofstream report(output / "report.txt"); report << "families=" << catalog.families().size() << "\nfamily=" << family << "\nvariable=" << variable_test << "\ncentury=" << century << '\n';
         std::cout << "PASS " << catalog.families().size() << " OS/bundled families; real " << family << " faces and resource generation; variable=" << variable_test << '\n';
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

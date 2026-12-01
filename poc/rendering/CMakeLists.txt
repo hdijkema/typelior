@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-rendering-probe LANGUAGES CXX)
-find_package(turjan-docengine 0.3.1 CONFIG REQUIRED COMPONENTS core)
+find_package(turjan-docengine 0.3.2 CONFIG REQUIRED COMPONENTS core)
 find_package(harfbuzz CONFIG REQUIRED)
 find_package(freetype 2.15 CONFIG REQUIRED)
 set(CAIRO_ROOT "" CACHE PATH "Explicit static Cairo SDK built for this experiment")

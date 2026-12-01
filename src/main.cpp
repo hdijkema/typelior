@@ -1474,6 +1474,27 @@ int Application::run(bool smoke, const char* capture) {
                 PageRenderer renderer; renderer.write_pdf(*left_->layout(), std::string(capture) + ".system-font.pdf");
             }
 #endif
+            const auto century = std::find(families.begin(), families.end(), "Century");
+            if (century != families.end()) {
+                // Reproduce switching family while Bold is already active.
+                bold_button_->do_callback();
+                font_choice_->value(static_cast<int>(century - families.begin())); font_choice_->do_callback();
+                italic_button_->do_callback(); wait_layout();
+                const auto& face = left_->layout()->pages[0].lines.front().runs.front().shaped.face;
+                if (style_at(1,0).family != "Century" || !style_at(1,0).bold || !style_at(1,0).italic)
+                    throw std::runtime_error("Century bold/italic controls did not author requested styles");
+                bool exact = false;
+                for (const auto& binding : typelior::font_catalog().bindings()) if (binding.family == "Century" && binding.bold && binding.italic)
+                    exact = face.bytes().data() == binding.faces.front().bytes().data();
+                if (!exact) throw std::runtime_error("Century controls lost the resolved font instance");
+#ifdef TYPELIOR_TEST_CAPTURE
+                if (capture) {
+                    Fl::check(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
+                    if (!image || fl_write_png((std::string(capture) + ".synthetic-font.png").c_str(), image.get())) throw std::runtime_error("Cannot capture Century fallback UI");
+                    PageRenderer renderer; renderer.write_pdf(*left_->layout(), std::string(capture) + ".synthetic-font.pdf");
+                }
+#endif
+            }
         }
 #endif
         Fl::add_timeout(0.2, [](void* p) { static_cast<Fl_Double_Window*>(p)->hide(); }, &window_);

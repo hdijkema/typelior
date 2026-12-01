@@ -84,3 +84,10 @@ repaint coverage; a control appearing checked is not proof of implementation.
 Suggested order after this foundation: underline/color and strikeout, then baseline
 effects/caps, then visibility and richer paint. This is a proposed sequence, not a
 completed roadmap item or a claim that the full Word effects panel is supported.
+
+## Missing installed variants
+
+The existing family/B/I properties now permit synthesized missing effects over the
+closest real face. Actual matching designs still take priority. This changes no
+style inheritance or stored fields; main/child previews and PDF consume the same
+engine face effects. Other effects above remain unimplemented. See [fonts](FONTS.md).

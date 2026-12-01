@@ -284,3 +284,13 @@ actual style main/children and system-font document/PDF output.
 The main style probe now uses Modify style, real OK/apply-checkbox semantics and
 direct size controls after child edits; this proves direct and nested draft paths
 compose. All canonical authoring still uses captured revisions/one atomic command.
+
+## Actual missing-style controls
+
+The OS-enabled synthetic app smoke now also selects Century where installed and
+invokes the real B/I Home callbacks, activating Bold before switching family to
+reproduce the reported failure. It asserts authored family/B/I and exact
+resolved resource identity. Optional .synthetic-font.png/.pdf captures show the
+actual document. Real-face Arial checks remain, so fallback does not silently
+replace real designs. The dedicated font probe always tests forced fallback over
+pinned regular outlines, independently of optional Century installation.

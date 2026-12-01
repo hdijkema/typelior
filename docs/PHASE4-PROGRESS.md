@@ -522,3 +522,25 @@ performance are not qualified. This supersedes earlier native-only dialog previe
 and three-family UI descriptions; gallery thumbnails remain illustrative. Effects
 from the user's screenshot are recorded as engine work, not claimed delivered.
 See [ADR-045](../../fltk-writer/docs/adr/045-system-fonts-and-style-preview.md).
+
+## Missing font variants corrected (2026-12-01)
+
+Windows/MSVC Release: source/installed app **17/17 each**, layout/PDF **9/9**, native
+editing/repaint **4/4**, engine core/full and installed core consumer **1/1 each**.
+Actual native Century and independently rendered PDF captures are reviewed.
+
+- [x] Let Century and other families use bold/italic without separate real faces.
+- [x] Prefer real installed variants; retain explicit engine fallback effects only
+  for requested effects absent in the closest face.
+- [x] Share synthetic metrics, bounds, preview, document RGB and embedded Unicode PDF.
+- [x] Catch and fix Cairo FT-oblique's reversed PDF subset slant with an explicit
+  shared font matrix; strengthen independent shear and pixel checks.
+- [x] Qualify forced pinned-font fallback, actual Century where installed and real
+  Home selection/B/I callbacks, retaining the existing four-real-face test.
+
+Independent PDF output retains Unicode, embedded subsets and exact 12/14/16/18 pt.
+Final mean RGB errors: pinned fallback **0.635/255**, Century **0.679/255**, below
+the stricter 1/255 bound; actual italic matrix is verified. SDK 0.3.2 changes only
+resource inputs, not the document/SQLite/payload. This supersedes the earlier
+real-face-only error policy; exact Word synthesis strength/geometry is unqualified.
+See [ADR-046](../../fltk-writer/docs/adr/046-missing-font-style-synthesis.md).

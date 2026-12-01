@@ -6,8 +6,11 @@ enumerates names only; UTF-16 metadata is converted to canonical UTF-8. English
 family names are preferred where present. Font bytes are not eagerly loaded.
 
 ensure first checks the loaded key, then selects the closest real 400/700-weight,
-normal-stretch face matching the requested B/I flags. DirectWrite simulations are
-rejected. It acquires a single-file OpenType stream, bounds its size to 128 MiB,
+normal-stretch face. A large mismatch penalty gives real matching B/I priority;
+intrinsically bold/italic-only families can still use their nearest real design.
+DirectWrite simulated faces are skipped because our portable engine owns fallback
+effects. Requested B/I absent in the chosen real face becomes FontSynthesis.
+It acquires a single-file OpenType stream, bounds its size to 128 MiB,
 copies bytes into FontFace and retains its collection index. A matching bundled
 Liberation Serif face is the explicit Latin-coverage fallback. Native stream
 fragments are released on success and exception; COM references use RAII. Adding
@@ -23,7 +26,7 @@ then updates LayoutSession before publishing the actual command. Failed loading
 does not partly author the document. Accepted preview loads may warm this cache
 even when the dialog is cancelled; they do not author or persist anything.
 
-Limitations: startup catalog only; no family refresh UI, faux faces, weight/stretch/
+Limitations: startup catalog only; no family refresh UI, weight/stretch/
 axis controls, multi-file/legacy bitmap faces, comprehensive script fallback or
 missing-font substitution workflow. Existing documents naming an unavailable font
 can fail to open; a future explicit substitution policy must address that. Family
@@ -32,5 +35,6 @@ PDF uses the existing subset embedder; font-specific embedding permissions still
 need a dedicated policy before general font redistribution/export qualification.
 
 The Windows synthetic probe proves discovery, four real Arial variants, lazy
-resource replacement and Bahnschrift variable output. It does not prove every
+resource replacement, Bahnschrift variable output, forced fallback over bundled
+regular outlines and actual Century fallback where installed. It does not prove every
 installed font, every glyph/script or other operating systems.

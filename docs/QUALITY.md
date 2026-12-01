@@ -56,3 +56,12 @@ independent font proof checks embedded Arial's four faces, Unicode and authored
 point sizes; screen/PDF mean raster error is 0.419/255 and variable Bahnschrift
 0.255/255. Main/Font light/dark and actual Arial captures are visually reviewed.
 These are synthetic Windows cases, not every-font/script/performance evidence.
+
+## Font-style fallback correction
+
+Forced bundled regular-outline fallback and actual Century (when installed) now
+have PDF Unicode/embedding/nominal-size checks and a <1/255 raster mean error bound.
+The explicit oblique PDF matrix is checked separately: the initial global raster
+tolerance alone did not catch a reversed slant found during visual inspection.
+Final fallback/Century errors are 0.635/255 and 0.679/255. Real Arial variants remain
+unsynthesized; actual Century Home B/I callbacks use the resolved engine face.

@@ -2,7 +2,7 @@
 
 Normal paginated Windows startup lists all family names exposed by DirectWrite,
 alongside the three pinned bundled Liberation families. Home, Modify style and
-Style font use the same catalog. Selecting a family loads the requested actual
+Style font use the same catalog. Selecting a family loads the closest actual
 OpenType face lazily. Enumeration does not copy every installed font into memory.
 Collection indices and variable-instance coordinates remain attached to exact
 immutable bytes; document, style preview and PDF receive the same resources.
@@ -24,13 +24,25 @@ Replacing session resources preserves the document, views and undo history. Each
 background job retains its immutable resource set and generation; obsolete jobs
 cannot publish even when the authored document revision has not changed.
 
-Real B/I faces are selected; absent variants and unsupported formats are reported
-explicitly. This is family selection, not a complete weight/stretch/axis UI. Latin
+Real B/I faces take priority. Missing effects are synthesized from the closest
+usable face, so Century supports bold/italic without separate installed faces.
+The immutable synthesis flags follow the face through shaping, preview, document
+ink, bounds and PDF. Unsupported formats still report an error. This is family
+selection, not a complete weight/stretch/axis UI. Latin
 fallback is explicit, not a claim of full multilingual/color-emoji coverage. The
 catalog is a startup snapshot. Missing fonts in restored documents currently cause
 an error; an interactive substitution workflow remains future work. Non-Windows OS
 catalogs are not yet implemented. Deterministic smoke/recovery tests retain pinned
 bundles; separate tests explicitly qualify actual Windows resources.
+
+Synthetic bold uses the existing FreeType/Cairo emboldening and HarfBuzz advance
+adjustments. Synthetic italic uses HarfBuzz slant plus an explicit Cairo font matrix
+shared by RGB/bounds/PDF. The FT oblique synthesis flag is deliberately avoided:
+source-backed probing found a reversed slant in generated PDF subsets. PDF retains
+selectable Unicode text and embedded font subsets. These are our defined fallback
+policies, not a claim of exact Word-version geometry. SDK 0.3.2 and
+[ADR-046](../../fltk-writer/docs/adr/046-missing-font-style-synthesis.md) supersede the
+initial strict real-face-only policy.
 
 The existing family string is persisted; SQLite schema and payload v1-v4 remain
 unchanged. OS font files are not shipped or stored by Typelior. PDF subset embedding

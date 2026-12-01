@@ -18,3 +18,15 @@ test. The bounded wait has a deadline; failures return nonzero to CTest. Indepen
 text/font/size/raster verification lives in [verify.py](verify.py.design.md).
 The separate --system-font-smoke app test invokes the real Home font selector and
 checks that current layout retains the selected Arial resource, not a fallback.
+
+## Missing-face regression
+
+Always construct four explicit FontSynthesis combinations over the pinned regular
+Liberation Serif outlines. Synthetic bold must increase canonical advances. Export
+four distinct style/size samples; when Century is installed, also resolve/export
+its actual family through FontCatalog. Report century=1 only for actual coverage.
+The original real-face fixture requires no synthesis on its four actual faces.
+A same-size single-glyph fixture must gain at least 10% ink for bold and change
+outline pixels for italic, isolating real painting from labels/advance changes.
+No Office/Word process or font installation is required; absent Century is not
+misrepresented as tested. The forced fallback fixture still runs on that machine.

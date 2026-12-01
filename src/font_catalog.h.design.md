@@ -11,7 +11,8 @@ ensure(style) is idempotent for a loaded family/B/I key. ensure_document(snapsho
 visits used paragraph defaults and direct character spans, including cell text;
 unused style definitions need no bytes. bindings() returns a cheap owning copy,
 and generation() changes only after a successful new binding. Sizes do not create
-separate resources. Errors are explicit; no synthetic bold/italic is substituted.
+separate resources. Real matching faces take priority; missing B/I effects become
+explicit immutable FontSynthesis inputs. Unsupported formats still fail visibly.
 
 font_catalog() is the application-lifetime singleton. use_system_fonts must be
 called before first use: normal Windows startup enables discovery; deterministic

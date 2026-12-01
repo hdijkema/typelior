@@ -442,3 +442,11 @@ smoke/recovery fixtures keep deterministic bundles. The optional independent pro
 uses developer pypdf/Pillow/Poppler: run tests/fonts/verify.py on font-proof after
 CTest. Do not start the normal app merely to test; it would open user recovery.
 Actual system-font captures use --system-font-smoke EXPLICIT_CAPTURE_PNG.
+
+## Missing-face fallback tests
+
+SDK 0.3.2 adds immutable synthesis inputs; rebuild engine/writer then both apps.
+Run the existing font resource/UI tests and optional independent verifier. Forced
+fallback always uses bundled regular outlines, and actual Century coverage is
+conditional on installation and explicitly reported. All test documents/output
+remain synthetic/isolated; neither Word nor user recovery is opened.

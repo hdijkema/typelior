@@ -216,3 +216,12 @@ The direct Modify-style controls and nested Font child use it instead of native
 approximation. [OS proof](../tests/fonts/system.cpp.design.md) and
 [independent verifier](../tests/fonts/verify.py.design.md) keep feature tests here.
 See [font architecture](FONTS.md) for the complete action/data flow and limits.
+
+## Missing bold/italic fallback
+
+FontCatalog now chooses the closest real face, preferring actual B/I designs, and
+passes only missing effects as immutable FontSynthesis. Turjan owns all metrics/
+ink/PDF behavior. The same StylePreview automatically follows this policy. No UI
+widget, authored property or persistence layer is added. SDK 0.3.2 and
+[ADR-046](../../fltk-writer/docs/adr/046-missing-font-style-synthesis.md) record the
+correction to the earlier strict real-face policy.
