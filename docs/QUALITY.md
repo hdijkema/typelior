@@ -123,3 +123,9 @@ Extra-window callbacks are detached before deferred destruction; a closing view
 notification is exercised explicitly. Unexpected smoke command errors propagate
 with workflow stages instead of blocking inside native alerts. State-poll timers
 schedule after completed work, avoiding catch-up refreshes after slow callbacks.
+
+Open investigation: one earlier ordinary UI smoke reported "Paragraph has no owning
+story" during paragraph formatting. Five subsequent consecutive focused runs, both
+final 17-test suites and the instrumented smoke passed. The precise cause of that
+particular failure has not been isolated; passing repetitions do not prove its
+resolution. Keep the workflow-stage diagnostics for a future reproduction.
