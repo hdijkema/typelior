@@ -89,3 +89,7 @@ defaults/spans/named styles, extended underline color/pattern and optional false
 byte-exact re-encoding and truncated-extension rejection.
 The v6 snapshot also passes through the actual background SQLite store, flush,
 close and independent reopen, with byte-exact payload comparison.
+
+## Book character typography (2026-12-02)
+
+v7 extends the existing v1-v6 fixtures with signed condensed tracking, scale, raise and explicit kerning values across spans and inherited definitions. Byte-exact encode/decode and actual isolated SQLite flush/reopen retain every value; truncation rejects. No user recovery or patient/key files are opened.

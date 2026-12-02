@@ -49,3 +49,7 @@ real native key inserts text with canonical size spans, and native Ctrl+Z restor
 prior spans while clearing obsolete pending attributes. The sole regular font
 binding suffices because the fixture changes size, not family/face. All input is
 synthetic and clipboard tests remain confined to FLTK clipboard 0.
+
+## Book character typography (2026-12-02)
+
+The existing two-window native input sequence now gives only the first caret scale/tracking/raise/kerning/threshold, types through the real key adapter and verifies stored character values. The other window retains local input state; undo restores exact preceding spans. Clipboard testing remains process-local.

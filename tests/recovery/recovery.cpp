@@ -241,7 +241,28 @@ int main(int argc, char** argv) {
         try { (void)decode_checkpoint(truncated_effects); } catch (const std::invalid_argument&) { bad_appearance = true; }
         require(bad_appearance,"Truncated font effects were silently accepted");
 
-        std::cout << "PASS full graph codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        effects.scale_percent=95; effects.tracking=-12; effects.baseline_raise=40;
+        effects.kerning=KerningMode::disabled; effects.kerning_minimum=0;
+        paint.format_characters(effects);
+        appearance->edit("Book typography definition",[&](Edit& edit) {
+            auto definition=find_named_style(edit.state(),decorated_style); definition.character=effects; edit.update_named_style(definition);
+        });
+        const auto typography_bytes=encode_checkpoint(appearance->checkpoint());
+        require(typography_bytes[version_offset]==7,"Book typography did not select checkpoint v7");
+        const auto restored_typography=decode_checkpoint(typography_bytes);
+        require(encode_checkpoint(restored_typography)==typography_bytes &&
+                find_named_style(*restored_typography.state,decorated_style).character==effects,
+                "Typography/default/span/style/explicit-zero v7 roundtrip was not exact");
+        const auto typography_database=directory/"typography.sqlite";
+        { RecoveryStore saved(typography_database,appearance); saved.flush(); }
+        const auto reopened_typography=read_recovery(typography_database);
+        require(reopened_typography && encode_checkpoint(reopened_typography->checkpoint)==typography_bytes,"SQLite reopen lost book typography");
+        auto truncated_typography=typography_bytes; truncated_typography.pop_back(); bad_appearance=false;
+        try { (void)decode_checkpoint(truncated_typography); } catch(const std::invalid_argument&) { bad_appearance=true; }
+        require(bad_appearance,"Truncated typography was accepted");
+        require(encode_checkpoint(decode_checkpoint(effect_bytes))==effect_bytes && encode_checkpoint(decode_checkpoint(appearance_bytes))==appearance_bytes,
+                "New typography changed exact v5/v6 re-encoding");
+        std::cout << "PASS full graph/v1-v7 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

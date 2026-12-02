@@ -109,9 +109,22 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         effects |= bool(c.underline_color || c.shadow || c.outline || c.emboss || c.engrave || c.small_caps || c.all_caps || c.hidden);
         effects |= c.underline && *c.underline > TextLine::double_line;
     }
+    auto typography_value=[](const CharacterStyle& c) {
+        return c.scale_percent!=100 || c.tracking || c.baseline_raise || c.kerning!=KerningMode::font_default || c.kerning_minimum;
+    };
+    bool typography=false;
+    for(const auto& p:s.paragraphs) {
+        typography |= typography_value(p->style.character);
+        for(const auto& span:p->characters) typography |= typography_value(span.style);
+    }
+    for(const auto& definition:s.styles) {
+        const auto& c=definition.character;
+        typography |= bool(c.scale_percent || c.tracking || c.baseline_raise || c.kerning || c.kerning_minimum);
+    }
+    effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -193,6 +206,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
                 e.number(c.underline_color);
                 for (bool flag : {c.shadow,c.outline,c.emboss,c.engrave,c.small_caps,c.all_caps,c.hidden}) e.number(flag);
             }
+            if(typography) {
+                e.integer(c.scale_percent); e.integer(c.tracking); e.integer(c.baseline_raise);
+                e.number(static_cast<unsigned>(c.kerning)); e.integer(c.kerning_minimum);
+            }
         };
         e.number(s.paragraphs.size());
         for (const auto& p : s.paragraphs) {
@@ -209,6 +226,11 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
                 value(c.underline_color); value(c.shadow); value(c.outline); value(c.emboss); value(c.engrave);
                 value(c.small_caps); value(c.all_caps); value(c.hidden);
             }
+            if(typography) {
+                auto signed_value=[&](const auto& v) { e.number(bool(v)); if(v) e.integer(*v); };
+                signed_value(c.scale_percent); signed_value(c.tracking); signed_value(c.baseline_raise);
+                value(c.kerning); signed_value(c.kerning_minimum);
+            }
         }
     }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
@@ -222,7 +244,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version != 1 && version != 2 && version != 3 && version != 4 && version != 5 && version != 6) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 7) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -331,6 +353,10 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
                 c.underline_color = color(); c.shadow = d.flag(); c.outline = d.flag(); c.emboss = d.flag(); c.engrave = d.flag();
                 c.small_caps = d.flag(); c.all_caps = d.flag(); c.hidden = d.flag();
             }
+            if(version>=7) {
+                c.scale_percent=d.integer(); c.tracking=d.integer(); c.baseline_raise=d.integer();
+                c.kerning=static_cast<KerningMode>(d.kind(2)); c.kerning_minimum=d.integer();
+            }
         };
         if (d.count() != s->paragraphs.size()) throw std::invalid_argument("Incomplete appearance paragraph set");
         std::unordered_set<ParagraphId> seen;
@@ -364,6 +390,13 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
                 if (d.flag()) c.small_caps = d.flag();
                 if (d.flag()) c.all_caps = d.flag();
                 if (d.flag()) c.hidden = d.flag();
+            }
+            if(version>=7) {
+                if(d.flag()) c.scale_percent=d.integer();
+                if(d.flag()) c.tracking=d.integer();
+                if(d.flag()) c.baseline_raise=d.integer();
+                if(d.flag()) c.kerning=static_cast<KerningMode>(d.kind(2));
+                if(d.flag()) c.kerning_minimum=d.integer();
             }
         }
     }

@@ -107,3 +107,14 @@ effects now have functional native controls and v6 recovery. Still open are font
 specific scripts, OpenType small caps/features, locale/context casing, show-hidden
 policy, independent paint-run kerning/ligatures and Word-equivalent typography.
 The Font dialog preserves existing marker properties while editing font effects.
+
+## Book character typography (2026-12-02)
+
+Advanced now exposes editable scale, expanded/condensed spacing, raise/lower and
+font-default/off/from-size kerning with exact preview. Selection uses keep-existing;
+definitions use inheritance. Reset/child Cancel/parent Cancel preserve draft ownership.
+All five canonical properties participate in mixed selection, pending typing,
+inheritance/history and conditional v7 recovery. Marker controls remain on Home.
+See [units, bounds, geometry and explicit limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md).
+New Word typography reference capture, OpenType authoring and cross-paint kerning
+remain open. Paragraph line spacing/text-flow follows this increment.

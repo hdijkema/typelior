@@ -487,8 +487,8 @@ rectangular plane. apply_color remains the canonical host command boundary.
 
 Font sections use ordinary label/line boxes. Font-only preview resets only synthetic
 paragraph geometry, uses natural point scale where possible and centers the sample.
-Advanced tracking/scale/baseline/OpenType authoring remains engine work, not an empty
-Advanced tab. See STYLE-CAPABILITIES and the shared roadmap.
+Tracking/scale/baseline/kerning were subsequently delivered in SDK 0.6 with a
+functional Advanced tab; advanced OpenType authoring remains open. See STYLE-CAPABILITIES and the shared roadmap.
 
 ## Dropdowns inside modal dialogs (2026-12-01)
 
@@ -590,3 +590,7 @@ The focused tests run real native dispatch and strict partial/full pixel checks 
 four process-local scales. All top-level windows participating in a theme change
 must be redrawn: the FLTK palette is process-global. Native menu timers retry past
 queued activation events. These test details do not weaken the pixel comparison.
+
+## Book character typography (2026-12-02)
+
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.

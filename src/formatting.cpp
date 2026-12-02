@@ -79,6 +79,9 @@ ParagraphFormat paragraph_format(const Snapshot& state, TextRange range) {
         common(result.style_id, paragraph.style_definition, first);
         common(result.family, style.character.family, first); common(result.size, style.character.size, first);
         common(result.style, style.name, first); common(result.bold, style.character.bold, first); common(result.italic, style.character.italic, first);
+        common(result.scale_percent,style.character.scale_percent,first); common(result.tracking,style.character.tracking,first);
+        common(result.baseline_raise,style.character.baseline_raise,first); common(result.kerning,style.character.kerning,first);
+        common(result.kerning_minimum,style.character.kerning_minimum,first);
         common(result.alignment, style.layout.alignment, first);
         common(result.before, style.layout.space_before, first); common(result.after, style.layout.space_after, first);
         common(result.left, style.layout.left_indent, first); common(result.right, style.layout.right_indent, first);
@@ -112,13 +115,18 @@ void apply_format(Document& document, TextRange range, const ParagraphFormatPatc
             if (patch.small_caps) style.character.small_caps = *patch.small_caps;
             if (patch.all_caps) style.character.all_caps = *patch.all_caps;
             if (patch.hidden) style.character.hidden = *patch.hidden;
+            if (patch.scale_percent) style.character.scale_percent = *patch.scale_percent;
+            if (patch.tracking) style.character.tracking = *patch.tracking;
+            if (patch.baseline_raise) style.character.baseline_raise = *patch.baseline_raise;
+            if (patch.kerning) style.character.kerning = *patch.kerning;
+            if (patch.kerning_minimum) style.character.kerning_minimum = *patch.kerning_minimum;
             if (patch.alignment) style.layout.alignment = *patch.alignment;
             if (patch.before) style.layout.space_before = *patch.before;
             if (patch.after) style.layout.space_after = *patch.after;
             if (patch.left) style.layout.left_indent = *patch.left;
             if (patch.right) style.layout.right_indent = *patch.right;
             if (patch.first) style.layout.first_line_indent = *patch.first;
-            if (patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden) style.character_origin = StyleOrigin::direct;
+            if (patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum) style.character_origin = StyleOrigin::direct;
             if (patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first) style.layout_origin = StyleOrigin::direct;
             edit.set_style(id, style);
         }

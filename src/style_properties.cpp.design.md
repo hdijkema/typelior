@@ -82,3 +82,7 @@ private read/preview path. Strike/script pairs share one optional enum, while
 caps/relief pairs exclude conflicting flags when enabled. Reset returns font controls to
 inherit/keep. Only OK returns a validated character patch; Cancel discards every
 intermediate edit.
+
+## Book character typography (2026-12-02)
+
+The existing native Fl_Tabs owns a functional Advanced page: editable scale/presets, signed spacing/position via direction plus magnitude, kerning policy and independent minimum. read overlays a private draft; update resolves and renders both previews, updates enabled controls and shows validation errors. Reset clears all five overrides. Only validated OK copies the character patch; both Cancel levels remain private.

@@ -93,3 +93,7 @@ The style list now uses native table hit testing and reusable fltk-cell drawing.
 Escape leaves editing windows open while retaining native dialog/menu cancellation.
 The main window remembers position/size/maximization per logical display profile
 through fltk-utils; document storage is unchanged.
+
+## Book character typography (2026-12-02)
+
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.

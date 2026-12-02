@@ -66,3 +66,7 @@ without a second document model. Optional absence retains mixed/keep semantics.
 ## Style-pane and raster qualification (2026-12-02)
 
 body_paragraphs accepts a nonnull immutable snapshot and returns body/nested-cell paragraph IDs in authored block order, without mutation. It is used for style usage counts/navigation; invalid/null snapshots throw.
+
+## Book character typography (2026-12-02)
+
+ParagraphFormat/Patch append the five optional book character properties for host command routing. Empty means mixed/unchanged, never an implicit reset. Engine values and validation remain authoritative.

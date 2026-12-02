@@ -326,3 +326,7 @@ the same palettes are available beside private color fields. Ribbon captions use
 90% size and meet the launcher's bottom stroke. These are native FLTK compositions.
 Advanced Word effects and book tracking/scale/kerning authoring are not delivered
 by this UI work; the current canonical RGB/automatic model and file format remain.
+
+## Book character typography (2026-12-02)
+
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.

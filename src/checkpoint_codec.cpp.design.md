@@ -81,3 +81,7 @@ trigger v6 as well. v1-v5 remain readable and legacy-only documents retain their
 previous byte profile; explicit false definitions are not dropped. Decoder bounds enum
 values by payload version, validates RGB/counts/identities/flags, then imports through
 the complete engine boundary. SQLite schema is unchanged; older apps reject v6 safely.
+
+## Book character typography (2026-12-02)
+
+The encoder detects any nondefault resolved typography or present optional definition property, including explicit zero/default. Conditional v7 extends each v6 appearance record with signed scale/tracking/raise, enum kerning and signed threshold, plus presence/value counterparts for definitions. Decoder accepts v1-v7, validates through engine import and rejects malformed/trailing data. Legacy-only documents retain exact v1-v6 writing; SQLite schema is unchanged.

@@ -83,3 +83,7 @@ offline.
 ## Style-pane and raster qualification (2026-12-02)
 
 The output proof now requires renderer SDK 0.5.1 for TextAntialias. Core layout-only discovery remains independent of rendering and GUI packages.
+
+## Book character typography (2026-12-02)
+
+Renderer discovery now requires SDK 0.6. Add typelior-book-typography and an optional independent PDF fixture verifier using the existing pinned font and explicit output folder. CTest orders generated PDF before Poppler/Pillow/pypdf checks; no normal-build network access is added.

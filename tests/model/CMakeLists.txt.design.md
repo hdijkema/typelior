@@ -92,3 +92,7 @@ Require rebuilt Turjan SDK 0.5 for appended public character/shaping structures.
 Core-only discovery remains independent of GUI, shaping and rendering dependencies; the
 optional component requirements of this consumer remain explicit. Normal builds stay
 offline.
+
+## Book character typography (2026-12-02)
+
+Core-only discovery now requires SDK 0.6. Add typelior-character-typography for inheritance, mixed selection, pending input, validation and exact history; no fonts, native GUI or storage are required.

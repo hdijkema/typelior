@@ -143,3 +143,14 @@ explicit false are preserved; truncated/invalid data rejects before engine impor
 Documents using only earlier properties retain their exact prior v1-v5 encoding.
 All six versions remain readable; older applications reject v6 rather than discard
 effects. SQLite schema, transactions and retention/concurrency behavior are unchanged.
+
+## Book character typography, payload v7
+
+Scale, signed tracking/manual baseline and kerning policy/threshold conditionally
+select v7. Each v6 resolved appearance record appends signed scale/tracking/raise,
+unsigned kerning enum and signed threshold. Definition counterparts retain property
+presence, including explicit zero/100/font-default, and signed values. Complete
+engine import validates all fields before publication. Truncated tails reject.
+All v1-v6 readers/exact legacy encodings remain; old applications reject v7.
+The isolated SQLite background flush/reopen test retains byte-exact v7 content.
+SQLite schema, transactions, CAS and retention remain unchanged.

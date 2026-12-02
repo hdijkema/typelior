@@ -154,12 +154,19 @@ int main(int argc, char** argv) {
             "Cross-window nested removal undo lost inner text/caret");
         const auto typing_before = document->snapshot();
         const auto typing_at = left->selection().last.position;
-        left->editor().format_characters({{}, 400, {}, {}});
-        require(document->snapshot() == typing_before && right->editor().character_format().size != 400,
+        CharacterFormatPatch typing; typing.size=400; typing.scale_percent=95; typing.tracking=12;
+        typing.baseline_raise=40; typing.kerning=KerningMode::threshold; typing.kerning_minimum=240;
+        left->editor().format_characters(typing);
+        require(document->snapshot() == typing_before && right->editor().character_format().size != 400 &&
+                right->editor().character_format().tracking != 12,
             "Typing attributes changed authored state or another window");
         key(*left, 'q', "q");
         require(character_style_at(find_paragraph(*document->snapshot(), typing_at.paragraph), typing_at.byte_offset).size == 400,
             "Native input ignored caret typing attributes");
+        const auto inserted=character_style_at(find_paragraph(*document->snapshot(),typing_at.paragraph),typing_at.byte_offset);
+        require(inserted.scale_percent==95 && inserted.tracking==12 && inserted.baseline_raise==40 &&
+                inserted.kerning==KerningMode::threshold && inserted.kerning_minimum==240,
+                "Native input lost book typography across the widget adapter");
         key(*left, 'z', {}, FL_CTRL);
         require(find_paragraph(*document->snapshot(), typing_at.paragraph).characters == find_paragraph(*typing_before, typing_at.paragraph).characters &&
             left->editor().character_format().size != 400, "Native undo retained stale typing attributes or styled text");

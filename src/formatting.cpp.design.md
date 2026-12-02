@@ -63,3 +63,7 @@ Canonical engine validation remains the publication boundary.
 ## Style-pane and raster qualification (2026-12-02)
 
 append_body recursively visits canonical story blocks, descending table cells at their authored positions. body_paragraphs never uses paragraph registry allocation order. Headless styles tests cover a table inserted before an already allocated later paragraph and a nested table.
+
+## Book character typography (2026-12-02)
+
+paragraph_format independently aggregates the five new properties; apply_format forwards present values and records direct character origin. Direct character selection still uses TextEditor, while paragraph geometry remains scoped to its own targets.

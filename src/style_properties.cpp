@@ -166,7 +166,40 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
     section(428,"Preview");
     auto* preview = new Fl_Box(36,442,526,58); preview->box(FL_BORDER_BOX);
     StylePreview rendering(*preview,false);
-    page->end(); tabs->end();
+    page->end();
+    auto* advanced = new Fl_Group(14,38,572,486); advanced->copy_label(text.tr("Advanced").c_str());
+    section(64,"Character spacing");
+    auto* scale = new Fl_Input_Choice(172,88,132,28); scale->copy_label(text.tr("Scale (%)").c_str()); scale->copy_tooltip(text.tr("Scale (%)").c_str());
+    for(auto* value : {"33","50","66","80","90","95","100","110","125","150","200"}) scale->add(value);
+    scale->value(draft.character.scale_percent ? std::to_string(*draft.character.scale_percent).c_str() : "");
+    auto* spacing = choice(172,132,150,"Spacing",text); spacing->copy_tooltip(text.tr("Character spacing").c_str());
+    auto* spacing_by = input(438,132,108,"By (pt)",text); spacing_by->copy_tooltip(text.tr("Spacing amount (pt)").c_str());
+    auto* position = choice(172,176,150,"Position",text); position->copy_tooltip(text.tr("Text position").c_str());
+    auto* position_by = input(438,176,108,"By (pt)",text); position_by->copy_tooltip(text.tr("Position amount (pt)").c_str());
+    for(auto* field : {spacing,position}) {
+        option(*field,text.tr(selection ? "Keep existing" : "Inherit")); option(*field,text.tr("Normal"));
+    }
+    option(*spacing,text.tr("Expanded")); option(*spacing,text.tr("Condensed"));
+    option(*position,text.tr("Raised")); option(*position,text.tr("Lowered"));
+    auto signed_value=[](Fl_Choice& field,Fl_Input& magnitude,std::optional<Twips> value) {
+        field.value(!value ? 0 : *value==0 ? 1 : *value>0 ? 2 : 3);
+        magnitude.value(value && *value ? point_text(std::optional<Twips>{*value>0 ? *value : -*value}).c_str() : "");
+    };
+    signed_value(*spacing,*spacing_by,draft.character.tracking);
+    signed_value(*position,*position_by,draft.character.baseline_raise);
+    section(236,"Kerning");
+    auto* kerning = choice(172,260,150,"Kerning",text); kerning->copy_tooltip(text.tr("Kerning policy").c_str());
+    for(auto* value : {selection ? "Keep existing" : "Inherit","Font default","Off","From size"}) option(*kerning,text.tr(value));
+    kerning->value(draft.character.kerning ? static_cast<int>(*draft.character.kerning)+1 : 0);
+    auto* minimum = input(438,260,108,"From (pt)",text); minimum->copy_tooltip(text.tr("Kerning minimum (pt)").c_str());
+    minimum->value(point_text(draft.character.kerning_minimum).c_str());
+    auto* note = new Fl_Box(36,310,510,48); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    note->copy_label(text.tr(selection ? "Empty values keep existing selected formatting. Spacing and position are in points." :
+        "Empty values inherit from the base style. Spacing and position are in points.").c_str());
+    section(390,"Preview");
+    auto* advanced_preview = new Fl_Box(36,410,526,90); advanced_preview->box(FL_BORDER_BOX);
+    StylePreview advanced_rendering(*advanced_preview,false);
+    advanced->end(); tabs->end(); tabs->value(page);
     auto read = [&] {
         auto value = draft;
         if (std::string(font->input().value()) != font->family()) throw std::invalid_argument("Select an installed font");
@@ -184,6 +217,26 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         value.character.shadow = optional(*shadow); value.character.outline = optional(*outline);
         value.character.emboss = optional(*emboss); value.character.engrave = optional(*engrave);
         value.character.small_caps = optional(*small); value.character.all_caps = optional(*caps); value.character.hidden = optional(*hidden);
+        std::string_view percent(scale->value());
+        value.character.scale_percent.reset();
+        if(!percent.empty()) {
+            if(percent.back()=='%') percent.remove_suffix(1);
+            std::int32_t parsed=0; const auto result=std::from_chars(percent.data(),percent.data()+percent.size(),parsed);
+            if(result.ec!=std::errc{} || result.ptr!=percent.data()+percent.size() || parsed<1 || parsed>1000)
+                throw std::invalid_argument("Scale must be an integer from 1 to 1000 percent");
+            value.character.scale_percent=parsed;
+        }
+        auto read_signed=[&](Fl_Choice& field,Fl_Input& magnitude) -> std::optional<Twips> {
+            if(!field.value()) return {};
+            if(field.value()==1) return 0;
+            const auto amount=parse_points(magnitude.value());
+            if(!amount || *amount<0) throw std::invalid_argument("Enter a nonnegative amount in points");
+            return field.value()==2 ? *amount : -*amount;
+        };
+        value.character.tracking=read_signed(*spacing,*spacing_by);
+        value.character.baseline_raise=read_signed(*position,*position_by);
+        value.character.kerning=kerning->value() ? std::optional{static_cast<KerningMode>(kerning->value()-1)} : std::nullopt;
+        value.character.kerning_minimum=parse_points(minimum->value());
         // The marker is a separate ribbon command. Preserve its existing patch.
         return value;
     };
@@ -196,8 +249,15 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         if (underline->value() == 1) line_picker->deactivate(); else line_picker->activate();
         sizes->value(0);
         for (int i = 1; i <= sizes->size(); ++i) if (std::string_view(size->value()) == sizes->text(i)) { sizes->value(i); break; }
-        try { rendering.update(style_draft_values(state,read())); }
-        catch (const std::exception& error) { preview->image(nullptr); preview->copy_label(text.tr(error.what()).c_str()); }
+        if(spacing->value()>=2) spacing_by->activate(); else spacing_by->deactivate();
+        if(position->value()>=2) position_by->activate(); else position_by->deactivate();
+        if(kerning->value()==0 || kerning->value()==3) minimum->activate(); else minimum->deactivate();
+        try {
+            const auto resolved=style_draft_values(state,read());
+            rendering.update(resolved); advanced_rendering.update(resolved);
+        } catch (const std::exception& error) {
+            for(auto* widget : {preview,advanced_preview}) { widget->image(nullptr); widget->copy_label(text.tr(error.what()).c_str()); }
+        }
     };
     std::function<void()> pick_face = [&] {
         if (faces->value() < 1) return;
@@ -209,6 +269,8 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
     std::function<void()> pick_line = [&] { line_color = line_picker->selected_color(); update(); };
     on_change(*faces,pick_face); on_change(*sizes,pick_size); on_change(*ink_picker,pick_ink); on_change(*line_picker,pick_line);
     for (auto* field : std::array<Fl_Widget*,6>{font,size,underline,shadow,outline,hidden}) on_change(*field,update);
+    for(auto* field : std::array<Fl_Widget*,6>{scale,spacing,spacing_by,position,position_by,kerning}) on_change(*field,update);
+    on_change(*minimum,update);
     std::array<std::function<void()>,8> pairs;
     int pair_index = 0;
     auto pair = [&](Check* a,Check* b,bool one_property) {
@@ -231,11 +293,13 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
     std::function<void()> reset_font = [&] {
         font->value(0); size->value(""); sizes->value(0); faces->value(0); face->value(""); bold.reset(); italic.reset();
         underline->value(0); ink.reset(); line_color.reset();
+        scale->value(""); spacing->value(0); spacing_by->value(""); position->value(0); position_by->value("");
+        kerning->value(0); minimum->value("");
         for (auto* check : {strike,double_strike,super,sub,shadow,outline,emboss,engrave,small,caps,hidden}) check->state(Check::State::mixed);
         update();
     };
     on_change(*reset,reset_font);
-    form.show(text,dark); preview->color(FL_WHITE); font->input().take_focus(); update();
+    form.show(text,dark); preview->color(FL_WHITE); advanced_preview->color(FL_WHITE); font->input().take_focus(); update();
     while (form.accepted()) {
         try { const auto value = read(); rendering.update(style_draft_values(state,value)); draft.character = value.character; return true; }
         catch (const std::exception& error) { form.error(error,text); }

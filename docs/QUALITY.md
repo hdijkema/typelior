@@ -293,3 +293,33 @@ memory qualification above. Hardware monitor hotplug/replacement, non-Windows,
 accessibility and Word parity remain unqualified. Existing unrelated intermittent
 paragraph observation stays recorded. See
 [ADR-057](../../fltk-writer/docs/adr/057-style-table-and-window-utilities.md).
+
+## Book character typography (2026-12-02)
+
+Windows/MSVC Release source and installed host suites pass 22/22 each; core-only
+model 10/10; pinned-font layout/PDF 11/11; installed native viewport 4/4. Engine
+core/full and installed core-only consumer against the full SDK pass 1/1 each.
+The installed consumer compiles/stores all five new properties against SDK 0.6.
+
+New cases cover inherited/explicit-zero and mixed values, pending typing without
+revision, combining UTF-8/RTL clusters, exact Undo/Redo, invalid atomic rejection,
+kerning off/threshold equality, scale-dependent wrap and ambiguous visual carets.
+The two-window native input test verifies local typing state and exact undo.
+Actual Font/Advanced controls apply all five properties; light/dark Cancel retains
+the snapshot. Captured pages were inspected. Native source/installed style-pane
+interaction regressions at four DPI scales remain in their suites.
+
+Independent PDF checks find 80%/125% matrices, embedded fonts and original
+combining text through Poppler. Production-vs-Poppler raster mean RGB difference is
+0.905/255 at 96 DPI, with ink bounds within two pixels. v7 bytes, explicit optional
+defaults and isolated background SQLite close/reopen pass; exact legacy v1-v6 and
+the frozen pre-extraction fixture remain qualified. No user stores/clipboard were
+used. New Word typography capture is pending: an existing WINWORD instance was
+present and was neither attached to nor closed. The older Word baseline still
+passes; it does not prove new typography parity. Complex-script spacing policy,
+cross-paint kerning, OpenType, non-Windows/accessibility/throughput remain open.
+
+Source application and local component AddressSanitizer native smoke passes in
+99.0 seconds, including the Advanced controls and existing style/table workflows.
+External FLTK/font/render libraries are not ASAN-instrumented; this is a synthetic
+Windows interaction check, not a complete memory-safety or performance guarantee.

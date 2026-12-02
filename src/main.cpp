@@ -32,6 +32,7 @@
 #include <FL/Fl_Int_Input.H>
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Input_Choice.H>
+#include <FL/Fl_Tabs.H>
 #include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Double_Window.H>
 #include <fltk_toolbar_svg.h>
@@ -712,6 +713,11 @@ typelior::ParagraphFormat Application::format_values() const {
     values.small_caps = characters.small_caps;
     values.all_caps = characters.all_caps;
     values.hidden = characters.hidden;
+    values.scale_percent = characters.scale_percent;
+    values.tracking = characters.tracking;
+    values.baseline_raise = characters.baseline_raise;
+    values.kerning = characters.kerning;
+    values.kerning_minimum = characters.kerning_minimum;
 #endif
     return values;
 }
@@ -729,7 +735,7 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
     try {
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().break_group();
-        const bool character = patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden;
+        const bool character = patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum;
         const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first;
         if (character && paragraph) throw std::logic_error("Character and paragraph controls require separate commands");
         if (character) {
@@ -739,11 +745,11 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
             const auto insertion = active_->editor().insertion_style();
             if (editor.selection().first.position.paragraph == editor.selection().last.position.paragraph && editor.selection().first.position.byte_offset == editor.selection().last.position.byte_offset)
                 editor.format_characters(character_patch(insertion));
-            editor.format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden});
+            editor.format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden,patch.scale_percent,patch.tracking,patch.baseline_raise,patch.kerning,patch.kerning_minimum});
             typelior::font_catalog().ensure(editor.insertion_style());
             typelior::font_catalog().ensure_document(validation->snapshot());
             sync_font_resources();
-            active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden});
+            active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden,patch.scale_percent,patch.tracking,patch.baseline_raise,patch.kerning,patch.kerning_minimum});
         }
         else typelior::apply_format(*document_, format_range(), patch);
 #else
@@ -782,7 +788,7 @@ void Application::font_dialog() {
     try {
         const auto values = format_values(); NamedStyle draft; draft.name = "Selected text";
         draft.character = {values.family,values.size,values.bold,values.italic,values.underline,values.strike,values.color,values.highlight,values.script,
-            values.underline_color,values.shadow,values.outline,values.emboss,values.engrave,values.small_caps,values.all_caps,values.hidden};
+            values.underline_color,values.shadow,values.outline,values.emboss,values.engrave,values.small_caps,values.all_caps,values.hidden,values.scale_percent,values.tracking,values.baseline_raise,values.kerning,values.kerning_minimum};
         if (!typelior::edit_style_properties(typelior::StylePropertyPage::font,draft,document_->snapshot(),presentation_,dark_,true)) return;
         const auto& c = draft.character; typelior::ParagraphFormatPatch patch;
         patch.family = c.family; patch.size = c.size; patch.bold = c.bold; patch.italic = c.italic;
@@ -795,6 +801,11 @@ void Application::font_dialog() {
         patch.small_caps = c.small_caps;
         patch.all_caps = c.all_caps;
         patch.hidden = c.hidden;
+        patch.scale_percent = c.scale_percent;
+        patch.tracking = c.tracking;
+        patch.baseline_raise = c.baseline_raise;
+        patch.kerning = c.kerning;
+        patch.kerning_minimum = c.kerning_minimum;
         formatting(patch);
     } catch (const std::exception& error) { report_error(error); }
 }
@@ -1430,7 +1441,7 @@ int Application::run(bool smoke, const char* capture) {
         if (find_paragraph(*document_->snapshot(),1).characters != before_effects)
             throw std::runtime_error("Font-group appearance did not undo exactly");
         enter_stage("direct Font dialog");
-        struct FontSettingsProbe { bool accept; bool invoked = false; };
+        struct FontSettingsProbe { bool accept; bool invoked = false; const char* capture = nullptr; bool dark = false; };
         auto font_settings_action = [](void* context) {
             auto& probe = *static_cast<FontSettingsProbe*>(context); auto* modal = Fl::modal();
             if (!modal || !modal->label() || std::string_view(modal->label()) != "Font") return;
@@ -1451,19 +1462,56 @@ int Application::run(bool smoke, const char* capture) {
                 second->state(Fl_Tristate_Check_Button::State::on); second->do_callback();
                 if (first->state() != Fl_Tristate_Check_Button::State::off) throw std::runtime_error("Font effects failed mutual exclusion");
             }
+            auto* scale = dynamic_cast<Fl_Input_Choice*>(font_control(*modal,"Scale (%)"));
+            auto* spacing = dynamic_cast<Fl_Choice*>(font_control(*modal,"Character spacing"));
+            auto* spacing_by = dynamic_cast<Fl_Input*>(font_control(*modal,"Spacing amount (pt)"));
+            auto* position = dynamic_cast<Fl_Choice*>(font_control(*modal,"Text position"));
+            auto* position_by = dynamic_cast<Fl_Input*>(font_control(*modal,"Position amount (pt)"));
+            auto* kerning = dynamic_cast<Fl_Choice*>(font_control(*modal,"Kerning policy"));
+            auto* minimum = dynamic_cast<Fl_Input*>(font_control(*modal,"Kerning minimum (pt)"));
+            if (!scale || !spacing || !spacing_by || !position || !position_by || !kerning || !minimum)
+                throw std::runtime_error("Advanced Font controls are missing");
+            auto* tabs = dynamic_cast<Fl_Tabs*>(scale->parent()->parent());
+            if (!tabs) throw std::runtime_error("Advanced Font page is outside its native tabs");
+            tabs->value(scale->parent());
+            scale->value("95%"); scale->do_callback();
+            spacing->value(2); spacing_by->value("0.6"); spacing_by->do_callback();
+            position->value(2); position_by->value("2"); position_by->do_callback();
+            kerning->value(3); minimum->value("12"); minimum->do_callback();
+            bool preview = false;
+            for (int i=0;i<scale->parent()->children();++i)
+                if (auto* box=dynamic_cast<Fl_Box*>(scale->parent()->child(i)); box && box->image()) preview=true;
+            if (!preview || !spacing_by->active() || !position_by->active() || !minimum->active())
+                throw std::runtime_error("Advanced Font preview or enabled fields are incorrect");
+#ifdef TYPELIOR_TEST_CAPTURE
+            if (probe.capture) {
+                Fl::check();
+                std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal,0,0,modal->w(),modal->h()));
+                const auto path=std::string(probe.capture)+(probe.dark ? ".font-advanced-dark.png" : ".font-advanced.png");
+                if (!image || fl_write_png(path.c_str(),image.get())) throw std::runtime_error("Cannot capture Advanced Font page");
+            }
+#endif
             auto* action = font_control(*modal,probe.accept ? "OK" : "Cancel");
             probe.invoked = action != nullptr; if (action) action->do_callback();
         };
         const auto before_font_dialog = document_->snapshot();
         FontSettingsProbe cancel_font{false}; Fl::add_timeout(.02,font_settings_action,&cancel_font); font_dialog(); Fl::remove_timeout(font_settings_action,&cancel_font);
         if (!cancel_font.invoked || document_->snapshot() != before_font_dialog) throw std::runtime_error("Font dialog cancel authored changes");
-        FontSettingsProbe accept_font{true}; Fl::add_timeout(.02,font_settings_action,&accept_font); font_dialog(); Fl::remove_timeout(font_settings_action,&accept_font);
+        FontSettingsProbe accept_font{true,false,capture}; Fl::add_timeout(.02,font_settings_action,&accept_font); font_dialog(); Fl::remove_timeout(font_settings_action,&accept_font);
         const auto font_effects = active_->editor().character_format();
         if (!accept_font.invoked || font_effects.color != std::uint32_t{0x0070c0} || font_effects.underline_color != std::uint32_t{0xc00000} ||
             font_effects.underline != TextLine::wave || font_effects.strike != TextLine::double_line || font_effects.script != ScriptPosition::subscript ||
-            font_effects.all_caps != true || font_effects.small_caps != false || font_effects.engrave != true || font_effects.emboss != false)
+            font_effects.all_caps != true || font_effects.small_caps != false || font_effects.engrave != true || font_effects.emboss != false ||
+            font_effects.scale_percent != 95 || font_effects.tracking != 12 || font_effects.baseline_raise != 40 ||
+            font_effects.kerning != KerningMode::threshold || font_effects.kerning_minimum != 240)
             throw std::runtime_error("Font dialog did not apply selected character effects");
         execute(undo); wait_layout();
+        theme(true);
+        const auto before_dark_font=document_->snapshot();
+        FontSettingsProbe dark_font{false,false,capture,true}; Fl::add_timeout(.02,font_settings_action,&dark_font); font_dialog(); Fl::remove_timeout(font_settings_action,&dark_font);
+        theme(false);
+        if (!dark_font.invoked || document_->snapshot()!=before_dark_font)
+            throw std::runtime_error("Dark Advanced Font cancel changed document state");
         enter_stage("ribbon geometry");
         const auto ribbon_snapshot = document_->snapshot();
         const int expanded_top = left_->y();

@@ -636,8 +636,12 @@ See [ADR-052](../../fltk-writer/docs/adr/052-consistent-native-dropdown-composit
 - [x] Raise caption size to 90%, align its baseline with the launcher stroke.
 - [x] Group native Font settings and center a natural-size exact-font preview;
   keep nested palette edits private until parent OK.
-- [ ] Implement book tracking/condensing, horizontal scale and custom baseline in
+- [x] Implement book tracking/condensing, horizontal scale and custom baseline in
   canonical styles, shaping, flow, output and recovery. No inert Advanced tab.
 
 Engine SDK/checkpoint/SQLite are unchanged. See the shared roadmap and
 [ADR-053](../../fltk-writer/docs/adr/053-color-palettes-font-dialog-and-book-typography.md).
+
+## Book character typography (2026-12-02)
+
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.

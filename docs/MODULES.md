@@ -266,3 +266,7 @@ and [private previews](../src/style_preview.cpp.design.md) are shared with the p
 [Native regression](../tests/ui/style_pane.cpp.design.md) owns interaction/damage
 qualification. [fltk-utils](../../fltk-utils/README.md) owns monitor-keyed rectangle
 storage; Application owns Escape/close and normal preference access policies.
+
+## Book character typography (2026-12-02)
+
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
