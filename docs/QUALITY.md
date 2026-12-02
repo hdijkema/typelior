@@ -323,3 +323,34 @@ Source application and local component AddressSanitizer native smoke passes in
 99.0 seconds, including the Advanced controls and existing style/table workflows.
 External FLTK/font/render libraries are not ASAN-instrumented; this is a synthetic
 Windows interaction check, not a complete memory-safety or performance guarantee.
+
+## Shared Paragraph composition and fixture isolation (2026-12-02)
+
+The source and installed host suites pass 22/22 each after the Paragraph changes;
+the core-only model suite passes 10/10. Direct and style editors share grouped
+alignment/indents/spacing/page-break controls, canonical preview and nested Tabs.
+Native probes verify point values, first-line/hanging mapping, explicit tabs/break,
+child/parent Cancel, accepted changes and Undo in light/dark themes. Headless tests
+cover independent mixed flags/lists, explicit false/empty, exact Undo and atomic
+rejection of unsupported cell page breaks. SQLite/checkpoint format is unchanged.
+
+Repeated native runs exposed interference before the new Paragraph workflow:
+FLTK on Windows synthesizes an outside menu click from WM_KILLFOCUS. Queued desktop
+input could also reach the synthetic document. NativeEvents now isolates only the
+fixture process's input, with explicit dispatch authorization consumed before
+nested popup loops. Normal application startup is unchanged. The style test injects
+the raw remote outside click in every menu and checks that only its explicit
+Enter/Escape decides. Paint/focus/size messages still run; physical keyboard/IME,
+native focus-loss dismissal and accessibility require separate platform tests.
+
+The actual app smoke and style-pane tests at 100/125/150/200 percent pass five times
+each (25 executions, 103.1 seconds), including strict partial/full pixels, resize,
+float/redock and bounded previews. Native host tests are explicitly RUN_SERIAL.
+Initial failing runs remain recorded under the ignored extraction logs; they are
+not counted as qualification. The new Word reference captures remain pending.
+
+Final source/local-component ASAN native smoke passes in 64.3 seconds with the
+fixture boundary, including the shared Paragraph/Tabs paths. External static
+dependencies remain uninstrumented. Final direct/style Paragraph captures in both
+themes were inspected. The Word screenshots supplied afterward define the next
+two-tab/units/line-spacing/flow increment, not a completed parity result.

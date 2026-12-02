@@ -155,14 +155,15 @@ if(TYPELIOR_NATIVE_TESTS)
         add_test(NAME typelior-system-font-resources COMMAND typelior --font-probe "${CMAKE_CURRENT_BINARY_DIR}/font-proof")
         set_tests_properties(typelior-system-font-resources PROPERTIES TIMEOUT 40)
         add_test(NAME typelior-system-font-ui COMMAND typelior --system-font-smoke)
-        set_tests_properties(typelior-system-font-ui PROPERTIES TIMEOUT 30)
+        set_tests_properties(typelior-system-font-ui PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
     endif()
     if(TYPELIOR_REFERENCE_PYTHON)
         add_test(NAME typelior-application-recovery COMMAND "${TYPELIOR_REFERENCE_PYTHON}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/recovery/application.py"
             "$<TARGET_FILE:typelior>" "${CMAKE_CURRENT_BINARY_DIR}/recovery-check")
-        set_tests_properties(typelior-application-recovery PROPERTIES TIMEOUT 45)
+        set_tests_properties(typelior-application-recovery PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE)
     endif()
     set_tests_properties(typelior-document-workflow typelior-application-smoke
         PROPERTIES TIMEOUT 20)
+    set_tests_properties(typelior-application-smoke PROPERTIES RUN_SERIAL TRUE)
 endif()

@@ -149,10 +149,10 @@ behavior was checked against FLTK release-1.4.5 Fl_Input_Choice.cxx. Typed value
 are normalized only after commitment. Programmatic select requires an explicit
 host selection refresh; native mouse/key paths already notify the host.
 
-paragraph_settings_dialog edits before/after spacing and left/right/first-line
-indents in points. Blank mixed fields preserve each target's value. Cancel leaves
-canonical state untouched; Apply parses/validates first, then one patch command
-publishes all properties atomically. Negative first-line (hanging) indents are valid;
+The former paragraph_settings_dialog is now replaced by edit_style_properties
+in paragraph selection mode. Shared native controls edit alignment, before/after,
+side/special indents, page-break and nested tabs with live preview. Blank mixed
+fields preserve targets. Validated OK publishes one atomic layout command. Negative first-line (hanging) indents are valid;
 spacing/side indents must be nonnegative. Existing layout width/overflow errors remain
 separate from semantic property validation. Character-run formatting is not added.
 
@@ -435,3 +435,16 @@ Native window callbacks ignore FL_REASON_CANCELLED, so Escape cannot close prima
 ## Book character typography (2026-12-02)
 
 format_values, validation and character command routing forward all five book typography fields. Direct Font uses the same private style-property draft. Smoke opens the actual Advanced page, sets values, checks canonical acceptance and private Cancel in both themes; native cross-window typing is qualified separately.
+
+## Shared Paragraph dialog (2026-12-02)
+
+Application::paragraph_dialog now builds a private style-property draft from mixed paragraph values and representative caret font data, then routes only the accepted layout patch. The old paragraph_settings_dialog is removed. Direct paragraph detection includes tabs/page_break_before. Actual smoke edits native controls/nested Tabs, captures both themes, verifies parent Cancel, accepted values, and Undo. Style child Cancel is also checked against its parent draft.
+## Automated fixture input
+
+Only smoke runs compiled with native test support install tests/ui/native_events.h.
+Native OS input cannot alter the synthetic document or dismiss test popups while
+the user switches applications. smoke_event explicitly injects expected FLTK input,
+including Escape; dialog probes use their native widget handle/callback paths.
+The authorization is consumed before nested popup loops. Normal application startup
+keeps its original dispatcher. Callback history counts and selection/length failure
+diagnostics make future test failures actionable without exposing user data.

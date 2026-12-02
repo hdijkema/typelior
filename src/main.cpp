@@ -47,6 +47,7 @@
 #include <FL/fl_ask.H>
 #include <FL/fl_utf8.h>
 #ifdef TYPELIOR_TEST_CAPTURE
+#include "../tests/ui/native_events.h"
 #include <FL/Fl_PNG_Image.H>
 #include <FL/fl_draw.H>
 #endif
@@ -62,6 +63,15 @@ namespace typelior { int system_font_probe(const std::filesystem::path& output);
 
 using namespace fltk_writer;
 
+// Test input stays explicit across native popup loops; ordinary builds retain
+// FLTK dispatch and do not install the optional test boundary.
+static int smoke_event(int event,Fl_Window* window) {
+#ifdef TYPELIOR_TEST_CAPTURE
+    return typelior_test::NativeEvents::send(event,window);
+#else
+    return Fl::handle(event,window);
+#endif
+}
 
 // Find semantic native controls inside tab/group compositions; decorative captions
 // and the tab page itself are not editable fields.
@@ -115,46 +125,6 @@ static std::optional<std::pair<std::size_t, std::size_t>> table_dimensions(typel
     }
 }
 #endif
-
-// A modal editor for existing paragraph values. Blank mixed fields preserve each
-// target's value; parsing/cancel has no authored side effect.
-static std::optional<typelior::ParagraphFormatPatch> paragraph_settings_dialog(
-    typelior::Presentation& presentation, bool dark, const typelior::ParagraphFormat& values) {
-    Fl_Double_Window dialog(380, 330);
-    dialog.copy_label(presentation.tr("Paragraph formatting").c_str());
-    const char* captions[]{"Space before (pt)", "Space after (pt)", "Left indent (pt)", "Right indent (pt)", "First line (pt)"};
-    const std::array<std::optional<Twips>, 5> initial{values.before, values.after, values.left, values.right, values.first};
-    std::array<Fl_Input*, 5> inputs{};
-    for (std::size_t i = 0; i < inputs.size(); ++i) {
-        inputs[i] = new Fl_Input(205, 24 + static_cast<int>(i) * 42, 145, 28);
-        inputs[i]->copy_label(presentation.tr(captions[i]).c_str());
-        inputs[i]->value(typelior::point_text(initial[i]).c_str());
-    }
-    auto* note = new Fl_Box(20, 238, 340, 25);
-    note->copy_label(presentation.tr("Empty fields keep existing values.").c_str());
-    auto* apply = new Fl_Return_Button(155, 282, 90, 30);
-    apply->copy_label(presentation.tr("Apply").c_str());
-    auto* cancel = new Fl_Button(255, 282, 95, 30);
-    cancel->copy_label(presentation.tr("Cancel").c_str()); cancel->shortcut(FL_Escape);
-    int action = 0;
-    apply->callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 1; }, &action);
-    cancel->callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 2; }, &action);
-    dialog.callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 2; }, &action);
-    dialog.end(); dialog.set_modal(); presentation.apply(dialog, dark); dialog.show();
-    for (;;) {
-        while (!action) Fl::wait(.05);
-        if (action == 2) return {};
-        try {
-            typelior::ParagraphFormatPatch patch;
-            patch.before = typelior::parse_points(inputs[0]->value()); patch.after = typelior::parse_points(inputs[1]->value());
-            patch.left = typelior::parse_points(inputs[2]->value()); patch.right = typelior::parse_points(inputs[3]->value());
-            patch.first = typelior::parse_points(inputs[4]->value());
-            for (auto value : {patch.before, patch.after, patch.left, patch.right})
-                if (value && *value < 0) throw std::invalid_argument("Spacing and side indents must be nonnegative");
-            return patch;
-        } catch (const std::exception& error) { fl_alert("%s", presentation.tr(error.what()).c_str()); action = 0; }
-    }
-}
 
 // goal: Host writer's public engine/widget APIs in the first Typelior preview.
 // pre: Construct/run/destroy on the FLTK owner thread; tests supply isolated storage.
@@ -736,7 +706,7 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().break_group();
         const bool character = patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum;
-        const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first;
+        const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first || patch.page_break_before || patch.tabs;
         if (character && paragraph) throw std::logic_error("Character and paragraph controls require separate commands");
         if (character) {
             // Validate exact resources on a private candidate before changing authored state.
@@ -1031,10 +1001,25 @@ void Application::manage_styles(std::string key,bool create) {
     } catch (const std::exception& error) { report_error(error); }
 }
 
+// Reuse the private style-property editor; its optional result preserves each
+// mixed target and only the validated paragraph group reaches the command layer.
 void Application::paragraph_dialog() {
     try {
-        const auto values = typelior::paragraph_format(document_->snapshot(), format_range());
-        if (auto patch = paragraph_settings_dialog(presentation_, dark_, values)) formatting(*patch);
+        const auto values=typelior::paragraph_format(document_->snapshot(),format_range());
+        NamedStyle draft; draft.name="Selected paragraphs"; draft.based_on=values.style_id.value_or(0);
+#ifdef TYPELIOR_PAGED_PREVIEW
+        draft.character=character_patch(active_->editor().insertion_style());
+#endif
+        draft.layout.alignment=values.alignment; draft.layout.space_before=values.before; draft.layout.space_after=values.after;
+        draft.layout.left_indent=values.left; draft.layout.right_indent=values.right; draft.layout.first_line_indent=values.first;
+        draft.layout.page_break_before=values.page_break_before; draft.layout.tabs=values.tabs;
+        if(typelior::edit_style_properties(typelior::StylePropertyPage::paragraph,draft,document_->snapshot(),presentation_,dark_,true)) {
+            const auto& layout=draft.layout; typelior::ParagraphFormatPatch patch;
+            patch.alignment=layout.alignment; patch.before=layout.space_before; patch.after=layout.space_after;
+            patch.left=layout.left_indent; patch.right=layout.right_indent; patch.first=layout.first_line_indent;
+            patch.page_break_before=layout.page_break_before; patch.tabs=layout.tabs;
+            formatting(patch);
+        }
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->focus_editor();
 #endif
@@ -1336,6 +1321,10 @@ void Application::poll(void* context) {
 // The smoke path invokes actual UI callbacks, checks their published effects and
 // closes automatically. It does not read/write documents or user preferences.
 int Application::run(bool smoke, const char* capture) {
+#ifdef TYPELIOR_TEST_CAPTURE
+    std::optional<typelior_test::NativeEvents> events;
+    if(smoke) events.emplace();
+#endif
 #ifndef TYPELIOR_TEST_CAPTURE
     (void)capture;
 #endif
@@ -1349,7 +1338,9 @@ int Application::run(bool smoke, const char* capture) {
     if (start_maximized_) window_.maximize();
     if (smoke) {
         const auto key=Fl::e_keysym;
-        Fl::e_keysym=FL_Escape; Fl::handle(FL_SHORTCUT,&window_); Fl::e_keysym=key;
+        Fl::e_keysym=FL_Escape;
+        smoke_event(FL_SHORTCUT,&window_);
+        Fl::e_keysym=key;
         if (!window_.shown()) throw std::runtime_error("Escape closed the application window");
         const auto initial = document_->snapshot();
         execute(append);
@@ -1387,7 +1378,9 @@ int Application::run(bool smoke, const char* capture) {
         // character spans after the corresponding four history reversals.
         left_->select({{{1,0}},{{1,3}}});
         const auto before_effects = find_paragraph(*document_->snapshot(),1).characters;
-        underline_button_->do_callback(); strike_button_->do_callback();
+        const auto effects_revision=document_->snapshot()->revision;
+        enter_stage("font underline"); underline_button_->do_callback();
+        enter_stage("font strike"); strike_button_->do_callback();
         struct ColorProbe {
             const char* tile;
             bool cancel = false, invoked = false;
@@ -1395,6 +1388,9 @@ int Application::run(bool smoke, const char* capture) {
             static void invoke(void* context) {
                 auto& probe = *static_cast<ColorProbe*>(context); auto* popup = Fl::grab();
                 if (!popup) { Fl::add_timeout(.01,invoke,context); return; }
+                // Settle native popup show/focus messages before the test action,
+                // regardless of whether an optional screenshot is requested.
+                Fl::check();
                 try {
                     fltk_colorchooser::Palette* palette = nullptr;
                     for (int i = 0; i < popup->children(); ++i) if (auto* p = dynamic_cast<fltk_colorchooser::Palette*>(popup->child(i))) palette = p;
@@ -1421,8 +1417,8 @@ int Application::run(bool smoke, const char* capture) {
             Fl::add_timeout(.01,ColorProbe::invoke,&probe); picker.open(); Fl::remove_timeout(ColorProbe::invoke,&probe);
             if (!probe.invoked || !probe.error.empty()) throw std::runtime_error("Actual color palette failed: "+probe.error);
         };
-        choose_color(*ink_choice_,"#C00000",".ink-palette.png");
-        choose_color(*highlight_choice_,"#FFFF00",".highlight-palette.png"); wait_layout();
+        enter_stage("font ink"); choose_color(*ink_choice_,"#C00000",".ink-palette.png");
+        enter_stage("font highlight"); choose_color(*highlight_choice_,"#FFFF00",".highlight-palette.png"); wait_layout();
         const auto color_snapshot = document_->snapshot();
         theme(true);
         choose_color(*ink_choice_,nullptr,".ink-palette-dark.png",true);
@@ -1433,9 +1429,13 @@ int Application::run(bool smoke, const char* capture) {
         if (appearance.underline != TextLine::single || appearance.strike != TextLine::single ||
             appearance.color != std::uint32_t{0xc00000} || appearance.highlight != std::uint32_t{0xffff00})
             throw std::runtime_error("Font-group callbacks did not author the selected appearance");
-        super_button_->do_callback(); wait_layout();
+        enter_stage("font superscript"); super_button_->do_callback(); wait_layout();
         if (active_->editor().character_format().script != ScriptPosition::superscript)
             throw std::runtime_error("Superscript callback did not reach canonical text");
+        if(document_->snapshot()->revision!=effects_revision+5)
+            throw std::runtime_error("Font-group callbacks committed an unexpected number of edits: "+
+                std::to_string(document_->snapshot()->revision-effects_revision));
+        enter_stage("font effect undo");
         for (int i = 0; i < 5; ++i) execute(undo);
         wait_layout();
         if (find_paragraph(*document_->snapshot(),1).characters != before_effects)
@@ -1727,7 +1727,7 @@ int Application::run(bool smoke, const char* capture) {
                 auto* quote = probe.app->style_buttons_.back().first;
                 quote->take_focus(); Fl::e_keysym = FL_Enter; quote->handle(FL_KEYDOWN);
             } else {
-                Fl::e_keysym = FL_Escape; Fl::handle(FL_SHORTCUT, panel);
+                Fl::e_keysym = FL_Escape; smoke_event(FL_SHORTCUT, panel);
             }
             Fl::e_keysym = key; Fl::e_state = state;
         };
@@ -1755,36 +1755,63 @@ int Application::run(bool smoke, const char* capture) {
             throw std::runtime_error("Status polling replaced uncommitted font input");
         font_size_->clear_changed(); active_->focus_editor(); status();
         enter_stage("paragraph dialog");
-        struct DialogProbe { bool cancel; bool triggered = false; Fl_Timeout_Handler retry = nullptr; };
+        struct DialogProbe { bool cancel; bool triggered = false; Fl_Timeout_Handler retry = nullptr; const char* capture = nullptr; bool dark = false; };
         auto dialog_action = [](void* context) {
             auto& probe = *static_cast<DialogProbe*>(context);
             auto* modal = Fl::modal();
             if (!modal || !modal->label() || std::string_view(modal->label()) != "Paragraph formatting") {
                 Fl::add_timeout(.01,probe.retry,context); return;
             }
-            const char* entered[]{"12", "6", "9", "0", "-9"};
-            int field = 0;
-            Fl_Button* action = nullptr;
-            for (int i = 0; i < modal->children(); ++i) {
-                if (auto* input = dynamic_cast<Fl_Input*>(modal->child(i)); input && field < 5) input->value(entered[field++]);
-                if (auto* button = dynamic_cast<Fl_Button*>(modal->child(i)); button && button->label() &&
-                    std::string_view(button->label()) == (probe.cancel ? "Cancel" : "Apply")) action = button;
+            const char* labels[]{"Before (pt)","After (pt)","Left (pt)","Right (pt)","First line (pt)"};
+            const char* entered[]{"12","6","9","0","9"};
+            for(int i=0;i<5;++i) {
+                auto* input=dynamic_cast<Fl_Input*>(font_control(*modal,labels[i]));
+                if(!input) throw std::runtime_error("Shared Paragraph field is missing");
+                input->value(entered[i]);
             }
-            if (action && field == 5) { probe.triggered = true; action->do_callback(); }
+            auto* special=dynamic_cast<Fl_Choice*>(font_control(*modal,"First line mode"));
+            special->value(3); special->do_callback();
+            auto* page_break=dynamic_cast<Fl_Tristate_Check_Button*>(font_control(*modal,"Page break before"));
+            page_break->state(Fl_Tristate_Check_Button::State::on); page_break->do_callback();
+            // A nested Tabs OK stays private until the containing Paragraph OK.
+            struct TabProbe { bool invoked=false; } tabs;
+            auto tab_action=[](void* context) {
+                auto& tabs=*static_cast<TabProbe*>(context); auto* child=Fl::modal();
+                if(!child || !child->label() || std::string_view(child->label())!="Tabs") return;
+                auto* keep=dynamic_cast<Fl_Check_Button*>(font_control(*child,"Keep existing tab stops"));
+                keep->value(0); keep->do_callback(); font_control(*child,"Clear all")->do_callback();
+                auto* position=dynamic_cast<Fl_Input*>(font_control(*child,"Position (pt)"));
+                for(auto* value : {"36","72"}) { position->value(value); font_control(*child,"Set")->do_callback(); }
+                tabs.invoked=true; font_control(*child,"OK")->do_callback();
+            };
+            Fl::add_timeout(.01,tab_action,&tabs); font_control(*modal,"Tabs...")->do_callback(); Fl::remove_timeout(tab_action,&tabs);
+            if(!tabs.invoked) throw std::runtime_error("Paragraph did not compose the native Tabs editor");
+#ifdef TYPELIOR_TEST_CAPTURE
+            if(probe.capture) {
+                Fl::check(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal,0,0,modal->w(),modal->h()));
+                const auto path=std::string(probe.capture)+(probe.dark ? ".paragraph-dark.png" : ".paragraph.png");
+                if(!image || fl_write_png(path.c_str(),image.get())) throw std::runtime_error("Cannot capture shared Paragraph editor");
+            }
+#endif
+            auto* action=font_control(*modal,probe.cancel ? "Cancel" : "OK");
+            if(action) { probe.triggered=true; action->do_callback(); }
         };
-        for (bool cancel : {true, false}) {
+        for (int mode : {0,1,2}) {
+            const bool cancel=mode!=1; theme(mode==2);
             const auto original = document_->snapshot();
-            DialogProbe probe{cancel}; probe.retry = dialog_action; Fl::add_timeout(.01, dialog_action, &probe);
+            DialogProbe probe{cancel,false,dialog_action,capture,mode==2}; Fl::add_timeout(.01, dialog_action, &probe);
             paragraph_dialog(); Fl::remove_timeout(dialog_action, &probe);
             if (!probe.triggered) throw std::runtime_error("Actual paragraph dialog was not exercised");
             if (cancel && document_->snapshot() != original) throw std::runtime_error("Paragraph dialog cancel authored changes");
             if (!cancel) {
                 const auto& applied = find_paragraph(*document_->snapshot(), 1).style.layout;
-                if (applied.space_before != 240 || applied.space_after != 120 || applied.left_indent != 180 || applied.first_line_indent != -180)
+                if (applied.space_before != 240 || applied.space_after != 120 || applied.left_indent != 180 || applied.first_line_indent != -180 ||
+                    !applied.page_break_before || applied.tabs!=std::vector<Twips>{720,1440})
                     throw std::runtime_error("Paragraph dialog did not apply authored point values");
                 execute(undo); wait_layout();
             }
         }
+        theme(false);
         // Real manager controls: private cancel, create/apply, rename and reversible deletion.
         enter_stage("style manager");
         struct StyleManagerProbe { int mode; bool invoked = false; const char* capture; bool dark = false; };
@@ -1821,9 +1848,13 @@ int Application::run(bool smoke, const char* capture) {
                         font->value(2); size->value(child.cancel ? "31" : child.mode == 2 ? "19" : "18,0");
                         faces->value(3); faces->do_callback(); size->do_callback();
                     } else if (child.page == 1) {
+                        if(child.verify_empty && (std::string_view(dynamic_cast<Fl_Input*>(field("Before (pt)"))->value())!="" ||
+                            std::string_view(dynamic_cast<Fl_Input*>(field("After (pt)"))->value())!=""))
+                            throw std::runtime_error("Cancelled child Paragraph changed its parent draft");
                         dynamic_cast<Fl_Choice*>(field("Alignment"))->value(2);
                         dynamic_cast<Fl_Input*>(field("Before (pt)"))->value("12");
                         dynamic_cast<Fl_Input*>(field("After (pt)"))->value("6");
+                        field("After (pt)")->do_callback();
                         dynamic_cast<Fl_Tristate_Check_Button*>(field("Page break before"))->state(Fl_Tristate_Check_Button::State::mixed);
                     } else {
                         auto* inherit = dynamic_cast<Fl_Check_Button*>(field("Use tabs from base style")); inherit->value(0); inherit->do_callback();
@@ -1854,7 +1885,7 @@ int Application::run(bool smoke, const char* capture) {
                 };
                 if (probe.mode <= 1 && !open(0, true, false)) { modal->do_callback(); return; }
                 if (!open(0, false, probe.mode <= 1)) { modal->do_callback(); return; }
-                if (probe.mode <= 1 && (!open(1, false, false) || !open(2, false, false))) { modal->do_callback(); return; }
+                if (probe.mode <= 1 && (!open(1,true,false) || !open(1,false,true) || !open(2,false,false))) { modal->do_callback(); return; }
                 auto* direct_size = dynamic_cast<Fl_Input_Choice*>(control("Size (pt)"));
                 if (!direct_size || !direct_size->menu() || !direct_size->menu()[0].text) throw std::runtime_error("Style size has no native dropdown");
                 direct_size->value(probe.mode == 2 ? "20" : "18"); direct_size->do_callback();
@@ -2131,7 +2162,7 @@ int Application::run(bool smoke, const char* capture) {
             auto escape_menu = [](void* p) {
                 auto* menu = Fl::grab(); if (!menu) return;
                 *static_cast<bool*>(p) = true; const auto old = Fl::e_keysym;
-                Fl::e_keysym = FL_Escape; Fl::handle(FL_KEYDOWN,menu); Fl::e_keysym = old;
+                Fl::e_keysym = FL_Escape; smoke_event(FL_KEYDOWN,menu); Fl::e_keysym = old;
             };
             Fl::add_timeout(.02,escape_menu,&canceled_menu);
             const bool picked = style_pane_->menu(*style_buttons_.front().first,typelior::preset_definition(typelior::ParagraphPreset::normal).key);
@@ -2192,7 +2223,15 @@ int Application::run(bool smoke, const char* capture) {
     }
     return Fl::run();
     } catch (const std::exception& error) {
-        if (smoke) throw std::runtime_error(std::string("Smoke stage ")+stage+": "+error.what());
+        if (smoke) {
+#ifdef TYPELIOR_PAGED_PREVIEW
+            const auto range=active_->editor().selection();
+            std::cerr<<"Synthetic selection "<<range.first.position.paragraph<<':'<<range.first.position.byte_offset
+                <<" -> "<<range.last.position.paragraph<<':'<<range.last.position.byte_offset
+                <<", paragraph bytes="<<find_paragraph(*document_->snapshot(),range.last.position.paragraph).text.size()<<'\n';
+#endif
+            throw std::runtime_error(std::string("Smoke stage ")+stage+": "+error.what());
+        }
         throw;
     }
 }

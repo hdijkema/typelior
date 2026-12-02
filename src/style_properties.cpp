@@ -307,44 +307,87 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
     return false;
 }
 
-// Paragraph values inherit individually; page-break has the same three-state meaning.
-bool paragraph_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark) {
-    Dialog form(580, 390, "Style paragraph", text);
-    auto* alignment = choice(160, 30, 240, "Alignment", text);
-    for (auto label : {"Inherit", "Left", "Center", "Right", "Justified"}) option(*alignment, text.tr(label));
-    alignment->value(draft.layout.alignment ? static_cast<int>(*draft.layout.alignment) + 1 : 0);
-    const char* labels[]{"Before (pt)", "After (pt)", "Left (pt)", "Right (pt)", "First line (pt)"};
-    const std::array<std::optional<Twips>, 5> values{draft.layout.space_before, draft.layout.space_after, draft.layout.left_indent, draft.layout.right_indent, draft.layout.first_line_indent};
-    std::array<Fl_Input*, 5> geometry{};
-    for (std::size_t i = 0; i < geometry.size(); ++i) {
-        geometry[i] = input(i % 2 ? 440 : 160, 88 + static_cast<int>(i / 2) * 42, 110, labels[i], text);
-        geometry[i]->value(point_text(values[i]).c_str());
-    }
-    auto* page_break = boolean(28, 226, 520, "Page break before", draft.layout.page_break_before, text);
-    auto* note = new Fl_Box(28, 268, 520, 48); note->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
-    note->copy_label(text.tr("Empty fields and a gray dash inherit from the base style.").c_str());
-    form.show(text, dark); alignment->take_focus();
-    while (form.accepted()) {
-        try {
-            auto value = draft;
-            value.layout.alignment.reset(); if (alignment->value()) value.layout.alignment = static_cast<Alignment>(alignment->value() - 1);
-            value.layout.space_before = parse_points(geometry[0]->value()); value.layout.space_after = parse_points(geometry[1]->value());
-            value.layout.left_indent = parse_points(geometry[2]->value()); value.layout.right_indent = parse_points(geometry[3]->value());
-            value.layout.first_line_indent = parse_points(geometry[4]->value()); value.layout.page_break_before = optional(*page_break);
-            (void)style_draft_values(state, value); draft.layout = value.layout; return true;
-        } catch (const std::exception& error) { form.error(error, text); }
+bool tabs_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection);
+
+// Direct and style workflows share one private paragraph draft and canonical
+// preview. Nested Tabs edits the local copy, never the caller's draft before OK.
+bool paragraph_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
+    auto current=draft;
+    Dialog form(620,636,selection ? "Paragraph formatting" : "Style paragraph",text);
+    auto section=[&](int y,const char* label) {
+        auto* title=new Fl_Box(24,y,140,20); title->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); title->copy_label(text.tr(label).c_str());
+        auto* rule=new Fl_Box(166,y+10,430,1); rule->box(FL_DOWN_FRAME);
+    };
+    section(18,"General");
+    auto* alignment=choice(160,44,220,"Alignment",text);
+    for(auto label : {selection ? "Keep existing" : "Inherit","Left","Center","Right","Justified"}) option(*alignment,text.tr(label));
+    alignment->value(current.layout.alignment ? static_cast<int>(*current.layout.alignment)+1 : 0);
+    section(88,"Indents");
+    auto* left=input(160,114,110,"Left (pt)",text); left->value(point_text(current.layout.left_indent).c_str());
+    auto* right=input(460,114,110,"Right (pt)",text); right->value(point_text(current.layout.right_indent).c_str());
+    auto* special=choice(160,156,150,"Special",text); special->copy_tooltip(text.tr("First line mode").c_str());
+    for(auto label : {selection ? "Keep existing" : "Inherit","None","First line","Hanging"}) option(*special,text.tr(label));
+    const auto first=current.layout.first_line_indent;
+    special->value(!first ? 0 : *first==0 ? 1 : *first>0 ? 2 : 3);
+    auto* first_by=input(460,156,110,"By (pt)",text); first_by->copy_tooltip(text.tr("First line (pt)").c_str());
+    // Widen before taking the magnitude: external drafts can contain INT32_MIN.
+    const auto magnitude=first ? std::abs(static_cast<std::int64_t>(*first)) : 0;
+    first_by->value(first && magnitude<=INT32_MAX ? point_text(static_cast<Twips>(magnitude)).c_str() : "");
+    section(204,"Spacing");
+    auto* before=input(160,230,110,"Before (pt)",text); before->value(point_text(current.layout.space_before).c_str());
+    auto* after=input(460,230,110,"After (pt)",text); after->value(point_text(current.layout.space_after).c_str());
+    section(278,"Pagination");
+    auto* page_break=boolean(28,304,540,"Page break before",current.layout.page_break_before,text);
+    if(selection) page_break->copy_tooltip(text.tr("Click or Space: keep existing, on, off. A gray dash keeps each paragraph's value.").c_str());
+    auto* note=new Fl_Box(28,344,564,36); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    note->copy_label(text.tr(selection ? "Empty values and a gray dash keep existing formatting. Values are in points." :
+        "Empty values and a gray dash inherit from the base style. Values are in points.").c_str());
+    section(396,"Preview");
+    auto* preview=new Fl_Box(28,420,564,150); preview->box(FL_BORDER_BOX);
+    StylePreview rendering(*preview,true);
+    auto read=[&] {
+        auto value=current;
+        value.layout.alignment=alignment->value() ? std::optional{static_cast<Alignment>(alignment->value()-1)} : std::nullopt;
+        value.layout.left_indent=parse_points(left->value()); value.layout.right_indent=parse_points(right->value());
+        value.layout.space_before=parse_points(before->value()); value.layout.space_after=parse_points(after->value());
+        value.layout.first_line_indent.reset();
+        if(special->value()==1) value.layout.first_line_indent=0;
+        else if(special->value()>=2) {
+            const auto amount=parse_points(first_by->value());
+            if(!amount || *amount<0) throw std::invalid_argument("Enter a nonnegative indent amount in points");
+            value.layout.first_line_indent=special->value()==2 ? *amount : -*amount;
+        }
+        value.layout.page_break_before=optional(*page_break);
+        return value;
+    };
+    std::function<void()> update=[&] {
+        if(special->value()>=2) first_by->activate(); else first_by->deactivate();
+        try { rendering.update(style_draft_values(state,read())); }
+        catch(const std::exception& error) { preview->image(nullptr); preview->copy_label(text.tr(error.what()).c_str()); }
+    };
+    for(auto* field : std::array<Fl_Widget*,8>{alignment,left,right,special,first_by,before,after,page_break}) on_change(*field,update);
+    auto* tabs=new Fl_Button(24,590,100,28); tabs->copy_label(text.tr("Tabs...").c_str());
+    std::function<void()> edit_tabs=[&] {
+        try { auto value=read(); if(tabs_dialog(value,state,text,dark,selection)) current.layout.tabs=value.layout.tabs; update(); }
+        catch(const std::exception& error) { fl_alert("%s",text.tr(error.what()).c_str()); }
+    };
+    on_change(*tabs,edit_tabs);
+    form.show(text,dark); preview->color(FL_WHITE); alignment->take_focus(); update();
+    while(form.accepted()) {
+        try { auto value=read(); rendering.update(style_draft_values(state,value)); draft.layout=value.layout; return true; }
+        catch(const std::exception& error) { form.error(error,text); }
     }
     return false;
 }
 
 // Left tab stops have explicit set/delete/clear actions; inheritance is separate
 // from an explicitly empty list. All mutations stay inside this nested draft.
-bool tabs_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark) {
-    Dialog form(450, 385, "Style tabs", text);
+bool tabs_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
+    Dialog form(450,385,selection ? "Tabs" : "Style tabs",text);
     auto inherited = draft; inherited.layout.tabs.reset();
     const auto base = style_draft_values(state, inherited).layout.tabs;
     auto values = draft.layout.tabs.value_or(base);
-    auto* inherit = new Fl_Check_Button(24, 20, 400, 28); inherit->copy_label(text.tr("Use tabs from base style").c_str()); inherit->value(!draft.layout.tabs);
+    auto* inherit = new Fl_Check_Button(24, 20, 400, 28); inherit->copy_label(text.tr(selection ? "Keep existing tab stops" : "Use tabs from base style").c_str()); inherit->value(!draft.layout.tabs);
     auto* position = input(150, 68, 125, "Position (pt)", text);
     auto* stops = new Fl_Hold_Browser(24, 112, 250, 170);
     auto* set = new Fl_Button(294, 112, 130, 28); set->copy_label(text.tr("Set").c_str());
@@ -386,8 +429,8 @@ bool tabs_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
 bool edit_style_properties(StylePropertyPage page, NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
     switch (page) {
     case StylePropertyPage::font: return font_dialog(draft, state, text, dark,selection);
-    case StylePropertyPage::paragraph: return paragraph_dialog(draft, state, text, dark);
-    case StylePropertyPage::tabs: return tabs_dialog(draft, state, text, dark);
+    case StylePropertyPage::paragraph: return paragraph_dialog(draft,state,text,dark,selection);
+    case StylePropertyPage::tabs: return tabs_dialog(draft,state,text,dark,selection);
     }
     throw std::invalid_argument("Unknown style property page");
 }

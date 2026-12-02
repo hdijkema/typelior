@@ -86,3 +86,7 @@ intermediate edit.
 ## Book character typography (2026-12-02)
 
 The existing native Fl_Tabs owns a functional Advanced page: editable scale/presets, signed spacing/position via direction plus magnitude, kerning policy and independent minimum. read overlays a private draft; update resolves and renders both previews, updates enabled controls and shows validation errors. Reset clears all five overrides. Only validated OK copies the character patch; both Cancel levels remain private.
+
+## Shared Paragraph dialog (2026-12-02)
+
+paragraph_dialog owns a local NamedStyle copy, native grouped fields, a context StylePreview and nested Tabs callback. read maps first-line/hanging plus magnitude to signed twips; update validates/resolves and renders a synthetic sample. Nested Tabs only updates current.layout.tabs, so Paragraph Cancel cannot mutate its caller. OK returns only layout. tabs_dialog now translates its inherit checkbox/title for direct keep-existing mode. No new custom widget/engine rule is introduced.

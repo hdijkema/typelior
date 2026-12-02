@@ -15,3 +15,7 @@ styles. This is whole-paragraph formatting, not mixed character-style support.
 No display, physical keyboard, fonts, clipboard, files or recovery store is used.
 The executable links only the installed or source turjan::core target and the app's
 formatting source. Actual native choices/gallery/modal dialog are in app smoke.
+
+## Shared Paragraph dialog (2026-12-02)
+
+Additional synthetic cases verify target-wide tab/page-break patches, independent mixed absence across excluded targets, exact Undo, explicit false/empty values and failed cell-break rollback. Existing tests retain half-open/reversed targets, point parsing and text/bookmark/window preservation. Actual dialog lifetimes/cancellation are exercised in host native smoke.

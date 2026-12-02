@@ -168,3 +168,9 @@ Typelior composes the existing fltk-dock 0.2 component through explicit source o
 ## Table interaction and window placement (2026-12-02)
 
 Use source/installed fltk-cell 0.1.1 and fltk-utils 0.1 in addition to dock 0.2.1. Source cell integration disables optional CSS/examples/tests and reuses existing FLTK targets, avoiding downloads/duplicate stylesheet linkage. Native tests build a focused style-table executable with the same production sources/resources and register four serial DPI cases. Public SDK consumers are checked independently.
+## Synthetic native fixture isolation
+
+Native app/system-font/recovery UI tests are RUN_SERIAL as well as the existing
+style-pane cases. The native test-support build includes the process-local input
+boundary only in smoke mode. Normal startup retains ordinary FLTK input; builds
+without TYPELIOR_NATIVE_TESTS do not require that helper in the event path.

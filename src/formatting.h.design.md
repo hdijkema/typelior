@@ -70,3 +70,7 @@ body_paragraphs accepts a nonnull immutable snapshot and returns body/nested-cel
 ## Book character typography (2026-12-02)
 
 ParagraphFormat/Patch append the five optional book character properties for host command routing. Empty means mixed/unchanged, never an implicit reset. Engine values and validation remain authoritative.
+
+## Shared Paragraph dialog (2026-12-02)
+
+ParagraphFormat and ParagraphFormatPatch now carry optional page_break_before and tabs, using the existing canonical types. Present false and an empty vector remain authored values; absence means mixed/unchanged. This is host-only structure growth and requires no engine/checkpoint format change.

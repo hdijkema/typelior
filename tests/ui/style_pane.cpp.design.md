@@ -8,7 +8,7 @@ CMake runs 100/125/150/200 percent cases serially.
 Mouse events use window-local/root coordinates through Fl::handle. Native table
 hit testing must dispatch the expected stable style key after size/move/float and
 redock. Hover never authors an action; drag-out/release cancels. Native arrow menus
-exercise Cancel and the first real command without release double activation.
+exercise Cancel and a real command without release double activation.
 A bounded native timer retries menu keyboard dismissal across queued activation
 events and is removed before its stack binding expires.
 
@@ -22,3 +22,12 @@ widget count. Synthetic PNG output is test-owned. This is native Windows/FLTK
 qualification, not OS-level physical-input automation or Word/accessibility parity.
 The first fixture failed on the old scroll-origin feedback; the next exposed the
 generic dock's background erase during child-only damage.
+## Native input boundary
+
+The fixture raises/focuses only its owned window and drains native startup events.
+NativeEvents filters real desktop pointer/key input and focus-loss remote clicks
+inside this process. mouse()/wheel use explicit synthetic dispatch; menu decisions
+are staged across native startup/selection turns. Each menu also receives a raw
+100000-coordinate outside click, reproducing FLTK's Windows WM_KILLFOCUS path:
+that unrequested input must be ignored, then the explicit Enter/Escape must act
+once. This separates synthetic interaction coverage from physical OS-focus testing.

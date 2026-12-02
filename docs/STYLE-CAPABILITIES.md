@@ -118,3 +118,15 @@ inheritance/history and conditional v7 recovery. Marker controls remain on Home.
 See [units, bounds, geometry and explicit limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md).
 New Word typography reference capture, OpenType authoring and cross-paint kerning
 remain open. Paragraph line spacing/text-flow follows this increment.
+
+## Shared Paragraph dialog, first slice (2026-12-02)
+
+Direct formatting and style definitions now use one private native composition
+for alignment, side/first-line/hanging indents, before/after spacing, page-break
+and live canonical preview. Tabs opens the existing editor; nested OK remains
+private until Paragraph OK. Empty/gray means keep or inherit according to context.
+Mixed state, explicit false/empty, atomic Undo and unsupported cell-break rollback
+are qualified. No new engine or checkpoint/SQLite format is introduced here.
+Canonical configurable line spacing and remaining text-flow rules are next;
+this first slice does not claim their behavior or complete Word-dialog parity.
+See [decision and next steps](../../fltk-writer/docs/adr/059-shared-paragraph-dialog.md).

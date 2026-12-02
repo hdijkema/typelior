@@ -2,6 +2,7 @@
 #include "style_pane.h"
 #include "presentation.h"
 #include "font_catalog.h"
+#include "native_events.h"
 #include <fltk_dock.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
@@ -33,7 +34,7 @@ void mouse(Fl_Window& window,int event,int x,int y,int button=FL_LEFT_MOUSE) {
     Fl::e_x=x; Fl::e_y=y; Fl::e_x_root=window.x_root()+x; Fl::e_y_root=window.y_root()+y;
     Fl::e_keysym=FL_Button+button; Fl::e_state=event==FL_PUSH || event==FL_DRAG ? FL_BUTTON1 : 0;
     Fl::e_is_click=event==FL_PUSH; Fl::e_clicks=0;
-    Fl::handle(event,&window); Fl::flush();
+    typelior_test::NativeEvents::send(event,&window); Fl::flush();
 }
 bool equal(const Fl_RGB_Image& a,const Fl_RGB_Image& b) {
     if(a.data_w()!=b.data_w() || a.data_h()!=b.data_h() || a.d()!=b.d()) return false;
@@ -54,10 +55,28 @@ void compare(Fl_Window& window,const std::filesystem::path& output) {
         throw std::runtime_error("Style-list partial repaint differs from full repaint");
     }
 }
-struct MenuProbe { bool accept=false,seen=false; };
+struct MenuProbe { bool accept=false,seen=false,primed=false; };
 void menu_action(void* data) {
     auto& probe=*static_cast<MenuProbe*>(data); auto* menu=Fl::grab(); if(!menu) return;
-    probe.seen=true; const int key=Fl::e_keysym,state=Fl::e_state; Fl::e_state=0;
+    // Let native show/enter messages settle before injecting a keyboard decision.
+    // Real keyboard events arrive through dispatch, after these queued messages.
+    Fl::check();
+    const int key=Fl::e_keysym,state=Fl::e_state;
+    Fl::e_state=0;
+    if(!probe.primed) {
+        probe.primed=true;
+        // Reproduce FLTK's native focus-loss outside click inside the popup loop.
+        // It must not bypass the fixture's input boundary.
+        const int x=Fl::e_x_root,y=Fl::e_y_root;
+        Fl::e_x_root=100000; Fl::e_y_root=0; Fl::handle(FL_PUSH,menu);
+        Fl::e_x_root=x; Fl::e_y_root=y;
+        if(probe.accept) { Fl::e_keysym=FL_Down; menu->handle(FL_KEYDOWN); }
+        Fl::e_keysym=key; Fl::e_state=state;
+        // Let FLTK's menu loop process startup placement and selection before
+        // Enter/Escape. A timer callback is not a native keyboard dispatch turn.
+        Fl::repeat_timeout(.03,menu_action,data); return;
+    }
+    probe.seen=true;
     if(probe.accept) { Fl::e_keysym=FL_Down; menu->handle(FL_KEYDOWN); }
     Fl::e_keysym=probe.accept ? FL_Enter : FL_Escape; menu->handle(FL_KEYDOWN);
     Fl::e_keysym=key; Fl::e_state=state;
@@ -68,6 +87,7 @@ void menu_action(void* data) {
 int main(int argc,char** argv) {
     try {
         require(argc==3,"Supply explicit artifact directory and process-local scale");
+        typelior_test::NativeEvents events;
         const auto output=std::filesystem::path(argv[1]); std::filesystem::create_directories(output);
         Fl::screen_scale(0,std::stoi(argv[2])/100.f);
         typelior::use_system_fonts(false);
@@ -93,6 +113,9 @@ int main(int argc,char** argv) {
         bool dark=false;
         auto exercise=[&] {
             auto& target=*table.window();
+            // A synthetic FL_PUSH does not perform Windows' native activation.
+            // Raise/focus this test-owned window before exercising its menus.
+            target.show(); Fl::focus(nullptr); table.take_focus(); Fl::check();
             for(const auto* name : {"New style...","Clear formatting","Options"}) {
                 auto* button=control(pane.widget(),name);
                 require(button,"Footer control is absent");
@@ -117,7 +140,9 @@ int main(int argc,char** argv) {
                 const int y=table.y()+table.row_height(0)/2;
                 Fl::add_timeout(.05,menu_action,&probe); mouse(target,FL_PUSH,x,y); Fl::remove_timeout(menu_action,&probe);
                 mouse(target,FL_RELEASE,x,y);
-                require(probe.seen && commands.size()==before+(accept ? 1 : 0),"Menu cell missed or applied on Cancel/release");
+                if(!probe.seen || commands.size()!=before+(accept ? 1 : 0))
+                    throw std::runtime_error("Menu cell decision failed: accept="+std::to_string(accept)+
+                        ", seen="+std::to_string(probe.seen)+", command delta="+std::to_string(commands.size()-before));
                 if(accept) require(commands.back().second=="style-0","Menu cell used a stale style key");
             }
             table.row_position(12); Fl::check(); compare(target,output);
@@ -134,7 +159,7 @@ int main(int argc,char** argv) {
             int first,last,left,right; table.visible_cells(first,last,left,right);
             const int original_top=first;
             mouse(target,FL_MOVE,table.x()+10,table.y()+20);
-            const int dy=Fl::e_dy; Fl::e_dy=4; Fl::handle(FL_MOUSEWHEEL,&target); Fl::e_dy=dy;
+            const int dy=Fl::e_dy; Fl::e_dy=4; typelior_test::NativeEvents::send(FL_MOUSEWHEEL,&target); Fl::e_dy=dy;
             Fl::flush(); table.visible_cells(first,last,left,right);
             require(first>original_top,"Mouse wheel did not scroll the native table");
             compare(target,output); table.row_position(0); Fl::check();

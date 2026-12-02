@@ -50,6 +50,19 @@ int main() {
         require(document->snapshot() == unchanged, "Invalid format patch published partial state");
         apply_format(*document, range, {});
         require(document->snapshot() == unchanged, "Empty format patch added a revision");
+        ParagraphFormatPatch flow; flow.page_break_before=true; flow.tabs=std::vector<Twips>{720,1440};
+        apply_format(*document,range,flow);
+        summary=paragraph_format(document->snapshot(),range);
+        require(summary.page_break_before==true && summary.tabs==flow.tabs,"Paragraph flow/tabs did not reach all targets");
+        require(!paragraph_format(document->snapshot(),{{{1,0}},{{third,1}}}).page_break_before &&
+                !paragraph_format(document->snapshot(),{{{1,0}},{{third,1}}}).tabs,"Mixed paragraph flow/tabs lost absence");
+        document->undo();
+        require(find_paragraph(*document->snapshot(),1).style==find_paragraph(*unchanged,1).style &&
+                find_paragraph(*document->snapshot(),second).style==find_paragraph(*unchanged,second).style,
+                "Paragraph flow/tabs undo did not restore exact layouts");
+        flow.page_break_before=false; flow.tabs=std::vector<Twips>{}; apply_format(*document,range,flow);
+        require(paragraph_format(document->snapshot(),range).page_break_before==false &&
+                paragraph_format(document->snapshot(),range).tabs==std::optional<std::vector<Twips>>{{}},"Explicit false/empty paragraph values were treated as absent");
         document->edit("Explicit page break", [&](Edit& edit) {
             auto style = find_paragraph(edit.state(), second).style; style.layout.page_break_before = true; edit.set_style(second, style);
         });
@@ -71,6 +84,9 @@ int main() {
         const auto b = find_story(*document->snapshot(), cells[1]).blocks[0].id;
         apply_preset(*document, {{{a, 0}}, {{a, 0}}}, ParagraphPreset::quote);
         require(find_paragraph(*document->snapshot(), a).style.name == "Quote", "Preset could not format a table cell");
+        const auto before_flow=document->snapshot(); flow.page_break_before=true;
+        rejects([&] { apply_format(*document,{{{a,0}},{{a,0}}},flow); });
+        require(document->snapshot()==before_flow,"Unsupported cell page break published a partial command");
         rejects([&] { (void)paragraph_targets(document->snapshot(), {{{a, 0}}, {{b, 0}}}); });
         rejects([&] { (void)paragraph_targets(document->snapshot(), {{{1, 0}}, {{third, 1}}}); });
         Document recovered(document->checkpoint());

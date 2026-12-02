@@ -67,3 +67,7 @@ append_body recursively visits canonical story blocks, descending table cells at
 ## Book character typography (2026-12-02)
 
 paragraph_format independently aggregates the five new properties; apply_format forwards present values and records direct character origin. Direct character selection still uses TextEditor, while paragraph geometry remains scoped to its own targets.
+
+## Shared Paragraph dialog (2026-12-02)
+
+paragraph_format independently aggregates page-break and tab values over existing half-open/story-local targets. apply_format forwards present values, marks only the layout group direct, rejects a requested page break in a cell inside the private atomic edit, and preserves references/text and unmentioned values. Unsupported mixed groups remain a host command error.
