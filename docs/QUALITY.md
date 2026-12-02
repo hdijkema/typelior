@@ -259,3 +259,37 @@ Panel/gallery preference persistence, accessibility, non-Windows, calibrated tex
 gamma/per-monitor LCD geometry and full Word parity remain unqualified. See
 [ADR-055](../../fltk-writer/docs/adr/055-style-pane-and-context-actions.md) and
 [ADR-056](../../fltk-writer/docs/adr/056-screen-font-sampling.md).
+
+## Native style interaction regression and placement (2026-12-02)
+
+The user's hover/resize report was reproduced before fixing: twenty idle refreshes
+changed a row's position (scroll-origin feedback). The next strict partial/full
+capture failed because dock framing erased all content before only one damaged
+row repainted. The former list-widget composition is superseded by Fl_Table with
+fltk-cell 0.1.1 renderers; fltk-dock 0.2.1 preserves partial child pixels.
+
+Four focused native cases at process-local 100/125/150/200 percent scale now pass.
+They exercise actual cell and native menu hits, hover without Apply, menu Cancel
+without release activation, wheel scrolling, drag-out cancellation, repeated
+status refresh, main/floating resize/move, float/redock, both themes, preview
+images and a 1000-style registry retaining the same native widget count. Partial
+captures must equal forced full repaints byte for byte. Footer controls remain
+inside their panel with fixed heights. Visible previews do not expand document
+font generation. Native menu timers retry queued activation events and are removed
+before their stack bindings expire. Theme tests redraw all participating windows,
+matching the process-global FLTK palette contract.
+
+Source Release and installed-package app suites each pass 21/21, including the
+four new cases and Escape regression. The focused source-ASAN style-table case
+passes in 3.62 seconds; external dependencies are uninstrumented. Native and
+installed fltk-utils fixtures each pass 1/1, reopening isolated preferences,
+clamping invalid geometry and retaining normal width through native maximization.
+The independent dock fixture compares child-only/full native pixels. Window UI
+preferences are separate from SQLite; synthetic app runs do not read normal UI
+preferences. No document/checkpoint/engine change is introduced.
+
+Full app ASAN was not repeated for this increment; the new focused fixture is the
+memory qualification above. Hardware monitor hotplug/replacement, non-Windows,
+accessibility and Word parity remain unqualified. Existing unrelated intermittent
+paragraph observation stays recorded. See
+[ADR-057](../../fltk-writer/docs/adr/057-style-table-and-window-utilities.md).

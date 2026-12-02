@@ -14,3 +14,7 @@ uses one sample. See [implementation](style_preview.cpp.design.md).
 ## Style-pane and raster qualification (2026-12-02)
 
 The borrowed target is any Fl_Widget, including a flat GalleryItem row. update accepts an optional style-name sample. Empty sample retains the Font/context preview; nonempty sample loads a private exact font without advancing document resource generation.
+
+## Table interaction and window placement (2026-12-02)
+
+Resource-only construction supports table previews without dummy widgets. The explicit update overload requires positive logical width/height and finite positive density. image() borrows the retained raster until update/destruction. Existing widget-backed callers keep their original API; calling implicit-dimension update in resource-only mode throws.

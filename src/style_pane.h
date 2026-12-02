@@ -17,7 +17,7 @@ struct StyleEntry {
     bool gallery = false, removable = false;
     bool operator==(const StyleEntry&) const = default;
 };
-// Host workflow controller over existing FLTK/ribbon controls, not another style
+// Host workflow controller over existing FLTK table/cell controls, not another style
 // model/widget. Dock Host owns widget(); destroy this controller before that Host.
 // Menus queue host commands by stable style key. No document edits or persistence.
 class StylePane {

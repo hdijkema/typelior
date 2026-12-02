@@ -561,3 +561,32 @@ reads the Windows ClearType preference and invalidates only raster tiles when it
 changes. Physical-DPI tiles remain distinct from authored twips. PDF and ink-bound
 measurement stay unhinted/vector, and exports default to unhinted grayscale sampling.
 [ADR-056](../../fltk-writer/docs/adr/056-screen-font-sampling.md) records limits.
+
+## Native table interaction and placement (2026-12-02)
+
+The styles pane uses one Fl_Table, with fltk-cell name/image/paragraph/menu cells.
+Native table coordinates govern both paint and events. Resizing uses a dock hook
+and explicit footer bounds. The old scroll-origin feedback and generic dock
+background erase were reproduced before correction. See
+[table controller](../src/style_pane.cpp.design.md) and
+[interaction fixture](../tests/ui/style_pane.cpp.design.md).
+
+fltk-cell 0.1.1 adds borrowed image/menu renderers; fltk-dock 0.2.1 fixes child-only
+paint. fltk-utils 0.1 supplies FLTK/preferences-only main-window placement. These
+are separate reusable components. Their source/installed switches follow writer
+mode; installed builds need their package prefixes. The engine is unchanged.
+
+Escape is ignored only as a native cancelled-close reason for main/shared editing
+windows. File close and native X retain normal recovery checks. Menus and modal
+dialogs retain Escape cancellation. Normal startup/accepted close restore/save
+the main client rectangle, maximized flag and last available monitor profile.
+Profiles use logical screen/work rectangles and DPI, not hardware identifiers.
+Missing displays/settings fall back and clamp visibly; maximization preserves
+the prior normal rectangle. This stores UI preferences, separate from document
+SQLite. Synthetic app tests never read normal preferences. See
+[utils API](../../fltk-utils/README.md).
+
+The focused tests run real native dispatch and strict partial/full pixel checks at
+four process-local scales. All top-level windows participating in a theme change
+must be redrawn: the FLTK palette is process-global. Native menu timers retry past
+queued activation events. These test details do not weaken the pixel comparison.

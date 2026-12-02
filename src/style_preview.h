@@ -4,6 +4,7 @@
 #include <memory>
 #include <string_view>
 class Fl_Widget;
+class Fl_Image;
 namespace typelior {
 // Own only preview resources; the host/FLTK parent owns and outlives the borrowed
 // box. A small synthetic document uses canonical layout/fonts/raster, never edits
@@ -11,8 +12,11 @@ namespace typelior {
 class StylePreview {
 public:
     StylePreview(Fl_Widget& box, bool context);
+    explicit StylePreview(bool context); // Resource-only mode for table cells.
     ~StylePreview();
     void update(const turjan::ParagraphStyle& style, std::string_view sample = {});
+    void update(const turjan::ParagraphStyle& style,int width,int height,float density,std::string_view sample);
+    Fl_Image* image() const; // Borrowed until next update/destruction; GUI thread.
 private:
     struct Data;
     std::unique_ptr<Data> data_;

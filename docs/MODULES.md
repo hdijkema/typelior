@@ -258,3 +258,11 @@ independent model/layout/paint ownership.
 rows; [fltk-dock](../../fltk-dock/docs/API.md) owns placement and windows.
 Application commands own canonical edits. [Draft dialog](../src/style_dialog.cpp.design.md)
 and [private previews](../src/style_preview.cpp.design.md) are shared with the pane.
+
+## Styles table and window utilities
+
+[Style table](../src/style_pane.cpp.design.md) uses existing Fl_Table/fltk-cell;
+[resource previews](../src/style_preview.cpp.design.md) retain no per-row widgets.
+[Native regression](../tests/ui/style_pane.cpp.design.md) owns interaction/damage
+qualification. [fltk-utils](../../fltk-utils/README.md) owns monitor-keyed rectangle
+storage; Application owns Escape/close and normal preference access policies.

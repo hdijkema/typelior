@@ -37,3 +37,7 @@ modified. Exact face/appearance, device scale and shared RGB renderer remain in 
 ## Style-pane and raster qualification (2026-12-02)
 
 For a nonempty style-name sample, Data retains one private FontBinding loaded via FontCatalog::load. The row width supplies the synthetic page, margins are 90 twips and authored alignment is retained; hidden is disabled only for the illustrative name. Images remain clipped/borrowed and are detached before replacement. Font/context callers retain the existing default path.
+
+## Table interaction and window placement (2026-12-02)
+
+Data now optionally borrows a target widget. Both modes share the same synthetic layout/raster path. A table passes exact logical bounds/DPI and draws the borrowed image through TableCellImageDrawer; direct widget callers delegate with their native bounds. Destruction detaches only an existing borrowed widget. No native widget is allocated for a resource-only preview.

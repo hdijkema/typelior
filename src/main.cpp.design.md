@@ -427,3 +427,7 @@ The host label registry excludes dynamic list rows. Floating panels receive them
 application explicitly. New smoke stages cover menu cancel, apply/update/modify,
 gallery membership, usage navigation and delete/undo, plus owner-close of a floating
 pane. Rendering/recovery remain owned by their existing modules.
+
+## Table interaction and window placement (2026-12-02)
+
+Native window callbacks ignore FL_REASON_CANCELLED, so Escape cannot close primary/shared editing windows; menu/dialog cancellation stays native. Normal startup alone opens USER_L preferences in vendor hdijkema/application Typelior and restores the main rectangle via fltk-utils. After show it reapplies saved maximization. Accepted close saves placement after successful recovery flush; errors keep the app open. Smoke/recovery-smoke never access normal UI preferences.

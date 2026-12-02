@@ -6,13 +6,14 @@
 #include <FL/Fl_RGB_Image.H>
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 #ifdef TYPELIOR_PAGED_PREVIEW
 #include "font_catalog.h"
 #include <turjan/render.h>
 #endif
 namespace typelior {
 struct StylePreview::Data {
-    Fl_Widget& box;
+    Fl_Widget* box;
     bool context;
 #ifdef TYPELIOR_PAGED_PREVIEW
     turjan::PageRenderer renderer;
@@ -20,14 +21,24 @@ struct StylePreview::Data {
     std::unique_ptr<Fl_RGB_Image> image;
     std::optional<turjan::FontBinding> sample_font;
 #endif
-    Data(Fl_Widget& widget, bool surrounding) : box(widget), context(surrounding) {}
+    Data(Fl_Widget* widget, bool surrounding) : box(widget), context(surrounding) {}
 };
-StylePreview::StylePreview(Fl_Widget& box, bool context) : data_(std::make_unique<Data>(box, context)) {}
-StylePreview::~StylePreview() { data_->box.image(nullptr); }
+StylePreview::StylePreview(Fl_Widget& box, bool context) : data_(std::make_unique<Data>(&box, context)) {}
+StylePreview::StylePreview(bool context) : data_(std::make_unique<Data>(nullptr,context)) {}
+StylePreview::~StylePreview() { if (data_->box) data_->box->image(nullptr); }
 
 // A fresh synthetic layout keeps metrics/indents/wrapping identical to document
 // output. Only raster palette/context coloring is presentation-specific.
 void StylePreview::update(const turjan::ParagraphStyle& style, std::string_view sample) {
+    auto* box=data_->box;
+    if (!box) throw std::logic_error("Resource preview needs explicit cell dimensions");
+    update(style,box->w(),box->h(),Fl::screen_scale(box->window() ? box->window()->screen_num() : 0),sample);
+}
+
+// Render one synthetic sample without requiring an invisible widget per cell.
+void StylePreview::update(const turjan::ParagraphStyle& style,int logical_width,int logical_height,float density,std::string_view sample) {
+    if(logical_width<1 || logical_height<1 || !std::isfinite(density) || density<=0)
+        throw std::invalid_argument("Preview dimensions and density must be positive");
 #ifdef TYPELIOR_PAGED_PREVIEW
     using namespace turjan;
     auto& data = *data_;
@@ -40,7 +51,7 @@ void StylePreview::update(const turjan::ParagraphStyle& style, std::string_view 
             data.sample_font = catalog.load(c);
         fonts.push_back(*data.sample_font);
     }
-    const int page_width = data.context ? 11906 : std::max(1440,data.box.w()*15);
+    const int page_width = data.context ? 11906 : std::max(1440,logical_width*15);
     Document document;
     ParagraphId selected = 1;
     document.edit("Style preview", [&](Edit& edit) {
@@ -65,11 +76,11 @@ void StylePreview::update(const turjan::ParagraphStyle& style, std::string_view 
     for (const auto& line : layout.pages[page].lines) { top = std::min(top, line.top); bottom = std::max(bottom, line.top + line.height); }
     const double content_top = top;
     top = std::max(0., top - 120);
-    const auto scale = std::min(data.context ? double(data.box.w())/page_width : 1./15,
-        double(data.box.h())/std::max(1.,bottom-top+120));
-    if (!data.context) top = (content_top+bottom)/2-data.box.h()/(2*scale);
-    const auto device = std::max(1.f, Fl::screen_scale(data.box.window() ? data.box.window()->screen_num() : 0));
-    const int width = static_cast<int>(std::ceil(data.box.w() * device)), height = static_cast<int>(std::ceil(data.box.h() * device));
+    const auto scale = std::min(data.context ? double(logical_width)/page_width : 1./15,
+        double(logical_height)/std::max(1.,bottom-top+120));
+    if (!data.context) top = (content_top+bottom)/2-logical_height/(2*scale);
+    const auto device = std::max(1.f,density);
+    const int width = static_cast<int>(std::ceil(logical_width * device)), height = static_cast<int>(std::ceil(logical_height * device));
     auto context = layout;
     std::erase_if(context.pages[page].lines,[&](const auto& line) { return line.paragraph == selected; });
     auto pixels = data.renderer.rasterize(context, page, 0, top, width, height, scale * device, {{1,1,1},{.7,.7,.7},true});
@@ -77,15 +88,26 @@ void StylePreview::update(const turjan::ParagraphStyle& style, std::string_view 
     std::erase_if(focus.pages[page].lines, [&](const auto& line) { return line.paragraph != selected; });
     const auto ink = data.renderer.rasterize(focus, page, 0, top, width, height, scale * device, {{1,1,1},{0,0,0}});
     for (std::size_t i = 0; i < pixels.rgb.size(); ++i) pixels.rgb[i] = std::min(pixels.rgb[i], ink.rgb[i]);
-    data.box.image(nullptr); data.image.reset(); data.pixels = std::move(pixels);
+    if (data.box) data.box->image(nullptr);
+    data.image.reset(); data.pixels = std::move(pixels);
     data.image = std::make_unique<Fl_RGB_Image>(data.pixels.rgb.data(), width, height, 3);
-    data.image->scale(data.box.w(), data.box.h(), 0, 1);
-    if (sample.empty()) data.box.copy_label(nullptr);
-    data.box.image(data.image.get()); data.box.redraw();
+    data.image->scale(logical_width,logical_height,0,1);
+    if (data.box) {
+        if (sample.empty()) data.box->copy_label(nullptr);
+        data.box->image(data.image.get()); data.box->redraw();
+    }
 #else
-    data_->box.copy_label("Exact preview requires the paginated build");
+    if (data_->box) data_->box->copy_label("Exact preview requires the paginated build");
     (void)style;
     (void)sample;
+    (void)logical_width; (void)logical_height; (void)density;
+#endif
+}
+Fl_Image* StylePreview::image() const {
+#ifdef TYPELIOR_PAGED_PREVIEW
+    return data_->image.get();
+#else
+    return nullptr;
 #endif
 }
 }

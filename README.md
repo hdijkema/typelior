@@ -88,3 +88,8 @@ a ribbon style or use a list-row arrow for Apply, Update, Modify, Rename, usage
 navigation and gallery membership. Show preview displays exact style-name samples.
 Three-state style effects retain explicit inheritance. Panel/gallery preferences
 are currently session-only. See [workflow](docs/DEVELOPMENT.md#styles-pane-and-shared-actions-2026-12-02).
+
+The style list now uses native table hit testing and reusable fltk-cell drawing.
+Escape leaves editing windows open while retaining native dialog/menu cancellation.
+The main window remembers position/size/maximization per logical display profile
+through fltk-utils; document storage is unchanged.

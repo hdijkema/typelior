@@ -164,3 +164,7 @@ dependencies; normal builds remain offline.
 ## Style-pane and raster qualification (2026-12-02)
 
 Typelior composes the existing fltk-dock 0.2 component through explicit source or installed mode. TYPELIOR_USE_INSTALLED_DOCK defaults with installed-writer mode; TYPELIOR_DOCK_SOURCE selects a sibling checkout. Source mode disables implicit FLTK downloads. Installed ribbon minimum 0.4 is needed for context hooks, flat list rows and gallery membership. style_pane.cpp is app workflow and links the generic dock target.
+
+## Table interaction and window placement (2026-12-02)
+
+Use source/installed fltk-cell 0.1.1 and fltk-utils 0.1 in addition to dock 0.2.1. Source cell integration disables optional CSS/examples/tests and reuses existing FLTK targets, avoiding downloads/duplicate stylesheet linkage. Native tests build a focused style-table executable with the same production sources/resources and register four serial DPI cases. Public SDK consumers are checked independently.

@@ -1,30 +1,42 @@
-# Native style list and bounded previews
+# Native style table controller
 
-Data owns copied entries, Row bindings and optional StylePreview resources. The
-dock Host owns the root Fl_Group, Fl_Scroll, footer controls and actual row widgets.
-Row destruction detaches its borrowed image and callbacks before scroll->clear
-deletes native children. Controller destruction restores the native scrollbar
-callback and detaches other callbacks; the root must still be alive then.
+Data owns copied entries, Row metadata and bounded resource-only StylePreview
+images. The dock Host owns a root Fl_Group, one native Fl_Table adapter and four
+footer controls. There is no widget per row/cell. Destroy the controller before
+the Host; callbacks borrow Data only on the GUI thread.
 
-refresh compares keys/names/resolved styles before rebuilding. Revision-only usage
-changes update menus; selection changes update row state without rebuilding.
-Rebuild filters used styles and optionally sorts names. It preserves canonical
-style keys. Native row dropdowns and right-click/keyboard context menus use fill
-for Apply, Update, Modify, Rename, Select next use, gallery membership and guarded
-Delete. Dispatch copies keys; Application queues mutations until native popup
-ownership has unwound. refresh refuses modal/grab rebuilds to protect menu pointers.
+List::draw_cell consumes rectangles from Fl_Table. fltk-cell renders the name/image,
+paragraph marker and menu-arrow columns. Native table geometry is the only
+authority for scrolling, resizing and hit testing. List::handle routes actual
+press/release pairs by native row/column and copies the stable key. Hover redraws
+old/new rows; dragging outside cancels. Arrow and right-click share the same native
+menu as ribbon context hooks. Keyboard focus/navigation does not author a style.
+Host dispatch queues document edits until the menu unwinds.
 
-layout positions rows from the native scroll offset and dock content bounds. Only
-visible preview rows load a private exact FontBinding/raster; offscreen resources
-are released. Row names remain labels for the no-preview path. Preview masks are
-invalidated by resolved style, width or screen scale changes. These synthetic
-resources do not enter the document FontCatalog generation or LayoutSession.
-The native scrollbar callback is chained, not replaced with another scroll model.
-Docking, floating, drag/drop, splitters and owner-hide come from fltk-dock.
+rebuild changes metadata and native row count/heights, not widget parenting.
+refresh rejects modal/grab changes and preserves native scroll state when metadata
+is unchanged. layout explicitly positions the table and bounded footer controls
+only when their bounds change. The root group has no automatic resizable child;
+its native movement plus the dock resize hook update this explicit layout.
+Very small panes hide footer buttons, and then the preview toggle if needed,
+reserving usable cells instead of overlapping/clipping controls. They return when
+space permits; context menu/style commands remain available from the table/ribbon.
+Table/inner-scroll framing must remain unfilled, since Fl_Table redraws only damaged
+cells; generic CSS must not wipe their unaffected neighbors. Palette indexes keep
+cell text/arrows legible in both themes.
 
-Show preview, Options and gallery membership are session-only. Native translation
-copies labels/menu text, then rebuilds rows; the application label registry skips
-dynamic children. Light/dark chrome uses Presentation; preview paper stays white.
-The application smoke checks real commands, cancel, undo, private font generation,
-dock/float/owner-close and captures both themes. Full Word styling, linked styles,
-disjoint selection, persisted panel layout and non-Windows qualification remain open.
+Visible preview cells privately load exact fonts and render names without a dummy
+widget. Offscreen images are released at CONTEXT_STARTPAGE; width/height/DPI changes
+invalidate them. Host font generation and canonical document/layout remain unchanged.
+Menus copy their labels/keys and retain no row image pointer.
+
+The former scroll-group implementation added four pixels to the scroll origin
+each refresh, causing a feedback drift. Its manual widget movement also left stale
+paint/hit bounds. The table removes that second geometry model. A separate generic
+fltk-dock correction preserves content during child-only damage.
+
+tests/ui/style_pane.cpp exercises real dispatch/menu hits, hover, scroll, drag
+cancellation, size/move/float/redock, themes and previews at four process-local
+DPI scales. Partial pixels must exactly equal a full repaint. A 1000-style registry
+retains the same native widget count. Character/linked styles, persistent pane
+preferences, accessibility and non-Windows qualification remain open.

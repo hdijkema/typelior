@@ -18,3 +18,7 @@ The current model supports paragraph styles only. No linked/character-style,
 disjoint-selection or template persistence behavior is implied. Gallery membership,
 preview/filter/order and docking are session UI state. See
 [implementation](style_pane.cpp.design.md) and [workflow](../docs/DEVELOPMENT.md#styles-pane-and-shared-actions-2026-12-02).
+
+## Table interaction and window placement (2026-12-02)
+
+The controller now composes one native Fl_Table with fltk-cell renderers. Public workflow/lifetime contracts are unchanged; there are no GalleryItem or button widgets per row. The Host still owns widget(), and stable-key actions still queue at the application boundary.

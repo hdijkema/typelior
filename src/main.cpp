@@ -7,6 +7,8 @@
 #include "style_properties.h"
 #include "style_pane.h"
 #include <fltk_dock.h>
+#include <fltk_utils/window_state.h>
+#include <FL/Fl_Preferences.H>
 #include <unordered_map>
 #include <fltk_colorchooser/color_chooser.h>
 #include <cstdlib>
@@ -219,6 +221,8 @@ private:
     Fl_Menu_Bar* menu_ = nullptr;
     bool dark_ = false;
     bool smoke_ = false;
+    std::unique_ptr<Fl_Preferences> preferences_;
+    bool start_maximized_ = false;
     fltk_ribbon::Ribbon* ribbon_ = nullptr;
     fltk_ribbon::Page* table_page_ = nullptr;
     Fl_Menu_Button* paste_menu_ = nullptr;
@@ -571,7 +575,13 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     window_.end();
     window_.resizable(dock_host_);
     window_.size_range(600, 450);
-    window_.callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->close(); }, this);
+    window_.callback([](Fl_Widget*, void* p) {
+        if (Fl::callback_reason()!=FL_REASON_CANCELLED) static_cast<Application*>(p)->close();
+    },this);
+    if (!smoke_) {
+        preferences_=std::make_unique<Fl_Preferences>(Fl_Preferences::USER_L,"hdijkema","Typelior");
+        start_maximized_=fltk_utils::restore_window(window_,*preferences_,"main");
+    }
     selection();
     connection_ = document_->observe(changed, this);
     for (int i = 0; i < menu_->size(); ++i)
@@ -1042,6 +1052,7 @@ void Application::new_window() {
         app.active_ = static_cast<Fl_Paged_Writer_View*>(widget); app.status();
     }, this);
     window->callback([](Fl_Widget* widget, void* context) {
+        if (Fl::callback_reason()==FL_REASON_CANCELLED) return;
         auto& app = *static_cast<Application*>(context);
         const auto item = std::find_if(app.extra_windows_.begin(), app.extra_windows_.end(),
             [widget](const auto& extra) { return extra.window.get() == widget; });
@@ -1294,6 +1305,10 @@ void Application::close() {
         try { recovery_->flush(); }
         catch (const std::exception& error) { report_error(error); return; }
     } else if (document_->can_undo() && fl_choice("Discard unsaved preview changes?", "Cancel", "Discard", nullptr) != 1) return;
+    if (preferences_) {
+        try { fltk_utils::save_window(window_,*preferences_,"main"); }
+        catch (const std::exception& error) { report_error(error); return; }
+    }
     window_.hide();
 #ifdef TYPELIOR_PAGED_PREVIEW
     for (auto& extra : extra_windows_) extra.window->hide();
@@ -1320,7 +1335,11 @@ int Application::run(bool smoke, const char* capture) {
     };
     try {
     window_.show();
+    if (start_maximized_) window_.maximize();
     if (smoke) {
+        const auto key=Fl::e_keysym;
+        Fl::e_keysym=FL_Escape; Fl::handle(FL_SHORTCUT,&window_); Fl::e_keysym=key;
+        if (!window_.shown()) throw std::runtime_error("Escape closed the application window");
         const auto initial = document_->snapshot();
         execute(append);
         if (document_->snapshot()->paragraphs.size() != initial->paragraphs.size() + 1)
