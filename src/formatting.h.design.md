@@ -74,3 +74,7 @@ ParagraphFormat/Patch append the five optional book character properties for hos
 ## Shared Paragraph dialog (2026-12-02)
 
 ParagraphFormat and ParagraphFormatPatch now carry optional page_break_before and tabs, using the existing canonical types. Present false and an empty vector remain authored values; absence means mixed/unchanged. This is host-only structure growth and requires no engine/checkpoint format change.
+
+## Paragraph/architecture increment (2026-12-02)
+
+Host carriers append optional atomic LineSpacing for independent mixed queries and patch routing; absence means mixed/keep, not explicit single.

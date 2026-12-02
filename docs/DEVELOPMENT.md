@@ -606,3 +606,7 @@ are qualified. No new engine or checkpoint/SQLite format is introduced here.
 Canonical configurable line spacing and remaining text-flow rules are next;
 this first slice does not claim their behavior or complete Word-dialog parity.
 See [decision and next steps](../../fltk-writer/docs/adr/059-shared-paragraph-dialog.md).
+
+## Current paragraph and architecture increment
+
+See [current responsibilities and contracts](ARCHITECTURE.md) for SDK 0.7 line spacing, private host dialog composition, optional native numeric controls, recovery compatibility and explicit remaining architecture/performance work.

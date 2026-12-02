@@ -1,0 +1,30 @@
+# Paragraph and tab-stop dialog execution
+
+This module owns native Paragraph/Tabs composition, not document commands or font
+discovery policy. edit_paragraph_properties keeps a local NamedStyle copy and
+composes Indents and spacing / Text flow tabs plus one illustrative preview.
+Alignment, centimeter side/special indents, point before/after, line-spacing
+rule/value and tri-state page break feed one read callback. measure converts
+presentation numbers to checked integer twips once; OptionalNumber preserves
+unedited numeric precision. Special plus positive magnitude maps to signed first
+line/hanging indent. Line spacing maps presets to canonical multiples or physical
+minimum/exact values, changing the amount's units/bounds deliberately.
+Preset changes synchronize the effective line amount, so Double followed by
+Multiple starts from 2.0 rather than an older disabled input value.
+
+update resolves the private draft and renders a synthetic sample through Turjan;
+invalid intermediate edits show an error in the sample without publishing state.
+The preview illustrates style behavior, not the actual target paragraph/cell width.
+Nested Tabs OK changes only current.layout.tabs. Parent Cancel discards it; final
+OK validates and returns only layout. Callback function objects and preview resources
+remain alive through the modal loop; FLTK parents own child widgets.
+
+edit_tab_properties retains the native list/Set/Delete/Clear editor. Absence and an
+explicit empty list differ; inherited stops or direct keep-existing values retain
+their context-specific meaning. Advanced tab alignment/leaders and additional
+text-flow/outline/mirroring controls are not implemented here.
+
+Native app probes exercise all six line-spacing choices, cm/comma input, nested
+Tabs, child/parent cancellation, accepted patches and Undo, with light/dark captures.
+Headless/layout/PDF fixtures qualify the canonical rules separately. See
+[architecture](../docs/ARCHITECTURE.md) and [engine contract](../../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).

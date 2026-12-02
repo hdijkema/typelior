@@ -71,3 +71,7 @@ paragraph_format independently aggregates the five new properties; apply_format 
 ## Shared Paragraph dialog (2026-12-02)
 
 paragraph_format independently aggregates page-break and tab values over existing half-open/story-local targets. apply_format forwards present values, marks only the layout group direct, rejects a requested page break in a cell inside the private atomic edit, and preserves references/text and unmentioned values. Unsupported mixed groups remain a host command error.
+
+## Paragraph/architecture increment (2026-12-02)
+
+paragraph_format aggregates LineSpacing independently; apply_format forwards present values and marks the layout group direct inside one atomic same-story edit. No UI units/dropdown indexes enter the engine.

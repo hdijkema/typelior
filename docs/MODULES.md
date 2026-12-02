@@ -1,5 +1,21 @@
 # Module map
 
+Start with [current architecture](ARCHITECTURE.md) for the actual boundaries and
+end-to-end edit flow. Current host modules added by the paragraph increment:
+
+| Source | Responsibility |
+| --- | --- |
+| [application.h](../src/application.h) | Private ownership and command declarations |
+| [paragraph_properties.cpp](../src/paragraph_properties.cpp) | Paragraph/Tabs composition, units and preview |
+| [property_dialog.h](../src/property_dialog.h) | Concrete private modal/control helpers |
+| [application_smoke.cpp](../tests/ui/application_smoke.cpp) | Real application fixture probes/captures |
+| [application_probe.cpp](../tests/recovery/application_probe.cpp) | Isolated recovery restart probe |
+| [line-spacing model](../tests/model/line_spacing.cpp) | Inheritance, mixed state and history |
+| [line-spacing layout](../tests/layout/line_spacing.cpp) | Real-font geometry/output |
+| [independent verifier](../tests/layout/verify-line-spacing.py) | Produced PDF coordinates and pixels |
+
+The existing module/history index follows.
+
 | Source | Responsibility | Design |
 | --- | --- | --- |
 | [CMakeLists.txt](../CMakeLists.txt) | Source/installed writer consumption and native tests | [design](../CMakeLists.txt.design.md) |
@@ -282,3 +298,7 @@ are qualified. No new engine or checkpoint/SQLite format is introduced here.
 Canonical configurable line spacing and remaining text-flow rules are next;
 this first slice does not claim their behavior or complete Word-dialog parity.
 See [decision and next steps](../../fltk-writer/docs/adr/059-shared-paragraph-dialog.md).
+
+## Current paragraph and architecture increment
+
+See [current responsibilities and contracts](ARCHITECTURE.md) for SDK 0.7 line spacing, private host dialog composition, optional native numeric controls, recovery compatibility and explicit remaining architecture/performance work.

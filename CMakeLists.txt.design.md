@@ -174,3 +174,7 @@ Native app/system-font/recovery UI tests are RUN_SERIAL as well as the existing
 style-pane cases. The native test-support build includes the process-local input
 boundary only in smoke mode. Normal startup retains ordinary FLTK input; builds
 without TYPELIOR_NATIVE_TESTS do not require that helper in the event path.
+
+## Paragraph/architecture increment (2026-12-02)
+
+Application now compiles the separate private Paragraph module and explicit UI/recovery fixture implementation files, retaining existing CLI/native test options. Installed numeric controls require fltk-utils 0.1.1. Canonical models require SDK 0.7.

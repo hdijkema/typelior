@@ -1,5 +1,8 @@
 # Typelior
 
+Start with the [current architecture](docs/ARCHITECTURE.md),
+[roadmap](../fltk-writer/roadmap.md) and [qualification](docs/QUALITY.md).
+
 Typelior is a native word processor built on fltk-writer. Your typing companion for life.
 The current version is an early working application, with Word parity or better as
 its long-term qualification target.
@@ -109,3 +112,7 @@ are qualified. No new engine or checkpoint/SQLite format is introduced here.
 Canonical configurable line spacing and remaining text-flow rules are next;
 this first slice does not claim their behavior or complete Word-dialog parity.
 See [decision and next steps](../fltk-writer/docs/adr/059-shared-paragraph-dialog.md).
+
+## Current paragraph and architecture increment
+
+See [current responsibilities and contracts](docs/ARCHITECTURE.md) for SDK 0.7 line spacing, private host dialog composition, optional native numeric controls, recovery compatibility and explicit remaining architecture/performance work.

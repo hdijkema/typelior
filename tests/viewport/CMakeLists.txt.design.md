@@ -68,3 +68,7 @@ offline.
 ## Book character typography (2026-12-02)
 
 Require SDK 0.6 when consuming installed public structures; existing native synthetic viewport/repaint/editing and independent PDF tests remain the package contracts.
+
+## Paragraph/architecture increment (2026-12-02)
+
+SDK 0.7 is required to consume grown canonical line structures through the installed paged-view adapter.

@@ -130,3 +130,13 @@ are qualified. No new engine or checkpoint/SQLite format is introduced here.
 Canonical configurable line spacing and remaining text-flow rules are next;
 this first slice does not claim their behavior or complete Word-dialog parity.
 See [decision and next steps](../../fltk-writer/docs/adr/059-shared-paragraph-dialog.md).
+
+## Two-page Paragraph and line spacing
+
+The shared direct/style editor now has native Indents and spacing / Text flow tabs,
+centimeter side/special indents, point spacing, native optional spinners and a
+canonical illustrative preview. Single/1.5/double/multiple/minimum/exact values
+are functional throughout inheritance, mixed selection, history, cells, pagination,
+PDF and conditional v8 recovery. Text flow currently exposes page-break-before;
+keep/widow controls await their actual engine rules. No Word parity is claimed.
+See [architecture and open work](ARCHITECTURE.md).

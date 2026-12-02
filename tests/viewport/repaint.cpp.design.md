@@ -83,3 +83,7 @@ These are fixture observations, not a general performance guarantee.
 ## Style-pane and raster qualification (2026-12-02)
 
 Paint-only cases now include separate underline color and shadow/outline/emboss. Partial native repaint must equal a full repaint, detecting incomplete same_ink comparisons without requiring a new page layout model.
+
+## Paragraph/architecture increment (2026-12-02)
+
+A separate synthetic large-em shadow line switches from natural to exact-at-identical-height. Geometry must remain equal while actual cached pixels change; Undo restores the original pixels. This catches clipping-only cache retention independently of full redraw equality.

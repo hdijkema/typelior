@@ -87,3 +87,7 @@ The output proof now requires renderer SDK 0.5.1 for TextAntialias. Core layout-
 ## Book character typography (2026-12-02)
 
 Renderer discovery now requires SDK 0.6. Add typelior-book-typography and an optional independent PDF fixture verifier using the existing pinned font and explicit output folder. CTest orders generated PDF before Poppler/Pillow/pypdf checks; no normal-build network access is added.
+
+## Paragraph/architecture increment (2026-12-02)
+
+SDK 0.7 renderer discovery adds real-font line-spacing output plus a dependent independent PDF verifier. Existing pinned-font/hash and explicit-path requirements remain.

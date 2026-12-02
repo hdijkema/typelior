@@ -342,3 +342,13 @@ are qualified. No new engine or checkpoint/SQLite format is introduced here.
 Canonical configurable line spacing and remaining text-flow rules are next;
 this first slice does not claim their behavior or complete Word-dialog parity.
 See [decision and next steps](../../fltk-writer/docs/adr/059-shared-paragraph-dialog.md).
+
+## Paragraph reference increment
+
+- [x] Shared two-tab direct/style composition, cm indents and point spacing.
+- [x] Native repeat controls with blank/zero, decimal comma and unedited precision.
+- [x] Functional six-choice line spacing, inheritance/history/recovery and preview.
+- [ ] Keep/widow, outline, mirrored/contextual spacing and richer tabs/frames.
+
+The application still distinguishes illustrative style preview from actual document
+geometry. See [current architecture](ARCHITECTURE.md) and the shared roadmap.

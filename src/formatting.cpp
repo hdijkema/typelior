@@ -86,7 +86,7 @@ ParagraphFormat paragraph_format(const Snapshot& state, TextRange range) {
         common(result.before, style.layout.space_before, first); common(result.after, style.layout.space_after, first);
         common(result.left, style.layout.left_indent, first); common(result.right, style.layout.right_indent, first);
         common(result.first, style.layout.first_line_indent, first);
-        common(result.page_break_before,style.layout.page_break_before,first); common(result.tabs,style.layout.tabs,first);
+        common(result.page_break_before,style.layout.page_break_before,first); common(result.tabs,style.layout.tabs,first); common(result.line_spacing,style.layout.line_spacing,first);
     }
     return result;
 }
@@ -133,8 +133,9 @@ void apply_format(Document& document, TextRange range, const ParagraphFormatPatc
                 style.layout.page_break_before=*patch.page_break_before;
             }
             if(patch.tabs) style.layout.tabs=*patch.tabs;
+            if(patch.line_spacing) style.layout.line_spacing=*patch.line_spacing;
             if (patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum) style.character_origin = StyleOrigin::direct;
-            if (patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first || patch.page_break_before || patch.tabs) style.layout_origin = StyleOrigin::direct;
+            if (patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first || patch.page_break_before || patch.tabs || patch.line_spacing) style.layout_origin = StyleOrigin::direct;
             edit.set_style(id, style);
         }
     });

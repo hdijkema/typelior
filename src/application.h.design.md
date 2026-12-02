@@ -1,0 +1,19 @@
+# Private application ownership
+
+Application is Typelior's concrete host coordinator, not an installed SDK API.
+The header declares lifecycle, command/status/font/style workflows and the exact
+owned/borrowed members shared by production and explicit fixture implementations.
+It uses qualified canonical engine types and introduces no alternate text model.
+
+Document/Presentation/window/session/controllers are owned. FLTK owns child widgets;
+their raw pointers are borrowed. Presentation outlives window children. Connection
+disconnects before other owned members die. The out-of-line destructor cancels
+timers and borrowed dock callbacks while their targets still exist.
+
+run() uses the constructor's smoke_ flag as its single mode authority; normal
+startup never installs the fixture input filter. run_smoke and recovery_test are
+implemented under tests/ and retained for the existing diagnostic CLI. This private
+declaration allows those probes to exercise the actual application without keeping
+their large bodies in main.cpp. It does not make them public component contracts.
+
+See [architecture](../docs/ARCHITECTURE.md) and [production flow](main.cpp.design.md).

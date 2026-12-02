@@ -121,10 +121,15 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         const auto& c=definition.character;
         typography |= bool(c.scale_percent || c.tracking || c.baseline_raise || c.kerning || c.kerning_minimum);
     }
+    bool paragraph_spacing=false;
+    for(const auto& p:s.paragraphs) paragraph_spacing |= p->style.layout.line_spacing!=LineSpacing{};
+    for(const auto& definition:s.styles) paragraph_spacing |= definition.layout.line_spacing.has_value();
+    // v8 extends the complete v7 profile; earlier documents keep their old bytes.
+    typography |= paragraph_spacing;
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -233,6 +238,16 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             }
         }
     }
+    if(paragraph_spacing) {
+        auto spacing=[&](const LineSpacing& value) { e.number(static_cast<unsigned>(value.rule)); e.integer(value.value); };
+        e.number(s.paragraphs.size());
+        for(const auto& p:s.paragraphs) { e.number(p->id); spacing(p->style.layout.line_spacing); }
+        e.number(s.styles.size());
+        for(const auto& definition:s.styles) {
+            e.number(definition.id); e.number(definition.layout.line_spacing.has_value());
+            if(definition.layout.line_spacing) spacing(*definition.layout.line_spacing);
+        }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -244,7 +259,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 7) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 8) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -398,6 +413,25 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
                 if(d.flag()) c.kerning=static_cast<KerningMode>(d.kind(2));
                 if(d.flag()) c.kerning_minimum=d.integer();
             }
+        }
+    }
+    if(version>=8) {
+        auto spacing=[&] { return LineSpacing{static_cast<LineSpacingRule>(d.kind(2)),d.integer()}; };
+        if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete line-spacing paragraph set");
+        std::unordered_set<ParagraphId> seen;
+        for(std::size_t i=0;i<s->paragraphs.size();++i) {
+            const auto id=d.number();
+            auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id==id; });
+            if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate line-spacing paragraph");
+            auto p=std::make_shared<Paragraph>(**at); p->style.layout.line_spacing=spacing(); *at=std::move(p);
+        }
+        if(d.count()!=s->styles.size()) throw std::invalid_argument("Incomplete line-spacing definition set");
+        seen.clear();
+        for(std::size_t i=0;i<s->styles.size();++i) {
+            const auto id=d.number();
+            auto at=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& style) { return style.id==id; });
+            if(at==s->styles.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate line-spacing definition");
+            if(d.flag()) at->layout.line_spacing=spacing();
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

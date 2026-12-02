@@ -354,3 +354,39 @@ fixture boundary, including the shared Paragraph/Tabs paths. External static
 dependencies remain uninstrumented. Final direct/style Paragraph captures in both
 themes were inspected. The Word screenshots supplied afterward define the next
 two-tab/units/line-spacing/flow increment, not a completed parity result.
+
+## Canonical line spacing and source boundaries (2026-12-02)
+
+Windows/MSVC Release source and installed host suites pass 23/23 each. Standalone
+core-only model tests pass 11/11; pinned-font layout/PDF tests pass 13/13; installed
+native viewport tests pass 4/4. Engine core/full/installed-core consumers pass 1/1
+each. fltk-utils source and installed consumers pass 2/2 each, including optional
+numbers, invalid edits and unedited numeric precision. Ordinary builds use local
+dependencies and no user recovery/patient/key files or OS clipboard were used.
+
+Native Paragraph probes cover all six choices, centimeter/comma input, nested Tabs,
+mixed/inherited controls, private Cancel/OK and Undo. UI/recovery probe bodies now
+compile from tests/ over the private Application ownership declaration; normal
+startup does not install their input boundary. Source file separation is not a
+physical-input or lean-binary qualification.
+
+Independent Poppler word positions measure baseline distances of 13.798824,
+20.698248, 27.597660, 24, 8 and 17.248536 points for the pinned 12-point six-case
+fixture. Mean RGB errors versus production rasters range from 0 to 0.0385/255,
+including tight exact clipping. The native clipping-only case keeps identical
+line/glyph geometry while updating shadow pixels and restoring them on Undo.
+Table row heights, body page-count changes, selections/hits, inherited/explicit
+single spacing, split/history, v8 exact bytes/SQLite reopen and exact v1-v7 legacy
+encoding are qualified. New Word capture, complete text-flow rules, advanced
+OpenType/DOCX, large-book throughput, accessibility and non-Windows remain open.
+
+Final source/local-component ASAN application smoke passes in 120.7 seconds,
+including all six native spacing choices and Double-to-Multiple amount continuity.
+External FLTK/font/render libraries remain uninstrumented. The final preset-sync
+change also passes focused source and installed real-application smoke checks.
+
+A fresh installed-SDK Release configuration with TYPELIOR_NATIVE_TESTS=OFF and
+TYPELIOR_MODEL_TESTS=OFF configures/builds successfully after the source separation.
+That production-option executable was not launched against user data. Final
+light/dark Paragraph and Text flow captures were inspected; the latter currently
+exposes only the implemented page-break control.

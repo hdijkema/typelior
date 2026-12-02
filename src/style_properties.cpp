@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "style_properties.h"
+#include "paragraph_properties.h"
+#include "property_dialog.h"
 #include "style_preview.h"
 #include "font_chooser.h"
 #include <fltk_fontchooser/font_chooser.h>
@@ -40,44 +42,7 @@ ParagraphStyle style_draft_values(const Snapshot& state, const NamedStyle& draft
     return resolve_named_style(copy, value.id);
 }
 namespace {
-using Check = Fl_Tristate_Check_Button;
-// Native parent owns all child widgets; callback context remains on this modal stack.
-struct Dialog {
-    Fl_Double_Window window;
-    int action = 0;
-    Dialog(int width, int height, const char* title, Presentation& text) : window(width, height) {
-        window.copy_label(text.tr(title).c_str());
-        auto* ok = new Fl_Return_Button(width - 215, height - 46, 90, 28); ok->copy_label(text.tr("OK").c_str());
-        auto* cancel = new Fl_Button(width - 115, height - 46, 90, 28); cancel->copy_label(text.tr("Cancel").c_str()); cancel->shortcut(FL_Escape);
-        ok->callback([](Fl_Widget*, void* p) { static_cast<Dialog*>(p)->action = 1; }, this);
-        cancel->callback([](Fl_Widget*, void* p) { static_cast<Dialog*>(p)->action = 2; }, this);
-        window.callback([](Fl_Widget*, void* p) { static_cast<Dialog*>(p)->action = 2; }, this);
-    }
-    void show(Presentation& text, bool dark) { window.end(); window.set_modal(); text.apply(window, dark); window.show(); }
-    bool accepted() { while (!action) Fl::wait(.05); return action == 1; }
-    void error(const std::exception& error, Presentation& text) { fl_alert("%s", text.tr(error.what()).c_str()); action = 0; }
-};
-void option(Fl_Choice& field, const std::string& value) { const auto index = field.add(" "); field.replace(index, value.c_str()); }
-Fl_Input* input(int x, int y, int width, const char* caption, Presentation& text) {
-    auto* field = new Fl_Input(x, y, width, 28); field->copy_label(text.tr(caption).c_str()); return field;
-}
-Fl_Choice* choice(int x, int y, int width, const char* caption, Presentation& text) {
-    auto* field = new Fl_Choice(x, y, width, 28); field->copy_label(text.tr(caption).c_str()); return field;
-}
-Check* boolean(int x, int y, int width, const char* caption, std::optional<bool> value, Presentation& text) {
-    auto* field = new Check(x, y, width, 28); field->copy_label(text.tr(caption).c_str());
-    field->state(value ? (*value ? Check::State::on : Check::State::off) : Check::State::mixed);
-    field->copy_tooltip(text.tr("Click or Space: inherit, on, off. A gray dash means inherit from the base style.").c_str());
-    return field;
-}
-std::optional<bool> optional(const Check& field) {
-    if (field.state() == Check::State::mixed) return {};
-    return field.state() == Check::State::on;
-}
-// Callback-owned function objects live until their modal window has closed.
-void on_change(Fl_Widget& widget, std::function<void()>& action) {
-    widget.when(static_cast<unsigned char>(dynamic_cast<Fl_Button*>(&widget) ? FL_WHEN_RELEASE : FL_WHEN_CHANGED)); widget.callback([](Fl_Widget*, void* p) { (*static_cast<std::function<void()>*>(p))(); }, &action);
-}
+using namespace property_ui;
 // Empty colors inherit/keep; auto is an explicit automatic ink/no-highlight value.
 std::string color_text(std::optional<std::uint32_t> value) {
     if (!value) return {};
@@ -307,130 +272,14 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
     return false;
 }
 
-bool tabs_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection);
 
-// Direct and style workflows share one private paragraph draft and canonical
-// preview. Nested Tabs edits the local copy, never the caller's draft before OK.
-bool paragraph_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
-    auto current=draft;
-    Dialog form(620,636,selection ? "Paragraph formatting" : "Style paragraph",text);
-    auto section=[&](int y,const char* label) {
-        auto* title=new Fl_Box(24,y,140,20); title->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); title->copy_label(text.tr(label).c_str());
-        auto* rule=new Fl_Box(166,y+10,430,1); rule->box(FL_DOWN_FRAME);
-    };
-    section(18,"General");
-    auto* alignment=choice(160,44,220,"Alignment",text);
-    for(auto label : {selection ? "Keep existing" : "Inherit","Left","Center","Right","Justified"}) option(*alignment,text.tr(label));
-    alignment->value(current.layout.alignment ? static_cast<int>(*current.layout.alignment)+1 : 0);
-    section(88,"Indents");
-    auto* left=input(160,114,110,"Left (pt)",text); left->value(point_text(current.layout.left_indent).c_str());
-    auto* right=input(460,114,110,"Right (pt)",text); right->value(point_text(current.layout.right_indent).c_str());
-    auto* special=choice(160,156,150,"Special",text); special->copy_tooltip(text.tr("First line mode").c_str());
-    for(auto label : {selection ? "Keep existing" : "Inherit","None","First line","Hanging"}) option(*special,text.tr(label));
-    const auto first=current.layout.first_line_indent;
-    special->value(!first ? 0 : *first==0 ? 1 : *first>0 ? 2 : 3);
-    auto* first_by=input(460,156,110,"By (pt)",text); first_by->copy_tooltip(text.tr("First line (pt)").c_str());
-    // Widen before taking the magnitude: external drafts can contain INT32_MIN.
-    const auto magnitude=first ? std::abs(static_cast<std::int64_t>(*first)) : 0;
-    first_by->value(first && magnitude<=INT32_MAX ? point_text(static_cast<Twips>(magnitude)).c_str() : "");
-    section(204,"Spacing");
-    auto* before=input(160,230,110,"Before (pt)",text); before->value(point_text(current.layout.space_before).c_str());
-    auto* after=input(460,230,110,"After (pt)",text); after->value(point_text(current.layout.space_after).c_str());
-    section(278,"Pagination");
-    auto* page_break=boolean(28,304,540,"Page break before",current.layout.page_break_before,text);
-    if(selection) page_break->copy_tooltip(text.tr("Click or Space: keep existing, on, off. A gray dash keeps each paragraph's value.").c_str());
-    auto* note=new Fl_Box(28,344,564,36); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
-    note->copy_label(text.tr(selection ? "Empty values and a gray dash keep existing formatting. Values are in points." :
-        "Empty values and a gray dash inherit from the base style. Values are in points.").c_str());
-    section(396,"Preview");
-    auto* preview=new Fl_Box(28,420,564,150); preview->box(FL_BORDER_BOX);
-    StylePreview rendering(*preview,true);
-    auto read=[&] {
-        auto value=current;
-        value.layout.alignment=alignment->value() ? std::optional{static_cast<Alignment>(alignment->value()-1)} : std::nullopt;
-        value.layout.left_indent=parse_points(left->value()); value.layout.right_indent=parse_points(right->value());
-        value.layout.space_before=parse_points(before->value()); value.layout.space_after=parse_points(after->value());
-        value.layout.first_line_indent.reset();
-        if(special->value()==1) value.layout.first_line_indent=0;
-        else if(special->value()>=2) {
-            const auto amount=parse_points(first_by->value());
-            if(!amount || *amount<0) throw std::invalid_argument("Enter a nonnegative indent amount in points");
-            value.layout.first_line_indent=special->value()==2 ? *amount : -*amount;
-        }
-        value.layout.page_break_before=optional(*page_break);
-        return value;
-    };
-    std::function<void()> update=[&] {
-        if(special->value()>=2) first_by->activate(); else first_by->deactivate();
-        try { rendering.update(style_draft_values(state,read())); }
-        catch(const std::exception& error) { preview->image(nullptr); preview->copy_label(text.tr(error.what()).c_str()); }
-    };
-    for(auto* field : std::array<Fl_Widget*,8>{alignment,left,right,special,first_by,before,after,page_break}) on_change(*field,update);
-    auto* tabs=new Fl_Button(24,590,100,28); tabs->copy_label(text.tr("Tabs...").c_str());
-    std::function<void()> edit_tabs=[&] {
-        try { auto value=read(); if(tabs_dialog(value,state,text,dark,selection)) current.layout.tabs=value.layout.tabs; update(); }
-        catch(const std::exception& error) { fl_alert("%s",text.tr(error.what()).c_str()); }
-    };
-    on_change(*tabs,edit_tabs);
-    form.show(text,dark); preview->color(FL_WHITE); alignment->take_focus(); update();
-    while(form.accepted()) {
-        try { auto value=read(); rendering.update(style_draft_values(state,value)); draft.layout=value.layout; return true; }
-        catch(const std::exception& error) { form.error(error,text); }
-    }
-    return false;
-}
-
-// Left tab stops have explicit set/delete/clear actions; inheritance is separate
-// from an explicitly empty list. All mutations stay inside this nested draft.
-bool tabs_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
-    Dialog form(450,385,selection ? "Tabs" : "Style tabs",text);
-    auto inherited = draft; inherited.layout.tabs.reset();
-    const auto base = style_draft_values(state, inherited).layout.tabs;
-    auto values = draft.layout.tabs.value_or(base);
-    auto* inherit = new Fl_Check_Button(24, 20, 400, 28); inherit->copy_label(text.tr(selection ? "Keep existing tab stops" : "Use tabs from base style").c_str()); inherit->value(!draft.layout.tabs);
-    auto* position = input(150, 68, 125, "Position (pt)", text);
-    auto* stops = new Fl_Hold_Browser(24, 112, 250, 170);
-    auto* set = new Fl_Button(294, 112, 130, 28); set->copy_label(text.tr("Set").c_str());
-    auto* remove = new Fl_Button(294, 154, 130, 28); remove->copy_label(text.tr("Delete").c_str());
-    auto* clear = new Fl_Button(294, 196, 130, 28); clear->copy_label(text.tr("Clear all").c_str());
-    auto* label = new Fl_Box(24, 292, 400, 28); label->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); label->copy_label(text.tr("Left-aligned tab stops").c_str());
-    std::function<void()> refresh = [&] {
-        stops->clear();
-        for (auto value : inherit->value() ? base : values) stops->add(point_text(value).c_str());
-        for (auto* field : {static_cast<Fl_Widget*>(position), static_cast<Fl_Widget*>(stops), static_cast<Fl_Widget*>(set), static_cast<Fl_Widget*>(remove), static_cast<Fl_Widget*>(clear)}) {
-            if (inherit->value()) field->deactivate(); else field->activate();
-        }
-    };
-    std::function<void()> select = [&] { if (stops->value() > 0) position->value(point_text(values.at(static_cast<std::size_t>(stops->value() - 1))).c_str()); };
-    std::function<void()> add = [&] {
-        try {
-            const auto value = parse_points(position->value());
-            if (!value || *value <= 0) throw std::invalid_argument("Enter a positive tab position in points");
-            auto at = std::lower_bound(values.begin(), values.end(), *value);
-            if (at == values.end() || *at != *value) values.insert(at, *value);
-            refresh();
-        } catch (const std::exception& error) { fl_alert("%s", text.tr(error.what()).c_str()); }
-    };
-    std::function<void()> erase = [&] { if (stops->value() > 0) values.erase(values.begin() + stops->value() - 1); refresh(); };
-    std::function<void()> erase_all = [&] { values.clear(); refresh(); };
-    on_change(*inherit, refresh); on_change(*stops, select); on_change(*set, add); on_change(*remove, erase); on_change(*clear, erase_all);
-    form.show(text, dark); refresh(); inherit->take_focus();
-    while (form.accepted()) {
-        try {
-            auto value = draft;
-            if (inherit->value()) value.layout.tabs.reset(); else value.layout.tabs = values;
-            (void)style_draft_values(state, value); draft.layout.tabs = value.layout.tabs; return true;
-        } catch (const std::exception& error) { form.error(error, text); }
-    }
-    return false;
-}
 }
 
 bool edit_style_properties(StylePropertyPage page, NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
     switch (page) {
     case StylePropertyPage::font: return font_dialog(draft, state, text, dark,selection);
-    case StylePropertyPage::paragraph: return paragraph_dialog(draft,state,text,dark,selection);
-    case StylePropertyPage::tabs: return tabs_dialog(draft,state,text,dark,selection);
+    case StylePropertyPage::paragraph: return edit_paragraph_properties(draft,state,text,dark,selection);
+    case StylePropertyPage::tabs: return edit_tab_properties(draft,state,text,dark,selection);
     }
     throw std::invalid_argument("Unknown style property page");
 }

@@ -261,6 +261,37 @@ int main(int argc, char** argv) {
         document->undo();
         ready(*session); view->refresh(); compare_full(window);
         window.hide();
+        // Exact-at-natural-height changes only clipping. Matching glyph metrics
+        // must not make the viewport reuse unclipped shadow pixels from its tiles.
+        auto clipped=std::make_shared<Document>();
+        const auto em=static_cast<Twips>(FontFace(bytes).units_per_em());
+        clipped->edit("Clipping-only reference",[&](Edit& edit) {
+            edit.insert({1,0},"g"); auto style=find_paragraph(edit.state(),1).style;
+            style.character.size=em; style.character.shadow=true; edit.set_style(1,style);
+        });
+        auto clipping_session=std::make_shared<LayoutSession>(clipped,std::vector<FontBinding>{{"Liberation Serif",false,false,{FontFace(bytes)}}});
+        ready(*clipping_session);
+        const auto natural_line=clipping_session->result()->pages[0].lines[0];
+        const auto exact=static_cast<Twips>(std::llround(natural_line.height));
+        require(std::abs(natural_line.height-exact)<.00001,"Pinned em fixture needs an integer natural height");
+        DamageWindow clipping_window(650,430,"Exact line repaint"); clipping_window.capture_prefix=std::string(argv[2])+"-exact";
+        auto* clipping_view=new Fl_Paged_Writer_View(10,10,630,410,clipping_session);
+        clipping_window.end(); clipping_window.canvas=clipping_view->child(0);
+        clipping_window.show(); clipping_view->refresh(); Fl::check();
+        Fl::focus(nullptr); clipping_window.canvas->handle(FL_UNFOCUS); Fl::flush();
+        const auto unclipped=capture(clipping_window);
+        clipped->edit("Exact natural box",[&](Edit& edit) {
+            auto style=find_paragraph(edit.state(),1).style; style.layout.line_spacing={LineSpacingRule::exact,exact}; edit.set_style(1,style);
+        });
+        ready(*clipping_session); clipping_view->refresh(); Fl::flush();
+        const auto& exact_line=clipping_session->result()->pages[0].lines[0];
+        require(exact_line.height==natural_line.height && exact_line.baseline==natural_line.baseline && exact_line.clip_to_line,
+            "Clipping-only reference changed glyph geometry");
+        require(!equal(*unclipped,*capture(clipping_window)),"Exact clipping retained stale shadow tiles");
+        compare_full(clipping_window);
+        clipped->undo(); ready(*clipping_session); clipping_view->refresh(); Fl::flush();
+        require(equal(*unclipped,*capture(clipping_window)),"Undo did not restore unclipped shadow pixels");
+        clipping_window.hide();
         std::cout << "Typing damage " << typing_area << '/' << window.canvas->w() * window.canvas->h()
                   << " logical pixels; retained RGB " << retained_bytes << '/' << cached << " bytes\n";
         std::cout << "PASS retained pending page, partial typing clips, tile reuse, offscreen/idle no-op and exact repaint after reflow/history\n";

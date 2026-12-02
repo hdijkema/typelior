@@ -1,0 +1,110 @@
+# Current architecture
+
+Status: 2026-12-02. Start here for the current responsibilities; the development
+guide and roadmap also retain earlier experiments and delivery history.
+
+```mermaid
+flowchart TD
+  T[Typelior: application, ribbon, private dialogs] --> W[fltk-writer: native input and viewport]
+  T --> C[Turjan core: UTF-8 state, styles, edits and history]
+  W --> C
+  C --> S[Immutable snapshots and retained fonts]
+  S --> L[Turjan shaping, layout and LayoutSession]
+  L --> R[Turjan PageRenderer: screen pixels and PDF]
+  W --> L
+  W --> R
+  T --> P[Host recovery worker and SQLite checkpoints]
+  S --> P
+  T --> U[Independent FLTK ribbon, dock, cell, chooser and utils libraries]
+```
+
+## The authorities
+
+| Layer | Owns | Deliberately outside this layer |
+| --- | --- | --- |
+| Turjan core | Canonical UTF-8, stable identities, topology, resolved/direct/inherited styles, transactions, immutable snapshots, Undo/Redo | FLTK, dialogs, OS clipboard, SQL, application preferences |
+| Turjan optional shaping/layout/renderer | Exact font resources, glyphs, lines/pages, carets, hit/selection geometry and common raster/PDF paint | Ribbon state, host paths and storage policy |
+| fltk-writer | Native input adapter, local selection/typing state, scroll/zoom, bounded visible raster tiles and overlays | Typelior/Anathrion workflows, application database, a second text/layout model |
+| Typelior | Application commands, ribbon/dialog composition, translation/theme, font discovery policy, UI preferences, recovery lifecycle | Independent glyph measurement or pagination in widgets |
+| Standalone FLTK libraries | Domain-free reusable controls and layout/presentation facilities | Document/style semantics and host persistence |
+
+The engine and widgets remain separate repositories/targets. The adapter can be
+used by another host without importing Typelior. Anathrion-specific database and
+classification behavior does not enter these modules. Scheme/AI should eventually
+use the existing canonical command boundary; those integrations are not delivered
+by the current paragraph work.
+
+## One paragraph edit, end to end
+
+1. Application::paragraph_dialog queries touched paragraphs, using the existing
+   half-open, same-story targeting rules. Mixed values remain absent.
+2. edit_paragraph_properties owns a local NamedStyle draft. Native fields hold
+   presentation values (cm/points); the reusable OptionalNumber control retains
+   explicit zero versus absence and never owns a document.
+3. Each preview resolves a private definition into a small synthetic document.
+   It uses Turjan layout/PageRenderer. It cannot change the real document/history.
+4. Nested Tabs OK changes only that local draft. Paragraph Cancel discards it.
+   In style mode, the accepted child remains private until the parent style saves.
+5. Validated direct OK routes one layout patch through apply_format and Edit::set_style.
+   Turjan publishes one immutable revision and updates live ranges/history.
+6. LayoutSession coalesces/cancels obsolete work and publishes only current results.
+   fltk-writer paints the shared geometry; the host recovery worker writes a retained
+   complete checkpoint. Neither worker edits the live Document or calls FLTK.
+
+LineSpacing is an atomic rule/value property in Turjan, including inheritance and
+validation. Widget units/dropdown indexes never become stored model values. The
+same line boxes control pagination, tables, selections and PDF. Exact boxes clip
+paint, and the viewport includes that clipping policy when comparing cached ink.
+
+## Source ownership after the current cleanup
+
+| Source | Responsibility |
+| --- | --- |
+| [application.h](../src/application.h) | Private application ownership/method declarations; no SDK API |
+| [main.cpp](../src/main.cpp) | Startup, normal lifecycle, ribbon/command wiring, status and recovery coordination |
+| [style_properties.cpp](../src/style_properties.cpp) | Font editor, private style resolution and property-page routing |
+| [paragraph_properties.cpp](../src/paragraph_properties.cpp) | Paragraph/Tabs editor composition, unit conversion and preview callbacks |
+| [property_dialog.h](../src/property_dialog.h) | Concrete private modal/callback helpers shared by Font and Paragraph |
+| [application_smoke.cpp](../tests/ui/application_smoke.cpp) | Explicit synthetic UI workflow/probes/captures, removed from main.cpp |
+| [application_probe.cpp](../tests/recovery/application_probe.cpp) | Explicit isolated application recovery probe |
+| [NativeEvents](../tests/ui/native_events.h) | Test-process input boundary; normal startup installs none |
+
+Application owns its Document/Presentation/window/session/controllers. FLTK parents
+own native child widgets; raw child pointers are borrowed. Presentation outlives
+the window. The observer disconnects before other owned members die, and destructor
+code cancels timers/borrowed dock callbacks before destruction. Fonts/snapshots can
+be shared because retained resources are immutable; that is not shared mutable UI.
+
+## Assessment and remaining architecture work
+
+The main engine/widget/host boundary is functional and exercised by source and
+installed consumers. There is one text authority and one geometry/render pipeline.
+No additional document representation or application-specific engine dependency
+was needed for line spacing. Per-source designs and ADRs document the contracts.
+
+There are still limits that matter for a Word-scale application:
+
+- Layout currently performs full document flow and repeated candidate shaping.
+  Job cancellation/coalescing and local viewport damage are implemented; paragraph/
+  shaping/pagination caches and large-book performance gates are not yet qualified.
+- Application still coordinates substantial ribbon/command/status wiring. Smoke
+  and recovery fixture implementations are now separate, but the diagnostic CLI
+  still links them into the qualified application target.
+- Host ParagraphFormat/Patch still combines legacy character/paragraph carriers.
+  Commands reject mixed semantic scopes. Prefer the existing canonical patch types
+  when the next command API cleanup removes these duplicated forwarding fields.
+- Formatting dialogs currently depend on host Presentation/font discovery policy.
+  Keep that dependency here until a concrete second host needs a shared dialog API;
+  do not move Typelior-specific policy into fltk-writer merely to share a window.
+- Paragraph keep/widow rules, advanced tables/images, production DOCX roundtrip,
+  Scheme/AI, physical-input/accessibility and non-Windows qualification remain open.
+- Owned image/object/field models already exist; their general inline/floating
+  layout and complete Word-style field behavior are not delivered by this profile.
+- Undo/recovery history is distinct from full tracked-changes/review behavior.
+  Reviewer/authorship, acceptance/rejection and complete comments/merge workflows
+  still need their canonical editing and persistence contracts.
+
+This is a sound component foundation, not a claim that the engine is already
+equivalent to Word. See the [roadmap](../../fltk-writer/roadmap.md),
+[qualification](QUALITY.md), [engine architecture](../../../turjan-docengine/docs/ARCHITECTURE.md)
+and [paragraph contract](../../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).

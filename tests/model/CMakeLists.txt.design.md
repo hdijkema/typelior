@@ -96,3 +96,7 @@ offline.
 ## Book character typography (2026-12-02)
 
 Core-only discovery now requires SDK 0.6. Add typelior-character-typography for inheritance, mixed selection, pending input, validation and exact history; no fonts, native GUI or storage are required.
+
+## Paragraph/architecture increment (2026-12-02)
+
+SDK 0.7 discovery and the new core-only line-spacing contract executable extend the host/model suite without fonts or widgets.

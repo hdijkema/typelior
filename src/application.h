@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#pragma once
+#include "presentation.h"
+#include "formatting.h"
+#include "style_pane.h"
+#include <fltk_writer/view.h>
+#ifdef TYPELIOR_PAGED_PREVIEW
+#include <fltk_writer/paged_view.h>
+#endif
+#include <FL/Fl_Double_Window.H>
+#include <cstdint>
+#include <exception>
+#include <filesystem>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+class Fl_Box;
+class Fl_Button;
+class Fl_Font_Chooser;
+class Fl_Input_Choice;
+class Fl_Menu_Bar;
+class Fl_Menu_Button;
+class Fl_Preferences;
+namespace fltk_ribbon { class Ribbon; class Page; class Gallery; class GalleryItem; }
+namespace fltk_toolbar { class SvgButton; }
+namespace fltk_colorchooser { class Button; }
+namespace fltk_dock { class Host; class Panel; }
+namespace typelior { class RecoveryStore; }
+
+// goal: Host writer's public engine/widget APIs in the first Typelior preview.
+// pre: Construct/run/destroy on the FLTK owner thread; tests supply isolated storage.
+// result: Shared document inspection and commands, with independent view selection.
+// internals: Window owns widgets; scoped observer refreshes status after commits.
+//            turjan::LiveRange is transient selection metadata, never a second text model.
+class Application {
+public:
+    explicit Application(bool smoke, std::filesystem::path recovery_override = {});
+    int recovery_test();
+    ~Application();
+    int run(const char* capture=nullptr);
+private:
+    int run_smoke(const char* capture);
+    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
+    static void poll(void* context);
+    void theme(bool dark);
+    void retranslate();
+    void layout_chrome();
+    turjan::TextRange format_range() const;
+    typelior::ParagraphFormat format_values() const;
+    void formatting(const typelior::ParagraphFormatPatch& patch);
+    void choose_font();
+    void choose_size();
+    void apply_color(bool highlight,std::uint32_t color);
+    void font_dialog();
+    void choose_style(typelior::ParagraphPreset preset);
+    void paragraph_dialog();
+    void manage_styles(std::string key = {},bool create = false);
+    void show_styles();
+    void refresh_style_pane();
+    void queue_style(typelior::StyleCommand command,std::string key);
+    void style_action(typelior::StyleCommand command,const std::string& key);
+    static void style_dispatch(void* context);
+    fltk_ribbon::GalleryItem* gallery_item(const std::string& key) const;
+    void sync_font_resources();
+    void refresh_style_previews();
+#ifdef TYPELIOR_PAGED_PREVIEW
+    void new_window();
+    void insert_table(std::size_t rows, std::size_t columns);
+#endif
+    void execute(Command command);
+    void selection();
+    void status();
+    void close();
+    void report_error(const std::exception& error);
+    static void changed(void* context, const turjan::Change&) noexcept;
+    std::shared_ptr<turjan::Document> document_ = std::make_shared<turjan::Document>();
+    typelior::Presentation presentation_; // Outlives CSS-aware window children.
+    Fl_Double_Window window_{1100, 800, "Typelior | Local document"};
+#ifdef TYPELIOR_PAGED_PREVIEW
+    std::shared_ptr<turjan::LayoutSession> session_;
+    fltk_writer::Fl_Paged_Writer_View* left_ = nullptr;
+    fltk_writer::Fl_Paged_Writer_View* active_ = nullptr;
+    struct ExtraWindow { std::unique_ptr<Fl_Double_Window> window; fltk_writer::Fl_Paged_Writer_View* view; };
+    std::vector<ExtraWindow> extra_windows_;
+#else
+    fltk_writer::Fl_Writer_View* left_ = nullptr;
+#endif
+    std::vector<std::pair<Fl_Widget*, std::string>> label_ids_;
+    std::vector<std::pair<Fl_Widget*, std::string>> tooltip_ids_;
+    std::vector<std::pair<int, std::string>> menu_ids_;
+    Fl_Menu_Bar* menu_ = nullptr;
+    bool dark_ = false;
+    bool smoke_ = false;
+    std::unique_ptr<Fl_Preferences> preferences_;
+    bool start_maximized_ = false;
+    fltk_ribbon::Ribbon* ribbon_ = nullptr;
+    fltk_ribbon::Page* table_page_ = nullptr;
+    Fl_Menu_Button* paste_menu_ = nullptr;
+    Fl_Font_Chooser* font_choice_ = nullptr;
+    Fl_Input_Choice* font_size_ = nullptr;
+    fltk_ribbon::Gallery* style_gallery_ = nullptr;
+    std::vector<std::pair<fltk_ribbon::GalleryItem*, typelior::ParagraphPreset>> style_buttons_;
+    struct ExtraStyle { Application* app; fltk_ribbon::GalleryItem* button; std::string key; bool wanted = true; };
+    std::vector<std::unique_ptr<ExtraStyle>> extra_styles_;
+    fltk_dock::Host* dock_host_ = nullptr;
+    fltk_dock::Panel* style_dock_ = nullptr;
+    std::unique_ptr<typelior::StylePane> style_pane_;
+    std::vector<typelior::StyleEntry> pane_entries_;
+    std::uint64_t pane_revision_ = UINT64_MAX;
+    std::vector<std::pair<typelior::StyleCommand,std::string>> style_commands_;
+    std::vector<turjan::NamedStyle> gallery_definitions_;
+    bool gallery_initialized_ = false;
+    std::size_t font_generation_ = 0;
+    struct Icon { fltk_toolbar::SvgButton* button; const char* markup; int size; bool color = false, highlight = false; };
+    std::vector<Icon> icons_;
+    std::vector<std::pair<Fl_Widget*, Command>> command_buttons_;
+    std::vector<std::pair<Fl_Button*, turjan::Alignment>> alignment_buttons_;
+    Fl_Button* bold_button_ = nullptr;
+    Fl_Button* italic_button_ = nullptr;
+    Fl_Button* underline_button_ = nullptr;
+    Fl_Button* strike_button_ = nullptr;
+    Fl_Button* super_button_ = nullptr;
+    Fl_Button* sub_button_ = nullptr;
+    Fl_Menu_Button* case_menu_ = nullptr;
+    fltk_colorchooser::Button* ink_choice_ = nullptr;
+    fltk_colorchooser::Button* highlight_choice_ = nullptr;
+    std::uint32_t last_ink_ = 0xc00000, last_highlight_ = 0xffff00;
+    std::string command_text_ = "New text ";
+    Fl_Box* status_ = nullptr;
+    std::optional<turjan::LiveRange> range_;
+    std::unique_ptr<typelior::RecoveryStore> recovery_;
+    std::string recovery_note_;
+    std::filesystem::path recovery_path_;
+    turjan::Connection connection_; // Disconnect before widgets/context are destroyed.
+};
+

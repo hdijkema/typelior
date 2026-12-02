@@ -154,3 +154,13 @@ engine import validates all fields before publication. Truncated tails reject.
 All v1-v6 readers/exact legacy encodings remain; old applications reject v7.
 The isolated SQLite background flush/reopen test retains byte-exact v7 content.
 SQLite schema, transactions, CAS and retention remain unchanged.
+
+## Paragraph line spacing, payload v8
+
+A nondefault resolved LineSpacing or any present definition LineSpacing selects v8,
+including explicit single. The complete v7 prefix remains in order, followed by
+known paragraph IDs/rule/value records and known definition IDs/presence/rule/value.
+Counts and duplicate/unknown owners are checked before full engine import validates
+rules/amounts. Truncated tails reject. Legacy-only documents retain exact v1-v7
+encoding; older applications reject v8. SQLite schema/transactions/retention remain.
+Isolated background flush/reopen, explicit defaults and exact legacy bytes are tested.

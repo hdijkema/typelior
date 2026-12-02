@@ -25,6 +25,7 @@ struct ParagraphFormat {
     std::optional<turjan::Twips> kerning_minimum;
     std::optional<bool> page_break_before;
     std::optional<std::vector<turjan::Twips>> tabs;
+    std::optional<turjan::LineSpacing> line_spacing;
 };
 
 // Only present properties change; an empty patch is a no-op. Origins change only
@@ -45,6 +46,7 @@ struct ParagraphFormatPatch {
     std::optional<turjan::Twips> kerning_minimum;
     std::optional<bool> page_break_before;
     std::optional<std::vector<turjan::Twips>> tabs;
+    std::optional<turjan::LineSpacing> line_spacing;
 };
 enum class ParagraphPreset { normal, heading1, heading2, title, subtitle, quote };
 inline constexpr ParagraphPreset paragraph_presets[]{ParagraphPreset::normal, ParagraphPreset::heading1,

@@ -85,3 +85,7 @@ the complete engine boundary. SQLite schema is unchanged; older apps reject v6 s
 ## Book character typography (2026-12-02)
 
 The encoder detects any nondefault resolved typography or present optional definition property, including explicit zero/default. Conditional v7 extends each v6 appearance record with signed scale/tracking/raise, enum kerning and signed threshold, plus presence/value counterparts for definitions. Decoder accepts v1-v7, validates through engine import and rejects malformed/trailing data. Legacy-only documents retain exact v1-v6 writing; SQLite schema is unchanged.
+
+## Paragraph/architecture increment (2026-12-02)
+
+Conditional v8 extends the complete v7 scaffold with all resolved paragraph LineSpacing values and optional definition values keyed by stable owner IDs. Counts/duplicates/enums/truncation reject before full engine import. Earlier v1-v7 encodings remain exact and SQLite schema is unchanged.

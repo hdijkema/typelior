@@ -262,7 +262,29 @@ int main(int argc, char** argv) {
         require(bad_appearance,"Truncated typography was accepted");
         require(encode_checkpoint(decode_checkpoint(effect_bytes))==effect_bytes && encode_checkpoint(decode_checkpoint(appearance_bytes))==appearance_bytes,
                 "New typography changed exact v5/v6 re-encoding");
-        std::cout << "PASS full graph/v1-v7 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        appearance->edit("Line-spacing definition",[&](Edit& edit) {
+            auto definition=find_named_style(edit.state(),decorated_style); definition.layout.line_spacing=LineSpacing{LineSpacingRule::exact,290};
+            edit.update_named_style(definition); edit.apply_named_style(1,decorated_style);
+        });
+        const auto spacing_bytes=encode_checkpoint(appearance->checkpoint());
+        require(spacing_bytes[version_offset]==8,"Line spacing did not select v8");
+        const auto restored_spacing=decode_checkpoint(spacing_bytes);
+        require(encode_checkpoint(restored_spacing)==spacing_bytes && find_named_style(*restored_spacing.state,decorated_style).layout.line_spacing==
+                std::optional<LineSpacing>{{LineSpacingRule::exact,290}},"Line-spacing default/definition roundtrip was not exact");
+        const auto spacing_database=directory/"line-spacing.sqlite";
+        { RecoveryStore saved(spacing_database,appearance); saved.flush(); }
+        require(encode_checkpoint(read_recovery(spacing_database)->checkpoint)==spacing_bytes,"SQLite reopen lost line spacing");
+        auto truncated_spacing=spacing_bytes; truncated_spacing.pop_back(); bad_appearance=false;
+        try { (void)decode_checkpoint(truncated_spacing); } catch(const std::invalid_argument&) { bad_appearance=true; }
+        require(bad_appearance,"Truncated line spacing was accepted");
+        require(encode_checkpoint(decode_checkpoint(typography_bytes))==typography_bytes,"Line spacing changed exact legacy v7 bytes");
+        appearance->edit("Explicit inherited single",[&](Edit& edit) {
+            auto definition=find_named_style(edit.state(),decorated_style); definition.layout.line_spacing=LineSpacing{}; edit.update_named_style(definition);
+        });
+        const auto explicit_single=encode_checkpoint(appearance->checkpoint());
+        require(explicit_single[version_offset]==8 && find_named_style(*decode_checkpoint(explicit_single).state,decorated_style).layout.line_spacing==
+                std::optional<LineSpacing>{LineSpacing{}},"Explicit default-valued spacing was lost");
+        std::cout << "PASS full graph/v1-v8 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }
