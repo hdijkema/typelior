@@ -82,3 +82,9 @@ windows are planned; unsupported menu entries are disabled.
 The Windows paginated UI now offers installed font families in Home and style
 editors, with lazy exact-face acquisition and canonical style samples. See
 [font behavior/limits](docs/FONTS.md) and [current progress](docs/PHASE4-PROGRESS.md).
+
+The Styles group's corner launcher opens a dockable/floating style list. Right-click
+a ribbon style or use a list-row arrow for Apply, Update, Modify, Rename, usage
+navigation and gallery membership. Show preview displays exact style-name samples.
+Three-state style effects retain explicit inheritance. Panel/gallery preferences
+are currently session-only. See [workflow](docs/DEVELOPMENT.md#styles-pane-and-shared-actions-2026-12-02).

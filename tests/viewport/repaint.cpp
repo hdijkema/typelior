@@ -219,6 +219,11 @@ int main(int argc, char** argv) {
         require(colored_pixels(true) > 30,"Paint-only highlight retained stale cached pixels");
         appearance = {}; appearance.underline = TextLine::double_line; appearance.strike = TextLine::single;
         appearance.script = ScriptPosition::superscript; paint(appearance);
+        // Every new paint-only effect must invalidate cached line pixels too.
+        appearance = {}; appearance.underline_color = 0x0070c0; paint(appearance);
+        appearance = {}; appearance.shadow = true; paint(appearance);
+        appearance = {}; appearance.outline = true; paint(appearance);
+        appearance = {}; appearance.emboss = true; paint(appearance);
         view->editor().select({{{1,0}},{{1,3}}}); view->editor().clear_character_formatting();
         view->editor().select({{{1,3}},{{1,3}}}); ready(*session); view->refresh(); compare_full(window);
         require(colored_pixels(false) == 0 && colored_pixels(true) == 0,"Clearing appearance left old colored pixels");

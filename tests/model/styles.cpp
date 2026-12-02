@@ -90,7 +90,35 @@ int main() {
         const auto& surviving = find_paragraph(*split->snapshot(), split_editor.selection().last.position.paragraph);
         require(surviving.style_definition == following && surviving.text == "CD" && character_style_at(surviving, 0).italic,
             "Next-style split lost surviving direct character formatting");
-        std::cout << "PASS style definitions, inherited updates, rename/remove, next paragraph, cycles, direct formatting and history\n";
+        // Navigation follows body/cell blocks, not allocation order. Nested cells
+        // may be created after a later body paragraph was already allocated.
+        Document navigation; ParagraphId last = 0, cell = 0, nested = 0;
+        navigation.edit("Style navigation fixture",[&](Edit& edit) {
+            last = edit.append_paragraph("Last body paragraph");
+            const auto table = edit.insert_table(body_story,1,1,1);
+            const auto story = find_table(edit.state(),table).cells.front();
+            cell = find_story(edit.state(),story).blocks.front().id;
+            const auto inner = edit.insert_table(story,1,1,1);
+            nested = find_story(edit.state(),find_table(edit.state(),inner).cells.front()).blocks.front().id;
+        });
+        const auto before_navigation = navigation.snapshot();
+        require(typelior::body_paragraphs(before_navigation) == std::vector<ParagraphId>{1,cell,nested,last} &&
+                navigation.snapshot() == before_navigation,"Style usage navigation used registry order or changed authored state");
+        rejects([&] { (void)typelior::body_paragraphs({}); });
+        // Explicit off stays pinned even when it currently equals the base;
+        // an absent effect follows a later base edit. Equality is not inheritance.
+        Document inheritance; StyleId parent = 0, pinned = 0, inheriting = 0;
+        inheritance.edit("Three-state fixture",[&](Edit& edit) {
+            NamedStyle a; a.name = "Parent"; a.character.shadow = false; parent = edit.add_named_style(a);
+            NamedStyle b; b.name = "Pinned"; b.based_on = parent; b.character.shadow = false; pinned = edit.add_named_style(b);
+            NamedStyle c; c.name = "Inheriting"; c.based_on = parent; inheriting = edit.add_named_style(c);
+        });
+        inheritance.edit("Change base effect",[&](Edit& edit) {
+            auto a = find_named_style(edit.state(),parent); a.character.shadow = true; edit.update_named_style(a);
+        });
+        require(!resolve_named_style(*inheritance.snapshot(),pinned).character.shadow &&
+                 resolve_named_style(*inheritance.snapshot(),inheriting).character.shadow,"Explicit off and inherited effect were collapsed");
+        std::cout << "PASS style definitions, inherited updates, rename/remove, next paragraph, cycles, direct formatting, nested navigation and history\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

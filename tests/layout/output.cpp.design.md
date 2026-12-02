@@ -41,3 +41,7 @@ Headless types/operations now come directly from turjan-docengine through turjan
 headers/namespace/targets. Native widgets remain in fltk_writer. There is one
 canonical engine, with no duplicated model or payload schema. Rebuild consumers
 after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+## Style-pane and raster qualification (2026-12-02)
+
+The renderer contract also verifies grayscale default, rejection of an invalid LCD enum without state change, neutral grayscale channels and changed RGB/BGR opaque text sampling. Existing ink-bound, glyph-position, PDF text/font and page fixtures remain authoritative.

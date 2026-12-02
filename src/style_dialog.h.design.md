@@ -17,3 +17,7 @@ Modify style now exposes direct formatting controls and uses a canonical context
 preview. Main OK returns save/apply according to the real apply checkbox; it also
 validates actual font use without committing a document. The underlying result
 contract is unchanged; OS-font resource support requires engine SDK 0.3.1.
+
+## Style-pane and raster qualification (2026-12-02)
+
+edit_styles additionally accepts an optional stable selected_key and create flag. A key takes precedence over caret style identity, including virtual presets. create opens a new private draft; neither option publishes a live edit.

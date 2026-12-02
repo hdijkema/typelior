@@ -54,3 +54,7 @@ its empty value continues to inherit. The common field styling applies one nativ
 frame and inset arrow. The font palette uses the component's corrected temporary
 modal menu, so the active Modify style dialog remains its native owner.
 Private draft, child Cancel/OK and final publication boundaries are unchanged.
+
+## Style-pane and raster qualification (2026-12-02)
+
+Form resolves a supplied selected_key before falling back to the caret style. create_style derives from the selected registered style, chooses a unique default name and retains sparse inherited properties. The pane can open this workflow directly. B/I and effect controls retain explicit inherit/on/off; matching the base does not erase a deliberate override.

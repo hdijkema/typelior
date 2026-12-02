@@ -13,3 +13,7 @@ Additional scenarios qualify definition links in new table cells/inserted rows,
 subsequent updates and rejection of an imported inconsistent resolved cache. An
 Enter split inside styled text must retain the surviving direct spans under the
 next paragraph definition.
+
+## Style-pane and raster qualification (2026-12-02)
+
+Additional cases verify authored body/nested-cell navigation and distinguish absent inheritance from an explicit off equal to the current base: a later base edit changes only the inheriting child. Equality is not used as a destructive normalization rule.

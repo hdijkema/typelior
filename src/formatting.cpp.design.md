@@ -59,3 +59,7 @@ no additional text model or document renderer is introduced.
 Paragraph fallback commands preserve unmentioned new properties, apply explicit
 false/color values and mark the character origin only when a character patch is present.
 Canonical engine validation remains the publication boundary.
+
+## Style-pane and raster qualification (2026-12-02)
+
+append_body recursively visits canonical story blocks, descending table cells at their authored positions. body_paragraphs never uses paragraph registry allocation order. Headless styles tests cover a table inserted before an already allocated later paragraph and a nested table.

@@ -160,3 +160,7 @@ Package discovery/export now requires rebuilt Turjan SDK 0.5 for appended
 character/shaping structures. Native fontchooser source/installed consumers use SDK 0.2
 for expanded list presentation. Core-only discovery still excludes GUI/layout/render
 dependencies; normal builds remain offline.
+
+## Style-pane and raster qualification (2026-12-02)
+
+Typelior composes the existing fltk-dock 0.2 component through explicit source or installed mode. TYPELIOR_USE_INSTALLED_DOCK defaults with installed-writer mode; TYPELIOR_DOCK_SOURCE selects a sibling checkout. Source mode disables implicit FLTK downloads. Installed ribbon minimum 0.4 is needed for context hooks, flat list rows and gallery membership. style_pane.cpp is app workflow and links the generic dock target.

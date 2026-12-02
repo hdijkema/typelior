@@ -513,3 +513,51 @@ See [style scope](STYLE-CAPABILITIES.md) and the shared roadmap/ADR-054.
 Turjan 0.5 owns authored effects and common layout/paint; fltk-writer only presents
 that result. Host checkpoint v6 appends effects conditionally, preserving legacy
 readers/encodings and SQLite schema. Full static consumers must be rebuilt.
+
+## Styles pane and shared actions (2026-12-02)
+
+Click the Styles group's lower-corner launcher or View/Styles pane to open the
+right tool panel. Drag/double-click its title or use its native panel controls to
+float/redock/hide it. Right-click a gallery tile (or Menu/Shift+F10) for style
+actions. The list has the same actions through each row's native dropdown. Show
+preview renders the actual style name; Options filters used styles or sorts names.
+
+```mermaid
+flowchart LR
+  Ribbon[Gallery tile / row menu] --> Queue[StyleCommand + stable key]
+  Queue --> Host[Application captured-revision action]
+  Host --> Draft[Private dialog / validation and fonts]
+  Draft --> Engine[Turjan atomic Edit]
+  Engine --> Views[Shared writer views and style metadata]
+  Dock[fltk-dock bounds] --> Pane[StylePane native composition]
+  Pane --> Queue
+```
+
+Apply, Update from current formatting, Modify, Rename, next usage and custom-style
+Delete are real commands. Delete is disabled for referenced bases/next styles and
+presets. The current engine has paragraph styles only; no linked styles or disjoint
+selection are simulated. Sparse optional booleans retain inherit/on/off, even when
+an explicit value currently equals its base. Gallery membership, preview/filter/
+ordering and docking are session UI state, not DOCX or checkpoint metadata.
+
+fltk-dock 0.2 is reused rather than a new docking implementation; its narrow resize
+callback lays out native rows after content geometry changes. fltk-ribbon 0.4 adds
+generic context hooks/list rows/membership. Neither library depends on Turjan.
+Controller lifetime, lazy visible previews and popup deferral are described in
+[StylePane](../src/style_pane.cpp.design.md) and
+[ADR-055](../../fltk-writer/docs/adr/055-style-pane-and-context-actions.md).
+
+Installed mode also needs fltk-dock_DIR pointing at its lib/cmake/fltk-dock SDK
+directory. A reproducible current native executable is built in
+build/installed-font-tab/Release. The regular source-mode executable is in
+build/Release/Release and was rebuilt after confirming no normal Typelior process
+was open. Test launches use synthetic flags and never open normal recovery data.
+
+## Screen text sampling (2026-12-02)
+
+Renderer SDK 0.5.1 keeps canonical glyph positions but enables light raster-only
+outline hinting, automatic black ink and opt-in RGB/BGR LCD sampling. fltk-writer
+reads the Windows ClearType preference and invalidates only raster tiles when it
+changes. Physical-DPI tiles remain distinct from authored twips. PDF and ink-bound
+measurement stay unhinted/vector, and exports default to unhinted grayscale sampling.
+[ADR-056](../../fltk-writer/docs/adr/056-screen-font-sampling.md) records limits.

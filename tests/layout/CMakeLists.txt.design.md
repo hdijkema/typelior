@@ -79,3 +79,7 @@ Require rebuilt Turjan SDK 0.5 for appended public character/shaping structures.
 Core-only discovery remains independent of GUI, shaping and rendering dependencies; the
 optional component requirements of this consumer remain explicit. Normal builds stay
 offline.
+
+## Style-pane and raster qualification (2026-12-02)
+
+The output proof now requires renderer SDK 0.5.1 for TextAntialias. Core layout-only discovery remains independent of rendering and GUI packages.

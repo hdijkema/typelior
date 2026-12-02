@@ -52,16 +52,17 @@ struct Form {
     int action = 0;
     std::array<std::pair<Form*, int>, 12> actions{};
     std::size_t buttons = 0;
-    Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool dark_mode);
+    Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool dark_mode, std::string_view selected_key);
     void load(const NamedStyle& style);
     NamedStyle read() const;
     void refresh_preview();
     void sync_formatting();
     void change(int operation);
     void properties(StylePropertyPage page);
+    void create_style();
 };
 // Metadata, direct formatting and contextual output compose one private draft.
-Form::Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool dark_mode)
+Form::Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool dark_mode, std::string_view selected_key)
     : presentation(text), state(snapshot), entries(snapshot->styles), dark(dark_mode) {
     for (auto preset : paragraph_presets) {
         auto value = preset_definition(preset);
@@ -137,7 +138,7 @@ Form::Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool 
         return item;
     };
     auto* create = button(128, 70, "New", 0);
-    create->callback([](Fl_Widget*, void* p) { auto& form = *static_cast<Form*>(p); NamedStyle draft; draft.name = "New style"; draft.based_on = form.draft.id; form.list->value(-1); form.load(draft); }, this);
+    create->callback([](Fl_Widget*, void* p) { static_cast<Form*>(p)->create_style(); },this);
     remove = button(208, 70, "Delete", 3);
     button(522, 90, "OK", 1);
     auto* cancel = button(624, 100, "Cancel", 4); cancel->shortcut(FL_Escape);
@@ -153,8 +154,17 @@ Form::Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool 
     const auto selected_color = dark ? fl_rgb_color(71,116,168) : fl_rgb_color(214,230,249);
     for (auto* item : alignments) item->selection_color(selected_color);
     base_alignment->selection_color(selected_color);
-    const auto found = std::find_if(entries.begin(), entries.end(), [&](const auto& entry) { return entry.id == selected && selected; });
+    const auto found = std::find_if(entries.begin(), entries.end(), [&](const auto& entry) { return selected_key.empty() ? entry.id == selected && selected : entry.key == selected_key; });
     const auto index = found == entries.end() ? 0 : static_cast<int>(found - entries.begin()); list->value(index); load(entries[index]);
+}
+
+// New definitions derive from the selected registered style and get a unique name;
+// opening the workflow leaves the live document and ID frontier untouched.
+void Form::create_style() {
+    NamedStyle value; value.name = "New style"; value.based_on = draft.id;
+    for (int suffix = 2; std::any_of(entries.begin(),entries.end(),[&](const auto& entry) { return entry.name == value.name; }); ++suffix)
+        value.name = "New style "+std::to_string(suffix);
+    list->value(-1); load(value);
 }
 
 // A fresh definition resets metadata/apply state; child OK only synchronizes formatting.
@@ -232,8 +242,10 @@ void Form::refresh_preview() {
 }
 
 // One result leaves the dialog; save/remove do not mutate a live document here.
-std::optional<StyleChange> edit_styles(const Snapshot& state, StyleId selected, Presentation& presentation, bool dark) {
-    Form form(state, selected, presentation, dark); form.window.show();
+std::optional<StyleChange> edit_styles(const Snapshot& state, StyleId selected, Presentation& presentation, bool dark, std::string_view selected_key, bool create) {
+    Form form(state, selected, presentation, dark, selected_key);
+    if (create) form.create_style();
+    form.window.show();
     for (;;) {
         while (!form.action) Fl::wait(.05);
         if (form.action == 4) return {};

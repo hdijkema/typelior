@@ -62,3 +62,7 @@ Paragraph alignment/geometry semantics and the four font fields remain unchanged
 
 Host paragraph/character projections and patches include all SDK 0.5 effect properties
 without a second document model. Optional absence retains mixed/keep semantics.
+
+## Style-pane and raster qualification (2026-12-02)
+
+body_paragraphs accepts a nonnull immutable snapshot and returns body/nested-cell paragraph IDs in authored block order, without mutation. It is used for style usage counts/navigation; invalid/null snapshots throw.

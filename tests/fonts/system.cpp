@@ -56,6 +56,31 @@ int system_font_probe(const std::filesystem::path& output) {
         require(invalid && session.result() == refreshed, "Invalid font update discarded usable layout");
         PageRenderer renderer; renderer.write_pdf(*refreshed, output / "os-fonts.pdf");
         ppm(renderer.rasterize(*refreshed,0,0,0,600,400,96./1440), output / "direct.ppm");
+        // Qualify the exact family/point size reported by the user at physical
+        // DPI scales. Every raster consumes the same immutable glyph layout.
+        if (std::find(catalog.families().begin(),catalog.families().end(),"Times New Roman") != catalog.families().end()) {
+            const auto times = catalog.load({"Times New Roman",240,false,false});
+            Document sample;
+            sample.edit("Times raster fixture",[&](Edit& edit) {
+                edit.set_page({9000,6000,600,600,600,600});
+                edit.insert({1,0},"Times New Roman 12 pt. Dunne letters: minimum illl. Nederlands schrijven op papier.");
+                auto style = find_paragraph(edit.state(),1).style; style.character = {"Times New Roman",240,false,false}; edit.set_style(1,style);
+            });
+            const auto exact = layout_document(sample.snapshot(),{times});
+            renderer.write_pdf(exact,output/"times-12.pdf");
+            for (int dpi : {100,125,150,200}) {
+                const double factor = dpi/100.;
+                ppm(renderer.rasterize(exact,0,0,0,static_cast<int>(600*factor),static_cast<int>(120*factor),96./1440*factor),
+                    output/("times-12-"+std::to_string(dpi)+".ppm"));
+                renderer.text_antialias(TextAntialias::grayscale_hinted);
+                ppm(renderer.rasterize(exact,0,0,0,static_cast<int>(600*factor),static_cast<int>(120*factor),96./1440*factor),
+                    output/("times-12-hinted-"+std::to_string(dpi)+".ppm"));
+                renderer.text_antialias(TextAntialias::subpixel_rgb);
+                ppm(renderer.rasterize(exact,0,0,0,static_cast<int>(600*factor),static_cast<int>(120*factor),96./1440*factor),
+                    output/("times-12-lcd-"+std::to_string(dpi)+".ppm"));
+                renderer.text_antialias(TextAntialias::grayscale);
+            }
+        }
         for (const auto& binding : catalog.bindings()) if (binding.family == family)
             require(binding.faces.front().synthesis() == FontSynthesis{}, "Real face was unnecessarily synthesized");
         const bool century = std::find(catalog.families().begin(), catalog.families().end(), "Century") != catalog.families().end();

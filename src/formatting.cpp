@@ -11,10 +11,22 @@
 namespace typelior {
 using namespace turjan;
 namespace {
+void append_body(const DocumentState& state,StoryId story,std::vector<ParagraphId>& result) {
+    for (const auto& block : find_story(state,story).blocks) {
+        if (block.kind == BlockKind::paragraph) result.push_back(block.id);
+        else for (auto cell : find_table(state,block.id).cells) append_body(state,cell,result);
+    }
+}
 template<class T> void common(std::optional<T>& result, const T& value, bool first) {
     if (first) result = value;
     else if (result && *result != value) result.reset();
 }
+}
+
+// Traverse authored blocks rather than registry order, including nested cells.
+std::vector<ParagraphId> body_paragraphs(const Snapshot& state) {
+    if (!state) throw std::invalid_argument("Style navigation needs a document snapshot");
+    std::vector<ParagraphId> result; append_body(*state,body_story,result); return result;
 }
 
 // Headless policy stays deterministic; only the UI build discovers OS metadata.

@@ -38,6 +38,26 @@ int main(int argc, char** argv) {
         const auto& page = layout.document->page;
         const double width = page.width / 20., height = page.height / 20.;
         PageRenderer renderer;
+        require(renderer.text_antialias() == TextAntialias::grayscale,"Default raster antialias must be portable grayscale");
+        renderer.text_antialias(TextAntialias::subpixel_rgb);
+        bool bad_mode = false;
+        try { renderer.text_antialias(static_cast<TextAntialias>(99)); }
+        catch (const std::invalid_argument&) { bad_mode = true; }
+        require(bad_mode && renderer.text_antialias() == TextAntialias::subpixel_rgb,"Invalid antialias changed the renderer");
+        const RasterPalette black{{1,1,1},{0,0,0},true};
+        const auto rgb = renderer.rasterize(layout,0,0,0,800,180,96./1440,black);
+        renderer.text_antialias(TextAntialias::subpixel_bgr);
+        const auto bgr = renderer.rasterize(layout,0,0,0,800,180,96./1440,black);
+        renderer.text_antialias(TextAntialias::grayscale);
+        const auto gray = renderer.rasterize(layout,0,0,0,800,180,96./1440,black);
+        require(renderer.rasterize(layout,0,0,0,800,180,96./1440).rgb == gray.rgb,"Automatic paper text is not black");
+        bool lcd = false, reversed = false;
+        for (std::size_t p = 0; p < gray.rgb.size(); p += 3) {
+            require(gray.rgb[p] == gray.rgb[p+1] && gray.rgb[p] == gray.rgb[p+2],"Gray text contains LCD color fringes");
+            lcd = lcd || rgb.rgb[p] != rgb.rgb[p+2];
+            reversed = reversed || (rgb.rgb[p] != bgr.rgb[p] && rgb.rgb[p] == bgr.rgb[p+2]);
+        }
+        require(lcd && reversed && rgb.rgb != gray.rgb,"LCD order did not affect opaque screen rasterization");
         // Bounds must follow actual positioned outlines, even when an accent is
         // deliberately raised outside the nominal line box. Check raster pixels,
         // not only agreement with layout's declared ascent/height.

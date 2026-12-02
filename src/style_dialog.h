@@ -2,6 +2,7 @@
 #pragma once
 #include <turjan/document.h>
 #include <optional>
+#include <string_view>
 namespace typelior {
 class Presentation;
 enum class StyleAction { save, apply, remove };
@@ -13,5 +14,5 @@ struct StyleChange { StyleAction action; turjan::NamedStyle definition; };
 // internals: Existing/virtual preset choices, optional inherited properties and a
 //            native illustrative preview. This is a host dialog, not a new widget.
 std::optional<StyleChange> edit_styles(const turjan::Snapshot& state, turjan::StyleId selected,
-    Presentation& presentation, bool dark);
+    Presentation& presentation, bool dark, std::string_view selected_key = {}, bool create = false);
 }

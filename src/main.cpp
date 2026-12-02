@@ -5,6 +5,9 @@
 #include "formatting.h"
 #include "style_dialog.h"
 #include "style_properties.h"
+#include "style_pane.h"
+#include <fltk_dock.h>
+#include <unordered_map>
 #include <fltk_colorchooser/color_chooser.h>
 #include <cstdlib>
 #include <filesystem>
@@ -159,7 +162,10 @@ class Application {
 public:
     explicit Application(bool smoke, std::filesystem::path recovery_override = {});
     int recovery_test();
-    ~Application() { Fl::remove_timeout(poll, this); }
+    ~Application() {
+        Fl::remove_timeout(poll,this); Fl::remove_timeout(style_dispatch,this);
+        if (style_dock_) style_dock_->resize_callback({});
+    }
     int run(bool smoke, const char* capture);
 private:
     enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
@@ -176,7 +182,13 @@ private:
     void font_dialog();
     void choose_style(typelior::ParagraphPreset preset);
     void paragraph_dialog();
-    void manage_styles();
+    void manage_styles(std::string key = {},bool create = false);
+    void show_styles();
+    void refresh_style_pane();
+    void queue_style(typelior::StyleCommand command,std::string key);
+    void style_action(typelior::StyleCommand command,const std::string& key);
+    static void style_dispatch(void* context);
+    fltk_ribbon::GalleryItem* gallery_item(const std::string& key) const;
     void sync_font_resources();
     void refresh_style_previews();
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -214,6 +226,14 @@ private:
     Fl_Input_Choice* font_size_ = nullptr;
     fltk_ribbon::Gallery* style_gallery_ = nullptr;
     std::vector<std::pair<fltk_ribbon::GalleryItem*, typelior::ParagraphPreset>> style_buttons_;
+    struct ExtraStyle { Application* app; fltk_ribbon::GalleryItem* button; std::string key; bool wanted = true; };
+    std::vector<std::unique_ptr<ExtraStyle>> extra_styles_;
+    fltk_dock::Host* dock_host_ = nullptr;
+    fltk_dock::Panel* style_dock_ = nullptr;
+    std::unique_ptr<typelior::StylePane> style_pane_;
+    std::vector<typelior::StyleEntry> pane_entries_;
+    std::uint64_t pane_revision_ = UINT64_MAX;
+    std::vector<std::pair<typelior::StyleCommand,std::string>> style_commands_;
     std::vector<NamedStyle> gallery_definitions_;
     bool gallery_initialized_ = false;
     std::size_t font_generation_ = 0;
@@ -462,6 +482,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         auto* widget = new fltk_ribbon::GalleryItem(0, 0, 1, 1, typelior::preset_style(preset).name.c_str());
         style_gallery_->add_item(*widget, 88);
         style_buttons_.push_back({widget, preset});
+        widget->context_menu([this,preset](fltk_ribbon::GalleryItem& anchor) {
+            refresh_style_pane(); return style_pane_->menu(anchor,typelior::preset_definition(preset).key);
+        });
         widget->callback([](Fl_Widget* source, void* p) {
             auto& app = *static_cast<Application*>(p);
             for (const auto& [button, preset] : app.style_buttons_) if (button == source) { app.choose_style(preset); return; }
@@ -469,10 +492,11 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     }
     auto* manage = new Fl_Css_Widget<fltk_ribbon::DialogLauncher>(presentation_.stylesheet(),0,0,16,16);
     manage->css_classes({"ribbon"});
-    manage->tooltip("Manage styles");
-    manage->callback([](Fl_Widget*, void* context) { static_cast<Application*>(context)->manage_styles(); }, this);
+    manage->tooltip("Styles pane");
+    manage->callback([](Fl_Widget*, void* context) { static_cast<Application*>(context)->show_styles(); }, this);
     styles.launcher(*manage);
     menu->add("&Format/&Styles...", 0, [](Fl_Widget*, void* context) { static_cast<Application*>(context)->manage_styles(); }, this);
+    menu->add("&View/&Styles pane",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->show_styles(); },this);
     menu->add("&Format/&Paragraph...", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->paragraph_dialog(); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
     auto& insert_page = ribbon_->add_page("&Insert");
@@ -529,6 +553,11 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
 #else
     left_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->selection(); }, this);
 #endif
+    style_pane_ = std::make_unique<typelior::StylePane>(presentation_,[this](auto command,std::string key) { queue_style(command,std::move(key)); });
+    dock_host_ = new fltk_dock::Host(0,194,1100,540); dock_host_->center(*left_);
+    style_dock_ = &dock_host_->add_panel("styles","Styles",style_pane_->widget(),fltk_dock::Side::Right,320);
+    dock_host_->open(*style_dock_,false);
+    style_dock_->resize_callback([this] { style_pane_->layout(); });
     status_ = new Fl_Box(12, 736, 1076, 28);
     status_->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     auto* notice = new Fl_Box(12, 766, 1076, 24,
@@ -540,7 +569,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         );
     notice->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     window_.end();
-    window_.resizable(left_);
+    window_.resizable(dock_host_);
     window_.size_range(600, 450);
     window_.callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->close(); }, this);
     selection();
@@ -550,6 +579,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto labels = [&](auto& self, Fl_Group& group) -> void {
         for (int i = 0; i < group.children(); ++i) {
             auto* child = group.child(i);
+            if (style_pane_ && child == &style_pane_->widget()) continue;
             if (child != status_ && child->label() && *child->label()) label_ids_.push_back({child, child->label()});
             if (child != bold_button_ && child != italic_button_ && child->tooltip()) tooltip_ids_.push_back({child, child->tooltip()});
             if (auto* nested = dynamic_cast<Fl_Group*>(child); nested && child != left_) self(self, *nested);
@@ -582,6 +612,18 @@ void Application::refresh_style_previews() {
         button->labelsize(11);
         button->preview("AaBbCc", face, std::clamp(static_cast<int>(character.size / 20), 14, 22));
     }
+    for (auto& binding : extra_styles_) {
+        const auto found = std::find_if(state->styles.begin(),state->styles.end(),[&](const auto& style) { return style.key == binding->key; });
+        style_gallery_->visible(*binding->button,binding->wanted && found != state->styles.end());
+        if (found == state->styles.end()) continue;
+        const auto style = resolve_named_style(*state,found->id);
+        binding->button->copy_label(presentation_.tr(style.name).c_str());
+        Fl_Font face = style.character.family == "Liberation Serif" ? FL_TIMES : style.character.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
+        if (style.character.bold) face += 1;
+        if (style.character.italic) face += 2;
+        binding->button->preview("AaBbCc",face,std::clamp(static_cast<int>(style.character.size/20),14,22));
+    }
+
 }
 
 // UI-only theme changes never enter the document, font plan or layout session.
@@ -593,7 +635,10 @@ void Application::theme(bool dark) {
     for (const auto& [widget, command] : command_buttons_)
         if (auto* button = dynamic_cast<Fl_Button*>(widget); button && button->type() == FL_TOGGLE_BUTTON) button->selection_color(selected_button);
     for (const auto& [button, preset] : style_buttons_) button->selection_color(selected_button);
+    for (const auto& binding : extra_styles_) binding->button->selection_color(selected_button);
     refresh_style_previews();
+    if (style_dock_ && style_dock_->is_floating()) presentation_.apply(*style_dock_,dark);
+    refresh_style_pane();
     for (const auto& icon : icons_) icon.button->svg(icon.color ? typelior::icons::accented(icon.markup,dark,icon.highlight ? last_highlight_ : last_ink_,icon.highlight) : typelior::icons::themed(icon.markup, dark), icon.size);
     ribbon_->layout();
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -613,6 +658,7 @@ void Application::retranslate() {
     left_->pending_label(presentation_.tr("Laying out document..."));
     for (auto& extra : extra_windows_) extra.view->pending_label(presentation_.tr("Laying out document..."));
 #endif
+    if (style_pane_) style_pane_->retranslate();
     ribbon_->layout();
     window_.redraw();
 }
@@ -623,8 +669,8 @@ void Application::layout_chrome() {
     if (!left_ || !status_) return;
     const int top = ribbon_->y() + ribbon_->h();
     const int height = std::max(1, status_->y() - top - 2);
-    if (left_->y() == top && left_->h() == height) return;
-    left_->resize(0, top, window_.w(), height);
+    if (dock_host_->y() == top && dock_host_->h() == height && dock_host_->w() == window_.w()) return;
+    dock_host_->resize(0,top,window_.w(),height);
     window_.init_sizes(); window_.redraw();
 }
 
@@ -784,13 +830,158 @@ void Application::sync_font_resources() {
 #endif
 }
 
+
+// A style key identifies the same definition in the ribbon, pane and dialogs.
+fltk_ribbon::GalleryItem* Application::gallery_item(const std::string& key) const {
+    for (const auto& [button,preset] : style_buttons_) if (typelior::preset_definition(preset).key == key) return button;
+    for (const auto& binding : extra_styles_) if (binding->key == key) return binding->button;
+    return nullptr;
+}
+void Application::show_styles() {
+    refresh_style_pane(); dock_host_->open(*style_dock_,true); style_pane_->layout();
+}
+
+// Recompute style/usage metadata once per document revision, using authored body/
+// nested-cell order. Plain typing never rebuilds unchanged row previews.
+void Application::refresh_style_pane() {
+    if (!style_pane_) return;
+    const auto state = document_->snapshot();
+    if (pane_revision_ != state->revision) {
+        pane_entries_.clear();
+        std::unordered_map<StyleId,std::size_t> uses;
+        std::unordered_map<std::string,std::size_t> legacy;
+        for (auto id : typelior::body_paragraphs(state)) {
+            const auto& p = find_paragraph(*state,id);
+            if (p.style_definition) ++uses[p.style_definition]; else ++legacy[p.style.name];
+        }
+        auto add = [&](NamedStyle definition) {
+            typelior::StyleEntry entry; entry.definition = std::move(definition);
+            entry.resolved = typelior::style_draft_values(state,entry.definition);
+            entry.uses = entry.definition.id ? uses[entry.definition.id] : legacy[entry.definition.name];
+            if (auto* tile = gallery_item(entry.definition.key)) entry.gallery = style_gallery_->visible(*tile);
+            entry.removable = entry.definition.id && !entry.definition.key.starts_with("preset-") &&
+                std::none_of(state->styles.begin(),state->styles.end(),[&](const auto& other) {
+                    return other.id != entry.definition.id && (other.based_on == entry.definition.id || other.next == entry.definition.id);
+                });
+            pane_entries_.push_back(std::move(entry));
+        };
+        for (auto preset : typelior::paragraph_presets) {
+            auto definition = typelior::preset_definition(preset);
+            for (const auto& existing : state->styles) if (existing.key == definition.key) { definition = existing; break; }
+            add(std::move(definition));
+        }
+        for (const auto& existing : state->styles)
+            if (std::none_of(pane_entries_.begin(),pane_entries_.end(),[&](const auto& entry) { return entry.definition.key == existing.key; })) add(existing);
+    }
+    const auto values = typelior::paragraph_format(state,format_range());
+    std::string selected;
+    for (const auto& entry : pane_entries_)
+        if (entry.definition.id ? values.style_id == entry.definition.id : values.style == entry.definition.name) selected = entry.definition.key;
+    if (style_pane_->refresh(pane_entries_,std::move(selected),dark_)) pane_revision_ = state->revision;
+}
+
+// Defer commands until a native item/menu and expanded gallery have unwound.
+// The timer is removed by Application destruction; keys contain no widget pointers.
+void Application::queue_style(typelior::StyleCommand command,std::string key) {
+    style_commands_.push_back({command,std::move(key)});
+    Fl::remove_timeout(style_dispatch,this); Fl::add_timeout(0,style_dispatch,this);
+}
+void Application::style_dispatch(void* context) {
+    auto& app = *static_cast<Application*>(context);
+    auto pending = std::move(app.style_commands_); app.style_commands_.clear();
+    for (const auto& [command,key] : pending) app.style_action(command,key);
+}
+
+// Every document action validates resources and commits against its captured
+// revision. Pane/gallery membership and navigation are separate UI-only actions.
+void Application::style_action(typelior::StyleCommand command,const std::string& key) {
+    using Action = typelior::StyleCommand;
+    try {
+        if (command == Action::create) { manage_styles({},true); return; }
+        if (command == Action::clear) { choose_style(typelior::ParagraphPreset::normal); return; }
+        if (command == Action::modify) { manage_styles(key); return; }
+        refresh_style_pane();
+        const auto found = std::find_if(pane_entries_.begin(),pane_entries_.end(),[&](const auto& entry) { return entry.definition.key == key; });
+        if (found == pane_entries_.end()) throw std::invalid_argument("Style no longer exists");
+        auto definition = found->definition;
+        const auto state = document_->snapshot();
+        if (command == Action::gallery) {
+            auto* tile = gallery_item(key);
+            if (!tile) {
+                auto binding = std::make_unique<ExtraStyle>(); binding->app = this; binding->key = key;
+                auto* previous = Fl_Group::current(); Fl_Group::current(nullptr);
+                tile = new fltk_ribbon::GalleryItem(0,0,88,64,presentation_.tr(definition.name).c_str()); Fl_Group::current(previous);
+                binding->button = tile;
+                tile->callback([](Fl_Widget*,void* p) { auto& value = *static_cast<ExtraStyle*>(p); value.app->queue_style(Action::apply,value.key); },binding.get());
+                tile->context_menu([this,key](fltk_ribbon::GalleryItem& anchor) { refresh_style_pane(); return style_pane_->menu(anchor,key); });
+                style_gallery_->add_item(*tile,88); extra_styles_.push_back(std::move(binding)); gallery_initialized_ = false;
+            } else {
+                const bool visible = !style_gallery_->visible(*tile); style_gallery_->visible(*tile,visible);
+                for (auto& binding : extra_styles_) if (binding->key == key) binding->wanted = visible;
+            }
+            pane_revision_ = UINT64_MAX; status(); return;
+        }
+        if (command == Action::next_use) {
+#ifdef TYPELIOR_PAGED_PREVIEW
+            const auto order = typelior::body_paragraphs(state);
+            auto current = std::find(order.begin(),order.end(),active_->selected_paragraph());
+            const auto start = current == order.end() ? 0 : static_cast<std::size_t>(current-order.begin()+1);
+            for (std::size_t step = 0; step < order.size(); ++step) {
+                const auto& p = find_paragraph(*state,order[(start+step)%order.size()]);
+                if (definition.id ? p.style_definition == definition.id : !p.style_definition && p.style.name == definition.name) {
+                    active_->select({{{p.id,0}},{{p.id,p.text.size()}}}); active_->focus_editor(); status(); return;
+                }
+            }
+#endif
+            return;
+        }
+        if (command == Action::rename) {
+            const auto prompt = presentation_.tr("Style name");
+            const auto* name = fl_input("%s",definition.name.c_str(),prompt.c_str());
+            if (!name) return;
+            definition.name = name;
+        }
+        if (command == Action::update) {
+#ifdef TYPELIOR_PAGED_PREVIEW
+            definition.character = character_patch(active_->editor().insertion_style());
+            const auto& layout = find_paragraph(*state,active_->selected_paragraph()).style.layout;
+#else
+            const auto& p = find_paragraph(*state,left_->selected_paragraph());
+            definition.character = character_patch(p.style.character); const auto& layout = p.style.layout;
+#endif
+            definition.layout = {layout.alignment,layout.space_before,layout.space_after,layout.left_indent,layout.right_indent,layout.first_line_indent,layout.tabs,layout.page_break_before};
+        }
+        const auto targets = command == Action::apply ? typelior::paragraph_targets(state,format_range()) : std::vector<ParagraphId>{};
+        auto mutation = [&](Edit& edit) {
+            auto id = definition.id;
+            if (command == Action::remove) { edit.remove_named_style(id); return; }
+            if (!id) {
+                bool preset_found = false;
+                if (command == Action::apply) for (auto preset : typelior::paragraph_presets)
+                    if (typelior::preset_definition(preset).key == definition.key) { id = typelior::ensure_preset(edit,preset); preset_found = true; break; }
+                if (!preset_found) id = edit.add_named_style(definition);
+            } else if (command != Action::apply) edit.update_named_style(definition);
+            for (auto target : targets) edit.apply_named_style(target,id);
+        };
+#ifdef TYPELIOR_PAGED_PREVIEW
+        Document validation({state,document_->checkpoint().next_id}); validation.edit("Validate style action",mutation);
+        typelior::font_catalog().ensure_document(validation.snapshot()); sync_font_resources();
+#endif
+        document_->edit(state->revision,"Style action",mutation);
+#ifdef TYPELIOR_PAGED_PREVIEW
+        active_->editor().break_group(); active_->editor().clear_typing_format(); active_->focus_editor();
+#endif
+        status();
+    } catch (const std::exception& error) { report_error(error); }
+}
+
 // Dialog drafts are private; Save/Apply/Delete becomes one revision-checked edit.
-void Application::manage_styles() {
+void Application::manage_styles(std::string key,bool create) {
     try {
         const auto state = document_->snapshot();
         const auto range = format_range();
         const auto values = typelior::paragraph_format(state, range);
-        if (auto change = typelior::edit_styles(state, values.style_id.value_or(0), presentation_, dark_)) {
+        if (auto change = typelior::edit_styles(state, values.style_id.value_or(0), presentation_, dark_,key,create)) {
             const auto targets = change->action == typelior::StyleAction::apply ? typelior::paragraph_targets(state, range) : std::vector<ParagraphId>{};
             auto action = [&](Edit& edit) {
                 auto style = change->definition;
@@ -892,6 +1083,7 @@ void Application::selection() {
 // never substitutes for canonical page geometry in either view mode.
 void Application::status() {
     refresh_style_previews();
+    refresh_style_pane();
     const auto state = document_->snapshot();
     std::string message = "Revision " + std::to_string(state->revision) +
         " | Paragraphs " + std::to_string(state->paragraphs.size());
@@ -920,6 +1112,11 @@ void Application::status() {
         const bool newly_selected = selected_style && !item->value();
         item->value(selected_style);
         if (newly_selected) style_gallery_->reveal(*item);
+    }
+    for (auto& binding : extra_styles_) {
+        bool selected_style = false;
+        for (const auto& entry : state->styles) if (entry.key == binding->key) selected_style = values.style_id == entry.id;
+        if (bool(binding->button->value()) != selected_style) { binding->button->value(selected_style); binding->button->redraw(); }
     }
     bold_button_->value(values.bold.value_or(false)); italic_button_->value(values.italic.value_or(false));
     underline_button_->value(values.underline && *values.underline != TextLine::none);
@@ -1831,6 +2028,96 @@ int Application::run(bool smoke, const char* capture) {
                 }
 #endif
             }
+        }
+#endif
+#ifdef TYPELIOR_PAGED_PREVIEW
+        enter_stage("styles pane");
+        {
+            using Action = typelior::StyleCommand;
+            auto require_pane = [](bool condition,const char* message) { if (!condition) throw std::runtime_error(message); };
+            const auto before_open = document_->snapshot();
+            const auto fonts_before = typelior::font_catalog().generation();
+            show_styles(); Fl::check();
+            require_pane(style_dock_->is_open() && !style_dock_->is_floating() && style_dock_->content().visible_r(),"Styles launcher did not open the docked pane");
+            style_pane_->previews(true); Fl::check();
+            auto capture_pane = [&](const char* suffix,Fl_Window& target) {
+#ifdef TYPELIOR_TEST_CAPTURE
+                if (capture) {
+                    Fl::check(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&target,0,0,target.w(),target.h()));
+                    require_pane(image && !fl_write_png((std::string(capture)+suffix).c_str(),image.get()),"Cannot capture synthetic styles pane");
+                }
+#else
+                (void)suffix; (void)target;
+#endif
+            };
+            capture_pane(".styles-docked.png",window_);
+            dock_host_->float_panel(*style_dock_,140,180); style_pane_->layout(); Fl::check();
+            require_pane(style_dock_->is_floating() && style_dock_->window() != &window_,"Styles pane did not float");
+            capture_pane(".styles-floating.png",*style_dock_->window());
+            theme(true); Fl::check(); capture_pane(".styles-dark.png",*style_dock_->window());
+            theme(false); dock_host_->dock(*style_dock_,fltk_dock::Side::Right); Fl::check();
+            require_pane(document_->snapshot() == before_open && typelior::font_catalog().generation() == fonts_before,
+                         "Browsing, previewing or docking styles changed the document/font generation");
+            style_pane_->previews(false);
+            // Cancel an actual native context menu; right-click must not apply.
+            bool canceled_menu = false;
+            auto escape_menu = [](void* p) {
+                auto* menu = Fl::grab(); if (!menu) return;
+                *static_cast<bool*>(p) = true; const auto old = Fl::e_keysym;
+                Fl::e_keysym = FL_Escape; Fl::handle(FL_KEYDOWN,menu); Fl::e_keysym = old;
+            };
+            Fl::add_timeout(.02,escape_menu,&canceled_menu);
+            const bool picked = style_pane_->menu(*style_buttons_.front().first,typelior::preset_definition(typelior::ParagraphPreset::normal).key);
+            Fl::remove_timeout(escape_menu,&canceled_menu);
+            require_pane(canceled_menu,"The style context menu did not enter the native menu loop");
+            require_pane(!picked,"Escape selected a style context command");
+            require_pane(document_->snapshot() == before_open,"Canceling the style context menu authored a change");
+            StyleId fixture = 0; ParagraphId following = 0;
+            document_->edit("Pane fixture",[&](Edit& edit) {
+                NamedStyle style; style.key = "pane-fixture"; style.name = "Pane fixture";
+                style.character.family = "Liberation Serif"; style.character.size = 240;
+                fixture = edit.add_named_style(style);
+                following = edit.append_paragraph("Second use of the pane style."); edit.apply_named_style(following,fixture);
+            });
+            wait_layout();
+            active_ = left_; active_->select({{{1,0}},{{1,0}}}); selection();
+            queue_style(Action::apply,"pane-fixture"); Fl::check();
+            require_pane(find_paragraph(*document_->snapshot(),1).style_definition == fixture,"Queued pane Apply did not use the stable style key");
+            wait_layout();
+            const auto before_gallery = document_->snapshot();
+            style_action(Action::gallery,"pane-fixture");
+            auto* custom = gallery_item("pane-fixture");
+            require_pane(custom && style_gallery_->visible(*custom),"Custom style was not added to the real ribbon gallery");
+            style_action(Action::gallery,"pane-fixture");
+            require_pane(!style_gallery_->visible(*custom) && document_->snapshot() == before_gallery,"Removing gallery membership edited the document");
+            style_action(Action::gallery,"pane-fixture");
+            require_pane(gallery_item("pane-fixture") == custom && style_gallery_->visible(*custom),"Restoring gallery membership recreated the tile");
+            style_action(Action::next_use,"pane-fixture");
+            require_pane(active_->selected_paragraph() == following && document_->snapshot() == before_gallery,"Style usage navigation failed or edited text");
+            active_->editor().select({{{following,0}},{{following,find_paragraph(*document_->snapshot(),following).text.size()}}});
+            CharacterFormatPatch effect; effect.shadow = true; active_->editor().format_characters(effect);
+            style_action(Action::update,"pane-fixture");
+            require_pane(find_named_style(*document_->snapshot(),fixture).character.shadow == true,"Update style did not capture current character formatting");
+            // A style-specific Modify action must target that row, not the caret's
+            // unrelated style; Cancel leaves the captured revision unchanged.
+            struct PaneDialog { bool observed = false; } dialog_probe;
+            auto cancel_style = [](void* p) {
+                auto* modal = Fl::modal(); if (!modal) return;
+                auto* name = dynamic_cast<Fl_Input*>(font_control(*modal,"Name"));
+                auto* cancel = font_control(*modal,"Cancel");
+                if (name && cancel) { static_cast<PaneDialog*>(p)->observed = std::string_view(name->value()) == "Pane fixture"; cancel->do_callback(); }
+            };
+            const auto before_dialog = document_->snapshot();
+            Fl::add_timeout(.02,cancel_style,&dialog_probe); style_action(Action::modify,"pane-fixture"); Fl::remove_timeout(cancel_style,&dialog_probe);
+            require_pane(dialog_probe.observed && document_->snapshot() == before_dialog,"Style-specific Modify selected the wrong draft or Cancel edited text");
+            style_action(Action::remove,"pane-fixture");
+            require_pane(!style_gallery_->visible(*custom),"Deleted style retained an actionable gallery tile");
+            execute(undo);
+            require_pane(find_named_style(*document_->snapshot(),fixture).key == "pane-fixture" && style_gallery_->visible(*custom),"Undo did not restore the style and its retained gallery tile");
+            wait_layout();
+            // Keep a floating native pane open when the synthetic owner closes;
+            // Host must hide it so Fl::run cannot hang on an orphan window.
+            dock_host_->float_panel(*style_dock_,140,180);
         }
 #endif
         enter_stage("closing synthetic windows");

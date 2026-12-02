@@ -46,6 +46,9 @@ inline constexpr ParagraphPreset paragraph_presets[]{ParagraphPreset::normal, Pa
 // internals: Snapshot queries and canonical Edit::set_style, preserving text/IDs
 //            and live selections. Presets are copied values, not linked definitions.
 std::vector<turjan::ParagraphId> paragraph_targets(const turjan::Snapshot& state, turjan::TextRange range);
+// Body and nested table-cell paragraphs in authored reading order, not registry
+// allocation order. Used by host style navigation/counting; no document mutation.
+std::vector<turjan::ParagraphId> body_paragraphs(const turjan::Snapshot& state);
 ParagraphFormat paragraph_format(const turjan::Snapshot& state, turjan::TextRange range);
 void apply_format(turjan::Document& document, turjan::TextRange range, const ParagraphFormatPatch& patch);
 void apply_preset(turjan::Document& document, turjan::TextRange range, ParagraphPreset preset);

@@ -34,3 +34,7 @@ misrepresented as tested. The forced fallback fixture still runs on that machine
 The resource fixture also calls FontCatalog.load before retaining a family and
 requires unchanged generation, proving preview loads cannot invalidate document
 layout. The returned owning resource is usable independently of catalog retention.
+
+## Style-pane and raster qualification (2026-12-02)
+
+The explicit font probe writes an exact Times New Roman 12pt synthetic sample to PDF and grayscale/LCD-RGB PPM at 100/125/150/200 percent DPI, all from one retained layout. Missing Times skips only that optional comparison; standard system-resource checks still run. These artifacts are not a Word pixel-equivalence assertion.

@@ -79,3 +79,7 @@ pixel outside a native caret stroke's dirty clip at 125% scale. The bounded fill
 caret plus small damage fringe correct it. Tests continue to require local damage:
 observed typing 2340/622336 logical pixels, retaining 2552640/2859840 RGB bytes.
 These are fixture observations, not a general performance guarantee.
+
+## Style-pane and raster qualification (2026-12-02)
+
+Paint-only cases now include separate underline color and shadow/outline/emboss. Partial native repaint must equal a full repaint, detecting incomplete same_ink comparisons without requiring a new page layout model.

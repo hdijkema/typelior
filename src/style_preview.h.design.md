@@ -10,3 +10,7 @@ isolated synthetic document. It never mutates the user's document/history. Error
 propagate so callers can retain the draft and show a useful error. All calls are
 on the GUI thread. context adds dim preceding/following paragraphs; the font child
 uses one sample. See [implementation](style_preview.cpp.design.md).
+
+## Style-pane and raster qualification (2026-12-02)
+
+The borrowed target is any Fl_Widget, including a flat GalleryItem row. update accepts an optional style-name sample. Empty sample retains the Font/context preview; nonempty sample loads a private exact font without advancing document resource generation.

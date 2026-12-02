@@ -250,3 +250,11 @@ independent model/layout/paint ownership.
   palette/byte-RGB/hex/standard/custom interaction. main applies confirmed colors;
   style_properties keeps them in a private draft until parent OK. The engine owns
   their existing canonical RGB/automatic properties, persistence and output.
+
+## Styles pane (2026-12-02)
+
+[StylePane contract](../src/style_pane.h.design.md) and
+[implementation](../src/style_pane.cpp.design.md) compose existing native/ribbon
+rows; [fltk-dock](../../fltk-dock/docs/API.md) owns placement and windows.
+Application commands own canonical edits. [Draft dialog](../src/style_dialog.cpp.design.md)
+and [private previews](../src/style_preview.cpp.design.md) are shared with the pane.

@@ -33,3 +33,7 @@ and centers vertically, shrinking only to fit the sample height. Contextual para
 previews keep their authored indents/alignment/page-width policy. This is presentation
 over a private synthetic document; selected definitions and canonical layout are not
 modified. Exact face/appearance, device scale and shared RGB renderer remain in use.
+
+## Style-pane and raster qualification (2026-12-02)
+
+For a nonempty style-name sample, Data retains one private FontBinding loaded via FontCatalog::load. The row width supplies the synthetic page, margins are 90 twips and authored alignment is retained; hidden is disabled only for the illustrative name. Images remain clipped/borrowed and are detached before replacement. Font/context callers retain the existing default path.

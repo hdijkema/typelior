@@ -220,3 +220,42 @@ this is not a representative performance benchmark.
 Font-designed OpenType small caps, richer hidden visibility/structure, locale
 casing and Word parity remain open. The earlier unrelated intermittent observation
 above remains recorded. See the shared roadmap and ADR-054.
+
+## Docked styles and physical screen sampling (2026-12-02)
+
+The Styles launcher now opens the existing fltk-dock component. Native smoke
+checks docking, floating, redocking and owner-close with the floating pane still
+open. Preview browsing preserves the same document snapshot and document font
+generation. Right-click/keyboard context actions and row dropdowns share stable
+keys; real Apply, Update, Modify/Cancel, gallery membership, usage navigation,
+custom deletion and Undo are exercised. Nested-table usage order is covered by a
+headless fixture. Explicit off remains distinct from inherit even when it equals
+the current base. Linked/character styles and disjoint selection are not simulated.
+
+Rendering inspection found disabled hinting and blue-gray automatic ink. SDK 0.5.1
+uses automatic black and offers hinted gray/LCD RGB/BGR for physical screen use.
+The writer follows Windows ClearType order and retains the same canonical advances.
+Portable grayscale exports keep unhinted design outlines. Applying screen hinting
+to export rasters initially exceeded the dense PDF comparison threshold (2.127/255);
+separating the screen profile restored it to 1.893/255 without loosening the test.
+Per-page geometry, embedded fonts, original Unicode and underline ink checks pass.
+Exact installed Times New Roman 12pt samples at 100/125/150/200 percent DPI were
+visually compared without image resampling. This is not Word pixel-equivalence.
+
+Windows/MSVC ordinary source Release and installed-package app suites pass 17/17
+each. Layout/PDF passes 9/9; native viewport/partial repaint passes 4/4, including
+new paint-only effects and underline color. Ribbon and dock source/installed
+consumers pass 1/1 each. Engine core/full/installed core-only each pass 1/1.
+The synthetic capture harness exits 0 in 5.33 seconds and its docked/floating/dark
+artifacts were inspected. Both ordinary Release and installed-font-tab executables
+were rebuilt; no normal recovery data was opened during qualification.
+
+The source ASAN native smoke exits 0 in 126.1 seconds with a 150-second limit and
+the explicit MSVC runtime PATH. It includes the new pane teardown/preview/menu
+lifetimes. External static dependencies remain uninstrumented; elapsed time is
+not a performance benchmark. Source designs and local documentation links pass.
+The prior unrelated intermittent paragraph-formatting observation remains open.
+Panel/gallery preference persistence, accessibility, non-Windows, calibrated text
+gamma/per-monitor LCD geometry and full Word parity remain unqualified. See
+[ADR-055](../../fltk-writer/docs/adr/055-style-pane-and-context-actions.md) and
+[ADR-056](../../fltk-writer/docs/adr/056-screen-font-sampling.md).

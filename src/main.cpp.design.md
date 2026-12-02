@@ -402,3 +402,28 @@ value. Synthetic probes traverse native tab groups, exercise visible face/point 
 and color controls, reject a Highlight field, verify all four exclusion pairs and check
 the resulting canonical properties plus Cancel/undo. The compact style-manager Font row
 continues using its ordinary dropdowns.
+
+## Styles pane and stable-key actions (2026-12-02)
+
+The window owns a fltk_dock::Host whose center is the existing writer view. The
+right styles panel initially stays closed. Its native resize hook calls the
+StylePane controller's layout; hide/float/redock reuse the same widgets. Controller
+destruction precedes Host destruction, and pending style-command timers are removed.
+The Styles group launcher and View/Styles pane open this panel. Format/Styles keeps
+the full private Modify style dialog.
+
+refresh_style_pane computes usage from authored body/nested-cell order once per
+document revision, merges virtual presets with actual definitions and resolves
+canonical effective samples. It retries controller metadata refresh after modals.
+Context hooks queue StyleCommand/key pairs. style_action handles native name input,
+private validation/font loading and captured-revision edits. Update captures the
+current insertion style and paragraph layout; explicit optional values remain
+explicit. Three-state inheritance is not inferred by equality to the current base.
+Select next use navigates a single actual range. Dependent/preset Delete is guarded.
+
+Gallery visibility is separate session UI state. A custom tile and callback binding
+remain allocated after removal/deletion, allowing Undo to restore the same tile.
+The host label registry excludes dynamic list rows. Floating panels receive theme
+application explicitly. New smoke stages cover menu cancel, apply/update/modify,
+gallery membership, usage navigation and delete/undo, plus owner-close of a floating
+pane. Rendering/recovery remain owned by their existing modules.
