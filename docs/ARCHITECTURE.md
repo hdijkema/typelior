@@ -108,3 +108,10 @@ This is a sound component foundation, not a claim that the engine is already
 equivalent to Word. See the [roadmap](../../fltk-writer/roadmap.md),
 [qualification](QUALITY.md), [engine architecture](../../../turjan-docengine/docs/ARCHITECTURE.md)
 and [paragraph contract](../../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).
+
+## Formatting UI follow-up
+
+The [formatting sub-plan](FORMATTING-PLAN.md) separates delivered compact native
+composition/Dutch chrome from pending pagination/OpenType/Word qualification.
+Language is host presentation state; the engine retains language-independent IDs
+and canonical authored data. See [translation flow](TRANSLATION.md).

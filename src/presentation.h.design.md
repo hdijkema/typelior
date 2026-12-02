@@ -1,18 +1,23 @@
-# Application chrome and translation ownership
+# Application presentation and translation ownership
 
-Presentation owns a fltk-css stylesheet and an optional host translation callback.
-tr returns a copied string, defaulting to the English message ID. A host may supply
-gettext through that callback; no gettext runtime/catalog is bundled yet. Callback
-and apply operations belong to the GUI thread. Application copies translated labels
-into widgets and menu items, allowing runtime reload without borrowed string lifetime.
+Presentation owns one stylesheet, a built-in en/nl selection and an optional injected
+translation callback. tr returns owned strings: callback override first, then the
+selected built-in catalog, then unchanged English IDs. language accepts only en/nl,
+clears a prior callback on success and preserves both on validation failure. Removing
+a callback restores the selected built-in language. All operations are GUI-thread only.
 
-apply chooses the compiled Office light/dark CSS, updates the FLTK palette and
-ordinary widgets. It changes chrome only, never the Document, font plan, LayoutResult
-or PDF output. The native smoke checks real label reload and theme/layout identity.
+Application copies results into windows, controls, tooltips and menus. A language
+change never rewrites authored text, canonical styles, font resources or geometry.
+Unknown messages remain readable English; full gettext/plural tooling is not bundled.
+See [translation behavior](../docs/TRANSLATION.md) and [plan](../docs/FORMATTING-PLAN.md).
 
-## Borrowed stylesheet for native ribbon controls
+apply parses the compiled light/dark CSS, applies shared native palette and ordinary
+widgets, and redraws chrome. The borrowed stylesheet outlives CSS-aware native
+controls because Application declares Presentation before its windows. Parsing failure
+reports the concrete first diagnostic before palette/widget changes. Document
+PageRenderer never consults this stylesheet. Property window text size is scoped by
+a CSS class; native selection, layout and editing behavior remain in FLTK/components.
 
-stylesheet() exposes a non-owning reference for existing Fl_Css_Widget adapters.
-Application declares Presentation before its native windows, so stylesheet lifetime
-extends past all borrowing controls. Parsing still happens in apply; controls use
-that same current sheet during hover/checked/active drawing on the GUI thread.
+style_caption(key,name) translates only an unchanged built-in preset key/name pair.
+Custom or renamed style names remain authored text even if they equal another UI ID.
+The preset map is host policy; smoke checks all six against preset_definition.

@@ -302,3 +302,11 @@ See [decision and next steps](../../fltk-writer/docs/adr/059-shared-paragraph-di
 ## Current paragraph and architecture increment
 
 See [current responsibilities and contracts](ARCHITECTURE.md) for SDK 0.7 line spacing, private host dialog composition, optional native numeric controls, recovery compatibility and explicit remaining architecture/performance work.
+
+## Formatting and localization
+
+[Detailed formatting plan](FORMATTING-PLAN.md) tracks appearance separately from
+engine-backed Word paragraph/typography behavior. [Translations](TRANSLATION.md)
+describes Presentation -> built-in catalog -> copied native chrome.
+[translations.h](../src/translations.h.design.md) owns the lookup contract;
+[translations.cpp](../src/translations.cpp.design.md) owns current Dutch message values.

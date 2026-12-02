@@ -372,6 +372,68 @@ int Application::run_smoke(const char* capture) {
         if (std::string(style_buttons_[1].first->label()) != "Kop 1")
             throw std::runtime_error("Home style dropdown/gallery translation did not refresh");
         presentation_.translator({}); retranslate();
+        enter_stage("Dutch dialogs and language boundary");
+        const auto untranslated=document_->snapshot();
+        const auto untranslated_layout=session_->result();
+        const auto untranslated_selection=active_->selection();
+        language("nl");
+        if(std::string(ribbon_->selected()->label())!="&Start" || presentation_.tr("Paragraph formatting")!="Alinea" ||
+            presentation_.tr("Double strikethrough")!="Dubbel doorhalen" || presentation_.tr("Kerning")!="Afspati\u00ebring" ||
+            presentation_.tr("Copy")!="Kopi\u00ebren") throw std::runtime_error("Built-in Dutch UTF-8 catalog did not reach chrome");
+        bool menu_translated=false;
+        for(const auto& [index,id] : menu_ids_) if(id=="&File" && std::string_view(menu_->text(index))=="&Bestand") menu_translated=true;
+        if(!menu_translated) throw std::runtime_error("Dutch menu labels missing");
+        for(auto preset : typelior::paragraph_presets) {
+            const auto definition=typelior::preset_definition(preset);
+            if(presentation_.style_caption(definition.key,definition.name)!=presentation_.tr(definition.name))
+                throw std::runtime_error("Built-in caption keys diverged from preset definitions");
+        }
+        if(presentation_.style_caption("authored-style","Normal")!="Normal" ||
+            presentation_.style_caption("preset-0","Copy")!="Copy") throw std::runtime_error("Language translated an authored style name");
+        struct DutchProbe { typelior::Presentation* text; const char* capture; const char* name; bool invoked=false; };
+        auto dutch_action=[](void* context) {
+            auto& probe=*static_cast<DutchProbe*>(context); auto* modal=Fl::modal();
+            if(!modal) throw std::runtime_error("Dutch dialog missing");
+            Fl_Tabs* pages=nullptr;
+            for(int i=0;i<modal->children();++i) if(auto* value=dynamic_cast<Fl_Tabs*>(modal->child(i))) pages=value;
+            if(!pages || pages->children()!=2) throw std::runtime_error("Dutch dialog lost its native pages");
+            if(modal->w()>560 || modal->h()>555) throw std::runtime_error("Property dialogs are no longer compact");
+            for(int page=0;page<2;++page) {
+                pages->value(pages->child(page));
+                for(int i=0;i<pages->children();++i) if(pages->child(i)->selection_color()!=pages->child(i)->color())
+                    throw std::runtime_error("Inactive property tab has selection-accent fill");
+#ifdef TYPELIOR_TEST_CAPTURE
+                if(probe.capture) {
+                    Fl::check(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal,0,0,modal->w(),modal->h()));
+                    const auto path=std::string(probe.capture)+".nl-"+probe.name+"-"+std::to_string(page)+".png";
+                    if(!image || fl_write_png(path.c_str(),image.get())) throw std::runtime_error("Cannot capture Dutch property dialog");
+                }
+#endif
+            }
+            auto* cancel=font_control(*modal,probe.text->tr("Cancel").c_str());
+            if(!cancel) throw std::runtime_error("Dutch Cancel missing");
+            probe.invoked=true; cancel->do_callback();
+        };
+        for(bool dark : {false,true}) {
+            theme(dark);
+            DutchProbe font_probe{&presentation_,capture,dark ? "font-dark" : "font"};
+            Fl::add_timeout(.02,dutch_action,&font_probe); font_dialog(); Fl::remove_timeout(dutch_action,&font_probe);
+            DutchProbe paragraph_probe{&presentation_,capture,dark ? "paragraph-dark" : "paragraph"};
+            Fl::add_timeout(.02,dutch_action,&paragraph_probe); paragraph_dialog(); Fl::remove_timeout(dutch_action,&paragraph_probe);
+            if(!font_probe.invoked || !paragraph_probe.invoked) throw std::runtime_error("Dutch private Cancel workflow missing");
+        }
+        try { presentation_.language("xx"); throw std::runtime_error("Unknown language accepted"); }
+        catch(const std::invalid_argument&) {}
+        if(presentation_.language()!="nl" || presentation_.tr("Unknown message")!="Unknown message")
+            throw std::runtime_error("Language fallback changed");
+        language("en"); theme(false);
+        const auto translated_selection=active_->selection();
+        if(document_->snapshot()!=untranslated || session_->result()!=untranslated_layout ||
+            translated_selection.first.position.paragraph!=untranslated_selection.first.position.paragraph ||
+            translated_selection.first.position.byte_offset!=untranslated_selection.first.position.byte_offset ||
+            translated_selection.last.position.paragraph!=untranslated_selection.last.position.paragraph ||
+            translated_selection.last.position.byte_offset!=untranslated_selection.last.position.byte_offset)
+            throw std::runtime_error("Language or private translated dialogs changed authored state/layout/selection");
         const auto fonts = preview_fonts();
         const auto& actual = left_->layout()->pages[0].lines[0].runs[0].shaped.face;
         const auto& expected = fonts[1].faces[0]; // Real bold face, not synthetic bold.

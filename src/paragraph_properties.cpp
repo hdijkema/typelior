@@ -30,37 +30,37 @@ static std::optional<Twips> measure(const fltk_utils::OptionalNumber& field,doub
 // Nested Tabs cannot mutate the caller before this editor's validated OK.
 bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
     auto current=draft;
-    Dialog form(620,650,selection ? "Paragraph formatting" : "Style paragraph",text);
+    Dialog form(560,555,selection ? "Paragraph formatting" : "Style paragraph",text);
     auto section=[&](int y,const char* label) {
-        auto* title=new Fl_Box(24,y,140,20); title->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); title->copy_label(text.tr(label).c_str());
-        auto* rule=new Fl_Box(166,y+10,430,1); rule->box(FL_DOWN_FRAME);
+        auto* title=new Fl_Box(24,y,108,18); title->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); title->copy_label(text.tr(label).c_str());
+        auto* rule=new Fl_Box(132,y+9,404,1); rule->box(FL_DOWN_FRAME);
     };
-    auto* pages=new Fl_Tabs(12,12,596,398);
-    auto* spacing_page=new Fl_Group(14,38,592,370); spacing_page->copy_label(text.tr("Indents and spacing").c_str());
-    section(52,"General");
-    auto* alignment=choice(160,78,220,"Alignment",text);
+    auto* pages=new Fl_Tabs(12,12,536,320);
+    auto* spacing_page=new Fl_Group(14,36,532,294); spacing_page->copy_label(text.tr("Indents and spacing").c_str());
+    section(46,"General");
+    auto* alignment=choice(130,70,160,"Alignment",text);
     for(auto label : {selection ? "Keep existing" : "Inherit","Left","Center","Right","Justified"}) option(*alignment,text.tr(label));
     alignment->value(current.layout.alignment ? static_cast<int>(*current.layout.alignment)+1 : 0);
     auto number=[&](int x,int y,const char* label,std::optional<Twips> value,double factor) {
-        auto* field=new fltk_utils::OptionalNumber(x,y,110,28); field->copy_label(text.tr(label).c_str()); field->copy_tooltip(text.tr(label).c_str());
+        auto* field=new fltk_utils::OptionalNumber(x,y,82,24); field->copy_label(text.tr(label).c_str()); field->copy_tooltip(text.tr(label).c_str());
         field->range(0,std::numeric_limits<Twips>::max()/factor); field->step(factor==20 ? 1 : .1);
         field->value(value ? std::optional<double>{*value/factor} : std::nullopt); return field;
     };
     constexpr double cm=1440./2.54;
-    section(130,"Indents");
-    auto* left=number(160,156,"Left (cm)",current.layout.left_indent,cm);
-    auto* right=number(160,198,"Right (cm)",current.layout.right_indent,cm);
-    auto* special=choice(408,156,162,"Special",text); special->copy_tooltip(text.tr("First line mode").c_str());
+    section(114,"Indents");
+    auto* left=number(130,138,"Left (cm)",current.layout.left_indent,cm);
+    auto* right=number(130,170,"Right (cm)",current.layout.right_indent,cm);
+    auto* special=choice(318,138,130,"Special",text); special->copy_tooltip(text.tr("First line mode").c_str());
     for(auto label : {selection ? "Keep existing" : "Inherit","None","First line","Hanging"}) option(*special,text.tr(label));
     const auto first=current.layout.first_line_indent;
     special->value(!first ? 0 : *first==0 ? 1 : *first>0 ? 2 : 3);
     const auto magnitude=first ? std::abs(static_cast<std::int64_t>(*first)) : 0;
-    auto* first_by=number(460,198,"By (cm)",first && magnitude<=INT32_MAX ? std::optional{static_cast<Twips>(magnitude)} : std::nullopt,cm);
+    auto* first_by=number(454,170,"By (cm)",first && magnitude<=INT32_MAX ? std::optional{static_cast<Twips>(magnitude)} : std::nullopt,cm);
     first_by->copy_tooltip(text.tr("First line (cm)").c_str());
-    section(250,"Spacing");
-    auto* before=number(160,276,"Before (pt)",current.layout.space_before,20);
-    auto* after=number(160,318,"After (pt)",current.layout.space_after,20);
-    auto* line_mode=choice(408,276,162,"Line spacing",text);
+    section(214,"Spacing");
+    auto* before=number(130,238,"Before (pt)",current.layout.space_before,20);
+    auto* after=number(130,270,"After (pt)",current.layout.space_after,20);
+    auto* line_mode=choice(318,238,130,"Line spacing",text);
     line_mode->copy_tooltip(text.tr("Line spacing").c_str());
     for(auto label : {selection ? "Keep existing" : "Inherit","Single","1.5 lines","Double","At least","Exactly","Multiple"}) option(*line_mode,text.tr(label));
     const auto initial=current.layout.line_spacing;
@@ -70,22 +70,23 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
             initial->value==240 ? 1 : initial->value==360 ? 2 : initial->value==480 ? 3 : 6;
     }
     line_mode->value(mode);
-    auto* line_amount=new fltk_utils::OptionalNumber(460,318,110,28); line_amount->copy_label(text.tr("At").c_str());
+    auto* line_amount=new fltk_utils::OptionalNumber(454,270,82,24); line_amount->parent()->redraw();
+                line_amount->copy_label(text.tr("At").c_str());
     line_amount->copy_tooltip(text.tr("Line spacing amount").c_str());
     int amount_unit=initial && initial->rule!=LineSpacingRule::multiple ? 1 : 0;
     line_amount->range(0,32760); line_amount->precision(6); line_amount->step(.05);
     line_amount->value(initial ? std::optional<double>{initial->value/(amount_unit ? 20. : 240.)} : std::nullopt);
     spacing_page->end();
-    auto* flow_page=new Fl_Group(14,38,592,370); flow_page->copy_label(text.tr("Text flow").c_str());
-    section(52,"Pagination");
-    auto* page_break=boolean(28,82,540,"Page break before",current.layout.page_break_before,text);
+    auto* flow_page=new Fl_Group(14,36,532,294); flow_page->copy_label(text.tr("Text flow").c_str());
+    section(46,"Pagination");
+    auto* page_break=boolean(28,74,504,"Page break before",current.layout.page_break_before,text);
     if(selection) page_break->copy_tooltip(text.tr("Click or Space: keep existing, on, off. A gray dash keeps each paragraph's value.").c_str());
     flow_page->end(); pages->end(); pages->value(spacing_page);
-    auto* note=new Fl_Box(28,416,564,36); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    auto* note=new Fl_Box(24,340,512,32); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
     note->copy_label(text.tr(selection ? "Empty values and a gray dash keep existing formatting." :
         "Empty values and a gray dash inherit from the base style.").c_str());
-    section(458,"Preview");
-    auto* preview=new Fl_Box(28,482,564,106); preview->box(FL_BORDER_BOX);
+    section(380,"Preview");
+    auto* preview=new Fl_Box(24,402,512,96); preview->box(FL_BORDER_BOX);
     StylePreview rendering(*preview,true);
     auto read=[&] {
         auto value=current;
@@ -121,6 +122,7 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
             if(mode>=1 && mode<=3) {
                 amount_unit=0; line_amount->range(0,32760);
                 line_amount->value(mode==1 ? 1. : mode==2 ? 1.5 : 2.);
+                line_amount->parent()->redraw();
                 line_amount->copy_label(text.tr("At (lines)").c_str());
             } else if(mode>=4) {
                 const int next_unit=mode==6 ? 0 : 1;
@@ -131,6 +133,7 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
                 amount_unit=next_unit;
                 line_amount->range(1./(next_unit ? 20 : 240),32760./(next_unit ? 20 : 240));
                 line_amount->step(next_unit ? 1 : .05);
+                line_amount->parent()->redraw();
                 line_amount->copy_label(text.tr(next_unit ? "At (pt)" : "At (lines)").c_str());
             }
             update();
@@ -140,7 +143,7 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
     };
     for(auto* field : std::array<Fl_Widget*,9>{alignment,left,right,special,first_by,before,after,page_break,line_amount}) on_change(*field,update);
     on_change(*line_mode,change_line_mode);
-    auto* tabs=new Fl_Button(24,604,100,28); tabs->copy_label(text.tr("Tabs...").c_str());
+    auto* tabs=new Fl_Button(24,509,100,28); tabs->copy_label(text.tr("Tabs...").c_str());
     std::function<void()> edit_tabs=[&] {
         try { auto value=read(); if(edit_tab_properties(value,state,text,dark,selection)) current.layout.tabs=value.layout.tabs; update(); }
         catch(const std::exception& error) { fl_alert("%s",text.tr(error.what()).c_str()); }

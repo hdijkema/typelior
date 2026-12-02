@@ -40,3 +40,7 @@ cancellation, size/move/float/redock, themes and previews at four process-local
 DPI scales. Partial pixels must exactly equal a full repaint. A 1000-style registry
 retains the same native widget count. Character/linked styles, persistent pane
 preferences, accessibility and non-Windows qualification remain open.
+
+Localized row names/previews use Presentation::style_caption(key,name). Only
+unchanged built-in preset names are translated; custom and renamed names remain
+authored text. This presentation change never changes row identities or commands.

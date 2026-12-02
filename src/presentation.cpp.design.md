@@ -1,16 +1,16 @@
-# Reused CSS and host translation bridge
+# Built-in catalog and CSS execution
 
-tr invokes the supplied callback or copies the source ID. translator replaces that
-owner-thread provider; Application::retranslate explicitly copies labels into existing
-widgets/menu entries and updates the paged-view pending message.
+tr copies either the injected provider result or the selected Dutch/English ID.
+language validates first, then replaces selection and clears an override. Unknown
+tags leave state unchanged. This introduces no catalog search, process locale change,
+gettext runtime or worker-thread state. Application explicitly reloads copied chrome.
 
-apply parses a compiled light/dark stylesheet, then uses fltk-css apply_palette and
-ordinary-widget recursion. Parsing failure throws before applying a new palette.
-Cairo document drawing does not consult UI CSS, so theme changes cannot reflow text.
-No new theme framework or document font substitution is introduced.
+apply parses the selected compiled stylesheet, reports its first concrete parse
+diagnostic on failure, then applies the process palette and ordinary widget tree.
+The same sheet is borrowed by existing CSS-aware controls. Document text/layout,
+fonts and recovery snapshots are never modified. The native smoke checks real
+labels, accented UTF-8 values, localized Cancel and theme/layout identity.
 
-## Parse diagnostics
-
-Failed apply now includes the first concrete CSS parser diagnostic in its exception,
-before palette/widget application. This makes malformed theme updates actionable.
-The parsed stylesheet is the same owner borrowed by CSS-aware ribbon controls.
+style_caption recognizes the six stable host preset key/name pairs. All other
+names bypass catalog lookup, preserving user-authored names and renamed presets.
+The actual preset definitions are checked against this mapping in native smoke.

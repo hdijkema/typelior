@@ -21,6 +21,7 @@ class Fl_Button;
 class Fl_Font_Chooser;
 class Fl_Input_Choice;
 class Fl_Menu_Bar;
+class Fl_Menu_;
 class Fl_Menu_Button;
 class Fl_Preferences;
 namespace fltk_ribbon { class Ribbon; class Page; class Gallery; class GalleryItem; }
@@ -46,6 +47,7 @@ private:
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
+    void language(std::string_view tag);
     void layout_chrome();
     turjan::TextRange format_range() const;
     typelior::ParagraphFormat format_values() const;
@@ -90,6 +92,8 @@ private:
     std::vector<std::pair<Fl_Widget*, std::string>> label_ids_;
     std::vector<std::pair<Fl_Widget*, std::string>> tooltip_ids_;
     std::vector<std::pair<int, std::string>> menu_ids_;
+    struct MenuLabel { Fl_Menu_* menu; int index; std::string id; };
+    std::vector<MenuLabel> control_menu_ids_;
     Fl_Menu_Bar* menu_ = nullptr;
     bool dark_ = false;
     bool smoke_ = false;

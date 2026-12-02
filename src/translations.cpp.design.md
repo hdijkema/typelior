@@ -1,0 +1,12 @@
+# Current Dutch UI messages
+
+An immutable table maps stable English GUI message IDs to Dutch UTF-8 values.
+Universal character escapes preserve accented characters independently of Windows
+source codepages. A direct scan returns the first matching value or unchanged ID.
+This small chrome catalog needs no runtime path, generated code or additional SDK.
+No document content, font family, style key or command history is rewritten.
+
+Native application smoke checks actual language switching, Dutch modal Cancel,
+accented Copy/Kerning values, unchanged state/layout and English fallback. The
+[translation contract](../docs/TRANSLATION.md) records remaining untranslated scope
+and the retained optional gettext callback boundary.

@@ -58,3 +58,7 @@ Private draft, child Cancel/OK and final publication boundaries are unchanged.
 ## Style-pane and raster qualification (2026-12-02)
 
 Form resolves a supplied selected_key before falling back to the caret style. create_style derives from the selected registered style, chooses a unique default name and retains sparse inherited properties. The pane can open this workflow directly. B/I and effect controls retain explicit inherit/on/off; matching the base does not erase a deliberate override.
+
+Style/base/next lists and summaries use the same key-aware built-in style captions.
+The editable Name field always shows the actual authored name. Translation therefore
+never silently renames custom styles or a built-in that the user has renamed.

@@ -17,3 +17,10 @@ declaration allows those probes to exercise the actual application without keepi
 their large bodies in main.cpp. It does not make them public component contracts.
 
 See [architecture](../docs/ARCHITECTURE.md) and [production flow](main.cpp.design.md).
+
+## Language ownership
+
+language(tag) is an owner-thread host action. control_menu_ids_ retains original
+message IDs alongside borrowed native menus/indexes; those menus are window-owned.
+The preferences owner exists only for ordinary runs. No translation or preference
+state enters the engine model or worker threads.

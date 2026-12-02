@@ -18,3 +18,16 @@ The private Application declaration is shared through application.h; this file
 does not define another controller or document. The qualified app target still
 links diagnostic CLI implementations. These synthetic tests do not establish
 physical keyboard/IME/focus/accessibility or Word-equivalence behavior.
+
+## Dutch dialog boundary
+
+The fixture selects the real built-in nl catalog, asserts UTF-8 accented messages,
+menu/ribbon reload and compact native dialog sizes, then opens Font and Paragraph
+in each palette. Both native pages are shown/captured; inactive page selection
+colors must equal their chrome backgrounds. Translated Annuleren is invoked through
+the actual widget callback. Invalid language selection preserves the current catalog.
+Switching back to English must preserve snapshot, current layout and selection
+positions. Synthetic mode never reads or writes host language preferences.
+
+The language boundary also checks every actual built-in preset key/name pair and
+retains custom/renamed names that match unrelated GUI IDs.

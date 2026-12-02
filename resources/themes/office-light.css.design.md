@@ -38,3 +38,8 @@ The host opts into flat standard FLTK boxes; this paired CSS supplies the palett
 Chrome/checked shades are quieter; wrapped buttons use four-pixel CSS radii.
 Native inner fields/menus keep solid scheme boxes rather than arbitrary CSS radii/
 states. Authored color/highlight belongs to the engine, not UI theme CSS.
+
+Property windows opt into the properties class. Its descendants use 13px text;
+ordinary ribbon/document sizes retain their own policy. Native browsers have white
+field backgrounds and keep the normal selection accent. Fl_Tabs page chrome is
+adapted by fltk-css because native inactive tabs use the page selection_color.

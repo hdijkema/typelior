@@ -53,14 +53,14 @@ std::string color_text(std::optional<std::uint32_t> value) {
 // expanded mode keeps one catalog/selection authority across ribbon and dialog.
 bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, bool dark, bool selection) {
     std::vector<std::unique_ptr<Fl_SVG_Image>> samples;
-    Dialog form(600,590,selection ? "Font" : "Style font",text);
-    auto* tabs = new Fl_Tabs(12,12,576,514);
-    auto* page = new Fl_Group(14,38,572,486); page->copy_label(text.tr("Font").c_str());
+    Dialog form(540,510,selection ? "Font" : "Style font",text);
+    auto* tabs = new Fl_Tabs(12,12,516,438);
+    auto* page = new Fl_Group(14,36,512,412); page->copy_label(text.tr("Font").c_str());
     auto caption = [&](int x,int y,int width,const char* label) {
         auto* box = new Fl_Box(x,y,width,18); box->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); box->copy_label(text.tr(label).c_str());
     };
-    caption(36,54,252,"Font"); caption(304,54,120,"Font style"); caption(440,54,120,"Size (pt)");
-    auto* font = new Fl_Font_Chooser(36,74,252,144); font->copy_tooltip(text.tr("Font family").c_str());
+    caption(32,50,232,"Font"); caption(278,50,104,"Font style"); caption(396,50,112,"Size (pt)");
+    auto* font = new Fl_Font_Chooser(32,70,232,128); font->copy_tooltip(text.tr("Font family").c_str());
     configure_font_chooser(*font,text,true); font->expanded(true);
     if (selection) { auto choices = font->fonts(); choices[0] = text.tr("Keep existing"); font->fonts(std::move(choices)); }
     font->value(0);
@@ -68,19 +68,19 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         font->value(-1);
         for (std::size_t i = 0; i < font_families().size(); ++i) if (*draft.character.family == font_families()[i]) font->value(static_cast<int>(i)+1);
     }
-    auto* face = new Fl_Output(304,74,120,24);
-    auto* faces = new Fl_Hold_Browser(304,98,120,120); faces->copy_tooltip(text.tr("Font style").c_str());
+    auto* face = new Fl_Output(278,70,104,24);
+    auto* faces = new Fl_Hold_Browser(278,94,104,104); faces->copy_tooltip(text.tr("Font style").c_str());
     for (auto* label : {"Regular","Italic","Bold","Bold Italic"}) faces->add(text.tr(label).c_str());
     auto bold = draft.character.bold, italic = draft.character.italic;
     if (bold && italic) { const auto row = (*bold ? 2 : 0)+(*italic ? 1 : 0)+1; faces->value(row); face->value(faces->text(row)); }
-    auto* size = new Fl_Input(440,74,120,24); size->copy_tooltip(text.tr("Size (pt)").c_str()); size->value(point_text(draft.character.size).c_str());
-    auto* sizes = new Fl_Hold_Browser(440,98,120,120); sizes->copy_tooltip(text.tr("Point sizes").c_str());
+    auto* size = new Fl_Input(396,70,112,24); size->copy_tooltip(text.tr("Size (pt)").c_str()); size->value(point_text(draft.character.size).c_str());
+    auto* sizes = new Fl_Hold_Browser(396,94,112,104); sizes->copy_tooltip(text.tr("Point sizes").c_str());
     for (auto* value : font_point_sizes) sizes->add(value);
-    caption(36,232,170,"Text color"); caption(214,232,164,"Underline"); caption(392,232,170,"Underline color");
+    caption(32,208,148,"Text color"); caption(196,208,148,"Underline"); caption(360,208,148,"Underline color");
     auto ink = draft.character.color, line_color = draft.character.underline_color;
-    auto* ink_picker = new fltk_colorchooser::Button(36,252,170,26); ink_picker->copy_tooltip(text.tr("Text color").c_str());
-    auto* underline = new Fl_Choice(214,252,164,26); underline->copy_tooltip(text.tr("Underline").c_str());
-    auto* line_picker = new fltk_colorchooser::Button(392,252,170,26); line_picker->copy_tooltip(text.tr("Underline color").c_str());
+    auto* ink_picker = new fltk_colorchooser::Button(32,228,148,24); ink_picker->copy_tooltip(text.tr("Text color").c_str());
+    auto* underline = new Fl_Choice(196,228,148,24); underline->copy_tooltip(text.tr("Underline").c_str());
+    auto* line_picker = new fltk_colorchooser::Button(360,228,148,24); line_picker->copy_tooltip(text.tr("Underline color").c_str());
     for (auto* picker : {ink_picker,line_picker}) picker->translator([&text](std::string_view id) { return text.tr(id); });
     const std::array<TextLine,18> lines{TextLine::none,TextLine::words,TextLine::single,TextLine::double_line,TextLine::thick,
         TextLine::dotted,TextLine::dotted_heavy,TextLine::dashed,TextLine::dashed_heavy,TextLine::long_dash,TextLine::long_dash_heavy,
@@ -110,37 +110,37 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         auto& item = const_cast<Fl_Menu_Item*>(underline->menu())[i+1]; item.image(samples.back().get());
     }
     auto section = [&](int y,const char* label) {
-        caption(24,y-9,90,label); auto* rule = new Fl_Box(110,y,452,1); rule->box(FL_DOWN_FRAME);
+        caption(24,y-9,90,label); auto* rule = new Fl_Box(116,y,392,1); rule->box(FL_DOWN_FRAME);
     };
-    section(300,"Effects");
+    section(270,"Effects");
     const auto old_strike = draft.character.strike;
     const auto old_script = draft.character.script;
-    auto* strike = boolean(28,312,180,"Strikethrough",old_strike ? std::optional{*old_strike == TextLine::single} : std::nullopt,text);
-    auto* double_strike = boolean(28,336,180,"Double strikethrough",old_strike ? std::optional{*old_strike == TextLine::double_line} : std::nullopt,text);
-    auto* super = boolean(28,360,180,"Superscript",old_script ? std::optional{*old_script == ScriptPosition::superscript} : std::nullopt,text);
-    auto* sub = boolean(28,384,180,"Subscript",old_script ? std::optional{*old_script == ScriptPosition::subscript} : std::nullopt,text);
-    auto* shadow = boolean(222,312,150,"Shadow",draft.character.shadow,text);
-    auto* outline = boolean(222,336,150,"Outline",draft.character.outline,text);
-    auto* emboss = boolean(222,360,150,"Emboss",draft.character.emboss,text);
-    auto* engrave = boolean(222,384,150,"Engrave",draft.character.engrave,text);
-    auto* small = boolean(408,312,154,"Small caps",draft.character.small_caps,text);
-    auto* caps = boolean(408,336,154,"All caps",draft.character.all_caps,text);
-    auto* hidden = boolean(408,360,154,"Hidden",draft.character.hidden,text);
+    auto* strike = boolean(28,282,172,"Strikethrough",old_strike ? std::optional{*old_strike == TextLine::single} : std::nullopt,text);
+    auto* double_strike = boolean(28,304,172,"Double strikethrough",old_strike ? std::optional{*old_strike == TextLine::double_line} : std::nullopt,text);
+    auto* super = boolean(28,326,172,"Superscript",old_script ? std::optional{*old_script == ScriptPosition::superscript} : std::nullopt,text);
+    auto* sub = boolean(28,348,172,"Subscript",old_script ? std::optional{*old_script == ScriptPosition::subscript} : std::nullopt,text);
+    auto* shadow = boolean(210,282,136,"Shadow",draft.character.shadow,text);
+    auto* outline = boolean(210,304,136,"Outline",draft.character.outline,text);
+    auto* emboss = boolean(210,326,136,"Emboss",draft.character.emboss,text);
+    auto* engrave = boolean(210,348,136,"Engrave",draft.character.engrave,text);
+    auto* small = boolean(372,282,136,"Small caps",draft.character.small_caps,text);
+    auto* caps = boolean(372,304,136,"All caps",draft.character.all_caps,text);
+    auto* hidden = boolean(372,326,136,"Hidden",draft.character.hidden,text);
     if (selection) for (auto* check : {strike,double_strike,super,sub,shadow,outline,emboss,engrave,small,caps,hidden})
         check->copy_tooltip(text.tr("Gray dash keeps existing selected values; on/off explicitly changes them.").c_str());
-    section(428,"Preview");
-    auto* preview = new Fl_Box(36,442,526,58); preview->box(FL_BORDER_BOX);
+    section(386,"Preview");
+    auto* preview = new Fl_Box(32,402,476,38); preview->box(FL_BORDER_BOX);
     StylePreview rendering(*preview,false);
     page->end();
-    auto* advanced = new Fl_Group(14,38,572,486); advanced->copy_label(text.tr("Advanced").c_str());
-    section(64,"Character spacing");
-    auto* scale = new Fl_Input_Choice(172,88,132,28); scale->copy_label(text.tr("Scale (%)").c_str()); scale->copy_tooltip(text.tr("Scale (%)").c_str());
+    auto* advanced = new Fl_Group(14,36,512,412); advanced->copy_label(text.tr("Advanced").c_str());
+    section(58,"Character spacing");
+    auto* scale = new Fl_Input_Choice(154,80,132,24); scale->copy_label(text.tr("Scale (%)").c_str()); scale->copy_tooltip(text.tr("Scale (%)").c_str());
     for(auto* value : {"33","50","66","80","90","95","100","110","125","150","200"}) scale->add(value);
     scale->value(draft.character.scale_percent ? std::to_string(*draft.character.scale_percent).c_str() : "");
-    auto* spacing = choice(172,132,150,"Spacing",text); spacing->copy_tooltip(text.tr("Character spacing").c_str());
-    auto* spacing_by = input(438,132,108,"By (pt)",text); spacing_by->copy_tooltip(text.tr("Spacing amount (pt)").c_str());
-    auto* position = choice(172,176,150,"Position",text); position->copy_tooltip(text.tr("Text position").c_str());
-    auto* position_by = input(438,176,108,"By (pt)",text); position_by->copy_tooltip(text.tr("Position amount (pt)").c_str());
+    auto* spacing = choice(154,114,150,"Spacing",text); spacing->copy_tooltip(text.tr("Character spacing").c_str());
+    auto* spacing_by = input(412,114,96,"By (pt)",text); spacing_by->copy_tooltip(text.tr("Spacing amount (pt)").c_str());
+    auto* position = choice(154,148,150,"Position",text); position->copy_tooltip(text.tr("Text position").c_str());
+    auto* position_by = input(412,148,96,"By (pt)",text); position_by->copy_tooltip(text.tr("Position amount (pt)").c_str());
     for(auto* field : {spacing,position}) {
         option(*field,text.tr(selection ? "Keep existing" : "Inherit")); option(*field,text.tr("Normal"));
     }
@@ -152,17 +152,17 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
     };
     signed_value(*spacing,*spacing_by,draft.character.tracking);
     signed_value(*position,*position_by,draft.character.baseline_raise);
-    section(236,"Kerning");
-    auto* kerning = choice(172,260,150,"Kerning",text); kerning->copy_tooltip(text.tr("Kerning policy").c_str());
+    section(200,"Kerning");
+    auto* kerning = choice(154,224,150,"Kerning",text); kerning->copy_tooltip(text.tr("Kerning policy").c_str());
     for(auto* value : {selection ? "Keep existing" : "Inherit","Font default","Off","From size"}) option(*kerning,text.tr(value));
     kerning->value(draft.character.kerning ? static_cast<int>(*draft.character.kerning)+1 : 0);
-    auto* minimum = input(438,260,108,"From (pt)",text); minimum->copy_tooltip(text.tr("Kerning minimum (pt)").c_str());
+    auto* minimum = input(412,224,96,"From (pt)",text); minimum->copy_tooltip(text.tr("Kerning minimum (pt)").c_str());
     minimum->value(point_text(draft.character.kerning_minimum).c_str());
-    auto* note = new Fl_Box(36,310,510,48); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    auto* note = new Fl_Box(32,266,476,48); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
     note->copy_label(text.tr(selection ? "Empty values keep existing selected formatting. Spacing and position are in points." :
         "Empty values inherit from the base style. Spacing and position are in points.").c_str());
-    section(390,"Preview");
-    auto* advanced_preview = new Fl_Box(36,410,526,90); advanced_preview->box(FL_BORDER_BOX);
+    section(386,"Preview");
+    auto* advanced_preview = new Fl_Box(32,402,476,38); advanced_preview->box(FL_BORDER_BOX);
     StylePreview advanced_rendering(*advanced_preview,false);
     advanced->end(); tabs->end(); tabs->value(page);
     auto read = [&] {
@@ -254,7 +254,7 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         }
     };
     pair(strike,double_strike,true); pair(super,sub,true); pair(emboss,engrave,false); pair(small,caps,false);
-    auto* reset = new Fl_Button(24,544,160,28); reset->copy_label(text.tr(selection ? "Keep existing" : "Use base formatting").c_str());
+    auto* reset = new Fl_Button(24,464,160,28); reset->copy_label(text.tr(selection ? "Keep existing" : "Use base formatting").c_str());
     std::function<void()> reset_font = [&] {
         font->value(0); size->value(""); sizes->value(0); faces->value(0); face->value(""); bold.reset(); italic.reset();
         underline->value(0); ink.reset(); line_color.reset();

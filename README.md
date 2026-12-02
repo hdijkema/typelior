@@ -116,3 +116,7 @@ See [decision and next steps](../fltk-writer/docs/adr/059-shared-paragraph-dialo
 ## Current paragraph and architecture increment
 
 See [current responsibilities and contracts](docs/ARCHITECTURE.md) for SDK 0.7 line spacing, private host dialog composition, optional native numeric controls, recovery compatibility and explicit remaining architecture/performance work.
+
+The formatting UI now has a [detailed sub-plan](docs/FORMATTING-PLAN.md). Ordinary
+startup defaults to Dutch; choose Beeld/Taal to switch to English. The language is
+remembered independently of the document. See [translation scope](docs/TRANSLATION.md).

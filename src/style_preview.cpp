@@ -32,7 +32,8 @@ StylePreview::~StylePreview() { if (data_->box) data_->box->image(nullptr); }
 void StylePreview::update(const turjan::ParagraphStyle& style, std::string_view sample) {
     auto* box=data_->box;
     if (!box) throw std::logic_error("Resource preview needs explicit cell dimensions");
-    update(style,box->w(),box->h(),Fl::screen_scale(box->window() ? box->window()->screen_num() : 0),sample);
+    update(style,std::max(1,box->w()-Fl::box_dw(box->box())),std::max(1,box->h()-Fl::box_dh(box->box())),
+        Fl::screen_scale(box->window() ? box->window()->screen_num() : 0),sample);
 }
 
 // Render one synthetic sample without requiring an invisible widget per cell.

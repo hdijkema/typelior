@@ -45,3 +45,17 @@ See [ownership](application.h.design.md),
 [UI fixtures](../tests/ui/application_smoke.cpp.design.md),
 [recovery probe](../tests/recovery/application_probe.cpp.design.md),
 [paragraph editor](paragraph_properties.cpp.design.md) and [host recovery](../docs/RECOVERY.md).
+
+## Built-in language selection
+
+Ordinary startup restores en/nl from the host preference (first-use nl); smoke starts
+in English without reading preferences. Native View/Language callbacks call language,
+which chooses Presentation's built-in catalog, saves only host preferences, reloads
+chrome and refreshes status. Original labels/tooltips/menu IDs are retained so repeated
+switches are reversible. Native menus keep indexes/callbacks. Font chooser captions,
+style pane and built-in gallery captions also refresh; authored content and identities
+remain unchanged. See [translation contract](../docs/TRANSLATION.md).
+
+Gallery/status captions use key-aware style captions. Retranslation invalidates
+only gallery presentation metadata, so existing custom gallery entries also reload;
+canonical definitions, fonts and document layout remain the same.

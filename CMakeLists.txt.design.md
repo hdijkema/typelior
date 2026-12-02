@@ -178,3 +178,9 @@ without TYPELIOR_NATIVE_TESTS do not require that helper in the event path.
 ## Paragraph/architecture increment (2026-12-02)
 
 Application now compiles the separate private Paragraph module and explicit UI/recovery fixture implementation files, retaining existing CLI/native test options. Installed numeric controls require fltk-utils 0.1.1. Canonical models require SDK 0.7.
+
+## Dutch catalog delivery
+
+The application and separate native style-pane target both compile translations.cpp.
+No generated/external gettext runtime or build-time scripting dependency is added.
+Native application smoke qualifies built-in Dutch and English dialog/chrome reload.

@@ -41,3 +41,10 @@ For a nonempty style-name sample, Data retains one private FontBinding loaded vi
 ## Table interaction and window placement (2026-12-02)
 
 Data now optionally borrows a target widget. Both modes share the same synthetic layout/raster path. A table passes exact logical bounds/DPI and draws the borrowed image through TableCellImageDrawer; direct widget callers delegate with their native bounds. Destruction detaches only an existing borrowed widget. No native widget is allocated for a resource-only preview.
+
+## Preserve native preview frames
+
+The widget-bound overload subtracts FLTK's native box border dimensions before
+rasterizing. The centered image therefore leaves the surrounding native frame
+visible. Cell/resource previews retain their explicit-size path and no extra inset.
+This changes illustrative preview dimensions only, not canonical document layout.

@@ -77,12 +77,12 @@ Form::Form(const Snapshot& snapshot, StyleId selected, Presentation& text, bool 
         auto* field = new Fl_Choice(144, y, 580, 24); field->copy_label(presentation.tr(label).c_str()); return field;
     };
     heading(10, "Properties");
-    list = choice(34, "Style"); for (const auto& entry : entries) option(*list, entry.name);
+    list = choice(34, "Style"); for (const auto& entry : entries) option(*list, presentation.style_caption(entry.key,entry.name));
     name = new Fl_Input(144, 62, 580, 24); name->copy_label(presentation.tr("Name").c_str());
     auto* kind = choice(90, "Style type"); option(*kind, presentation.tr("Paragraph")); kind->value(0); kind->deactivate();
     base = choice(118, "Based on"); option(*base, presentation.tr("Document defaults"));
     next = choice(146, "Next paragraph"); option(*next, presentation.tr("Same style"));
-    for (const auto& entry : state->styles) { option(*base, entry.name); option(*next, entry.name); }
+    for (const auto& entry : state->styles) { option(*base, presentation.style_caption(entry.key,entry.name)); option(*next, presentation.style_caption(entry.key,entry.name)); }
     heading(180, "Formatting");
     font = new Fl_Font_Chooser(16, 204, 244, 26);
     configure_font_chooser(*font,presentation,true);
@@ -232,8 +232,9 @@ void Form::refresh_preview() {
         if (resolved.character.italic) summary += ", " + presentation.tr("Italic");
         summary += " | " + presentation.tr(labels[static_cast<int>(resolved.layout.alignment)]);
         summary += "\n" + presentation.tr("Before") + ": " + point_text(resolved.layout.space_before) + " pt; " + presentation.tr("After") + ": " + point_text(resolved.layout.space_after) + " pt; " + presentation.tr("Left indent") + ": " + point_text(resolved.layout.left_indent) + " pt";
-        summary += "\n" + presentation.tr("Based on") + ": " + (value.based_on ? find_named_style(*state, value.based_on).name : presentation.tr("Document defaults"));
-        summary += "; " + presentation.tr("Next paragraph") + ": " + (value.next ? find_named_style(*state, value.next).name : presentation.tr("Same style"));
+        auto caption=[&](StyleId id) { const auto& entry=find_named_style(*state,id); return presentation.style_caption(entry.key,entry.name); };
+        summary += "\n" + presentation.tr("Based on") + ": " + (value.based_on ? caption(value.based_on) : presentation.tr("Document defaults"));
+        summary += "; " + presentation.tr("Next paragraph") + ": " + (value.next ? caption(value.next) : presentation.tr("Same style"));
         description->value(summary.c_str());
     } catch (const std::exception& error) { preview->image(nullptr); preview->copy_label(presentation.tr(error.what()).c_str()); }
     preview->redraw();

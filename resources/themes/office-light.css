@@ -6,6 +6,7 @@ tabs { selection-color: #ffffff; }
 button { background: #ffffff; color: #202124; border: 1px solid #cbd1d9; border-radius: 4px; font-size: 13px; }
 input { background: #ffffff; color: #202124; selection-color: #c9def5; border: 1px solid #b8b8b8; font-size: 14px; }
 menu { background: #ffffff; color: #202124; }
+browser { background: #ffffff; color: #202124; }
 scrollbar { background: #eeeeee; selection-color: #b5bac1; color: #4e535b; }
 label { background: inherit; color: #202124; }
 button.ribbon { background: #f7f8fa; border: 1px solid #f7f8fa; border-radius: 2px; }
@@ -14,3 +15,6 @@ button.ribbon:checked { background: #e2e8f0; border: 1px solid #a9b7c8; }
 button.ribbon:active { background: #c4d9ef; border: 1px solid #7d9cbe; }
 button.bold { font-weight: bold; }
 button.italic { font-style: italic; }
+
+/* Property pages use a compact native dialog scale; document fonts are untouched. */
+window.properties, window.properties * { font-size: 13px; }

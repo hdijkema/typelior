@@ -176,6 +176,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         auto& app = *static_cast<Application*>(p);
         if (app.recovery_) app.recovery_->retain(1);
     }, this);
+    menu->add("&View/Language/English",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->language("en"); },this,FL_MENU_RADIO);
+    menu->add("&View/Language/Nederlands",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->language("nl"); },this,FL_MENU_RADIO);
     ribbon_ = new fltk_ribbon::Ribbon(0, 28, 1100);
     ribbon_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->layout_chrome(); }, this);
     auto action_button = [&](const char* label, Command command, const char* icon = nullptr, int size = 18, bool large = false) -> Fl_Button* {
@@ -425,6 +427,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     if (!smoke_) {
         preferences_=std::make_unique<Fl_Preferences>(Fl_Preferences::USER_L,"hdijkema","Typelior");
         start_maximized_=fltk_utils::restore_window(window_,*preferences_,"main");
+        char tag[8]{}; preferences_->get("language",tag,"nl",sizeof(tag));
+        presentation_.language(std::string_view(tag)=="en" ? "en" : "nl");
     }
     selection();
     connection_ = document_->observe(changed, this);
@@ -436,6 +440,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
             if (style_pane_ && child == &style_pane_->widget()) continue;
             if (child != status_ && child->label() && *child->label()) label_ids_.push_back({child, child->label()});
             if (child != bold_button_ && child != italic_button_ && child->tooltip()) tooltip_ids_.push_back({child, child->tooltip()});
+            if(auto* control=dynamic_cast<Fl_Menu_*>(child); control && control!=menu_)
+                for(int index=0;index<control->size();++index)
+                    if(control->text(index)) control_menu_ids_.push_back({control,index,control->text(index)});
             if (auto* nested = dynamic_cast<Fl_Group*>(child); nested && child != left_) self(self, *nested);
         }
     };
@@ -457,7 +464,7 @@ void Application::refresh_style_previews() {
         auto style = typelior::preset_style(preset);
         const auto key = typelior::preset_definition(preset).key;
         for (const auto& entry : document_->snapshot()->styles) if (entry.key == key) { style = resolve_named_style(*document_->snapshot(), entry.id); break; }
-        button->copy_label(presentation_.tr(style.name.c_str()).c_str());
+        button->copy_label(presentation_.style_caption(key,style.name).c_str());
         const auto character = style.character;
         Fl_Font face = character.family == "Liberation Serif" ? FL_TIMES : character.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
         if (character.bold) face += 1;
@@ -471,7 +478,7 @@ void Application::refresh_style_previews() {
         style_gallery_->visible(*binding->button,binding->wanted && found != state->styles.end());
         if (found == state->styles.end()) continue;
         const auto style = resolve_named_style(*state,found->id);
-        binding->button->copy_label(presentation_.tr(style.name).c_str());
+        binding->button->copy_label(presentation_.style_caption(found->key,style.name).c_str());
         Fl_Font face = style.character.family == "Liberation Serif" ? FL_TIMES : style.character.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
         if (style.character.bold) face += 1;
         if (style.character.italic) face += 2;
@@ -504,17 +511,31 @@ void Application::theme(bool dark) {
 // Copy translated strings before the callback returns. Labels can be reloaded at
 // runtime without reconstructing widgets or replacing authored document text.
 void Application::retranslate() {
+    window_.copy_label(presentation_.tr("Typelior | Local document").c_str());
     for (const auto& [widget, id] : label_ids_) widget->copy_label(presentation_.tr(id).c_str());
     for (const auto& [widget, id] : tooltip_ids_) widget->copy_tooltip(presentation_.tr(id).c_str());
     for (const auto& [index, id] : menu_ids_) menu_->replace(index, presentation_.tr(id).c_str());
+    for (const auto& entry : control_menu_ids_) entry.menu->replace(entry.index,presentation_.tr(entry.id).c_str());
+    for (const auto& [index,id] : menu_ids_)
+        if(id=="English" || id=="Nederlands") menu_->mode(index,FL_MENU_RADIO|((id=="Nederlands")== (presentation_.language()=="nl") ? FL_MENU_VALUE : 0));
     if (paste_menu_) paste_menu_->replace(0, presentation_.tr("Paste plain text").c_str());
 #ifdef TYPELIOR_PAGED_PREVIEW
     left_->pending_label(presentation_.tr("Laying out document..."));
     for (auto& extra : extra_windows_) extra.view->pending_label(presentation_.tr("Laying out document..."));
 #endif
     if (style_pane_) style_pane_->retranslate();
+    gallery_initialized_=false; refresh_style_previews();
+    font_choice_->captions(presentation_.tr("Recent fonts"),presentation_.tr("All fonts"),presentation_.tr("No matching fonts"));
     ribbon_->layout();
     window_.redraw();
+}
+
+// Language changes only chrome. Tests have no preferences owner, and authored
+// text/style names, the current selection and document history remain untouched.
+void Application::language(std::string_view tag) {
+    presentation_.language(tag);
+    if(preferences_) { preferences_->set("language",std::string(tag).c_str()); preferences_->flush(); }
+    retranslate(); status();
 }
 
 // Collapse/expand changes only chrome geometry; page selection does not resize
@@ -965,8 +986,8 @@ void Application::status() {
     refresh_style_previews();
     refresh_style_pane();
     const auto state = document_->snapshot();
-    std::string message = "Revision " + std::to_string(state->revision) +
-        " | Paragraphs " + std::to_string(state->paragraphs.size());
+    std::string message = presentation_.tr("Revision") + " " + std::to_string(state->revision) +
+        " | " + presentation_.tr("Paragraphs") + " " + std::to_string(state->paragraphs.size());
 #ifdef TYPELIOR_PAGED_PREVIEW
     const auto selected = active_->selected_paragraph();
 #else
@@ -986,7 +1007,7 @@ void Application::status() {
         StyleId definition = 0;
         auto name = typelior::preset_style(preset).name;
         for (const auto& entry : state->styles) if (entry.key == key) { definition = entry.id; name = entry.name; break; }
-        const auto caption = presentation_.tr(name.c_str());
+        const auto caption = presentation_.style_caption(key,name);
         if (caption != item->label()) item->copy_label(caption.c_str());
         const bool selected_style = values.style_id == definition && (definition || values.style == name);
         const bool newly_selected = selected_style && !item->value();
@@ -1016,8 +1037,8 @@ void Application::status() {
     if (!bold_button_->tooltip() || std::string_view(bold_button_->tooltip()) != bold_tip) bold_button_->copy_tooltip(bold_tip.c_str());
     if (!italic_button_->tooltip() || std::string_view(italic_button_->tooltip()) != italic_tip) italic_button_->copy_tooltip(italic_tip.c_str());
     for (const auto& [widget, alignment] : alignment_buttons_) widget->value(values.alignment == alignment);
-    if (values.count > 1) message += " | Selected paragraphs: " + std::to_string(values.count);
-    if (!values.family || !values.size || !values.bold || !values.italic || !values.alignment || !values.style) message += " | Mixed formatting";
+    if (values.count > 1) message += " | " + presentation_.tr("Selected paragraphs") + ": " + std::to_string(values.count);
+    if (!values.family || !values.size || !values.bold || !values.italic || !values.alignment || !values.style) message += " | " + presentation_.tr("Mixed formatting");
 #ifdef TYPELIOR_PAGED_PREVIEW
     message += " | Zoom " + std::to_string(static_cast<int>(active_->zoom() * 100)) + "%";
 #endif
@@ -1042,7 +1063,7 @@ void Application::status() {
     }
     if (recovery_) {
         const auto revision = recovery_->saved_revision();
-        message += revision && *revision == state->revision ? " | Recovered locally" : " | Saving recovery...";
+        message += " | " + presentation_.tr(revision && *revision == state->revision ? "Recovered locally" : "Saving recovery...");
         if (!recovery_->error().empty()) message += " | " + recovery_->error();
     }
     if (!recovery_note_.empty()) message += " | " + recovery_note_;

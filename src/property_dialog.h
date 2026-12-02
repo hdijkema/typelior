@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
 #include "presentation.h"
+#include <fltk_css_widgets.h>
 #include <fltk_tristate_check_button.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
@@ -15,9 +16,10 @@ namespace typelior::property_ui {
 using Check = Fl_Tristate_Check_Button;
 // Native parent owns all child widgets; callback context remains on this modal stack.
 struct Dialog {
-    Fl_Double_Window window;
+    Fl_Css_Widget<Fl_Double_Window> window;
     int action = 0;
-    Dialog(int width, int height, const char* title, Presentation& text) : window(width, height) {
+    Dialog(int width, int height, const char* title, Presentation& text) : window(text.stylesheet(), 0, 0, width, height) {
+        window.css_classes({"properties"}); window.free_position();
         window.copy_label(text.tr(title).c_str());
         auto* ok = new Fl_Return_Button(width - 215, height - 46, 90, 28); ok->copy_label(text.tr("OK").c_str());
         auto* cancel = new Fl_Button(width - 115, height - 46, 90, 28); cancel->copy_label(text.tr("Cancel").c_str()); cancel->shortcut(FL_Escape);
@@ -31,13 +33,13 @@ struct Dialog {
 };
 inline void option(Fl_Choice& field, const std::string& value) { const auto index = field.add(" "); field.replace(index, value.c_str()); }
 inline Fl_Input* input(int x, int y, int width, const char* caption, Presentation& text) {
-    auto* field = new Fl_Input(x, y, width, 28); field->copy_label(text.tr(caption).c_str()); return field;
+    auto* field = new Fl_Input(x, y, width, 24); field->copy_label(text.tr(caption).c_str()); return field;
 }
 inline Fl_Choice* choice(int x, int y, int width, const char* caption, Presentation& text) {
-    auto* field = new Fl_Choice(x, y, width, 28); field->copy_label(text.tr(caption).c_str()); return field;
+    auto* field = new Fl_Choice(x, y, width, 24); field->copy_label(text.tr(caption).c_str()); return field;
 }
 inline Check* boolean(int x, int y, int width, const char* caption, std::optional<bool> value, Presentation& text) {
-    auto* field = new Check(x, y, width, 28); field->copy_label(text.tr(caption).c_str());
+    auto* field = new Check(x, y, width, 22); field->copy_label(text.tr(caption).c_str());
     field->state(value ? (*value ? Check::State::on : Check::State::off) : Check::State::mixed);
     field->copy_tooltip(text.tr("Click or Space: inherit, on, off. A gray dash means inherit from the base style.").c_str());
     return field;

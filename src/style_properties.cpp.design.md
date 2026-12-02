@@ -22,3 +22,11 @@ See [paragraph module](paragraph_properties.cpp.design.md),
 and [current architecture](../docs/ARCHITECTURE.md). Actual native smoke probes live
 under tests/ui/application_smoke.cpp; headless/layout/recovery tests qualify the
 engine fields separately. Word/OpenType/locale/accessibility parity remains open.
+
+## Compact localized composition
+
+Font uses a 540 by 510 logical-pixel window with closer family/face/size columns,
+three effect columns, common preview positioning and the shared native dialog scale.
+Font/Advanced tabs remain standard Fl_Tabs. Dutch text uses the same tr boundary;
+font family names and stored character values are never localized. Unsupported
+OpenType controls/default-template actions remain in the explicit formatting plan.

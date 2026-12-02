@@ -28,3 +28,11 @@ Native app probes exercise all six line-spacing choices, cm/comma input, nested
 Tabs, child/parent cancellation, accepted patches and Undo, with light/dark captures.
 Headless/layout/PDF fixtures qualify the canonical rules separately. See
 [architecture](../docs/ARCHITECTURE.md) and [engine contract](../../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).
+
+## Compact property layout
+
+The native two-page window is now 560 by 555 logical pixels, with 24px numeric/menu
+fields and closer row spacing. Both palettes use scoped 13px dialog text. Before
+replacing the changing line-amount caption, its parent is invalidated so the previous
+caption is erased in full. All captions/options/tooltips go through Presentation.
+The Text flow page still exposes only implemented page-break-before behavior.

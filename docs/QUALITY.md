@@ -390,3 +390,23 @@ TYPELIOR_MODEL_TESTS=OFF configures/builds successfully after the source separat
 That production-option executable was not launched against user data. Final
 light/dark Paragraph and Text flow captures were inspected; the latter currently
 exposes only the implemented page-break control.
+
+## Compact formatting and Dutch chrome (2026-12-02)
+
+Source and installed Windows/MSVC Release application suites pass 23/23 each.
+The final key-aware authored-style caption change additionally passes actual
+application smoke and all four 100/125/150/200% style-pane native scenarios in
+both builds (5/5 each). Final Dutch Font/Advanced and Paragraph/Text flow client
+captures were inspected in both palettes. Accented UTF-8 messages are asserted.
+
+Tests verify neutral inactive tab pages, compact dialog bounds, translated Cancel,
+unsupported-language fallback and unchanged authored snapshot/layout/selection.
+Native fltk-css 0.1.4 source contracts pass 3/3 and its independent installed
+consumer passes 1/1, including tab pages and browser text. Per-source designs and
+local documentation links were checked. No user preferences/recovery/clipboard,
+patient data or keys were read or changed.
+
+This delivery changes no engine schema/payload. A complete multi-DPI property
+dialog/accessibility/Word comparison remains open in FORMATTING-PLAN.md. Existing
+engine geometry and previous ASAN evidence remain separate; this cosmetic/catalog
+increment did not rerun ASAN or attempt a new Word capture.

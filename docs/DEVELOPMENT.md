@@ -610,3 +610,10 @@ See [decision and next steps](../../fltk-writer/docs/adr/059-shared-paragraph-di
 ## Current paragraph and architecture increment
 
 See [current responsibilities and contracts](ARCHITECTURE.md) for SDK 0.7 line spacing, private host dialog composition, optional native numeric controls, recovery compatibility and explicit remaining architecture/performance work.
+
+## Localized formatting dialogs
+
+The application ships an en/nl catalog, owner-thread reload and a saved host language
+choice. See [translation](TRANSLATION.md), the [formatting plan](FORMATTING-PLAN.md)
+and updated private property source designs. No document engine, payload or SQLite
+schema change is needed for this UI increment. Native CSS remains in fltk-css.

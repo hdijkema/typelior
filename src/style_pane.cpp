@@ -91,13 +91,13 @@ void StylePane::Data::List::draw_cell(TableContext context,int row,int column,in
     const fltk_cell::CellState state{active || row==hover,active || (Fl::focus()==this && row==focused),true};
     fltk_cell::CellValue content;
     if (column==0) {
-        content=d.text.tr(value.entry.definition.name);
+        content=d.text.style_caption(value.entry.definition.key,value.entry.definition.name);
         if (d.show_preview->value()) {
             const float density=Fl::screen_scale(window() ? window()->screen_num() : 0);
             if (!value.preview || value.width!=width || value.height!=height || value.density!=density) {
                 value.preview=std::make_unique<StylePreview>(false);
                 value.width=width; value.height=height; value.density=density;
-                try { value.preview->update(value.entry.resolved,std::max(1,width-8),std::max(1,height-8),density,d.text.tr(value.entry.definition.name)); }
+                try { value.preview->update(value.entry.resolved,std::max(1,width-8),std::max(1,height-8),density,d.text.style_caption(value.entry.definition.key,value.entry.definition.name)); }
                 catch (...) { value.preview.reset(); }
             }
             if (value.preview && value.preview->image()) {

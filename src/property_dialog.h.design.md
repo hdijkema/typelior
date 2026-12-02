@@ -11,3 +11,11 @@ whose lifetime covers the complete nested modal and does not outlive its widget.
 These are shared concrete composition helpers for Font and Paragraph, not a
 dialog framework or public generic widget library. Reusable numeric/chooser widgets
 remain in their independent component repositories.
+
+## Scoped native appearance
+
+The window reuses Fl_Css_Widget<Fl_Double_Window> solely for the properties CSS class;
+free_position preserves the window-manager placement policy of the former size-only
+constructor. Presentation applies the shared theme. Scoped 13px text, 24px inputs/
+choices and 22px checks leave ribbon/document typography untouched. Inactive tab
+color correction lives in reusable fltk-css, not a local replacement tab widget.
