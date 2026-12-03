@@ -284,7 +284,35 @@ int main(int argc, char** argv) {
         const auto explicit_single=encode_checkpoint(appearance->checkpoint());
         require(explicit_single[version_offset]==8 && find_named_style(*decode_checkpoint(explicit_single).state,decorated_style).layout.line_spacing==
                 std::optional<LineSpacing>{LineSpacing{}},"Explicit default-valued spacing was lost");
-        std::cout << "PASS full graph/v1-v8 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        const auto before_flow_revision=appearance->snapshot()->revision;
+        appearance->edit("Pagination definition",[&](Edit& edit) {
+            auto definition=find_named_style(edit.state(),decorated_style);
+            definition.layout.keep_with_next=true; definition.layout.keep_lines=false; definition.layout.widow_control=true;
+            edit.update_named_style(definition); edit.apply_named_style(1,decorated_style);
+        });
+        const auto flow_revision=appearance->snapshot()->revision;
+        const auto flow_bytes=encode_checkpoint(appearance->checkpoint());
+        require(flow_bytes[version_offset]==9,"Pagination did not select v9");
+        const auto restored_flow=decode_checkpoint(flow_bytes);
+        require(encode_checkpoint(restored_flow)==flow_bytes && !*find_named_style(*restored_flow.state,decorated_style).layout.keep_lines &&
+                restored_flow.state->paragraphs[0]->style.layout.keep_with_next && restored_flow.state->paragraphs[0]->style.layout.widow_control,
+                "Pagination lost explicit false, inherited style or resolved values");
+        const auto flow_database=directory/"pagination.sqlite";
+        { RecoveryStore saved(flow_database,appearance); saved.flush(); }
+        require(encode_checkpoint(read_recovery(flow_database)->checkpoint)==flow_bytes,"SQLite reopen lost pagination");
+        // Undo/Redo publish new revisions; compare exact authored payloads after
+        // normalizing only that deliberately monotonic metadata field.
+        auto authored_payload=[&](std::uint64_t revision) {
+            auto checkpoint=appearance->checkpoint(); auto state=std::make_shared<DocumentState>(*checkpoint.state);
+            state->revision=revision; checkpoint.state=state; return encode_checkpoint(checkpoint);
+        };
+        appearance->undo(); require(authored_payload(before_flow_revision)==explicit_single,"Pagination Undo did not restore exact legacy authored state");
+        appearance->redo(); require(authored_payload(flow_revision)==flow_bytes,"Pagination Redo lost authored state");
+        auto truncated_flow=flow_bytes; truncated_flow.pop_back(); bad_appearance=false;
+        try { (void)decode_checkpoint(truncated_flow); } catch(const std::invalid_argument&) { bad_appearance=true; }
+        require(bad_appearance,"Truncated pagination was accepted");
+        require(encode_checkpoint(decode_checkpoint(spacing_bytes))==spacing_bytes,"Pagination changed exact legacy v8 bytes");
+        std::cout << "PASS full graph/v1-v9 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

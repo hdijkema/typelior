@@ -79,7 +79,10 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
     spacing_page->end();
     auto* flow_page=new Fl_Group(14,36,532,294); flow_page->copy_label(text.tr("Text flow").c_str());
     section(46,"Pagination");
-    auto* page_break=boolean(28,74,504,"Page break before",current.layout.page_break_before,text);
+    auto* widow=boolean(28,74,504,"Widow and orphan control",current.layout.widow_control,text);
+    auto* keep_next=boolean(28,100,504,"Keep with next",current.layout.keep_with_next,text);
+    auto* keep_lines=boolean(28,126,504,"Keep lines together",current.layout.keep_lines,text);
+    auto* page_break=boolean(28,152,504,"Page break before",current.layout.page_break_before,text);
     if(selection) page_break->copy_tooltip(text.tr("Click or Space: keep existing, on, off. A gray dash keeps each paragraph's value.").c_str());
     flow_page->end(); pages->end(); pages->value(spacing_page);
     auto* note=new Fl_Box(24,340,512,32); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
@@ -108,6 +111,8 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
             if(!amount) throw std::invalid_argument("Enter a line-spacing amount");
             value.layout.line_spacing=LineSpacing{mode==4 ? LineSpacingRule::at_least : mode==5 ? LineSpacingRule::exact : LineSpacingRule::multiple,*amount};
         }
+        value.layout.keep_with_next=optional(*keep_next); value.layout.keep_lines=optional(*keep_lines);
+        value.layout.widow_control=optional(*widow);
         value.layout.page_break_before=optional(*page_break); return value;
     };
     std::function<void()> update=[&] {
@@ -141,7 +146,7 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
             preview->image(nullptr); preview->copy_label(text.tr(error.what()).c_str());
         }
     };
-    for(auto* field : std::array<Fl_Widget*,9>{alignment,left,right,special,first_by,before,after,page_break,line_amount}) on_change(*field,update);
+    for(auto* field : std::array<Fl_Widget*,12>{alignment,left,right,special,first_by,before,after,page_break,line_amount,widow,keep_next,keep_lines}) on_change(*field,update);
     on_change(*line_mode,change_line_mode);
     auto* tabs=new Fl_Button(24,509,100,28); tabs->copy_label(text.tr("Tabs...").c_str());
     std::function<void()> edit_tabs=[&] {

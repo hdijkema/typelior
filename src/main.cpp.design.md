@@ -59,3 +59,7 @@ remain unchanged. See [translation contract](../docs/TRANSLATION.md).
 Gallery/status captions use key-aware style captions. Retranslation invalidates
 only gallery presentation metadata, so existing custom gallery entries also reload;
 canonical definitions, fonts and document layout remain the same.
+
+## Paragraph pagination (2026-12-03)
+
+Paragraph dialog drafts and accepted patches carry the three pagination flags. Updating a style from selection also copies line spacing and all flow flags instead of discarding them. Existing one-command history/recovery and private Cancel behavior remain.

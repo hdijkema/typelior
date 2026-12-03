@@ -72,3 +72,7 @@ Require SDK 0.6 when consuming installed public structures; existing native synt
 ## Paragraph/architecture increment (2026-12-02)
 
 SDK 0.7 is required to consume grown canonical line structures through the installed paged-view adapter.
+
+## Paragraph pagination (2026-12-03)
+
+Require installed Turjan SDK 0.8 so viewport geometry tests compile against matching paragraph layout definitions.

@@ -1,6 +1,6 @@
 # Formatting dialogs: delivery plan
 
-Status: 2026-12-02. This is the detailed sub-plan for phase 4.1 of the
+Status: 2026-12-03. This is the detailed sub-plan for phase 4.1 of the
 [writer roadmap](../../fltk-writer/roadmap.md). Word screenshots supplied by Hans
 are the interaction/layout reference; matching labels alone is not functional parity.
 
@@ -39,17 +39,17 @@ are the interaction/layout reference; matching labels alone is not functional pa
 
 ## 2. Functional paragraph parity, engine first
 
-### 2.1 Pagination rules (next implementation step)
+### 2.1 Pagination rules (initial profile delivered)
 
-- [ ] Add canonical keep-with-next, keep-lines and widow/orphan properties, with
+- [x] Add canonical keep-with-next, keep-lines and widow/orphan properties, with
   optional style patches, inheritance, validation, atomic editing and Undo/Redo.
-- [ ] Define widow/orphan minimum lines and fallback behavior for paragraphs/chains
+- [x] Define widow/orphan minimum lines and fallback behavior for paragraphs/chains
   taller than a page. An explicit page break wins; oversized content must still progress.
-- [ ] Implement pagination over shared line boxes, including chains, spacing,
+- [x] Implement pagination over shared line boxes, including chains, spacing,
   first-page/last-page edges, empty paragraphs, explicit breaks and table interactions.
-- [ ] Extend host checkpoint encoding conditionally; preserve historical payload
+- [x] Extend host checkpoint encoding conditionally; preserve historical payload
   readers and reject unsupported future payloads. SQLite schema is not the engine API.
-- [ ] Test core semantics, body/table geometry, caret/selection and screen/PDF output,
+- [x] Test core semantics, body/table geometry, caret/selection and screen/PDF output,
   then expose working tri-state controls in Text flow. Do not add inert checkboxes.
 - [ ] Compare synthetic reference cases with Word on a dedicated capture run.
 
@@ -91,3 +91,9 @@ Concrete dialog behavior is documented beside
 [Paragraph](../src/paragraph_properties.cpp.design.md),
 [Font](../src/style_properties.cpp.design.md) and
 [Presentation](../src/presentation.h.design.md).
+
+The initial 2.1 profile uses a two-line widow/orphan minimum, intact outer table
+rows and deterministic oversized-content fallback. Conditional payload v9 retains
+legacy-only byte profiles. Full Word/table-row parity and incremental large-book
+performance are not established. Next functional work is 2.2 contextual spacing,
+mirrored indents/outline and richer tab stops; Word qualification remains open.

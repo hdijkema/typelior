@@ -1,6 +1,6 @@
 # Current architecture
 
-Status: 2026-12-02. Start here for the current responsibilities; the development
+Status: 2026-12-03. Start here for the current responsibilities; the development
 guide and roadmap also retain earlier experiments and delivery history.
 
 ```mermaid
@@ -115,3 +115,13 @@ The [formatting sub-plan](FORMATTING-PLAN.md) separates delivered compact native
 composition/Dutch chrome from pending pagination/OpenType/Word qualification.
 Language is host presentation state; the engine retains language-independent IDs
 and canonical authored data. See [translation flow](TRANSLATION.md).
+
+## Paragraph pagination (2026-12-03)
+
+Text flow -> private NamedStyle draft -> ParagraphFormatPatch -> one Document::edit
+-> immutable snapshot/history -> Turjan page flow -> shared view/PDF geometry.
+Three inherited optional flags preserve mixed/keep versus explicit false. The
+host checkpoint codec conditionally emits v9; SQLite remains a host detail and
+old v1-v8 documents keep their former byte profile. Static packages rebuild with
+Turjan SDK 0.8; installed mode uses fltk-dock 0.3. See
+[engine policy](../../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md).

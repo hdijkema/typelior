@@ -184,3 +184,7 @@ Application now compiles the separate private Paragraph module and explicit UI/r
 The application and separate native style-pane target both compile translations.cpp.
 No generated/external gettext runtime or build-time scripting dependency is added.
 Native application smoke qualifies built-in Dutch and English dialog/chrome reload.
+
+## Paragraph pagination (2026-12-03)
+
+Installed dock discovery now requires 0.3.0, matching source mode and the shared native tab/menu corrections used in current packages.

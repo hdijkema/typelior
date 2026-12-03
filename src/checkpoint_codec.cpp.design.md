@@ -89,3 +89,7 @@ The encoder detects any nondefault resolved typography or present optional defin
 ## Paragraph/architecture increment (2026-12-02)
 
 Conditional v8 extends the complete v7 scaffold with all resolved paragraph LineSpacing values and optional definition values keyed by stable owner IDs. Counts/duplicates/enums/truncation reject before full engine import. Earlier v1-v7 encodings remain exact and SQLite schema is unchanged.
+
+## Paragraph pagination (2026-12-03)
+
+Conditional payload v9 extends the entire v8 profile with resolved pagination booleans per paragraph and presence/value pairs per named style. Stable IDs, complete unique owner sets, valid booleans, truncation and trailing bytes are checked before engine import. Explicit false is retained. Documents without pagination properties keep their exact v1-v8 byte profile; SQLite schema is unchanged. Earlier apps reject unsupported v9 safely.

@@ -31,3 +31,7 @@ positions. Synthetic mode never reads or writes host language preferences.
 
 The language boundary also checks every actual built-in preset key/name pair and
 retains custom/renamed names that match unrelated GUI IDs.
+
+## Paragraph pagination (2026-12-03)
+
+The real Paragraph modal smoke sets all three flow controls and verifies authored state after OK and unchanged snapshot after Cancel. Existing themes, point/centimeter edits, nested Tabs and Undo remain covered.

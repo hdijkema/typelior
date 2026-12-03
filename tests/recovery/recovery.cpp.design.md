@@ -97,3 +97,11 @@ v7 extends the existing v1-v6 fixtures with signed condensed tracking, scale, ra
 ## Paragraph/architecture increment (2026-12-02)
 
 v8 fixtures cover definition/paragraph spacing, explicit default single, byte-exact decode/re-encode, isolated SQLite publication/reopen and truncation rejection. Exact v7 bytes remain qualified along with the frozen older fixtures.
+
+## Paragraph pagination (2026-12-03)
+
+v9 cases test resolved/inherited flags and explicit false, exact codec/SQLite reopen, Undo back to v8, Redo, truncation rejection and exact legacy v8 re-encoding.
+
+Undo/Redo publish deliberately new revisions. Exact authored-payload comparisons
+normalize only that revision field before comparing against saved v8/v9 bytes;
+all authored state, IDs and encoding remain part of the assertion.

@@ -23,7 +23,7 @@ struct ParagraphFormat {
     std::optional<turjan::Twips> tracking, baseline_raise;
     std::optional<turjan::KerningMode> kerning;
     std::optional<turjan::Twips> kerning_minimum;
-    std::optional<bool> page_break_before;
+    std::optional<bool> page_break_before, keep_with_next, keep_lines, widow_control;
     std::optional<std::vector<turjan::Twips>> tabs;
     std::optional<turjan::LineSpacing> line_spacing;
 };
@@ -44,7 +44,7 @@ struct ParagraphFormatPatch {
     std::optional<turjan::Twips> tracking, baseline_raise;
     std::optional<turjan::KerningMode> kerning;
     std::optional<turjan::Twips> kerning_minimum;
-    std::optional<bool> page_break_before;
+    std::optional<bool> page_break_before, keep_with_next, keep_lines, widow_control;
     std::optional<std::vector<turjan::Twips>> tabs;
     std::optional<turjan::LineSpacing> line_spacing;
 };

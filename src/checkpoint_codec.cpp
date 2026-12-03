@@ -121,7 +121,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         const auto& c=definition.character;
         typography |= bool(c.scale_percent || c.tracking || c.baseline_raise || c.kerning || c.kerning_minimum);
     }
-    bool paragraph_spacing=false;
+    bool paragraph_flow=false;
+    for(const auto& p:s.paragraphs) paragraph_flow |= p->style.layout.keep_with_next || p->style.layout.keep_lines || p->style.layout.widow_control;
+    for(const auto& definition:s.styles) paragraph_flow |= definition.layout.keep_with_next.has_value() || definition.layout.keep_lines.has_value() || definition.layout.widow_control.has_value();
+    bool paragraph_spacing=paragraph_flow;
     for(const auto& p:s.paragraphs) paragraph_spacing |= p->style.layout.line_spacing!=LineSpacing{};
     for(const auto& definition:s.styles) paragraph_spacing |= definition.layout.line_spacing.has_value();
     // v8 extends the complete v7 profile; earlier documents keep their old bytes.
@@ -129,7 +132,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -248,6 +251,19 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             if(definition.layout.line_spacing) spacing(*definition.layout.line_spacing);
         }
     }
+    if(paragraph_flow) {
+        e.number(s.paragraphs.size());
+        for(const auto& p:s.paragraphs) {
+            e.number(p->id); e.number(p->style.layout.keep_with_next); e.number(p->style.layout.keep_lines); e.number(p->style.layout.widow_control);
+        }
+        e.number(s.styles.size());
+        for(const auto& definition:s.styles) {
+            e.number(definition.id);
+            for(const auto& flag : {definition.layout.keep_with_next,definition.layout.keep_lines,definition.layout.widow_control}) {
+                e.number(flag.has_value()); if(flag) e.number(*flag);
+            }
+        }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -259,7 +275,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 8) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 9) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -432,6 +448,28 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             auto at=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& style) { return style.id==id; });
             if(at==s->styles.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate line-spacing definition");
             if(d.flag()) at->layout.line_spacing=spacing();
+        }
+    }
+    if(version>=9) {
+        if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete pagination paragraph set");
+        std::unordered_set<ParagraphId> seen;
+        for(std::size_t i=0;i<s->paragraphs.size();++i) {
+            const auto id=d.number();
+            auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id==id; });
+            if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate pagination paragraph");
+            auto p=std::make_shared<Paragraph>(**at);
+            p->style.layout.keep_with_next=d.flag(); p->style.layout.keep_lines=d.flag(); p->style.layout.widow_control=d.flag();
+            *at=std::move(p);
+        }
+        if(d.count()!=s->styles.size()) throw std::invalid_argument("Incomplete pagination definition set");
+        seen.clear();
+        for(std::size_t i=0;i<s->styles.size();++i) {
+            const auto id=d.number();
+            auto at=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& style) { return style.id==id; });
+            if(at==s->styles.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate pagination definition");
+            if(d.flag()) at->layout.keep_with_next=d.flag();
+            if(d.flag()) at->layout.keep_lines=d.flag();
+            if(d.flag()) at->layout.widow_control=d.flag();
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

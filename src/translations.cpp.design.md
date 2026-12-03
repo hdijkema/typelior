@@ -10,3 +10,7 @@ Native application smoke checks actual language switching, Dutch modal Cancel,
 accented Copy/Kerning values, unchanged state/layout and English fallback. The
 [translation contract](../docs/TRANSLATION.md) records remaining untranslated scope
 and the retained optional gettext callback boundary.
+
+## Paragraph pagination (2026-12-03)
+
+Three pagination captions map to UTF-8 Dutch; authored flags are language-independent and layout never reads GUI translation state.

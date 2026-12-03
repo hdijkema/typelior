@@ -75,3 +75,7 @@ paragraph_format independently aggregates page-break and tab values over existin
 ## Paragraph/architecture increment (2026-12-02)
 
 paragraph_format aggregates LineSpacing independently; apply_format forwards present values and marks the layout group direct inside one atomic same-story edit. No UI units/dropdown indexes enter the engine.
+
+## Paragraph pagination (2026-12-03)
+
+Mixed selection aggregates each pagination flag independently. apply_format changes only specified flags in one canonical document edit and marks the layout group direct. Named-style inheritance remains engine-owned.

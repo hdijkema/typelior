@@ -600,6 +600,11 @@ int Application::run_smoke(const char* capture) {
                 if(!input) throw std::runtime_error("Shared Paragraph field is missing");
                 input->input().value(entered[i]);
             }
+            for(const auto* label : {"Widow and orphan control","Keep with next","Keep lines together"}) {
+                auto* option=dynamic_cast<Fl_Tristate_Check_Button*>(font_control(*modal,label));
+                if(!option) throw std::runtime_error("Paragraph pagination control is missing");
+                option->state(Fl_Tristate_Check_Button::State::on); option->do_callback();
+            }
             auto* special=dynamic_cast<Fl_Choice*>(font_control(*modal,"First line mode"));
             special->value(3); special->do_callback();
             auto* line_mode=dynamic_cast<Fl_Choice*>(font_control(*modal,"Line spacing"));
@@ -658,7 +663,7 @@ int Application::run_smoke(const char* capture) {
             if (!cancel) {
                 const auto& applied = find_paragraph(*document_->snapshot(), 1).style.layout;
                 if (applied.space_before != 240 || applied.space_after != 120 || applied.left_indent != 180 || applied.first_line_indent != -180 ||
-                    !applied.page_break_before || applied.tabs!=std::vector<Twips>{720,1440} || applied.line_spacing!=expected_spacing)
+                    !applied.page_break_before || !applied.keep_with_next || !applied.keep_lines || !applied.widow_control || applied.tabs!=std::vector<Twips>{720,1440} || applied.line_spacing!=expected_spacing)
                     throw std::runtime_error("Paragraph dialog did not apply authored point values");
                 execute(undo); wait_layout();
             }

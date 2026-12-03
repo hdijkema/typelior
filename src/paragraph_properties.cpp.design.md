@@ -36,3 +36,7 @@ fields and closer row spacing. Both palettes use scoped 13px dialog text. Before
 replacing the changing line-amount caption, its parent is invalidated so the previous
 caption is erased in full. All captions/options/tooltips go through Presentation.
 The Text flow page still exposes only implemented page-break-before behavior.
+
+## Paragraph pagination (2026-12-03)
+
+Text flow now composes existing native tri-state controls for widow/orphan, keep-with-next and keep-lines, followed by page-break-before. Local draft read/preview/OK includes them; selection mixed and definition inheritance remain distinct from explicit false. No inert controls are added.

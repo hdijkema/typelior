@@ -91,3 +91,7 @@ Renderer discovery now requires SDK 0.6. Add typelior-book-typography and an opt
 ## Paragraph/architecture increment (2026-12-02)
 
 SDK 0.7 renderer discovery adds real-font line-spacing output plus a dependent independent PDF verifier. Existing pinned-font/hash and explicit-path requirements remain.
+
+## Paragraph pagination (2026-12-03)
+
+Use installed SDK 0.8; add the production-layout pagination fixture and its PDF artifacts alongside existing paragraph/line-spacing/character/table suites.

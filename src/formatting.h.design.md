@@ -78,3 +78,7 @@ ParagraphFormat and ParagraphFormatPatch now carry optional page_break_before an
 ## Paragraph/architecture increment (2026-12-02)
 
 Host carriers append optional atomic LineSpacing for independent mixed queries and patch routing; absence means mixed/keep, not explicit single.
+
+## Paragraph pagination (2026-12-03)
+
+ParagraphFormat and its patch include optional keep_with_next/keep_lines/widow_control. Query absence means mixed; patch absence means preserve every target. Explicit false remains an authored change.

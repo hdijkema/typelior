@@ -100,3 +100,7 @@ Core-only discovery now requires SDK 0.6. Add typelior-character-typography for 
 ## Paragraph/architecture increment (2026-12-02)
 
 SDK 0.7 discovery and the new core-only line-spacing contract executable extend the host/model suite without fonts or widgets.
+
+## Paragraph pagination (2026-12-03)
+
+Discover SDK 0.8 and add the headless pagination command/history/inheritance executable, using public engine plus the existing host formatting policy.

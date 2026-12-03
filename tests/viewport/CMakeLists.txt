@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-viewport-tests LANGUAGES CXX)
-find_package(turjan-docengine 0.7.0 CONFIG REQUIRED COMPONENTS renderer)
+find_package(turjan-docengine 0.8.0 CONFIG REQUIRED COMPONENTS renderer)
 find_package(fltk-writer 0.1 CONFIG REQUIRED COMPONENTS paged-view)
 find_package(FLTK 1.4.5 CONFIG REQUIRED)
 add_executable(typelior-viewport-tests viewport.cpp)

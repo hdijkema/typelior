@@ -58,6 +58,8 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Line spacing amount","Waarde regelafstand"}, {"Single","Enkel"}, {"1.5 lines","Anderhalf"},
     {"Double","Dubbel"}, {"At least","Ten minste"}, {"Exactly","Exact"}, {"Multiple","Meervoudig"},
     {"At","Op"}, {"At (pt)","Op (pt)"}, {"At (lines)","Op (regels)"},
+    {"Widow and orphan control","Zwevende begin- en eindregels voorkomen"},
+    {"Keep with next","Bij volgende alinea houden"}, {"Keep lines together","Regels bijeenhouden"},
     {"Pagination","Paginering"}, {"Page break before","Pagina-einde ervoor"},
     {"Preview","Voorbeeld"}, {"OK","OK"}, {"Cancel","Annuleren"},
     {"Empty values and a gray dash keep existing formatting.","Lege velden en een grijs streepje behouden de bestaande opmaak."},

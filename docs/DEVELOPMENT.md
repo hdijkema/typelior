@@ -617,3 +617,13 @@ The application ships an en/nl catalog, owner-thread reload and a saved host lan
 choice. See [translation](TRANSLATION.md), the [formatting plan](FORMATTING-PLAN.md)
 and updated private property source designs. No document engine, payload or SQLite
 schema change is needed for this UI increment. Native CSS remains in fltk-css.
+
+## Paragraph pagination (2026-12-03)
+
+Text flow -> private NamedStyle draft -> ParagraphFormatPatch -> one Document::edit
+-> immutable snapshot/history -> Turjan page flow -> shared view/PDF geometry.
+Three inherited optional flags preserve mixed/keep versus explicit false. The
+host checkpoint codec conditionally emits v9; SQLite remains a host detail and
+old v1-v8 documents keep their former byte profile. Static packages rebuild with
+Turjan SDK 0.8; installed mode uses fltk-dock 0.3. See
+[engine policy](../../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md).

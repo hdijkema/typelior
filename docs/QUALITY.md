@@ -410,3 +410,34 @@ This delivery changes no engine schema/payload. A complete multi-DPI property
 dialog/accessibility/Word comparison remains open in FORMATTING-PLAN.md. Existing
 engine geometry and previous ASAN evidence remain separate; this cosmetic/catalog
 increment did not rerun ASAN or attempt a new Word capture.
+
+## Paragraph pagination (2026-12-03)
+
+Windows/MSVC source and installed SDK 0.8 application builds succeed. The source
+application suite's first 24-case run passed 23 and exposed a new fixture's
+incorrect assumption that Undo restores the revision number. Undo/Redo correctly
+publish new revisions; the fixture now normalizes only revision metadata when
+comparing exact authored payloads. Recovery, actual application/recovery and the
+final captured application smoke pass after correction. The installed application
+suite passes all 24/24. No real user workspace, recovery store, clipboard, patient
+data or credentials are used by these tests.
+
+The full installed-engine layout/renderer suite passes 14/14 after the pagination
+increment; the added independent pagination-PDF check and its layout prerequisite
+pass 2/2 (15 unique cases total). Tests include two-line widows/orphans, keep chains,
+keep-lines, oversized/tiny-page fallback, explicit breaks, paragraph/table boundary
+and caret/selection. The PDF verifier checks page/line counts, physical page boxes
+and embedded Unicode fonts. This is not a new Word baseline. SDK core and its
+installed core-only consumer each pass 1/1. Native source English/Dutch Text flow
+captures were inspected; all four actual controls are present in compact pages.
+
+Source binary: build/Release/pagination-review/typelior.exe. Installed-SDK binary:
+build/installed-font-tab/pagination-review/typelior.exe. Captures:
+build/pagination-captures/proof.png.*paragraph*.png. Source adapter packages use
+fltk-dock 0.3.0 consistently with installed discovery.
+
+Conditional payload v9 preserves explicit false and inherited/resolved flags,
+SQLite reopening, reversible authored state, truncation rejection and exact
+legacy-only v1-v8 byte profiles. Older apps reject new unsupported payloads.
+Full Word pagination/DOCX parity, table-row splitting, accessibility and large-book
+incremental/performance gates remain open; see FORMATTING-PLAN.md.
