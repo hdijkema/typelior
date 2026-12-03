@@ -48,3 +48,18 @@ The widget-bound overload subtracts FLTK's native box border dimensions before
 rasterizing. The centered image therefore leaves the surrounding native frame
 visible. Cell/resource previews retain their explicit-size path and no extra inset.
 This changes illustrative preview dimensions only, not canonical document layout.
+
+## Single-line ribbon samples
+
+fit_width on a non-context, nonempty name uses a wide synthetic page to avoid
+breaking words. Canonical line left/width bounds determine a uniform width fit;
+the existing height fit still applies, with 1/15 logical pixel per twip as the
+maximum. The raster origin centers the measured text in the tile. Actual fonts,
+colors/effects and physical device density remain canonical. Other callers keep
+the established wrapping/context path. The native gallery regression checks one
+ink band for Heading 1 in an 80px image; explicit captures qualify the resulting
+name rather than accepting a mid-word wrap.
+
+Long/large names may therefore display at a smaller apparent point size. The
+precise authored size remains available in the Font controls; a narrow tile is
+an illustrative style choice, not a calibrated size comparison.

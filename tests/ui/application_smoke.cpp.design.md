@@ -35,3 +35,10 @@ retains custom/renamed names that match unrelated GUI IDs.
 ## Paragraph pagination (2026-12-03)
 
 The real Paragraph modal smoke sets all three flow controls and verifies authored state after OK and unchanged snapshot after Cancel. Existing themes, point/centimeter edits, nested Tabs and Undo remain covered.
+
+## Ribbon refresh and table band removal
+
+The fixture calls the separate actual-gallery regression before Paragraph checks.
+Table-tools callbacks now exercise row and column deletion, reduced cell geometry,
+exact caret/geometry restoration on Undo, and a read-only wrapper rejection.
+Existing nested/whole-table insertion, deletion and history probes remain.

@@ -106,6 +106,7 @@ static std::optional<std::pair<std::size_t, std::size_t>> table_dimensions(typel
 Application::~Application() {
     Fl::remove_timeout(poll,this); Fl::remove_timeout(style_dispatch,this);
     if(style_dock_) style_dock_->resize_callback({});
+    for(auto& [button,preview]:gallery_previews_) button->image(nullptr);
 }
 
 // Synthetic content is disposable; app commands always use Document::edit.
@@ -171,6 +172,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     menu->add("&Table/Insert row &below", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(row_below); }, this);
     menu->add("&Table/Insert column &left", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(column_left); }, this);
     menu->add("&Table/Insert column &right", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(column_right); }, this);
+    menu->add("&Table/Delete &row", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(row_remove); }, this);
+    menu->add("&Table/Delete &column", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(column_remove); }, this);
 #endif
     menu->add("&File/Keep latest recovery only", 0, [](Fl_Widget*, void* p) {
         auto& app = *static_cast<Application*>(p);
@@ -364,11 +367,13 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& table_actions = table_page_->add_group("Table", 168);
     button(table_actions, "Delete table", table_remove, 0, 0, 150, 60, typelior::icons::remove_table);
     auto& rows = table_page_->add_group("Rows", 186);
-    button(rows, "Insert above", row_above, 0, 0, 168, 28);
-    button(rows, "Insert below", row_below, 0, 33, 168, 28);
+    button(rows, "Insert above", row_above, 0, 0, 168, 20);
+    button(rows, "Insert below", row_below, 0, 22, 168, 20);
+    button(rows, "Delete row", row_remove, 0, 44, 168, 20);
     auto& columns = table_page_->add_group("Columns", 186);
-    button(columns, "Insert left", column_left, 0, 0, 168, 28);
-    button(columns, "Insert right", column_right, 0, 33, 168, 28);
+    button(columns, "Insert left", column_left, 0, 0, 168, 20);
+    button(columns, "Insert right", column_right, 0, 22, 168, 20);
+    button(columns, "Delete column", column_remove, 0, 44, 168, 20);
     ribbon_->available(*table_page_, false);
 #endif
     menu->add("&View/Collapse &ribbon", FL_CTRL + FL_F + 1, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(toggle_ribbon); }, this);
@@ -455,36 +460,43 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     }
 }
 
-// Definition edits/undo change sample fonts; ordinary text revisions do not.
+// Ribbon and dock use the same canonical renderer. Cache by resolved style,
+// caption, physical density and tile size; ordinary typing keeps the images.
 void Application::refresh_style_previews() {
     const auto state = document_->snapshot();
-    if (gallery_initialized_ && gallery_definitions_ == state->styles) return;
-    gallery_definitions_ = state->styles; gallery_initialized_ = true;
-    for (const auto& [button, preset] : style_buttons_) {
-        auto style = typelior::preset_style(preset);
-        const auto key = typelior::preset_definition(preset).key;
-        for (const auto& entry : document_->snapshot()->styles) if (entry.key == key) { style = resolve_named_style(*document_->snapshot(), entry.id); break; }
-        button->copy_label(presentation_.style_caption(key,style.name).c_str());
-        const auto character = style.character;
-        Fl_Font face = character.family == "Liberation Serif" ? FL_TIMES : character.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
-        if (character.bold) face += 1;
-        if (character.italic) face += 2;
-        button->labelfont(FL_HELVETICA);
-        button->labelsize(11);
-        button->preview("AaBbCc", face, std::clamp(static_cast<int>(character.size / 20), 14, 22));
+    const float density=Fl::screen_scale(window_.screen_num());
+    const bool same_size=std::all_of(gallery_previews_.begin(),gallery_previews_.end(),[](const auto& entry) {
+        return entry.second.width==std::max(1,entry.first->w()-8) && entry.second.height==std::max(1,entry.first->h()-4);
+    });
+    if(gallery_initialized_ && gallery_definitions_==state->styles && gallery_density_==density && same_size) return;
+    gallery_definitions_=state->styles; gallery_initialized_=true; gallery_density_=density;
+    auto sample=[&](fltk_ribbon::GalleryItem& button,const ParagraphStyle& style,const std::string& key) {
+        const auto caption=presentation_.style_caption(key,style.name);
+        button.copy_label(caption.c_str()); button.list_row(true);
+        const int width=std::max(1,button.w()-8),height=std::max(1,button.h()-4);
+        auto& cached=gallery_previews_[&button];
+        if(cached.rendering && cached.style==style && cached.caption==caption && cached.width==width && cached.height==height && cached.density==density) return;
+        button.image(nullptr);
+        cached.style=style; cached.caption=caption; cached.width=width; cached.height=height; cached.density=density;
+        cached.rendering=std::make_unique<typelior::StylePreview>(false);
+        try {
+            cached.rendering->update(style,width,height,density,caption,true);
+            button.image(cached.rendering->image());
+        } catch(...) { cached.rendering.reset(); } // Caption remains usable if a preview font cannot load.
+        button.redraw();
+    };
+    for(const auto& [button,preset]:style_buttons_) {
+        auto style=typelior::preset_style(preset);
+        const auto key=typelior::preset_definition(preset).key;
+        for(const auto& entry:state->styles) if(entry.key==key) { style=resolve_named_style(*state,entry.id); break; }
+        sample(*button,style,key);
     }
-    for (auto& binding : extra_styles_) {
-        const auto found = std::find_if(state->styles.begin(),state->styles.end(),[&](const auto& style) { return style.key == binding->key; });
-        style_gallery_->visible(*binding->button,binding->wanted && found != state->styles.end());
-        if (found == state->styles.end()) continue;
-        const auto style = resolve_named_style(*state,found->id);
-        binding->button->copy_label(presentation_.style_caption(found->key,style.name).c_str());
-        Fl_Font face = style.character.family == "Liberation Serif" ? FL_TIMES : style.character.family == "Liberation Mono" ? FL_COURIER : FL_HELVETICA;
-        if (style.character.bold) face += 1;
-        if (style.character.italic) face += 2;
-        binding->button->preview("AaBbCc",face,std::clamp(static_cast<int>(style.character.size/20),14,22));
+    for(auto& binding:extra_styles_) {
+        const auto found=std::find_if(state->styles.begin(),state->styles.end(),[&](const auto& style) { return style.key==binding->key; });
+        style_gallery_->visible(*binding->button,binding->wanted && found!=state->styles.end());
+        if(found==state->styles.end()) { binding->button->image(nullptr); gallery_previews_.erase(binding->button); continue; }
+        sample(*binding->button,resolve_named_style(*state,found->id),found->key);
     }
-
 }
 
 // UI-only theme changes never enter the document, font plan or layout session.
@@ -1055,7 +1067,7 @@ void Application::status() {
         bool enabled = true;
         if (command == undo) enabled = document_->can_undo();
         if (command == redo) enabled = document_->can_redo();
-        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right) enabled = in_table;
+        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove) enabled = in_table;
         if (command == table_insert) {
 #ifdef TYPELIOR_PAGED_PREVIEW
             const auto range = active_->selection();
@@ -1109,6 +1121,8 @@ void Application::execute(Command command) {
             return;
         }
         if (command == table_remove) { active_->remove_table(); active_->focus_editor(); return; }
+        if (command == row_remove) { active_->remove_table_row(); active_->focus_editor(); return; }
+        if (command == column_remove) { active_->remove_table_column(); active_->focus_editor(); return; }
         if (command == row_above || command == row_below) { active_->insert_table_row(command == row_below); active_->focus_editor(); return; }
         if (command == column_left || command == column_right) { active_->insert_table_column(command == column_right); active_->focus_editor(); return; }
         if (command == copy) { active_->copy_selection(); return; }

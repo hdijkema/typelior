@@ -97,5 +97,16 @@ Concrete dialog behavior is documented beside
 The initial 2.1 profile uses a two-line widow/orphan minimum, intact outer table
 rows and deterministic oversized-content fallback. Conditional payload v9 retains
 legacy-only byte profiles. Full Word/table-row parity and incremental large-book
-performance are not established. Next functional work is 2.2 contextual spacing,
-mirrored indents/outline and richer tab stops; broader Word/typography qualification remains open.
+performance are not established. Remaining paragraph work is 2.2 contextual spacing, mirrored indents/outline
+and richer tab stops; broader Word/typography qualification remains open. The
+current table priority is recorded below.
+
+## Current priority: ribbon and tables (2026-12-03)
+
+- [x] Render ribbon style names from real resolved styles, including color/font/
+  effects and inheritance/history updates; retain cached images during typing.
+- [x] Reuse the canonical styles-table preview renderer and existing GalleryItem API.
+- [ ] Complete general gallery/DPI/accessibility qualification.
+
+The next functional priority is now the [table editing plan](TABLE-EDITING-PLAN.md).
+Unfinished paragraph 2.2 and character work above remains open after this table slice.

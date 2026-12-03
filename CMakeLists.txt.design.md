@@ -188,3 +188,10 @@ Native application smoke qualifies built-in Dutch and English dialog/chrome relo
 ## Paragraph pagination (2026-12-03)
 
 Installed dock discovery now requires 0.3.0, matching source mode and the shared native tab/menu corrections used in current packages.
+
+## Ribbon refresh and table editing (2026-12-03)
+
+Compile tests/ui/gallery_refresh.cpp into the existing diagnostic application;
+normal startup never invokes it. Installed mode requires fltk-writer 0.1.1 with
+Turjan SDK 0.8.1 for additive row/column deletion commands. Source mode consumes
+the same public methods without adding dependency downloads.

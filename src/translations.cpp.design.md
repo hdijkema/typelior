@@ -14,3 +14,9 @@ and the retained optional gettext callback boundary.
 ## Paragraph pagination (2026-12-03)
 
 Three pagination captions map to UTF-8 Dutch; authored flags are language-independent and layout never reads GUI translation state.
+
+## Table band commands
+
+Delete row/column and their native menu mnemonic variants ship English IDs with
+Dutch translations. Retranslation uses the existing copied menu/ribbon bindings;
+no authored text or stable engine identity is translated.

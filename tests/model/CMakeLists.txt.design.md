@@ -104,3 +104,9 @@ SDK 0.7 discovery and the new core-only line-spacing contract executable extend 
 ## Paragraph pagination (2026-12-03)
 
 Discover SDK 0.8 and add the headless pagination command/history/inheritance executable, using public engine plus the existing host formatting policy.
+
+## Table band removal
+
+Core discovery requires SDK 0.8.1. The separate table_removal.cpp executable tests
+public deletion commands without FLTK/fonts/storage; add typelior-table-band-removal
+to the existing headless suite with a bounded timeout.

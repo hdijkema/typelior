@@ -586,6 +586,7 @@ int Application::run_smoke(const char* capture) {
             throw std::runtime_error("Status polling replaced uncommitted font input");
         font_size_->clear_changed(); active_->focus_editor(); status();
         enter_stage("paragraph dialog");
+        test_style_gallery();
         struct DialogProbe { bool cancel; bool triggered = false; Fl_Timeout_Handler retry = nullptr; const char* capture = nullptr; bool dark = false; int spacing_mode = 5; };
         auto dialog_action = [](void* context) {
             auto& probe = *static_cast<DialogProbe*>(context);
@@ -861,6 +862,23 @@ int Application::run_smoke(const char* capture) {
             if (active_->selected_paragraph() != original_cell || left_->layout()->pages[0].cells.size() != 4)
                 throw std::runtime_error("Ribbon row/column undo lost original caret or geometry");
         }
+        for (const auto command : {row_remove, column_remove}) {
+            for (const auto& [widget, action] : command_buttons_) if (action == command) widget->do_callback();
+            wait_layout();
+            const auto reduced = find_table(*document_->snapshot(), table_id);
+            if (reduced.rows != (command == row_remove ? 1u : 2u) || reduced.columns != (command == row_remove ? 2u : 1u) ||
+                left_->layout()->pages[0].cells.size() != 2)
+                throw std::runtime_error("Ribbon deletion did not remove the current table band/geometry");
+            execute(undo); wait_layout();
+            if (active_->selected_paragraph() != original_cell || left_->layout()->pages[0].cells.size() != 4)
+                throw std::runtime_error("Table band Undo lost original caret/geometry");
+        }
+        const auto editable_state = document_->snapshot();
+        active_->editable(false);
+        bool read_only_rejected=false;
+        try { active_->remove_table_row(); } catch(const std::logic_error&) { read_only_rejected=true; }
+        active_->editable(true);
+        if (!read_only_rejected || document_->snapshot()!=editable_state) throw std::runtime_error("Read-only view accepted row deletion");
         enter_stage("nested table editing");
         insert_table(1, 2); active_->insert_text("Inner table"); wait_layout();
         if (document_->snapshot()->tables.size() != 2 || left_->layout()->pages[0].cells.size() != 6)

@@ -105,3 +105,12 @@ v9 cases test resolved/inherited flags and explicit false, exact codec/SQLite re
 Undo/Redo publish deliberately new revisions. Exact authored-payload comparisons
 normalize only that revision field before comparing against saved v8/v9 bytes;
 all authored state, IDs and encoding remain part of the assertion.
+
+## Table band recovery
+
+A separate synthetic nested table is reduced by column deletion. Its existing
+payload version remains unchanged; SQLite flush/reopen must match exact current
+bytes. A decoded checkpoint remains independently editable. Persisted Undo restores
+both nested tables and original cell IDs, and persisted Redo matches the current
+checkpoint (whose revision intentionally advances). Only the explicit test directory
+receives table-band-removal.sqlite; no user recovery path is opened.

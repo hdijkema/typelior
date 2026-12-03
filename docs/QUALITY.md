@@ -459,3 +459,39 @@ Word was not already open, no user Word instance was reused and the owned Word
 closed normally. The new strict live verifier passes seven comparisons, and
 the three pagination layout/PDF/offline-baseline CTests pass 3/3. Normal tests
 require no Word instance, pywin32 or commercial runtime dependency.
+
+## Ribbon refresh and table band editing (2026-12-03)
+
+Source Windows Release suite passes 25/25, including new headless band-removal
+scenarios and expanded native application/recovery checks. The final fitted-name
+preview has a separate successful synthetic capture run with actual RGB/color,
+inheritance, cache-during-typing, Undo/Redo, narrow-name and tile-resize assertions.
+Source native style-table DPI cases and recovery are rerun after the preview-only
+refinement. The core-only installed SDK consumer passes 1/1 against SDK 0.8.1.
+
+The native smoke invokes real ribbon row/column deletion callbacks, checks reduced
+cell geometry and exact caret/geometry restoration on Undo, and rejects a read-only
+view command without mutation. Headless tests cover first/middle/last rows and
+columns, two independently mapped view selections, surviving IDs/text, nested
+attachments/linked frames/images, external REF invalidation, retained snapshots,
+compound rollback, last-band parent exits and checkpoint import. SQLite flush/reopen
+preserves deletion and Undo/Redo with unchanged payload version/schema; exact
+historical v1-v9 codec checks remain in the suite.
+
+Captures: build/table-editing-captures/proof.png.styles-popup.png and
+proof.png.table-tools.png (plus existing light/dark/dialog cases). The popup now
+shows styled names on one line. Actual colors/families/effects use the same canonical
+renderer as the styles table. Long names fit down; tile previews are illustrative,
+not calibrated point-size comparisons. Gallery-specific full DPI/accessibility,
+physical-input qualification and large style/document performance remain open.
+
+Source test binary: build/Release/table-editing/typelior.exe. Installed-SDK binary:
+build/installed-font-tab/table-editing/typelior.exe. Table widths/dragging, rich
+selections, merged cells, row splitting and full Word/DOCX parity are not delivered
+by this increment; see TABLE-EDITING-PLAN.md. Windows-only evidence is recorded here.
+
+Installed-SDK Windows Release suite also passes 25/25 with fltk-writer 0.1.1 and
+Turjan SDK 0.8.1. Final source affected checks pass 5/5 plus the full synthetic
+capture exit 0. The final incremental build logs contain no compiler warnings.
+The earlier full source build retains the pre-existing MSB8028 intermediate-folder
+warnings; no new C++ diagnostics remain in the final increment.

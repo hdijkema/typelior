@@ -627,3 +627,12 @@ host checkpoint codec conditionally emits v9; SQLite remains a host detail and
 old v1-v8 documents keep their former byte profile. Static packages rebuild with
 Turjan SDK 0.8; installed mode uses fltk-dock 0.3. See
 [engine policy](../../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md).
+
+## Current table/ribbon increment
+
+Ribbon samples reuse resource-only StylePreview and the existing GalleryItem
+list-row image API. No new widget/library is introduced. Image ownership and
+invalidation are described beside application.h/main.cpp; the synthetic gallery
+regression lives under tests/ui. Table band removal is canonical engine work,
+with reusable paged-view entry points and host-only translated commands.
+The [table plan](TABLE-EDITING-PLAN.md) tracks widths/resizing and remaining work.

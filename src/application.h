@@ -3,6 +3,8 @@
 #include "presentation.h"
 #include "formatting.h"
 #include "style_pane.h"
+#include "style_preview.h"
+#include <unordered_map>
 #include <fltk_writer/view.h>
 #ifdef TYPELIOR_PAGED_PREVIEW
 #include <fltk_writer/paged_view.h>
@@ -43,7 +45,7 @@ public:
     int run(const char* capture=nullptr);
 private:
     int run_smoke(const char* capture);
-    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
+    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
@@ -67,6 +69,7 @@ private:
     fltk_ribbon::GalleryItem* gallery_item(const std::string& key) const;
     void sync_font_resources();
     void refresh_style_previews();
+    void test_style_gallery(); // Synthetic native smoke only; never called by normal startup.
 #ifdef TYPELIOR_PAGED_PREVIEW
     void new_window();
     void insert_table(std::size_t rows, std::size_t columns);
@@ -116,6 +119,15 @@ private:
     std::vector<std::pair<typelior::StyleCommand,std::string>> style_commands_;
     std::vector<turjan::NamedStyle> gallery_definitions_;
     bool gallery_initialized_ = false;
+    struct GalleryPreview {
+        std::unique_ptr<typelior::StylePreview> rendering;
+        turjan::ParagraphStyle style;
+        std::string caption;
+        int width=0, height=0;
+        float density=0;
+    };
+    std::unordered_map<fltk_ribbon::GalleryItem*,GalleryPreview> gallery_previews_;
+    float gallery_density_=0;
     std::size_t font_generation_ = 0;
     struct Icon { fltk_toolbar::SvgButton* button; const char* markup; int size; bool color = false, highlight = false; };
     std::vector<Icon> icons_;

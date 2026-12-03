@@ -312,6 +312,37 @@ int main(int argc, char** argv) {
         try { (void)decode_checkpoint(truncated_flow); } catch(const std::invalid_argument&) { bad_appearance=true; }
         require(bad_appearance,"Truncated pagination was accepted");
         require(encode_checkpoint(decode_checkpoint(spacing_bytes))==spacing_bytes,"Pagination changed exact legacy v8 bytes");
+        {
+            // Band deletion uses existing graph fields: the same historical codec and
+            // SQLite writer must retain nested ownership through deletion and history.
+            auto table_document=std::make_shared<Document>(); TextEditor band_editor(table_document);
+            const auto outer=band_editor.insert_table(2,2);
+            const auto initial_cells=find_table(*table_document->snapshot(),outer).cells;
+            const auto outer_paragraph=band_editor.selection().last.position.paragraph;
+            band_editor.insert_table(1,1); band_editor.insert("nested recovery");
+            band_editor.select({{{outer_paragraph,0}},{{outer_paragraph,0}}});
+            const auto original_version=encode_checkpoint(table_document->checkpoint())[version_offset];
+            const auto table_database=directory/"table-band-removal.sqlite";
+            RecoveryStore table_store(table_database,table_document);
+            band_editor.remove_table_column();
+            const auto reduced_bytes=encode_checkpoint(table_document->checkpoint());
+            require(reduced_bytes[version_offset]==original_version && table_document->snapshot()->tables.size()==1,
+                    "Band deletion changed format version or retained nested ownership");
+            table_store.flush();
+            require(encode_checkpoint(read_recovery(table_database)->checkpoint)==reduced_bytes,
+                    "SQLite reopen lost deleted table band");
+            auto reduced_table_document=std::make_shared<Document>(decode_checkpoint(reduced_bytes)); TextEditor restored_editor(reduced_table_document);
+            const auto restored_cell=find_table(*reduced_table_document->snapshot(),outer).cells.front();
+            const auto restored_paragraph=find_story(*reduced_table_document->snapshot(),restored_cell).blocks.front().id;
+            restored_editor.select({{{restored_paragraph,0}},{{restored_paragraph,0}}}); restored_editor.insert("still editable");
+            table_document->undo(); table_store.flush();
+            const auto undo_table=read_recovery(table_database)->checkpoint;
+            require(undo_table.state->tables.size()==2 && find_table(*undo_table.state,outer).cells==initial_cells,
+                    "Persisted band Undo lost nested table identities");
+            table_document->redo(); table_store.flush();
+            require(encode_checkpoint(read_recovery(table_database)->checkpoint)==encode_checkpoint(table_document->checkpoint()),
+                    "Persisted band Redo differs from current authored graph");
+        }
         std::cout << "PASS full graph/v1-v9 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

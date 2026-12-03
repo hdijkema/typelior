@@ -37,7 +37,7 @@ void StylePreview::update(const turjan::ParagraphStyle& style, std::string_view 
 }
 
 // Render one synthetic sample without requiring an invisible widget per cell.
-void StylePreview::update(const turjan::ParagraphStyle& style,int logical_width,int logical_height,float density,std::string_view sample) {
+void StylePreview::update(const turjan::ParagraphStyle& style,int logical_width,int logical_height,float density,std::string_view sample,bool fit_width) {
     if(logical_width<1 || logical_height<1 || !std::isfinite(density) || density<=0)
         throw std::invalid_argument("Preview dimensions and density must be positive");
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -52,7 +52,8 @@ void StylePreview::update(const turjan::ParagraphStyle& style,int logical_width,
             data.sample_font = catalog.load(c);
         fonts.push_back(*data.sample_font);
     }
-    const int page_width = data.context ? 11906 : std::max(1440,logical_width*15);
+    const bool fitted_name=fit_width && !data.context && !sample.empty();
+    const int page_width = data.context ? 11906 : fitted_name ? 1000000 : std::max(1440,logical_width*15);
     Document document;
     ParagraphId selected = 1;
     document.edit("Style preview", [&](Edit& edit) {
@@ -77,17 +78,28 @@ void StylePreview::update(const turjan::ParagraphStyle& style,int logical_width,
     for (const auto& line : layout.pages[page].lines) { top = std::min(top, line.top); bottom = std::max(bottom, line.top + line.height); }
     const double content_top = top;
     top = std::max(0., top - 120);
-    const auto scale = std::min(data.context ? double(logical_width)/page_width : 1./15,
+    auto scale = std::min(data.context ? double(logical_width)/page_width : 1./15,
         double(logical_height)/std::max(1.,bottom-top+120));
+    double left=0;
+    if(fitted_name) {
+        double content_left=page_width,content_right=0;
+        for(const auto& line : layout.pages[page].lines) {
+            content_left=std::min(content_left,line.left);
+            content_right=std::max(content_right,line.left+line.width);
+        }
+        const auto content_width=content_right-content_left;
+        scale=std::min(scale,double(logical_width)/std::max(1.,content_width+180));
+        left=content_left-(logical_width/scale-content_width)/2;
+    }
     if (!data.context) top = (content_top+bottom)/2-logical_height/(2*scale);
     const auto device = std::max(1.f,density);
     const int width = static_cast<int>(std::ceil(logical_width * device)), height = static_cast<int>(std::ceil(logical_height * device));
     auto context = layout;
     std::erase_if(context.pages[page].lines,[&](const auto& line) { return line.paragraph == selected; });
-    auto pixels = data.renderer.rasterize(context, page, 0, top, width, height, scale * device, {{1,1,1},{.7,.7,.7},true});
+    auto pixels = data.renderer.rasterize(context, page, left, top, width, height, scale * device, {{1,1,1},{.7,.7,.7},true});
     auto focus = layout;
     std::erase_if(focus.pages[page].lines, [&](const auto& line) { return line.paragraph != selected; });
-    const auto ink = data.renderer.rasterize(focus, page, 0, top, width, height, scale * device, {{1,1,1},{0,0,0}});
+    const auto ink = data.renderer.rasterize(focus, page, left, top, width, height, scale * device, {{1,1,1},{0,0,0}});
     for (std::size_t i = 0; i < pixels.rgb.size(); ++i) pixels.rgb[i] = std::min(pixels.rgb[i], ink.rgb[i]);
     if (data.box) data.box->image(nullptr);
     data.image.reset(); data.pixels = std::move(pixels);
@@ -101,7 +113,7 @@ void StylePreview::update(const turjan::ParagraphStyle& style,int logical_width,
     if (data_->box) data_->box->copy_label("Exact preview requires the paginated build");
     (void)style;
     (void)sample;
-    (void)logical_width; (void)logical_height; (void)density;
+    (void)logical_width; (void)logical_height; (void)density; (void)fit_width;
 #endif
 }
 Fl_Image* StylePreview::image() const {

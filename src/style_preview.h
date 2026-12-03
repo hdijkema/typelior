@@ -15,7 +15,9 @@ public:
     explicit StylePreview(bool context); // Resource-only mode for table cells.
     ~StylePreview();
     void update(const turjan::ParagraphStyle& style, std::string_view sample = {});
-    void update(const turjan::ParagraphStyle& style,int width,int height,float density,std::string_view sample);
+    // fit_width keeps a style-name sample on one line and fits its measured
+    // bounds into a gallery tile. Other previews retain their existing wrapping.
+    void update(const turjan::ParagraphStyle& style,int width,int height,float density,std::string_view sample,bool fit_width=false);
     Fl_Image* image() const; // Borrowed until next update/destruction; GUI thread.
 private:
     struct Data;

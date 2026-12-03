@@ -63,3 +63,15 @@ canonical definitions, fonts and document layout remain the same.
 ## Paragraph pagination (2026-12-03)
 
 Paragraph dialog drafts and accepted patches carry the three pagination flags. Updating a style from selection also copies line spacing and all flow flags instead of discarding them. Existing one-command history/recovery and private Cancel behavior remain.
+
+## Canonical ribbon previews (2026-12-03)
+
+Ribbon GalleryItem images now use the same resource-only StylePreview renderer as
+the styles table. Resolved definitions, translated captions, tile dimensions and
+monitor density key each cached image. Base-style changes, rename and history
+invalidate affected previews; ordinary typing retains the same image resource.
+The existing flat list-row image API draws the formatted style name, instead of
+an AaBbCc approximation restricted to native generic fonts/size. Captions remain
+available for accessibility and as a rendering-failure fallback. Application owns
+RGB resources and detaches borrowed widget images before releasing them.
+No fltk-ribbon API or document/storage format changes are needed.

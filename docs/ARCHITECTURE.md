@@ -96,7 +96,7 @@ There are still limits that matter for a Word-scale application:
 - Formatting dialogs currently depend on host Presentation/font discovery policy.
   Keep that dependency here until a concrete second host needs a shared dialog API;
   do not move Typelior-specific policy into fltk-writer merely to share a window.
-- Paragraph keep/widow rules, advanced tables/images, production DOCX roundtrip,
+- Full paragraph/table pagination parity, advanced tables/images, production DOCX roundtrip,
   Scheme/AI, physical-input/accessibility and non-Windows qualification remain open.
 - Owned image/object/field models already exist; their general inline/floating
   layout and complete Word-style field behavior are not delivered by this profile.
@@ -125,3 +125,16 @@ host checkpoint codec conditionally emits v9; SQLite remains a host detail and
 old v1-v8 documents keep their former byte profile. Static packages rebuild with
 Turjan SDK 0.8; installed mode uses fltk-dock 0.3. See
 [engine policy](../../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md).
+
+## Ribbon presentation and table editing
+
+Ribbon styles now borrow cached canonical StylePreview RGB images rather than
+approximating actual definitions with generic FLTK fonts. Application owns image
+resources and invalidates by resolved style/caption/tile dimensions/monitor density;
+ordinary text edits do not rebuild them. The dock uses the same renderer already.
+
+Table menu/ribbon -> fltk-writer current-cell deletion -> Turjan TextEditor ->
+Edit band removal -> shared ownership closure/removal maps -> one immutable
+publication/history entry -> shared layout/cell boxes and view selection/reveal.
+The engine owns no menus or recovery. New commands use SDK 0.8.1/widget 0.1.1 and
+add no checkpoint fields. See [ordered table work](TABLE-EDITING-PLAN.md).

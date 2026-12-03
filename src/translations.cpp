@@ -8,6 +8,8 @@ namespace {
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"&Styles...","&Stijlen..."}, {"&Paragraph...","&Alinea..."}, {"Table &tools","Tabel&indeling"},
     {"Table","Tabel"}, {"Table...","Tabel..."}, {"Delete table","Tabel verwijderen"},
+    {"Delete row","Rij verwijderen"}, {"Delete column","Kolom verwijderen"},
+    {"Delete &row","&Rij verwijderen"}, {"Delete &column","&Kolom verwijderen"},
     {"Insert above","Boven invoegen"}, {"Insert below","Onder invoegen"},
     {"Insert left","Links invoegen"}, {"Insert right","Rechts invoegen"},
     {"Zoom in","Inzoomen"}, {"Zoom out","Uitzoomen"}, {"Fit width","Paginabreedte"},

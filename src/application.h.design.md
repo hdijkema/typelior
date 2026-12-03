@@ -24,3 +24,11 @@ language(tag) is an owner-thread host action. control_menu_ids_ retains original
 message IDs alongside borrowed native menus/indexes; those menus are window-owned.
 The preferences owner exists only for ordinary runs. No translation or preference
 state enters the engine model or worker threads.
+
+## Gallery image ownership
+
+GalleryPreview owns one resource-only StylePreview per borrowed GalleryItem.
+The cache retains resolved formatting/caption/dimensions/density. GalleryItem borrows
+image(); detach before replacement/removal and during the Application destructor,
+while FLTK children still exist. refresh_style_previews runs on the GUI owner thread.
+The synthetic test_style_gallery method is called only from the explicit smoke path.
