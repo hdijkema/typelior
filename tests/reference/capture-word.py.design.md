@@ -33,3 +33,7 @@ These reduced modes cannot pass the completed-capture offline acceptance check.
 The manifest includes platform/Python/pywin32 versions, physical margins and explicit
 export format/options. Nested finally blocks attempt Quit even when Close fails,
 and always uninitialize this COM apartment. Timeout cleanup is the parent's job.
+
+## Paragraph Word references (2026-12-03)
+
+An optional --cases file selects a separate campaign without changing the original six cases. New campaigns record actual Word KeepWithNext/KeepTogether/WidowControl and exact line-spacing properties for every paragraph. Existing fresh-folder, read-only/no-recent-files, macro-disabled and owned-process cleanup behavior is unchanged; Word remains optional reference equipment.

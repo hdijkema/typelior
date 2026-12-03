@@ -70,6 +70,7 @@ int main(int argc,char** argv) {
             style.layout.keep_with_next=false; third=edit.append_paragraph(text(3)); edit.set_style(third,style);
         });
         const auto chained=layout_document(chain->snapshot(),fonts);
+        const auto chain_checkpoint=chain->checkpoint();
         require(counts(chained,2)==std::vector<std::size_t>{0,1} && counts(chained,second)==std::vector<std::size_t>{0,1} &&
                 counts(chained,third)==std::vector<std::size_t>{0,3},"Heading chain was separated from its following text");
         auto tail=fixture(0,6,flow);
@@ -107,6 +108,22 @@ int main(int argc,char** argv) {
                 "Selection did not follow all paginated lines");
         const auto output=std::filesystem::path(argv[2]); std::filesystem::create_directories(output);
         PageRenderer renderer; renderer.write_pdf(balanced,output/"widow.pdf"); renderer.write_pdf(chained,output/"chain.pdf");
+        // Word uses the same authored lines/flags on a more ordinary physical
+        // page: six 15pt lines, 15pt margins and 11pt Liberation Serif text.
+        auto reference=[&](const char* name,DocumentCheckpoint checkpoint) {
+            Document document(checkpoint);
+            document.edit("Physical Word reference",[](Edit& edit) {
+                edit.set_page({9000,2400,300,300,300,300});
+                for(const auto& paragraph:edit.state().paragraphs) {
+                    auto style=paragraph->style; style.layout.line_spacing={LineSpacingRule::exact,300}; edit.set_style(paragraph->id,style);
+                }
+            });
+            renderer.write_pdf(layout_document(document.snapshot(),fonts),output/(std::string("word-")+name+".pdf"));
+        };
+        reference("widow",widow->checkpoint()); reference("orphan",orphan->checkpoint());
+        reference("keep-lines",kept->checkpoint()); reference("chain",chain_checkpoint);
+        reference("explicit-break",chain->checkpoint()); reference("oversized-lines",oversized->checkpoint());
+        reference("oversized-chain",tail->checkpoint());
         std::cout<<"PASS widow/orphan, keep-lines/chains, explicit breaks, oversized progress, table boundary and caret/selection/PDF\n";
     } catch(const std::exception& error) { std::cerr<<error.what()<<'\n'; return 1; }
 }

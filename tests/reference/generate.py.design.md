@@ -21,3 +21,7 @@ Explicit settings.xml and its relationship/content type select compatibility mod
 host defaults (old compatibility mode 12 and 35.4-point tabs) from the reference
 profile. Custom tab definitions remain authored paragraph formatting. The updated
 inputs were opened, resaved and PDF-exported in Word 16.0.20625.
+
+## Paragraph Word references (2026-12-03)
+
+generate(destination, case_file=None) supports an optional synthetic case list while retaining exact default fixture bytes. New optional flags map to keepNext/keepLines/widowControl, exact line spacing and custom physical page dimensions. Case IDs are restricted before writing files. Default cases still use the original XML/ZIP order and metadata, proven by the existing offline baseline.

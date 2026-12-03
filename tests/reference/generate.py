@@ -2,6 +2,7 @@
 """Generate synthetic DOCX reference inputs using only Python's standard library."""
 import argparse
 import json
+import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -25,9 +26,15 @@ def document(case):
         props = element(p, "pPr")
         if paragraph.get("page_break_before"):
             element(props, "pageBreakBefore")
+        for key, tag in (("keep_with_next", "keepNext"), ("keep_lines", "keepLines"), ("widow_control", "widowControl")):
+            if key in paragraph:
+                element(props, tag, int(paragraph[key]))
         spacing = element(props, "spacing")
         spacing.set(f"{{{W}}}before", str(paragraph.get("before", 0)))
         spacing.set(f"{{{W}}}after", str(paragraph.get("after", 0)))
+        if "line_spacing" in paragraph:
+            spacing.set(f"{{{W}}}line", str(paragraph["line_spacing"]))
+            spacing.set(f"{{{W}}}lineRule", "exact")
         if paragraph.get("tabs"):
             tabs = element(props, "tabs")
             for position in paragraph["tabs"]:
@@ -56,23 +63,25 @@ def document(case):
                 text += char
     section = element(body, "sectPr")
     size = element(section, "pgSz")
-    size.set(f"{{{W}}}w", "11906")
-    size.set(f"{{{W}}}h", "16838")
+    size.set(f"{{{W}}}w", str(case.get("page", {}).get("width", 11906)))
+    size.set(f"{{{W}}}h", str(case.get("page", {}).get("height", 16838)))
     margins = element(section, "pgMar")
     for side in ("left", "right", "top", "bottom"):
-        margins.set(f"{{{W}}}{side}", "1440")
+        margins.set(f"{{{W}}}{side}", str(case.get("page", {}).get("margin", 1440)))
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def generate(destination):
+def generate(destination, case_file=None):
     """Stable ZIP metadata makes repeated fixture generation byte reproducible."""
-    cases = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf-8"))
+    cases = json.loads((case_file or Path(__file__).with_name("cases.json")).read_text(encoding="utf-8"))
     destination.mkdir(parents=True, exist_ok=True)
     types = b'''<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>'''
     rels = b'''<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'''
     settings = b'''<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>'''
     docrels = b'''<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="settings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>'''
     for case in cases:
+        if not re.fullmatch(r"[a-z-]+", case["id"]):
+            raise ValueError("Unsafe reference case name")
         parts = {"[Content_Types].xml": types, "_rels/.rels": rels,
                  "word/document.xml": document(case), "word/settings.xml": settings,
                  "word/_rels/document.xml.rels": docrels}
@@ -94,4 +103,6 @@ def generate(destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("destination", type=Path)
-    generate(parser.parse_args().destination)
+    parser.add_argument("--cases", type=Path)
+    args = parser.parse_args()
+    generate(args.destination, args.cases)

@@ -22,14 +22,14 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def capture(source, output, observe_only=False, skip_pdf=False):
+def capture(source, output, observe_only=False, skip_pdf=False, case_file=None):
     """Open only named synthetic inputs in a new Word instance; preserve originals."""
     # This is a process check, not an instruction to terminate or reuse user Word.
     running = subprocess.run(["tasklist", "/FI", "IMAGENAME eq WINWORD.EXE", "/FO", "CSV", "/NH"],
                              capture_output=True, text=True, check=True)
     if "WINWORD.EXE" in running.stdout.upper():
         raise RuntimeError("Existing Word session: skip isolated reference capture")
-    cases = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf-8"))
+    cases = json.loads((case_file or Path(__file__).with_name("cases.json")).read_text(encoding="utf-8"))
     source = source.resolve(strict=True)
     for case in cases:
         if not re.fullmatch(r"[a-z-]+", case["id"]):
@@ -84,6 +84,12 @@ def capture(source, output, observe_only=False, skip_pdf=False):
                                    "space_before_pt": float(paragraph.Format.SpaceBefore),
                                    "space_after_pt": float(paragraph.Format.SpaceAfter),
                                    "explicit_tabs_pt": tabs})
+                if case_file:
+                    paragraphs[-1].update({"keep_with_next": int(paragraph.Format.KeepWithNext),
+                                           "keep_lines": int(paragraph.Format.KeepTogether),
+                                           "widow_control": int(paragraph.Format.WidowControl),
+                                           "line_spacing_pt": float(paragraph.Format.LineSpacing),
+                                           "line_spacing_rule": int(paragraph.Format.LineSpacingRule)})
             observed = {"id": stem, "input_sha256": before, "pages": int(document.ComputeStatistics(2)),
                         "compatibility_mode": int(document.CompatibilityMode),
                         "language_id": int(document.Content.LanguageID),
@@ -113,7 +119,7 @@ def capture(source, output, observe_only=False, skip_pdf=False):
             (output / "manifest.json").write_text(json.dumps(result, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
         result["complete"] = True
         (output / "manifest.json").write_text(json.dumps(result, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
-        print("Captured six Word references", flush=True)
+        print(f"Captured {len(cases)} Word references", flush=True)
     finally:
         # A failed Close must still attempt Quit, and COM always unwinds.
         try:
@@ -133,9 +139,10 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--observe-only", action="store_true")
     parser.add_argument("--skip-pdf", action="store_true")
+    parser.add_argument("--cases", type=Path)
     arguments = parser.parse_args()
     try:
-        capture(arguments.input, arguments.output, arguments.observe_only, arguments.skip_pdf)
+        capture(arguments.input, arguments.output, arguments.observe_only, arguments.skip_pdf, arguments.cases)
     except Exception as error:
         print(str(error), file=sys.stderr)
         raise

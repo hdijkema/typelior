@@ -1,0 +1,133 @@
+{
+  "word_version": "16.0",
+  "word_build": "16.0.20625",
+  "cases": [
+    {
+      "id": "pagination-widow",
+      "input_sha256": "c9f87420d684ce4046c5281c5b8b0702dc537b67ba55c36499ecf77f09acd69d",
+      "word_pdf_sha256": "f369d2ae337ad0bb622aa4a2ed1a604948fcecb4a245cadb27998524248c3e2c",
+      "engine_pdf_sha256": "2073f7320a79cf3d2153512f88947de19b62e5eb1d780553146bde1aaa92f19a",
+      "word_pages": 2,
+      "engine_pages": 2,
+      "word_text_by_page": [
+        "LineLineLineLineLine",
+        "LineLine"
+      ],
+      "engine_text_by_page": [
+        "LineLineLineLineLine",
+        "LineLine"
+      ],
+      "page_text_match": true
+    },
+    {
+      "id": "pagination-orphan",
+      "input_sha256": "c03daaf7d9849d34f825c6baf772ccd71d23ce471dff48cd11ff95180848c9c7",
+      "word_pdf_sha256": "6a76ce82e4175b731f21b7d812db89d8be02584c036aaa1ebf77a03533e221cd",
+      "engine_pdf_sha256": "5f2678a9ce1b2571a67e5abca490b308656918b30052077a7269d3acfe82b59d",
+      "word_pages": 2,
+      "engine_pages": 2,
+      "word_text_by_page": [
+        "LineLineLineLineLine",
+        "LineLineLineLineLine"
+      ],
+      "engine_text_by_page": [
+        "LineLineLineLineLine",
+        "LineLineLineLineLine"
+      ],
+      "page_text_match": true
+    },
+    {
+      "id": "pagination-keep-lines",
+      "input_sha256": "1e73e5fd361ba8af3a89f12b83101d5cd3c71c4ff8268ba99f7f9c5020b7bcd9",
+      "word_pdf_sha256": "8ae6cb95deb0ef8bd110d265fea23ba10da892db7babd8dfceddeb350372a334",
+      "engine_pdf_sha256": "2c445e14200d577c67008b4b4d4f24fed33194227ac9638929b283edf883676f",
+      "word_pages": 2,
+      "engine_pages": 2,
+      "word_text_by_page": [
+        "LineLineLineLine",
+        "LineLineLineLine"
+      ],
+      "engine_text_by_page": [
+        "LineLineLineLine",
+        "LineLineLineLine"
+      ],
+      "page_text_match": true
+    },
+    {
+      "id": "pagination-chain",
+      "input_sha256": "56b5ac2c410728972c24ef0c1eb5af6e7abca5b8cb75d96e825c512a95f02c12",
+      "word_pdf_sha256": "0294b07a28b6a36b98f024b6f3f3fca50dddb987be7f555472b0668a9b8f383c",
+      "engine_pdf_sha256": "9caf5aa2f7ea859dd0123e47f1b0d9e3b4f00e74e863611aecf2ed62b980ab30",
+      "word_pages": 2,
+      "engine_pages": 2,
+      "word_text_by_page": [
+        "LineLineLineLineLine",
+        "LineHeadingtwoLineLineLine"
+      ],
+      "engine_text_by_page": [
+        "LineLineLineLineLine",
+        "LineHeadingtwoLineLineLine"
+      ],
+      "page_text_match": true
+    },
+    {
+      "id": "pagination-explicit-break",
+      "input_sha256": "4a057ca406f677ad45207a1876e568b1d12b9cc123633c6768fb0d0b43f4e131",
+      "word_pdf_sha256": "59cc298474e67c1c3ac765926e887083820a686929417907310b3316c2e1ff94",
+      "engine_pdf_sha256": "61defddc6b620d91ba98c8b5f035dbe94a5190a43e9b41f98adb0a7adc4fd414",
+      "word_pages": 2,
+      "engine_pages": 2,
+      "word_text_by_page": [
+        "LineLineLineLineLineLine",
+        "HeadingtwoLineLineLine"
+      ],
+      "engine_text_by_page": [
+        "LineLineLineLineLineLine",
+        "HeadingtwoLineLineLine"
+      ],
+      "page_text_match": true
+    },
+    {
+      "id": "pagination-oversized-lines",
+      "input_sha256": "2ccb5f2741e1b1b285302041ffa7eb1b0f2002cf0675a4ef05ccb9e718626ec8",
+      "word_pdf_sha256": "0a0de07032609752a9024896f08c48ae192fd8ddf915a47d2896bbeb448c3b58",
+      "engine_pdf_sha256": "c13488c9666f23c876b997e9a9aa5465cdd62cb77d8c69528bf6b2243f991f6a",
+      "word_pages": 3,
+      "engine_pages": 3,
+      "word_text_by_page": [
+        "LineLineLineLineLineLine",
+        "LineLineLineLineLine",
+        "LineLine"
+      ],
+      "engine_text_by_page": [
+        "LineLineLineLineLineLine",
+        "LineLineLineLineLine",
+        "LineLine"
+      ],
+      "page_text_match": true
+    },
+    {
+      "id": "pagination-oversized-chain",
+      "input_sha256": "7ccb64c4945f15edadd3d8f0f9c8ba13d80c3be6cab73b809e51c378efeb0d53",
+      "word_pdf_sha256": "08ddb6bca674527367930100aaa8d70cb399f710baec37881f1d024d1903bf5d",
+      "engine_pdf_sha256": "dcb038e10612e8e65ab56ef4df5cbc60a9b266aa189c7983012b39f0f5742c64",
+      "word_pages": 2,
+      "engine_pages": 2,
+      "word_text_by_page": [
+        "LineLineLineLineLine",
+        "LineFollowing"
+      ],
+      "engine_text_by_page": [
+        "LineLineLineLineLine",
+        "LineFollowing"
+      ],
+      "page_text_match": true
+    }
+  ],
+  "all_page_text_match": true,
+  "limits": "Synthetic paragraph page boundaries and authored controls only; no claim of general DOCX, glyph geometry or raster parity.",
+  "captured_utc": "2026-12-03T21:18:43.219692+00:00",
+  "binding": "pywin32",
+  "complete": true,
+  "authored_controls_and_docx_text_verified": true
+}

@@ -72,8 +72,11 @@ if __name__ == "__main__":
     parser.add_argument("--timeout", type=int, default=55)
     parser.add_argument("--observe-only", action="store_true")
     parser.add_argument("--skip-pdf", action="store_true")
+    parser.add_argument("--cases", type=Path)
     args = parser.parse_args()
     if not 1 <= args.timeout <= 300:
         parser.error("timeout must be 1..300 seconds")
     flags = [name for enabled, name in ((args.observe_only, "--observe-only"), (args.skip_pdf, "--skip-pdf")) if enabled]
+    if args.cases:
+        flags += ["--cases", str(args.cases.resolve(strict=True))]
     sys.exit(run(args.input, args.output, args.timeout, flags))

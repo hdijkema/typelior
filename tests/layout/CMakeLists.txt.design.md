@@ -95,3 +95,7 @@ SDK 0.7 renderer discovery adds real-font line-spacing output plus a dependent i
 ## Paragraph pagination (2026-12-03)
 
 Use installed SDK 0.8; add the production-layout pagination fixture and its PDF artifacts alongside existing paragraph/line-spacing/character/table suites.
+
+The optional PDF-verification Python also runs an offline Word-pagination
+baseline check after the pagination PDF fixture. No Word/COM/Office process is
+started by CTest or needed by ordinary builds.

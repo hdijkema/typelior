@@ -441,3 +441,21 @@ SQLite reopening, reversible authored state, truncation rejection and exact
 legacy-only v1-v8 byte profiles. Older apps reject new unsupported payloads.
 Full Word pagination/DOCX parity, table-row splitting, accessibility and large-book
 incremental/performance gates remain open; see FORMATTING-PLAN.md.
+
+## Captured paragraph pagination against Word (2026-12-03)
+
+The isolated bounded pywin32 campaign completed all seven new DOCX/PDF cases with
+Word 16.0 build 16.0.20625. Source hashes stayed unchanged, actual paragraph
+controls/15pt exact spacing and saved DOCX text/page-break properties verified,
+and all fifteen pages have the same normalized text distribution as production
+engine PDF output. Paired Poppler raster pages were visually inspected. Glyph
+boxes differ slightly (about 1.01pt in first-line yMin and 0.079pt in word width
+in the first widow case); this is page-boundary qualification, not glyph/raster
+parity or full DOCX roundtrip. Exact observations/limits are in the reference README.
+
+The original six fixture hashes still pass their offline baseline after optional
+case-list support. The disposable-child stale/non-Word process guard passes;
+Word was not already open, no user Word instance was reused and the owned Word
+closed normally. The new strict live verifier passes seven comparisons, and
+the three pagination layout/PDF/offline-baseline CTests pass 3/3. Normal tests
+require no Word instance, pywin32 or commercial runtime dependency.

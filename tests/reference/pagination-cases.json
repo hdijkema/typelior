@@ -1,0 +1,192 @@
+[
+  {
+    "id": "pagination-widow",
+    "paragraphs": [
+      {
+        "text": "Line\nLine\nLine\nLine\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": true
+      }
+    ],
+    "engine_pdf": "word-widow.pdf",
+    "page": {
+      "width": 9000,
+      "height": 2400,
+      "margin": 300
+    }
+  },
+  {
+    "id": "pagination-orphan",
+    "paragraphs": [
+      {
+        "text": "Line\nLine\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": false
+      },
+      {
+        "text": "Line\nLine\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": true
+      }
+    ],
+    "engine_pdf": "word-orphan.pdf",
+    "page": {
+      "width": 9000,
+      "height": 2400,
+      "margin": 300
+    }
+  },
+  {
+    "id": "pagination-keep-lines",
+    "paragraphs": [
+      {
+        "text": "Line\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": false
+      },
+      {
+        "text": "Line\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": true,
+        "widow_control": true
+      }
+    ],
+    "engine_pdf": "word-keep-lines.pdf",
+    "page": {
+      "width": 9000,
+      "height": 2400,
+      "margin": 300
+    }
+  },
+  {
+    "id": "pagination-chain",
+    "paragraphs": [
+      {
+        "text": "Line\nLine\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": false
+      },
+      {
+        "text": "Line",
+        "line_spacing": 300,
+        "keep_with_next": true,
+        "keep_lines": false,
+        "widow_control": false
+      },
+      {
+        "text": "Heading two",
+        "line_spacing": 300,
+        "keep_with_next": true,
+        "keep_lines": false,
+        "widow_control": false
+      },
+      {
+        "text": "Line\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": false
+      }
+    ],
+    "engine_pdf": "word-chain.pdf",
+    "page": {
+      "width": 9000,
+      "height": 2400,
+      "margin": 300
+    }
+  },
+  {
+    "id": "pagination-explicit-break",
+    "paragraphs": [
+      {
+        "text": "Line\nLine\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": false
+      },
+      {
+        "text": "Line",
+        "line_spacing": 300,
+        "keep_with_next": true,
+        "keep_lines": false,
+        "widow_control": false
+      },
+      {
+        "text": "Heading two",
+        "line_spacing": 300,
+        "keep_with_next": true,
+        "keep_lines": false,
+        "widow_control": false,
+        "page_break_before": true
+      },
+      {
+        "text": "Line\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": false
+      }
+    ],
+    "engine_pdf": "word-explicit-break.pdf",
+    "page": {
+      "width": 9000,
+      "height": 2400,
+      "margin": 300
+    }
+  },
+  {
+    "id": "pagination-oversized-lines",
+    "paragraphs": [
+      {
+        "text": "Line\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": true,
+        "widow_control": true
+      }
+    ],
+    "engine_pdf": "word-oversized-lines.pdf",
+    "page": {
+      "width": 9000,
+      "height": 2400,
+      "margin": 300
+    }
+  },
+  {
+    "id": "pagination-oversized-chain",
+    "paragraphs": [
+      {
+        "text": "Line\nLine\nLine\nLine\nLine\nLine",
+        "line_spacing": 300,
+        "keep_with_next": true,
+        "keep_lines": false,
+        "widow_control": false
+      },
+      {
+        "text": "Following",
+        "line_spacing": 300,
+        "keep_with_next": false,
+        "keep_lines": false,
+        "widow_control": false
+      }
+    ],
+    "engine_pdf": "word-oversized-chain.pdf",
+    "page": {
+      "width": 9000,
+      "height": 2400,
+      "margin": 300
+    }
+  }
+]

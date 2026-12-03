@@ -51,7 +51,9 @@ are the interaction/layout reference; matching labels alone is not functional pa
   readers and reject unsupported future payloads. SQLite schema is not the engine API.
 - [x] Test core semantics, body/table geometry, caret/selection and screen/PDF output,
   then expose working tri-state controls in Text flow. Do not add inert checkboxes.
-- [ ] Compare synthetic reference cases with Word on a dedicated capture run.
+- [x] Compare seven synthetic reference cases with Word on a dedicated capture run.
+- [ ] Extend qualification to glyph geometry/font resolution, contextual/complex
+  paragraph/table layouts and full DOCX roundtrip.
 
 ### 2.2 Remaining paragraph and tabs behavior
 
@@ -96,4 +98,4 @@ The initial 2.1 profile uses a two-line widow/orphan minimum, intact outer table
 rows and deterministic oversized-content fallback. Conditional payload v9 retains
 legacy-only byte profiles. Full Word/table-row parity and incremental large-book
 performance are not established. Next functional work is 2.2 contextual spacing,
-mirrored indents/outline and richer tab stops; Word qualification remains open.
+mirrored indents/outline and richer tab stops; broader Word/typography qualification remains open.

@@ -72,6 +72,10 @@ if(CAIRO_ROOT)
         add_test(NAME typelior-pagination-pdf COMMAND "${TYPELIOR_LAYOUT_VERIFY_PYTHON}"
             "${CMAKE_CURRENT_SOURCE_DIR}/verify-pagination.py" "${CMAKE_CURRENT_BINARY_DIR}/pagination")
         set_tests_properties(typelior-pagination-pdf PROPERTIES FIXTURES_REQUIRED pagination_pdf TIMEOUT 30)
+        add_test(NAME typelior-pagination-word-baseline COMMAND "${TYPELIOR_LAYOUT_VERIFY_PYTHON}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../reference/verify-pagination.py"
+            "${CMAKE_CURRENT_BINARY_DIR}/pagination-inputs" "${CMAKE_CURRENT_BINARY_DIR}/pagination" --offline)
+        set_tests_properties(typelior-pagination-word-baseline PROPERTIES FIXTURES_REQUIRED pagination_pdf TIMEOUT 30)
         add_test(NAME typelior-line-spacing-pdf COMMAND "${TYPELIOR_LAYOUT_VERIFY_PYTHON}"
             "${CMAKE_CURRENT_SOURCE_DIR}/verify-line-spacing.py" "${CMAKE_CURRENT_BINARY_DIR}/line-spacing")
         set_tests_properties(typelior-line-spacing-pdf PROPERTIES TIMEOUT 40 FIXTURES_REQUIRED spacing_pdf)

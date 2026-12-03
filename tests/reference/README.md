@@ -118,3 +118,51 @@ Structural table/float/note/text-box research has separately passed; see
 [the structure probe](../../poc/structure/README.md) and
 [phase 2 results](../../docs/PHASE2-RESULTS.md). Its graph is research evidence,
 not a writable application model or completed rich-document editor.
+
+## Paragraph pagination reference (2026-12-03)
+
+A separate seven-case campaign with Word 16.0 build 16.0.20625 now matches
+Turjan's per-page text across fifteen pages: widow/orphan, keep-lines, keep
+chains, explicit breaks, oversized paragraphs and oversized chains. Actual Word
+controls, exact 15pt line spacing, requested 11pt Liberation Serif, physical page
+boxes and Word-resaved text were verified. The fifteen paired PDF pages were
+rendered and inspected in build/word-pagination-reference/pagination-contact-sheet.png.
+
+[Reviewed baseline](baselines/word-pagination-16.0.20625.json) records input and
+PDF hashes/page text. The original six-case baseline is unchanged. The generator
+accepts optional --cases without changing the original fixture bytes:
+
+```powershell
+py -3.10 tests/reference/generate.py build/pagination-reference-inputs --cases tests/reference/pagination-cases.json
+C:/devel/dependencies/build-tools/Scripts/python.exe tests/reference/run-word-capture.py build/pagination-reference-inputs build/word-pagination-next --cases tests/reference/pagination-cases.json --timeout 55
+C:/devel/dependencies/build-tools/Scripts/python.exe tests/reference/verify-pagination.py build/word-pagination-next build/layout/pagination
+```
+
+The same fresh-output and owned-process guard applies. No existing Word process
+was attached to; no document was printed and no user document was opened. Word
+closed normally after the complete campaign. The current engine PDFs come from
+the typelior-pagination-layout fixture built against the installed SDK.
+
+For normal regression checks, run the offline mode with pypdf and no Word:
+
+```powershell
+C:/devel/dependencies/build-tools/Scripts/python.exe tests/reference/verify-pagination.py build/pagination-offline-inputs build/layout/pagination --offline
+```
+
+The layout suite registers this check when TYPELIOR_LAYOUT_VERIFY_PYTHON is set.
+It regenerates fixture hashes and compares current engine output against the
+reviewed Word page text, rather than only checking a historical self-roundtrip.
+
+This establishes the selected paragraph page-boundary behavior, not full Word
+layout or production DOCX interoperability. Glyph geometry still differs: in the
+first widow-case Line, Poppler reports Word yMin=17.187360pt versus engine
+16.176783pt, and word widths 20.236320pt versus 20.157715pt. Word's PDF also
+references Aptos as well as Liberation Serif; font requests do not pin every
+actual font byte. These observations remain a future typography/font-resolution
+comparison, not a reason to alter pagination geometry without evidence.
+
+Microsoft's [KeepWithNext](https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat.keepwithnext),
+[KeepTogether](https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat.keeptogether)
+and [pagination controls](https://support.microsoft.com/en-us/word/line-and-page-breaks)
+describe the public reference behavior. The actual captured output supplies the
+runtime evidence for these cases.

@@ -16,3 +16,7 @@ The caller chooses a fresh output folder; partial logs/artifacts are retained.
 verify-runner.py demonstrates stale identity and non-Word refusal with our own
 hidden disposable child. A full six-case capture completed through this runner.
 No arbitrary user Word session is attached or selected for cleanup.
+
+## Paragraph Word references (2026-12-03)
+
+Forward a validated existing --cases path to the same bounded isolated worker. The existing identity/path/creation-time guard and fresh output/log ownership remain unchanged. The disposable-child guard test still passes.
