@@ -58,3 +58,7 @@ Require rebuilt Turjan SDK 0.5 for appended public character/shaping structures.
 Core-only discovery remains independent of GUI, shaping and rendering dependencies; the
 optional component requirements of this consumer remain explicit. Normal builds stay
 offline.
+
+Standalone recovery discovery now requires SDK 0.9.0 because the width fixtures
+read the appended Table values and call the new setter. Existing root core targets
+are reused; no GUI/shaping dependency is added to recovery tests.

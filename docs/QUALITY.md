@@ -495,3 +495,54 @@ Turjan SDK 0.8.1. Final source affected checks pass 5/5 plus the full synthetic
 capture exit 0. The final incremental build logs contain no compiler warnings.
 The earlier full source build retains the pre-existing MSB8028 intermediate-folder
 warnings; no new C++ diagnostics remain in the final increment.
+
+## Preferred table columns and native drag (2026-12-04)
+
+Windows source Release app suite passes 26/26, including the new core width model,
+actual canvas separator events at 75/100/150% zoom, automatic reset, selection/history,
+Escape, stale revision with/without an explicit refresh, and read-only rejection.
+After hover-path refinement the explicit full synthetic capture exits 0; actual
+column-guide.png and column-resized.png are retained under build/table-widths-captures.
+The guide-only intermediate state publishes no snapshot or document reflow.
+
+The rebuilt SDK 0.9 layout/PDF suite passes 16/16, including existing Word pagination
+baseline, bidi and typography. Unequal 1560/4680 outer columns and fitted 600/1800
+nested preferences retain common hit/cell geometry. Nested minima and Undo are
+asserted. Independent Poppler/PDF proof checks all six additional physical cell
+border regions. build/layout/tables/widths.png and the guide capture were inspected.
+This adds no new Word table equivalence baseline.
+
+Installed core-only SDK consumer passes 1/1 against SDK 0.9.0. Recovery tests retain
+exact historical fixture hashes/v1-v9 re-encoding; custom widths roundtrip as v10,
+including SQLite flush/reopen, Undo/Redo, truncation and invalid padding-only widths.
+The SQLite schema remains unchanged; old applications reject unsupported v10.
+
+Source binary: build/Release/table-widths/typelior.exe. Installed binary:
+build/installed-font-tab/table-widths/typelior.exe (fltk-writer 0.1.2/SDK 0.9.0).
+Row/whole-table resizing, exact numeric properties/distribution, spans/merge/split,
+cell styling/borders/shading, repeating headers, split rows, floating wrap, captions,
+full DOCX/Word parity, large-table performance and physical-input/accessibility
+qualification remain open in TABLE-EDITING-PLAN.md. Zoom tests are not a full DPI
+matrix. Hover is limited to current-page cells; no latency target is claimed.
+
+An initial installed 200% style-pane comparison reported a difference. Its captured
+2000x1600 client extended offscreen and contained clipped/black Windows DC regions.
+The diagnostic fixture now fits all requested native client rectangles within
+logical monitor work areas (including floating/moved windows). Strict pixel equality
+and the original interaction assertions are retained. The corrected 200% source
+case passes five consecutive runs and source app/100/125/150 checks pass 4/4. This
+improves capture validity; the original single mismatch alone does not establish a
+production table/style-rendering defect or prove its unique cause.
+
+The rebuilt viewport repaint test initially classified eight isolated red LCD
+fringe pixels as stale authored ink (each adjacent to paper and black; no remaining
+authored color/highlight). Its large-glyph probe now counts 2x2 authored-color areas
+and independently asserts cleared canonical values. Positive color/highlight and
+strict zero-after-clear assertions remain; partial/full pixel comparison is not
+relaxed. Diagnostic image: build/viewport/selection-cleared.png.
+
+Final Windows installed-SDK application suite passes 26/26, including the corrected
+visible-work-area 200% test. The rebuilt viewport suite passes 4/4 after LCD-aware
+color probing; layout/PDF remains 16/16 and the core SDK consumer 1/1. Final source
+affected app/style cases also pass, with five consecutive strict 200% comparisons.
+No non-Windows, complete Word-table parity or large-table latency claim is made.

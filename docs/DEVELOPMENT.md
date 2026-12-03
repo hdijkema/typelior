@@ -636,3 +636,10 @@ invalidation are described beside application.h/main.cpp; the synthetic gallery
 regression lives under tests/ui. Table band removal is canonical engine work,
 with reusable paged-view entry points and host-only translated commands.
 The [table plan](TABLE-EDITING-PLAN.md) tracks widths/resizing and remaining work.
+
+## Full table implementation track
+
+Follow TABLE-EDITING-PLAN.md for scope/order and actual completion. Preferred widths
+are engine state; the reusable view owns hit/drag/cancel and revision-safe commit.
+The host adds automatic reset and persistence only. See SDK 0.9 TABLE-WIDTHS.md and
+ADR-066 for CMake rebuild/format boundaries and guide-only feedback limitations.

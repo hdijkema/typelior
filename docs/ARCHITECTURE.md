@@ -138,3 +138,17 @@ Edit band removal -> shared ownership closure/removal maps -> one immutable
 publication/history entry -> shared layout/cell boxes and view selection/reveal.
 The engine owns no menus or recovery. New commands use SDK 0.8.1/widget 0.1.1 and
 add no checkpoint fields. See [ordered table work](TABLE-EDITING-PLAN.md).
+
+## Preferred table widths (2026-12-04)
+
+Table tools' automatic reset -> public paged-view width setter -> one canonical
+Edit assignment/history. Native separator gestures live wholly in fltk-writer:
+current shared cell geometry -> logical hit -> transient guide/twip pair -> one
+revision-checked release. No shared document edits occur during drag. Turjan owns
+preferred widths, nested minima and all text/cell/PDF geometry. Host codec v10
+conditionally stores widths; SQLite schema and exact old profiles remain intact.
+
+See the [complete table plan](TABLE-EDITING-PLAN.md) and
+[engine contract](../../../turjan-docengine/docs/TABLE-WIDTHS.md). Floating wrap,
+spans/merge/split, header pagination, border/shading and captions remain distinct
+canonical features to implement, not cosmetic ribbon placeholders.

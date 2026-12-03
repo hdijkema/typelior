@@ -36,6 +36,15 @@ void mouse(Fl_Window& window,int event,int x,int y,int button=FL_LEFT_MOUSE) {
     Fl::e_is_click=event==FL_PUSH; Fl::e_clicks=0;
     typelior_test::NativeEvents::send(event,&window); Fl::flush();
 }
+// Native captures require visible client pixels. At process-local 200% scale,
+// the requested wide/tall fixture can exceed the monitor and return clipped DCs.
+void fit_work_area(Fl_Window& window) {
+    int x,y,width,height; Fl::screen_work_area(x,y,width,height,window.screen_num());
+    const int w=std::min(window.w(),std::max(190,width-32));
+    const int h=std::min(window.h(),std::max(180,height-64));
+    window.resize(std::clamp(window.x(),x+12,x+std::max(12,width-w-12)),
+        std::clamp(window.y(),y+24,y+std::max(24,height-h-40)),w,h);
+}
 bool equal(const Fl_RGB_Image& a,const Fl_RGB_Image& b) {
     if(a.data_w()!=b.data_w() || a.data_h()!=b.data_h() || a.d()!=b.d()) return false;
     const int bytes=a.data_w()*a.d(),sa=a.ld() ? a.ld() : bytes,sb=b.ld() ? b.ld() : bytes;
@@ -104,7 +113,7 @@ int main(int argc,char** argv) {
             typelior::StyleEntry entry; entry.definition.key="style-"+std::to_string(i);
             entry.definition.name="Style "+std::to_string(i); entries.push_back(entry);
         }
-        pane.refresh(entries,"style-0",false); window.show(); Fl::check();
+        pane.refresh(entries,"style-0",false); fit_work_area(window); window.show(); Fl::check();
         auto& table=list(pane.widget());
         const int initial=table.y(),children=table.children();
         for(int i=0;i<20;++i) { pane.refresh(entries,"style-0",false); Fl::flush(); }
@@ -115,7 +124,7 @@ int main(int argc,char** argv) {
             auto& target=*table.window();
             // A synthetic FL_PUSH does not perform Windows' native activation.
             // Raise/focus this test-owned window before exercising its menus.
-            target.show(); Fl::focus(nullptr); table.take_focus(); Fl::check();
+            fit_work_area(target); target.show(); Fl::focus(nullptr); table.take_focus(); Fl::check();
             for(const auto* name : {"New style...","Clear formatting","Options"}) {
                 auto* button=control(pane.widget(),name);
                 require(button,"Footer control is absent");

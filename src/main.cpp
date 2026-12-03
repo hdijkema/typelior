@@ -374,6 +374,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     button(columns, "Insert left", column_left, 0, 0, 168, 20);
     button(columns, "Insert right", column_right, 0, 22, 168, 20);
     button(columns, "Delete column", column_remove, 0, 44, 168, 20);
+    auto& sizing=table_page_->add_group("Size",168);
+    button(sizing,"Automatic widths",automatic_columns,0,0,150,28);
     ribbon_->available(*table_page_, false);
 #endif
     menu->add("&View/Collapse &ribbon", FL_CTRL + FL_F + 1, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(toggle_ribbon); }, this);
@@ -1067,7 +1069,7 @@ void Application::status() {
         bool enabled = true;
         if (command == undo) enabled = document_->can_undo();
         if (command == redo) enabled = document_->can_redo();
-        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove) enabled = in_table;
+        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove || command == automatic_columns) enabled = in_table;
         if (command == table_insert) {
 #ifdef TYPELIOR_PAGED_PREVIEW
             const auto range = active_->selection();
@@ -1121,6 +1123,12 @@ void Application::execute(Command command) {
             return;
         }
         if (command == table_remove) { active_->remove_table(); active_->focus_editor(); return; }
+        if(command==automatic_columns) {
+            const auto state=document_->snapshot();
+            const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
+            if(cell.kind!=StoryKind::table_cell) throw std::invalid_argument("Place the caret inside a table");
+            active_->set_table_column_widths(cell.owner,{}); active_->focus_editor(); return;
+        }
         if (command == row_remove) { active_->remove_table_row(); active_->focus_editor(); return; }
         if (command == column_remove) { active_->remove_table_column(); active_->focus_editor(); return; }
         if (command == row_above || command == row_below) { active_->insert_table_row(command == row_below); active_->focus_editor(); return; }

@@ -87,3 +87,13 @@ Paint-only cases now include separate underline color and shadow/outline/emboss.
 ## Paragraph/architecture increment (2026-12-02)
 
 A separate synthetic large-em shadow line switches from natural to exact-at-identical-height. Geometry must remain equal while actual cached pixels change; Undo restores the original pixels. This catches clipping-only cache retention independently of full redraw equality.
+
+## LCD color qualification
+
+ClearType black glyphs can contain isolated saturated RGB edge samples. The color
+probe now counts connected 2x2 red/yellow areas in this large-glyph fixture, retaining
+the existing positive authored-color/highlight thresholds and zero-after-clear
+assertion. It also checks the actual cleared model color/highlight values. Failure
+captures retain diagnostics. Partial/full pixel equality, damage/cache and actual
+selection/theme tests remain unchanged. Eight isolated red fringes in an inspected
+cleared capture motivated this test correction, not a production paint change.

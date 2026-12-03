@@ -18,3 +18,10 @@ requires the six parent/inner labels. Poppler independently renders the page;
 four canonical cell crops compare direct/PDF ink envelopes within two device pixels.
 The report records nested_cells_checked=4. These are actual production renderer
 artifacts, not a PDF drawn by the verifier. No Word or user data is used.
+
+## Preferred table widths (2026-12-04)
+
+The preferred-width fixture independently rasterizes widths.pdf with Poppler,
+checks its text/6 cell regions and verifies visible borders at canonical unequal
+outer/nested coordinates in both PDF and direct raster. This is geometry evidence,
+not full Word/DOCX equivalence or tagged table PDF qualification.

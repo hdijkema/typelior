@@ -32,3 +32,9 @@ The cache retains resolved formatting/caption/dimensions/density. GalleryItem bo
 image(); detach before replacement/removal and during the Application destructor,
 while FLTK children still exist. refresh_style_previews runs on the GUI owner thread.
 The synthetic test_style_gallery method is called only from the explicit smoke path.
+
+## Preferred table widths (2026-12-04)
+
+automatic_columns is a host command for the active cell's table. The private
+native test_table_resizing implementation is diagnostic-only under tests/ui; no
+engine gesture or transient state lives in Application.

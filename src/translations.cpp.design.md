@@ -20,3 +20,9 @@ Three pagination captions map to UTF-8 Dutch; authored flags are language-indepe
 Delete row/column and their native menu mnemonic variants ship English IDs with
 Dutch translations. Retranslation uses the existing copied menu/ribbon bindings;
 no authored text or stable engine identity is translated.
+
+## Preferred table widths (2026-12-04)
+
+Size/Automatic widths ship Dutch captions through the existing copied ribbon
+translation boundary. Physical model values, style keys and table identities are
+language independent.

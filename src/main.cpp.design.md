@@ -75,3 +75,10 @@ an AaBbCc approximation restricted to native generic fonts/size. Captions remain
 available for accessibility and as a rendering-failure fallback. Application owns
 RGB resources and detaches borrowed widget images before releasing them.
 No fltk-ribbon API or document/storage format changes are needed.
+
+## Preferred table widths (2026-12-04)
+
+The contextual Size group offers Automatic widths. execute resolves the active
+cell owner and calls the public paged-view setter with an empty vector, restoring
+canonical automatic mode in one Undo entry. Body context rejects. Actual drag
+behavior belongs to the reusable fltk-writer canvas, not the host controller.

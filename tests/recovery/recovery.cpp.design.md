@@ -114,3 +114,10 @@ bytes. A decoded checkpoint remains independently editable. Persisted Undo resto
 both nested tables and original cell IDs, and persisted Redo matches the current
 checkpoint (whose revision intentionally advances). Only the explicit test directory
 receives table-band-removal.sqlite; no user recovery path is opened.
+
+## Preferred table widths (2026-12-04)
+
+Preferred widths select v10 and roundtrip byte-for-byte, flush/reopen through an
+isolated SQLite store and persist Undo/Redo. Truncation and a padding-only malformed
+width reject. Automatic-table/v9 payloads retain exact historical bytes; old fixture
+hashes remain untouched. Only the explicit synthetic artifact directory is used.

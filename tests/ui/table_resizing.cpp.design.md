@@ -1,0 +1,17 @@
+# Actual separator gesture regression
+
+Application's synthetic smoke drives the real paged canvas with process-local FLTK
+event values; no system mouse/keyboard or user documents/settings are touched.
+A scoped input object restores prior values. At 75/100/150% zoom, push/drag/release
+must leave the snapshot unchanged until release, resize adjacent columns, retain
+the selection and undo/redo in one step. Escape/newer revision cancel without
+writing widths, and the public width wrapper rejects read-only. Layout waits are
+bounded. The original zoom/scroll and authored state are restored.
+
+This is a native event-path regression, not physical input, full DPI/accessibility
+or Word behavior qualification. Nested geometry/minima and PDF have separate tests.
+
+The real automatic-width host command is exercised after a drag, including Undo
+of the reset and the original gesture. Optional explicit captures flush/capture the
+actual dashed guide before release and the resulting unequal columns, without
+feeding input through a system mouse. Ordinary runs never invoke this fixture.

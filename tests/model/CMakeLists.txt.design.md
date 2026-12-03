@@ -110,3 +110,8 @@ Discover SDK 0.8 and add the headless pagination command/history/inheritance exe
 Core discovery requires SDK 0.8.1. The separate table_removal.cpp executable tests
 public deletion commands without FLTK/fonts/storage; add typelior-table-band-removal
 to the existing headless suite with a bounded timeout.
+
+## Preferred table widths (2026-12-04)
+
+Require SDK 0.9 and add typelior-table-width-model, a core-only physical-value,
+no-op/validation, snapshot/history/import and band-preservation contract.

@@ -99,3 +99,9 @@ Use installed SDK 0.8; add the production-layout pagination fixture and its PDF 
 The optional PDF-verification Python also runs an offline Word-pagination
 baseline check after the pagination PDF fixture. No Word/COM/Office process is
 started by CTest or needed by ordinary builds.
+
+## Preferred table widths (2026-12-04)
+
+Table layout fixtures consume rebuilt SDK 0.9 for preferred widths and the pure
+structural minima query. Existing independent PDF verification also checks unequal
+outer/nested border positions; optional Python/Poppler inputs remain explicit.

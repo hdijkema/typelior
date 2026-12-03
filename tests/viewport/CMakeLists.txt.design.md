@@ -76,3 +76,7 @@ SDK 0.7 is required to consume grown canonical line structures through the insta
 ## Paragraph pagination (2026-12-03)
 
 Require installed Turjan SDK 0.8 so viewport geometry tests compile against matching paragraph layout definitions.
+
+Viewport qualification consumes rebuilt SDK 0.9.0 and writer 0.1.2 for the public
+Table ABI and reusable width gesture implementation. Synthetic native tests remain
+sequential and use explicit artifacts/fonts and private clipboard slot 0 only.

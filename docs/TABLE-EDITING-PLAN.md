@@ -1,7 +1,7 @@
 # Table editing plan
 
-Priority updated 2026-12-03: correct ribbon style previews, then improve practical
-table editing. Checkboxes describe delivered behavior; unchecked items remain open.
+Priority updated 2026-12-04: full professional table functionality, delivered in
+qualified increments. The earlier ribbon correction is complete. Checkboxes describe delivered behavior; unchecked items remain open.
 The existing canonical rectangular/nested table model is the starting point.
 
 ## 1. Reliable structure and direct manipulation
@@ -18,20 +18,41 @@ The existing canonical rectangular/nested table model is the starting point.
 - [ ] Add structural row/column/table selections and contextual commands, with a
   clear distinction between deleting text and deleting table structure.
 
-### 1.2 Column widths and resizing (next)
+### 1.2 Column widths and resizing (first profile delivered)
 
-- [ ] Canonical width/constraint model, validation, inherited/default behavior and
+- [x] Canonical preferred/automatic width model, validation, nested constraints and
   conditional compatible recovery; keep engine dimensions independent of pixels.
-- [ ] Use the same widths in recursive layout, hit testing, caret/selection and PDF.
-- [ ] Drag visible separators with resize cursor/live feedback; commit one Undo
+- [x] Use the same widths in recursive layout, hit testing, caret/selection and PDF.
+- [x] Drag internal separators with resize cursor and guide-only feedback; commit one Undo
   operation at release and cancel without mutation on Escape.
-- [ ] Add precise numeric widths/distribute commands, narrow/nested tables and
-  multi-view/recovery regression checks before claiming the resizing profile done.
+- [x] Model/no-op/history/import and conditional v10 SQLite recovery checks.
+- [x] Native release-only commit, Escape, readonly, automatic reset and stale-revision
+  checks at multiple zooms; independent unequal/nested screen/PDF border proof.
+- [ ] Add precise numeric width/distribution controls and complete table properties.
+- [ ] Extend nested separator interaction, full DPI/physical-input, sustained
+  multi-view and large-table performance qualification.
 
-### 1.3 Richer structure
+### 1.3 Complete grid and structure
 
-- [ ] Merge/split cells with explicit topology, content order and Undo contracts.
-- [ ] Cell alignment/padding, borders/shading and useful table style presets.
+- [ ] Select cells/rows/columns/tables, including rectangular multi-cell selection,
+  nested ownership and clear text-delete versus structure-delete commands.
+- [ ] Merge selected cells horizontally/vertically; retain ordered content and
+  nested objects, define spans and restore exact ownership/selection on Undo.
+- [ ] Split a cell into rows/columns, including previously merged cells; validate
+  grid coverage and content distribution instead of merely drawing extra borders.
+- [ ] Split a table at a row and join adjacent tables, preserving stable references,
+  widths/header semantics and a clear intervening-paragraph/history contract.
+- [ ] Insert/delete multiple bands consistently with merged/spanning cells.
+- [ ] Resize rows and the whole table; auto/minimum/exact height and width rules,
+  automatic content/window sizing, and equal row/column distribution.
+- [ ] Table width in physical/relative units, alignment and indentation, layout
+  direction and properties with a documented scope (table/row/column/cell).
+- [ ] Cell vertical alignment, independent margins/padding, text direction and
+  paragraph formatting without conflating cell and paragraph properties.
+- [ ] Per-edge border style/thickness/color, outside/inside edges and deterministic
+  shared-edge resolution in both screen and PDF output.
+- [ ] Cell background color and patterned shading (foreground/background), theme
+  handling and useful table style presets with explicit overrides.
 - [ ] Keyboard and pointer selection tests across cells, including nested tables.
 
 ## 2. Usable table tools
@@ -41,7 +62,12 @@ The existing canonical rectangular/nested table model is the starting point.
 - [x] Contextual Table tools with insert/delete band commands and Dutch labels.
 - [ ] Compact insertion size grid, numeric dimensions and clear destructive scope.
 - [ ] Table context menu, selection-dependent state and consistent SVG icons.
-- [ ] Properties UI for implemented widths/alignment/padding/borders only.
+- [ ] Table Properties pages for table/row/column/cell settings and accessible
+  descriptions; native controls, private drafts, preview/Cancel and one Undo on OK.
+- [ ] Contextual table design/layout ribbon groups for borders, shading, headers,
+  alignment and structural commands. Only expose functioning engine features.
+- [ ] Shared color chooser, consistent SVG icons, tooltips and Dutch translations.
+- [ ] Precise numeric dimensions, units and keyboard-operable alternatives to drag.
 
 ### 2.2 Visual/input qualification
 
@@ -53,14 +79,32 @@ The existing canonical rectangular/nested table model is the starting point.
 
 ### 3.1 Layout and files
 
-- [ ] Split rows across pages, repeat header rows and combine paragraph flow rules
+- [ ] Repeat one or more leading header rows on following pages, preserving one
+  editable source and unambiguous caret/hit semantics for repeated visual content.
+- [ ] Split rows across pages and combine paragraph flow rules
   with cell/row constraints. Current outer rows stay intact; oversized rows reject.
 - [ ] DOCX import/export and reference campaigns against Word for supported table
   cases, including widths, nested/merged cells and page boundaries.
 
-### 3.2 Performance and durability
+### 3.2 Flow placement and captions
 
-- [ ] Large-table edits/scrolling, bounded caches and measured incremental layout.
+- [ ] Ordinary in-flow tables and floating tables with explicit anchor, position,
+  text wrapping, offsets, move-with-text/anchor-lock and stacking semantics.
+  Reuse canonical anchor/geometry concepts without cloning table stories.
+- [ ] Text flow around floating tables and stable hit/selection/draw order across
+  pages; document nested-table placement restrictions and collision behavior.
+- [ ] Captions above/below a table with a real sequence/numbering field, caption
+  style, bookmark identity and keep-with-table behavior.
+- [ ] Update numbering, cross-references and a list of tables after insert/delete,
+  moves, Undo/Redo and document import/export; never bake the number into plain text.
+
+### 3.3 Performance and durability
+
+- [ ] Large-table edits/scrolling, bounded caches and measured incremental layout;
+  raise current authoring limits only with bounded-memory/latency evidence.
+- [ ] Export semantic/tagged PDF tables and headers and qualify accessibility.
+- [ ] Word reference cases for resize/merge/split/header/wrap/caption combinations,
+  scripts/RTL, screen/PDF geometry and full supported DOCX roundtrips.
 - [ ] Fuzz invalid topology/recovery inputs and sustained multi-window history tests.
 
 Implementation ownership: Turjan owns table topology, deletion/history and layout;
@@ -68,3 +112,15 @@ fltk-writer exposes reusable view commands; Typelior owns menus/ribbon and recov
 No database or GUI dependency enters the engine. Deletion adds no persisted fields.
 See [architecture](ARCHITECTURE.md), [qualification](QUALITY.md) and
 [decision](../../fltk-writer/docs/adr/065-table-band-deletion-and-ribbon-previews.md).
+
+
+Width implementation boundary (2026-12-04): preferred twip
+widths in Turjan, parent fitting and recursive nested minima, a reusable fltk-writer
+separator gesture with guide-only feedback and one release commit, and conditional
+host payload v10. This first slice does not mark the other table features complete.
+
+The current grid owns one unique story per rectangular cell. Merge/split requires
+an explicit span/coverage model before interface commands: never represent merged
+cells by duplicating ownership IDs or by drawing over existing cells. Preserve
+paragraph/object identities and map structural selections through the same atomic
+history; qualify recovery/geometry before exposing those commands.

@@ -80,11 +80,25 @@ def verify(directory):
             for px, py in ((x, y + height / 2), (x + width / 2, y)):
                 cx, cy = round(px * 96 / 72), round(py * 96 / 72)
                 assert image.convert("L").crop((cx - 2, cy - 2, cx + 3, cy + 3)).getextrema()[0] < 200
-    report = {"pages": len(reader.pages), "cells_checked": 24, "nested_cells_checked": 4, "text_and_fonts": True,
+    widths = PdfReader(directory / "widths.pdf")
+    assert len(widths.pages) == 1 and "Narrow" in widths.pages[0].extract_text()
+    subprocess.run(["pdftoppm", "-r", "96", "-png", "-singlefile", str(directory / "widths.pdf"), str(directory / "widths")],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    cells = json.loads((directory / "widths-geometry.json").read_text(encoding="utf-8"))
+    assert len(cells) == 6 and abs(cells[0][2] - 78) < .001
+    for path in (directory / "widths-direct.ppm", directory / "widths.png"):
+        image = Image.open(path).convert("L")
+        for x, y, width, height in cells:
+            for px, py in ((x, y + height / 2), (x + width / 2, y)):
+                cx, cy = round(px * 96 / 72), round(py * 96 / 72)
+                assert image.crop((cx - 2, cy - 2, cx + 3, cy + 3)).getextrema()[0] < 200
+
+    report = {"pages": len(reader.pages), "cells_checked": 24, "nested_cells_checked": 4,
+              "preferred_width_cells_checked": 6, "text_and_fonts": True,
               "independent_cell_text_envelopes_and_borders": True, "tolerance_device_pixels": 2,
-              "limits": "Equal columns, unsplit rows, synthetic Latin/combining fixture; no Word parity or tagged table PDF claim."}
+              "limits": "Automatic/preferred columns, unsplit rows, synthetic Latin fixture; no Word parity or tagged table PDF claim."}
     (directory / "verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print("PASS independent table PDF: text/fonts, 24 outer and 4 nested cell regions")
+    print("PASS independent table PDF: text/fonts, 24 outer, 4 nested and 6 preferred-width cell borders")
 
 
 if __name__ == "__main__":

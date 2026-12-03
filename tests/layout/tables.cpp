@@ -143,6 +143,44 @@ int main(int argc, char** argv) {
         std::ofstream nested_ppm(directory / "nested-direct.ppm", std::ios::binary); nested_ppm << "P6\n480 320\n255\n";
         nested_ppm.write(reinterpret_cast<const char*>(nested_rgb.rgb.data()), static_cast<std::streamsize>(nested_rgb.rgb.size()));
         require(bool(nested_ppm), "Cannot write nested raster");
+        Document sized;
+        ObjectId sized_id=0,nested_id=0;
+        sized.edit("Preferred column fixture",[&](Edit& edit) {
+            edit.set_page({7200,4800,480,480,480,480});
+            sized_id=edit.insert_table(body_story,1,2,2);
+            edit.set_table_column_widths(sized_id,{1560,4680});
+            const auto owners=find_table(edit.state(),sized_id).cells;
+            edit.insert({find_story(edit.state(),owners[0]).blocks.front().id,0},"Narrow");
+            edit.insert({find_story(edit.state(),owners[1]).blocks.front().id,0},"Wide column");
+            nested_id=edit.insert_table(owners[0],1,1,2);
+            edit.set_table_column_widths(nested_id,{600,1800});
+            for(const auto story:find_table(edit.state(),nested_id).cells)
+                edit.insert({find_story(edit.state(),story).blocks.front().id,0},"N");
+        });
+        const auto sized_layout=layout_document(sized.snapshot(),fonts);
+        for(const auto& cell:sized_layout.pages[0].cells) {
+            if(cell.table==sized_id) require(std::abs(cell.width-(cell.column ? 4680 : 1560))<.001,"Preferred width did not reach actual cell geometry");
+            if(cell.table==nested_id) require(std::abs(cell.width-(cell.column ? 1008 : 336))<.001,"Nested preferred width did not fit its parent");
+            require(paragraph_story(*sized.snapshot(),hit_test(sized_layout,0,cell.left+cell.padding,cell.top+cell.padding).at.paragraph)==cell.story,
+                "Preferred cell width disagrees with hit testing");
+        }
+        renderer.write_pdf(sized_layout,directory/"widths.pdf");
+        const auto sized_rgb=renderer.rasterize(sized_layout,0,0,0,480,320,96./1440);
+        std::ofstream sized_ppm(directory/"widths-direct.ppm",std::ios::binary); sized_ppm<<"P6\n480 320\n255\n";
+        sized_ppm.write(reinterpret_cast<const char*>(sized_rgb.rgb.data()),static_cast<std::streamsize>(sized_rgb.rgb.size()));
+        std::ofstream sized_manifest(directory/"widths-geometry.json"); sized_manifest<<"[";
+        bool sized_comma=false;
+        for(const auto& cell:sized_layout.pages[0].cells) {
+            if(sized_comma) sized_manifest<<','; sized_comma=true;
+            sized_manifest<<'['<<cell.left/20<<','<<cell.top/20<<','<<cell.width/20<<','<<cell.height/20<<']';
+        }
+        sized_manifest<<"]"; require(bool(sized_ppm) && bool(sized_manifest),"Cannot write preferred-width proof");
+        sized.edit("Nested minimum constraint",[&](Edit& edit) { edit.set_table_column_widths(sized_id,{400,5840}); });
+        const auto constrained=layout_document(sized.snapshot(),fonts);
+        require(std::abs(constrained.pages[0].cells[0].width-650)<.001 && table_column_minimums(*sized.snapshot(),sized_id)[0]==650,
+            "Containing column ignored structural nested minima");
+        sized.undo();
+        require(layout_document(sized.snapshot(),fonts).pages[0].cells==sized_layout.pages[0].cells,"Width Undo lost nested cell geometry");
         Document deep;
         deep.edit("Excessive raw topology depth", [](Edit& edit) {
             edit.set_page({30000, 30000, 480, 480, 480, 480});

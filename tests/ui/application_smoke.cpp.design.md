@@ -42,3 +42,9 @@ The fixture calls the separate actual-gallery regression before Paragraph checks
 Table-tools callbacks now exercise row and column deletion, reduced cell geometry,
 exact caret/geometry restoration on Undo, and a read-only wrapper rejection.
 Existing nested/whole-table insertion, deletion and history probes remain.
+
+## Preferred table widths (2026-12-04)
+
+After synthetic table creation the fixture calls test_table_resizing, which drives
+the actual canvas rather than a second geometry implementation. Existing row/column,
+nested table and theme/style checks remain intact.

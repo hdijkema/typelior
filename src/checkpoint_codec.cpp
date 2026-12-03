@@ -121,7 +121,8 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         const auto& c=definition.character;
         typography |= bool(c.scale_percent || c.tracking || c.baseline_raise || c.kerning || c.kerning_minimum);
     }
-    bool paragraph_flow=false;
+    const bool table_widths=std::any_of(s.tables.begin(),s.tables.end(),[](const auto& t) { return !t.column_widths.empty(); });
+    bool paragraph_flow=table_widths;
     for(const auto& p:s.paragraphs) paragraph_flow |= p->style.layout.keep_with_next || p->style.layout.keep_lines || p->style.layout.widow_control;
     for(const auto& definition:s.styles) paragraph_flow |= definition.layout.keep_with_next.has_value() || definition.layout.keep_lines.has_value() || definition.layout.widow_control.has_value();
     bool paragraph_spacing=paragraph_flow;
@@ -132,7 +133,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -264,6 +265,14 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             }
         }
     }
+    if(table_widths) {
+        e.number(s.tables.size());
+        for(const auto& table : s.tables) {
+            validate_table_widths(table);
+            e.number(table.id); e.number(table.column_widths.size());
+            for(auto width : table.column_widths) e.integer(width);
+        }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -275,7 +284,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 9) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 10) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -470,6 +479,18 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             if(d.flag()) at->layout.keep_with_next=d.flag();
             if(d.flag()) at->layout.keep_lines=d.flag();
             if(d.flag()) at->layout.widow_control=d.flag();
+        }
+    }
+    if(version>=10) {
+        if(d.count()!=s->tables.size()) throw std::invalid_argument("Incomplete table width set");
+        std::unordered_set<ObjectId> seen;
+        for(std::size_t i=0;i<s->tables.size();++i) {
+            const auto id=d.number();
+            auto at=std::find_if(s->tables.begin(),s->tables.end(),[&](const auto& t) { return t.id==id; });
+            if(at==s->tables.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate table width owner");
+            const auto count=d.count();
+            if(count && count!=at->columns) throw std::invalid_argument("Table width count differs from columns");
+            for(std::size_t c=0;c<count;++c) at->column_widths.push_back(d.integer());
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

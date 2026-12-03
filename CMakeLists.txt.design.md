@@ -195,3 +195,9 @@ Compile tests/ui/gallery_refresh.cpp into the existing diagnostic application;
 normal startup never invokes it. Installed mode requires fltk-writer 0.1.1 with
 Turjan SDK 0.8.1 for additive row/column deletion commands. Source mode consumes
 the same public methods without adding dependency downloads.
+
+## Preferred table widths (2026-12-04)
+
+Compile the separate synthetic native table_resizing.cpp into the diagnostic
+application path. Installed writer minimum is 0.1.2 (engine SDK 0.9), while ordinary
+startup never invokes the fixture. Current model tests add a core-only width case.

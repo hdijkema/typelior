@@ -343,7 +343,33 @@ int main(int argc, char** argv) {
             require(encode_checkpoint(read_recovery(table_database)->checkpoint)==encode_checkpoint(table_document->checkpoint()),
                     "Persisted band Redo differs from current authored graph");
         }
-        std::cout << "PASS full graph/v1-v9 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto widths_document=std::make_shared<Document>(); TextEditor widths_editor(widths_document);
+            const auto widths_table=widths_editor.insert_table(2,2);
+            const auto widths_automatic_bytes=encode_checkpoint(widths_document->checkpoint());
+            widths_document->edit("Width recovery",[&](Edit& edit) { edit.set_table_column_widths(widths_table,{1440,4320}); });
+            const auto widths_bytes=encode_checkpoint(widths_document->checkpoint());
+            require(widths_bytes[version_offset]==10,"Custom widths did not select conditional payload v10");
+            const auto widths_restored=decode_checkpoint(widths_bytes);
+            require(encode_checkpoint(widths_restored)==widths_bytes && find_table(*widths_restored.state,widths_table).column_widths==std::vector<Twips>{1440,4320},
+                    "v10 width roundtrip was not exact");
+            const auto widths_database=directory/"table-widths.sqlite";
+            RecoveryStore widths_saved(widths_database,widths_document); widths_saved.flush();
+            require(encode_checkpoint(read_recovery(widths_database)->checkpoint)==widths_bytes,"SQLite reopen lost custom widths");
+            widths_document->undo(); widths_saved.flush();
+            require(find_table(*read_recovery(widths_database)->checkpoint.state,widths_table).column_widths.empty(),"Persisted width Undo lost automatic mode");
+            widths_document->redo(); widths_saved.flush();
+            require(find_table(*read_recovery(widths_database)->checkpoint.state,widths_table).column_widths==std::vector<Twips>{1440,4320},"Persisted width Redo lost widths");
+            auto widths_truncated=widths_bytes; widths_truncated.pop_back(); bool widths_rejected=false;
+            try { (void)decode_checkpoint(widths_truncated); } catch(const std::invalid_argument&) { widths_rejected=true; }
+            require(widths_rejected,"Truncated v10 width was accepted");
+            auto widths_invalid=widths_bytes; std::fill(widths_invalid.end()-8,widths_invalid.end(),static_cast<unsigned char>(0)); widths_invalid[widths_invalid.size()-8]=216; widths_rejected=false;
+            try { (void)decode_checkpoint(widths_invalid); } catch(const std::invalid_argument&) { widths_rejected=true; }
+            require(widths_rejected,"Imported width with no text space was accepted");
+            require(encode_checkpoint(decode_checkpoint(widths_automatic_bytes))==widths_automatic_bytes && encode_checkpoint(decode_checkpoint(flow_bytes))==flow_bytes,
+                    "Width extension changed exact legacy v1/v9 byte profiles");
+        }
+        std::cout << "PASS full graph/v1-v10 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

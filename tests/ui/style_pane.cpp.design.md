@@ -31,3 +31,10 @@ are staged across native startup/selection turns. Each menu also receives a raw
 100000-coordinate outside click, reproducing FLTK's Windows WM_KILLFOCUS path:
 that unrequested input must be ignored, then the explicit Enter/Escape must act
 once. This separates synthetic interaction coverage from physical OS-focus testing.
+
+Native repaint captures now constrain each test-owned window to the current
+monitor's logical work area, retaining frame/taskbar margins. A 200% wide/tall
+request otherwise creates offscreen client pixels and a clipped Windows DC.
+Initial and every moved/resized/floating fixture are fitted before comparison;
+strict pixel equality and all hover/scroll/menu/resize checks remain unchanged.
+This changes the fixture geometry only, not production style rendering.

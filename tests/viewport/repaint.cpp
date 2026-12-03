@@ -207,10 +207,14 @@ int main(int argc, char** argv) {
         auto colored_pixels = [&](bool yellow) {
             const auto image = capture(window); int count = 0;
             const int stride = image->ld() ? image->ld() : image->data_w()*3;
-            for (int y = 0; y < image->data_h(); ++y) for (int x = 0; x < image->data_w(); ++x) {
-                const auto* pixel = reinterpret_cast<const unsigned char*>(image->data()[0])+y*stride+x*3;
-                if (yellow ? pixel[0] > 240 && pixel[1] > 240 && pixel[2] < 30 : pixel[0] > 120 && pixel[1] < 50 && pixel[2] < 50) ++count;
-            }
+            auto colored=[&](int x,int y) {
+                const auto* pixel=reinterpret_cast<const unsigned char*>(image->data()[0])+y*stride+x*3;
+                return yellow ? pixel[0]>240 && pixel[1]>240 && pixel[2]<30 : pixel[0]>120 && pixel[1]<50 && pixel[2]<50;
+            };
+            // Black LCD text legitimately has single-pixel RGB fringes. Require
+            // a real 2x2 color area so those edges cannot masquerade as authored ink.
+            for(int y=0;y+1<image->data_h();++y) for(int x=0;x+1<image->data_w();++x)
+                if(colored(x,y) && colored(x+1,y) && colored(x,y+1) && colored(x+1,y+1)) ++count;
             return count;
         };
         CharacterFormatPatch appearance; appearance.color = 0xc00000; paint(appearance);
@@ -226,6 +230,14 @@ int main(int argc, char** argv) {
         appearance = {}; appearance.emboss = true; paint(appearance);
         view->editor().select({{{1,0}},{{1,3}}}); view->editor().clear_character_formatting();
         view->editor().select({{{1,3}},{{1,3}}}); ready(*session); view->refresh(); compare_full(window);
+        const auto cleared=view->editor().character_format();
+        require(cleared.color==automatic_color && cleared.highlight==automatic_color,"Clear formatting retained authored color properties");
+        if(colored_pixels(false) || colored_pixels(true)) {
+            auto image=capture(window); fl_write_png((window.capture_prefix+"-cleared.png").c_str(),image.get());
+            const auto ink=view->editor().character_format();
+            std::cerr<<"Clear appearance: red="<<colored_pixels(false)<<" yellow="<<colored_pixels(true)
+                     <<" model color="<<*ink.color<<" highlight="<<*ink.highlight<<'\n';
+        }
         require(colored_pixels(false) == 0 && colored_pixels(true) == 0,"Clearing appearance left old colored pixels");
         const auto canonical = session->result();
         view->select_all(); compare_full(window); check_selection(*view, window, std::string(argv[2]) + "-light.png");

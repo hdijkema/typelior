@@ -93,3 +93,11 @@ Conditional v8 extends the complete v7 scaffold with all resolved paragraph Line
 ## Paragraph pagination (2026-12-03)
 
 Conditional payload v9 extends the entire v8 profile with resolved pagination booleans per paragraph and presence/value pairs per named style. Stable IDs, complete unique owner sets, valid booleans, truncation and trailing bytes are checked before engine import. Explicit false is retained. Documents without pagination properties keep their exact v1-v8 byte profile; SQLite schema is unchanged. Earlier apps reject unsupported v9 safely.
+
+## Preferred table widths (2026-12-04)
+
+Conditional v10 extends complete v9 with a counted, unique owner-ID width record
+for every table. Nonempty preferred widths select v10; automatic-only documents
+keep exact v1-v9 profiles. Decoder checks completeness, unknown/duplicate owners,
+column counts, integer bounds, truncation and final canonical structure validation.
+No SQLite schema changes; old readers reject v10 rather than discard widths.

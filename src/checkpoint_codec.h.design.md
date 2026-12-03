@@ -48,3 +48,10 @@ The codec now reads v1/v2/v3/v4. Named definition states use v4; plain, image an
 Appearance is encoded in bounded v5 extensions; all v1-v4 input stays readable.
 Legacy-only content retains its former version/bytes. Older applications reject v5
 rather than silently losing properties. The SQLite schema/container is unchanged.
+
+## Preferred columns (v10)
+
+Conditional v10 retains physical table column widths through exact bounded codec
+records and canonical import validation; automatic-only states keep prior byte
+profiles. SQLite schema is unaffected and older readers reject v10 explicitly.
+See the implementation design and TABLE-EDITING-PLAN.md for scope.

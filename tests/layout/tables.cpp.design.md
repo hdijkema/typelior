@@ -28,3 +28,10 @@ boxes inside the padded parent and deepest-story hits. Produces nested.pdf,
 nested-direct.ppm and nested.json. The independent verifier creates nested-1.png
 and checks text plus four raster envelopes. A raw 17-level topology with a large
 page must reject specifically for the 16-level layout guard, not page overflow.
+
+## Preferred table widths (2026-12-04)
+
+An additional 1560/4680-twip table contains a fitted 600/1800 nested grid. Exact
+outer/nested cell bounds, hit stories, structural minimum clamping and Undo are
+asserted. widths.pdf, widths-direct.ppm and widths-geometry.json feed the independent
+border proof, while existing automatic/nested pagination fixtures stay unchanged.
