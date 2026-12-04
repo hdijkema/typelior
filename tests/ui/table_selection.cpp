@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "../../src/application.h"
 #include <fltk_utils/optional_number.h>
+#include <fltk_ribbon/ribbon.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Choice.H>
@@ -39,6 +40,15 @@ void Application::test_table_selection(const char* capture) {
     execute(select_column); require(active_->table_selection()->rows==2 && active_->table_selection()->columns==1,"Column ribbon selection failed");
     execute(select_table_all); require(active_->table_selection()->rows==2 && active_->editor().selected_text().find('\t')!=std::string::npos,"Whole-table selection/copy failed");
     require(document_->snapshot()==state,"Structural selection authored a revision");
+    // The compact selection menu uses real native item callbacks; all four
+    // scopes still share the unchanged canonical command path.
+    auto* select_menu=dynamic_cast<Fl_Menu_Button*>(control(*ribbon_,"Table selection options"));
+    require(select_menu && select_menu->size()==5,"Ribbon selection dropdown is missing scopes");
+    const TableSelectionKind scopes[]{TableSelectionKind::cells,TableSelectionKind::rows,TableSelectionKind::columns,TableSelectionKind::table};
+    for(int choice=0;choice<4;++choice) {
+        select_menu->value(choice); select_menu->menu()[choice].do_callback(select_menu);
+        require(active_->table_selection() && active_->table_selection()->kind==scopes[choice] && document_->snapshot()==state,"Ribbon selection dropdown mapped to the wrong scope or edited content");
+    }
 #ifdef TYPELIOR_TEST_CAPTURE
     if(capture) {
         Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h()));

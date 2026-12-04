@@ -729,3 +729,13 @@ recorded baseline is checked offline during ordinary layout tests.
 Current-row split rejects the first row and crossing vertical spans. Join requires
 matching columns/widths/all current properties and only an empty unreferenced gap.
 Implementation/API details: [ADR 070](../../fltk-writer/docs/adr/070-table-split-and-join.md).
+
+## Table ribbon composition
+
+The host now groups existing table commands into icon-based columns and a native
+selection dropdown, using existing fltk-ribbon Column/SplitButton and shared CSS.
+The pinned Fluent SVG subset supplies the artwork. No new widget, adapter, theme
+role or engine/persistence change is required. See [ADR 071](../../fltk-writer/docs/adr/071-compact-table-ribbon.md)
+and resources/icons/README.md for grouping, ownership and provenance. The native
+application smoke provides functional regression and optional localized/themed/
+narrow visual captures; builds continue to embed/hash local assets offline.

@@ -43,3 +43,10 @@ Add Dutch Merge/Split, one-cell selection and dimension validation messages. Exi
 ## B.2 (2026-12-04)
 
 Dutch B.2 captions/error guidance cover structure, split and join. The compact join caption fits the native ribbon; semantic behavior still means the compatible following sibling.
+
+## Table ribbon captions and guidance
+
+Translate the compact group/action labels, two-line merge caption and explicit
+selection/insertion/deletion/split/join/width tooltips. Existing menu labels remain
+shared with the native context menu; captions may shorten text while the tooltip
+retains action/scope. Translation changes only chrome, never document data.

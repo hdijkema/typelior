@@ -97,3 +97,28 @@ Table tools add a Merge group. Count unique owners in the closed rectangle to en
 ## B.2 (2026-12-04)
 
 Compose native Table tools Structure buttons. Status computes split/join eligibility from current canonical owner/selected row and readonly state. execute preflights a private Document/layout, then invokes one reusable view command. Failure leaves the shared document/history unchanged.
+
+## Compact table layout ribbon (2026-12-04)
+
+Replace manually positioned text-only Table tools groups with existing automatic
+ribbon columns. Table has a large selection SplitButton and Properties action;
+Insert provides two rows of directional row/column insertion; Delete gives explicit
+row/column/table scope; Merge and split combines a large merge action and three
+smaller split/join actions; Column size contains distribution/automatic widths.
+
+All actions reuse Fl_Css_Widget<SvgButton>, the existing icon/theme binding list,
+Column/SplitButton and native menu callbacks. Selection primary selects the whole
+table; arrow offers cell/row/column/table scope. The native menu item index maps to
+the existing Command enum; no parallel command state. Shared fltk-ribbon handles
+compact groups and keyboard/overflow; common appearance remains fltk-css. Group
+collapse priorities retain Table longest. Compact captions and explicit tooltips
+are translated through the existing retained label/menu registration.
+
+No engine, persistence, reusable widget class or library styling is changed. The
+native smoke tests retain insertion/deletion/history/context workflows and check
+selection menu scope mapping; captures inspect English/Dutch, light/dark and narrow
+ribbon layouts. Full physical input/DPI/platform qualification remains separate.
+
+Small table actions use native label_image_spacing(4) for a visible icon/text gap;
+large stacked controls retain their existing height/spacing. This configures native
+content layout and introduces no application CSS or custom renderer.

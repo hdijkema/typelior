@@ -1,6 +1,6 @@
 # Ribbon SVG assets
 
-A pinned subset of unmodified regular 24-pixel assets from
+A pinned subset of unmodified regular 20/24-pixel assets from
 [Microsoft Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons),
 pinned to revision `a3de63245b4fa49c30e20d9838593a105affe774`.
 [manifest.json](manifest.json) records exact upstream paths and SHA256 hashes;
@@ -18,3 +18,12 @@ subset. No document appearance or font selection is derived from icon assets.
 bytes. Actual Git index blobs and a separate Windows checkout-index copy retain all
 the upstream SVG hashes. This is resource reproducibility qualification, not
 a clean-machine distribution test.
+
+## Table layout ribbon
+
+Twelve additional unmodified assets at the same pinned revision cover selection,
+properties, insertion/deletion, merge/split/join and column sizing. Table Split is
+available at 20px upstream; the remaining additions use 24px sources. Runtime
+SvgButton scaling supplies logical 18/26/28px controls. Shared row/column insertion
+icons identify the axis; the adjacent Row above/Row below/Column left/Column right
+captions specify the direction. No local icon variants or proprietary Office art.

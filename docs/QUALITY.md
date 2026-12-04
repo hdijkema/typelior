@@ -700,3 +700,25 @@ existing ribbon horizontal overflow remains when all table groups exceed width.
 Testable source binary: build/Release/table-spans/typelior.exe. Installed-package
 proof: build/installed-font-tab/table-spans/typelior.exe. Row/cell properties and
 later table milestones remain tracked in TABLE-EDITING-PLAN.md.
+
+## Compact table ribbon (2026-12-04)
+
+The source native smoke passes with final optional captures; the installed-package
+native application smoke passes 1/1 after rebuilding the application. This retains
+actual table insertion/deletion/merge/split/properties, shared-window history and
+selection regression. The selection dropdown invokes its four real native item
+callbacks and verifies cell/row/column/table scope without changing the document.
+Logs: build/table-ribbon-final-native.log and build/table-ribbon-installed-native.log.
+
+Visually inspected English and Dutch Table tools, Dutch dark mode and a 600px
+compact layout. Final captures live in build/table-ribbon-captures/final.png.*;
+table-tools-nl.png shows all five groups without a ribbon scrollbar at 1100px.
+Existing shared compact panels keep commands reachable at 600px. Twelve additional
+pinned Fluent SVGs extend the existing subset to 36; all local hashes match the
+manifest, with original MIT attribution retained. Ordinary builds stay offline.
+
+This change composes existing ribbon/toolbar/CSS components; no generic API, engine,
+persistence or application-specific theme rule changes. Later row/cell properties,
+borders/shading/headers and full physical input/DPI/platform qualification remain
+open. Prior B.2 model/layout/PDF qualification remains the relevant engine boundary;
+it was not claimed to be a new complete Word-parity qualification here.

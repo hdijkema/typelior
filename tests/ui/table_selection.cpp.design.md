@@ -40,3 +40,11 @@ drag-time publication, preserved merged extent and one Undo on release.
 Add six actual split/join cycles in two test-owned native views, keeping the second view host callback disabled during scripted dispatch so focus events cannot change the active fixture command target. Check readonly split/join, independent selection ownership, Undo/Redo and subsequent row edits. Dispose only that window; no OS clipboard/user apps. Full physical input/DPI/platform stress remains open.
 
 The native campaign additionally creates a leading nested table with a horizontal merged cell, repeats split/join three times in both views and undoes all seven fixture edits to recover the outer document. It never writes the user recovery path.
+
+## Compact ribbon selection menu
+
+Resolve the actual native menu through its stable English tooltip in the synthetic
+fixture, invoke its four real item callbacks and require the expected cell/row/
+column/table scope without a document revision. The remaining context/property/
+shared-window/history tests are unchanged. Existing ribbon SplitButton owns native
+popup/cancellation/keyboard behavior; no new widget test framework.

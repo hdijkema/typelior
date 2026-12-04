@@ -904,6 +904,21 @@ int Application::run_smoke(const char* capture) {
             std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_, 0, 0, window_.w(), window_.h()));
             if (!image || fl_write_png((std::string(capture) + ".table-tools.png").c_str(), image.get()) != 0)
                 throw std::runtime_error("Cannot capture contextual table tools");
+            // Inspect the same authored controls in localized light/dark and
+            // compact layouts; themes and window sizes are restored afterwards.
+            const auto prior_language=std::string(presentation_.language());
+            const int prior_width=window_.w(),prior_height=window_.h();
+            language("nl");
+            for(bool dark:{false,true}) {
+                theme(dark); Fl::check(); window_.redraw(); Fl::flush();
+                std::unique_ptr<Fl_RGB_Image> localized(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
+                const auto path=std::string(capture)+(dark ? ".table-tools-nl-dark.png" : ".table-tools-nl.png");
+                if(!localized || fl_write_png(path.c_str(),localized.get())) throw std::runtime_error("Cannot capture localized table ribbon");
+            }
+            theme(false); window_.size(600,500); Fl::check(); window_.redraw(); Fl::flush();
+            std::unique_ptr<Fl_RGB_Image> compact(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
+            if(!compact || fl_write_png((std::string(capture)+".table-tools-narrow.png").c_str(),compact.get())) throw std::runtime_error("Cannot capture compact table ribbon");
+            window_.size(prior_width,prior_height); language(prior_language); Fl::check();
         }
 #endif
         for (const auto& [widget, command] : command_buttons_) if (command == table_remove) widget->do_callback();

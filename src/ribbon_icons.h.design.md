@@ -2,7 +2,7 @@
 
 Includes the private generated ribbon-icon-data.h, whose constants contain the
 pinned local MIT Fluent System Icons subset. Replaces the former three original
-application geometries with fourteen coherent command assets; provenance, exact
+application geometries with coherent command assets; provenance, exact
 hashes, upstream license and notice live in resources/icons.
 
 themed copies a markup string and changes #212121 foreground only, to #303b4b for

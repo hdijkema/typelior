@@ -365,3 +365,5 @@ and [ADR-069](../../fltk-writer/docs/adr/069-cell-spans-merge-and-split.md).
 
 Turjan owns topology/history; writer exposes reusable view commands; the host
 supplies workflow/translation/storage. No reusable widget is duplicated here.
+
+Table ribbon refresh: src/main.cpp composes the existing commands/columns/menu; resources/icons/manifest.json owns pinned SVG provenance; existing ribbon/toolbar/CSS libraries retain widget appearance and geometry. No engine module changes.

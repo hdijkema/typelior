@@ -236,3 +236,16 @@ click/caret anchor, and supply
 the Dutch distribution caption. Native regression checks cover nonzero window
 origins and both mouse/keyboard paths in light/dark. This does not mark the full
 DPI/physical-input matrix or Word-level table editing complete.
+
+## Table layout ribbon presentation (2026-12-04)
+
+- [x] Replace text-only groups with shared automatic columns and pinned SVG icons.
+- [x] Group selection/properties, directional insertion, scoped deletion,
+  merge/split/join and column sizing; provide explicit translated tooltips.
+- [x] Use the existing native selection dropdown and shared compact-group handling.
+- [ ] Complete the later design/layout actions for row/cell properties, borders,
+  shading and headers as their engine milestones become available.
+
+This is presentation of working A/B commands. It does not mark C/D/E engine
+capabilities delivered. Source icon provenance and reusable layout ownership are
+recorded in ADR 071; no application-specific ribbon CSS is added.

@@ -13,3 +13,10 @@ These are unmodified external assets, documented as one resource module.
 
 Font assets extend the same pinned upstream MIT revision. Every unmodified SVG is
 hashed and embedded offline. Local swatch geometry changes runtime copies only.
+
+## Table layout ribbon (2026-12-04)
+
+Twelve additions reuse the pinned upstream revision and MIT notices. Each has an
+exact upstream path and unmodified SVG hash; Table Split uses its available 20px
+source, the others 24px. Build-time embedding/hash validation stays offline and
+unchanged. Theme/DPI/disabled images remain owned by existing SvgButton bindings.

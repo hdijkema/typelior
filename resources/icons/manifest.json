@@ -98,6 +98,54 @@
     "change_case": {
       "path": "assets/Text Case Title/SVG/ic_fluent_text_case_title_24_regular.svg",
       "sha256": "16cb971d8e38c2a77f3487d007cadacf7fc2c17b7410f732120ef591431b7eaf"
+    },
+    "table_select": {
+      "path": "assets/Table Select Range/SVG/ic_fluent_table_select_range_24_regular.svg",
+      "sha256": "c89d03e23b4431f55a31976578838d973f7c3d5e4f8c1f33d163bb186640b357"
+    },
+    "table_properties": {
+      "path": "assets/Table Settings/SVG/ic_fluent_table_settings_24_regular.svg",
+      "sha256": "20643f5bc89b4b6a2a6b0a359028ec1ea0d17755cd2b04cbb8c0555fdf5b53b8"
+    },
+    "insert_row": {
+      "path": "assets/Table Insert Row/SVG/ic_fluent_table_insert_row_24_regular.svg",
+      "sha256": "9657927dc18c0deb25633394de58577d739df955d2188dfae271c62cddfe0c61"
+    },
+    "insert_column": {
+      "path": "assets/Table Insert Column/SVG/ic_fluent_table_insert_column_24_regular.svg",
+      "sha256": "82f0df3a929346da023295dad78a0dd69c6da1ed4c664194be9bd4b2c175e038"
+    },
+    "delete_row": {
+      "path": "assets/Table Delete Row/SVG/ic_fluent_table_delete_row_24_regular.svg",
+      "sha256": "c7e19f8c79c9850cd491ca9e8b9e6f2ba6868762c603f303ca9d1e87afc43c1c"
+    },
+    "delete_column": {
+      "path": "assets/Table Delete Column/SVG/ic_fluent_table_delete_column_24_regular.svg",
+      "sha256": "4df7aafea2b931bebdfec82f6fd47b5f01451b9b5dff51fba9cd613905d81a9a"
+    },
+    "merge_cells": {
+      "path": "assets/Table Cells Merge/SVG/ic_fluent_table_cells_merge_24_regular.svg",
+      "sha256": "6a375a00c75bf8ac4771d995cb489f48ee3a691321c17d2ed9376bd344adff45"
+    },
+    "split_cells": {
+      "path": "assets/Table Cells Split/SVG/ic_fluent_table_cells_split_24_regular.svg",
+      "sha256": "c0b8cb768a00e5621a7fab6650a8472bebfacb8d3d5462fcadd64755cd564276"
+    },
+    "split_table": {
+      "path": "assets/Table Split/SVG/ic_fluent_table_split_20_regular.svg",
+      "sha256": "a0d64df2cf84935360483b45612ccf63d1e1a873ae787d550966a78d558e4a74"
+    },
+    "join_tables": {
+      "path": "assets/Table Stack Above/SVG/ic_fluent_table_stack_above_24_regular.svg",
+      "sha256": "1570e21f01b9c9acecf122aba36ba4eac0afbea51ee2e8ab3b7e84a987a3ef2b"
+    },
+    "distribute_columns": {
+      "path": "assets/Table Resize Column/SVG/ic_fluent_table_resize_column_24_regular.svg",
+      "sha256": "edeff9d77edcf4dbfc746b13e1d225730d8cecd901872c1ca6eb6249f627c6bf"
+    },
+    "automatic_columns": {
+      "path": "assets/Table Column Top Bottom Arrow Repeat All/SVG/ic_fluent_table_column_top_bottom_arrow_repeat_all_24_regular.svg",
+      "sha256": "b2f064c888785a20fd5e27a233783a689b70fc1c3f688353927b56b132aea7b6"
     }
   }
 }

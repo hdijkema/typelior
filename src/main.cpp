@@ -364,29 +364,72 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     button(workspace, "New window", new_shared_window, 0, 0, 210, 28);
     button(workspace, "Dark workspace", toggle_dark, 0, 33, 210, 28)->type(FL_TOGGLE_BUTTON);
     table_page_ = &ribbon_->add_page("Table &tools");
-    auto& table_actions = table_page_->add_group("Table", 168);
-    button(table_actions, "Delete table", table_remove, 0, 0, 150, 60, typelior::icons::remove_table);
-    auto& selecting=table_page_->add_group("Select",156);
-    button(selecting,"Cell",select_cell,0,0,64,28); button(selecting,"Row",select_row,70,0,64,28);
-    button(selecting,"Column",select_column,0,33,64,28); button(selecting,"Whole table",select_table_all,70,33,70,28);
-    auto& rows = table_page_->add_group("Rows", 186);
-    button(rows, "Insert above", row_above, 0, 0, 168, 20);
-    button(rows, "Insert below", row_below, 0, 22, 168, 20);
-    button(rows, "Delete row", row_remove, 0, 44, 168, 20);
-    auto& columns = table_page_->add_group("Columns", 186);
-    button(columns, "Insert left", column_left, 0, 0, 168, 20);
-    button(columns, "Insert right", column_right, 0, 22, 168, 20);
-    button(columns, "Delete column", column_remove, 0, 44, 168, 20);
-    auto& merging=table_page_->add_group("Merge",168);
-    button(merging,"Merge cells",cells_merge,0,0,150,28);
-    button(merging,"Split cells...",cells_split,0,33,150,28);
-    auto& topology=table_page_->add_group("Structure",186);
-    button(topology,"Split table",table_split,0,0,168,28);
-    button(topology,"Join next table",tables_join,0,33,168,28);
-    auto& sizing=table_page_->add_group("Size",168);
-    button(sizing,"Properties...",table_properties,0,0,150,20);
-    button(sizing,"Distribute columns",distribute_columns,0,22,150,20);
-    button(sizing,"Automatic widths",automatic_columns,0,44,150,20);
+    // Reuse ribbon columns/split controls and themed SVG buttons. The host only
+    // chooses command grouping; geometry, overflow and appearance stay shared.
+    auto& table_actions = table_page_->add_group("Table");
+    table_actions.collapse_priority(0);
+    auto& selecting=table_actions.add_column(64);
+    auto* select_split=new fltk_ribbon::SplitButton(*action_button("Select",select_table_all,typelior::icons::table_select,26,true),*ribbon_menu());
+    select_split->action().tooltip("Select whole table; use the arrow for cell, row or column selection");
+    select_split->menu().tooltip("Table selection options");
+    for(const char* label:{"Cell","Row","Column","Whole table"})
+        select_split->menu().add(label,0,[](Fl_Widget* widget,void* context) {
+            auto& menu=*static_cast<Fl_Menu_Button*>(widget);
+            const Command commands[]{select_cell,select_row,select_column,select_table_all};
+            if(menu.value()>=0 && menu.value()<4) static_cast<Application*>(context)->execute(commands[menu.value()]);
+        },this);
+    selecting.add_control(*select_split,3);
+    table_actions.add_column(100).add_control(*action_button("Properties...",table_properties,typelior::icons::table_properties,28,true),3);
+    auto& insertion=table_page_->add_group("Insert");
+    insertion.collapse_priority(10);
+    auto& row_buttons=insertion.add_column(112,2);
+    row_buttons.add_control(*action_button("Row above",row_above,typelior::icons::insert_row));
+    row_buttons.add_control(*action_button("Row below",row_below,typelior::icons::insert_row));
+    auto& column_buttons=insertion.add_column(112,2);
+    column_buttons.add_control(*action_button("Column left",column_left,typelior::icons::insert_column));
+    column_buttons.add_control(*action_button("Column right",column_right,typelior::icons::insert_column));
+    auto& deleting=table_page_->add_group("Delete");
+    deleting.collapse_priority(15);
+    auto& delete_buttons=deleting.add_column(112);
+    delete_buttons.add_control(*action_button("Row",row_remove,typelior::icons::delete_row));
+    delete_buttons.add_control(*action_button("Column",column_remove,typelior::icons::delete_column));
+    delete_buttons.add_control(*action_button("Table",table_remove,typelior::icons::remove_table));
+    auto& merging=table_page_->add_group("Merge and split");
+    merging.collapse_priority(20);
+    merging.add_column(104).add_control(*action_button("Merge\ncells",cells_merge,typelior::icons::merge_cells,26,true),3);
+    auto& split_buttons=merging.add_column(174);
+    split_buttons.add_control(*action_button("Split cells...",cells_split,typelior::icons::split_cells));
+    split_buttons.add_control(*action_button("Split table",table_split,typelior::icons::split_table));
+    split_buttons.add_control(*action_button("Join next table",tables_join,typelior::icons::join_tables));
+    auto& sizing=table_page_->add_group("Column size");
+    sizing.collapse_priority(30);
+    auto& size_buttons=sizing.add_column(174);
+    size_buttons.add_control(*action_button("Distribute",distribute_columns,typelior::icons::distribute_columns));
+    size_buttons.add_control(*action_button("Automatic widths",automatic_columns,typelior::icons::automatic_columns));
+    for(const auto& [widget,command]:command_buttons_) {
+        const char* tip=nullptr;
+        switch(command) {
+        case row_above: tip="Insert row above selection"; break;
+        case row_below: tip="Insert row below selection"; break;
+        case column_left: tip="Insert column left of selection"; break;
+        case column_right: tip="Insert column right of selection"; break;
+        case row_remove: tip="Delete selected rows and their contents"; break;
+        case column_remove: tip="Delete selected columns and their contents"; break;
+        case table_remove: tip="Delete this table and its contents"; break;
+        case cells_merge: tip="Merge selected cells, retaining their contents"; break;
+        case cells_split: tip="Split the selected cell into rows and columns"; break;
+        case table_split: tip="Split table before the selected row"; break;
+        case tables_join: tip="Join the compatible table following this table"; break;
+        case distribute_columns: tip="Distribute selected columns evenly"; break;
+        case automatic_columns: tip="Restore automatic column widths"; break;
+        case table_properties: tip="Table properties"; break;
+        default: break;
+        }
+        if(tip) {
+            widget->tooltip(tip);
+            if(widget->h()<=32) widget->label_image_spacing(4);
+        }
+    }
     ribbon_->available(*table_page_, false);
 #endif
     menu->add("&View/Collapse &ribbon", FL_CTRL + FL_F + 1, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(toggle_ribbon); }, this);

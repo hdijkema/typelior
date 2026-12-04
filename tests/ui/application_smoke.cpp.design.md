@@ -58,3 +58,11 @@ The smoke sequence now invokes test_table_selection after separator resizing and
 Theme assertions now require the shared Office (#0f6cbd) and dark (#264f78)
 selection accents rather than removed Typelior-only colors. Native shared-window,
 text selection and light/dark dialog checks otherwise retain their contract.
+
+## Table ribbon visual inspection
+
+Optional captures additionally inspect Dutch light/dark Table tools and a 600px
+compact layout. Restore language/theme/window geometry after capture before later
+editing checks. The ordinary smoke still exercises the same full table selection,
+band/delete/merge/split/properties/history commands. Captures use only test-owned
+windows and synthetic documents; user preferences/storage/clipboard are untouched.
