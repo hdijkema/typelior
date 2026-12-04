@@ -153,6 +153,39 @@ void Application::test_table_selection(const char* capture) {
     const auto pending=document_->snapshot(); require(!active_->layout(),"Geometry probe unexpectedly retained current layout");
     execute(distribute_columns); require(document_->snapshot()==pending,"Pending geometry distribution changed the document");
     document_->undo(); wait();
+    // Actual merge/split commands, current geometry, read-only and modal Cancel.
+    active_->select_cells(id,table.cells[0],table.cells[1]); execute(cells_merge); wait();
+    require(find_table(*document_->snapshot(),id).cells.size()==3 && active_->layout()->pages[0].cells[0].columns==2,"Native merge did not author/show spanning geometry");
+    auto merge_state=document_->snapshot();
+    const auto merged_width=active_->layout()->pages[0].cells[0].width;
+    const auto bottom=active_->layout()->pages[0].cells[1]; const auto page=active_->page_rectangle(0);
+    const int edge=static_cast<int>(std::round(page.x+(bottom.left+bottom.width)*active_->zoom()/15));
+    const int middle=static_cast<int>(std::round(page.y+(bottom.top+bottom.height/2)*active_->zoom()/15));
+    Fl::e_x=edge; Fl::e_y=middle; Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1; canvas->handle(FL_PUSH);
+    Fl::e_x=edge+8; canvas->handle(FL_DRAG);
+    require(document_->snapshot()==merge_state,"Spanning separator drag authored before release");
+    Fl::e_state=0; canvas->handle(FL_RELEASE); wait();
+    require(find_table(*document_->snapshot(),id).column_widths.size()==2 && active_->layout()->pages[0].cells[0].width==merged_width,"Separator failed to resolve unit columns beneath spanning owners");
+    document_->undo(); wait(); merge_state=document_->snapshot();
+    Fl::e_x=ox; Fl::e_y=oy; Fl::e_keysym=okey; Fl::e_state=ostate;
+    active_->editable(false); bool readonly=false;
+    try { active_->merge_cells(); } catch(const std::logic_error&) { readonly=true; }
+    require(readonly && document_->snapshot()==merge_state,"Read-only merge authored state"); active_->editable(true);
+#ifdef TYPELIOR_TEST_CAPTURE
+    if(capture) { Fl::check(); window_.redraw(); Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h())); require(image && !fl_write_png((std::string(capture)+".merged-table.png").c_str(),image.get()),"Cannot capture merged table"); }
+#endif
+    bool split_accept=false;
+    auto split_action=[](void* data) {
+        auto* modal=Fl::modal(); require(modal,"Split modal missing");
+        auto* columns=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Columns")); require(columns,"Split dimensions missing"); columns->value(2);
+        auto* finish=control(*modal,*static_cast<bool*>(data) ? "OK" : "Cancel"); require(finish,"Split decision missing"); finish->do_callback();
+    };
+    Fl::add_timeout(.02,split_action,&split_accept); execute(cells_split); Fl::remove_timeout(split_action,&split_accept);
+    require(document_->snapshot()==merge_state,"Split Cancel authored data");
+    split_accept=true; Fl::add_timeout(.02,split_action,&split_accept); execute(cells_split); Fl::remove_timeout(split_action,&split_accept); wait();
+    require(find_table(*document_->snapshot(),id).cells.size()==4,"Native split did not restore separate owners");
+    document_->undo(); wait(); require(find_table(*document_->snapshot(),id).cells.size()==3,"Split Undo lost the merged cell");
+    document_->undo(); wait(); require(find_table(*document_->snapshot(),id).cells==table.cells,"Merge Undo lost original table owners");
     active_->select(old);
 #endif
 }

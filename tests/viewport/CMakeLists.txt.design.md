@@ -84,3 +84,7 @@ sequential and use explicit artifacts/fonts and private clipboard slot 0 only.
 ## Structural tables (2026-12-04)
 
 Require fltk-writer 0.1.3 and Turjan SDK 0.10 after structural editor state/public Table changes. Existing native viewport/edit/repaint/PDF regression targets rebuild against the installed packages.
+
+## B.1 spanning cells (2026-12-04)
+
+Require fltk-writer 0.1.4 and engine 0.11, rebuilding native editing/repaint/viewport/PDF clients for the changed LayoutCell stride.

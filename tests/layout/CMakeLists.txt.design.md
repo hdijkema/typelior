@@ -109,3 +109,7 @@ outer/nested border positions; optional Python/Poppler inputs remain explicit.
 ## Structural tables (2026-12-04)
 
 Require installed Turjan SDK 0.10 so the appended Table value layout matches the table geometry fixtures. Optional layout/render discovery remains separate from core-only model tests.
+
+## B.1 spanning cells (2026-12-04)
+
+Require SDK 0.11 and add an offline Word table-span baseline check to the existing table-PDF fixture group. Native Word is not a CTest dependency; actual capture is optional and separately bounded.

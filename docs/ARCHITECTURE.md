@@ -204,3 +204,19 @@ owned-story traversal remains distinct from grid addressing. No existing public
 value layout, UI command, checkpoint version or SQLite schema changes here.
 Current tables remain rectangular. Span coverage and atomic content moves must
 precede merged-cell UI; see the plan and fltk-writer ADR-068.
+
+## B.1 cell spans, merge and split
+
+Turjan SDK 0.11 owns unique cell stories plus optional explicit coverage; validation,
+rectangle closure, atomic block movement/refinement, band edits and snapshot history
+remain canonical. fltk-writer 0.1.4 forwards readonly-checked commands and resolves
+span-aware separator widths from shared geometry. Typelior owns selection-aware
+ribbon/context actions and a private native split dialog. Preflight layout stays
+private; OK commits once, Cancel preserves the snapshot. No new custom widget.
+
+One LayoutCell per owner drives text, hits, selection, grid ink and PDF. Vertically
+connected spans remain indivisible page bands until later row-pagination work.
+Conditional v12 stores complete keyed extents; exact older profiles and the SQLite
+schema remain intact. Older applications reject unsupported v12. Static consumers
+must rebuild. See the [engine contract](../../../turjan-docengine/docs/TABLE-SPANS.md)
+and [ADR-069](../../fltk-writer/docs/adr/069-cell-spans-merge-and-split.md).

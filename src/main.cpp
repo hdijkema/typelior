@@ -377,6 +377,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     button(columns, "Insert left", column_left, 0, 0, 168, 20);
     button(columns, "Insert right", column_right, 0, 22, 168, 20);
     button(columns, "Delete column", column_remove, 0, 44, 168, 20);
+    auto& merging=table_page_->add_group("Merge",168);
+    button(merging,"Merge cells",cells_merge,0,0,150,28);
+    button(merging,"Split cells...",cells_split,0,33,150,28);
     auto& sizing=table_page_->add_group("Size",168);
     button(sizing,"Properties...",table_properties,0,0,150,20);
     button(sizing,"Distribute columns",distribute_columns,0,22,150,20);
@@ -637,7 +640,7 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
             TextEditor editor(validation); editor.select(active_->editor().selection());
             if(const auto grid=active_->table_selection()) {
                 const auto& table=find_table(*validation->snapshot(),grid->table);
-                editor.select_cells(table.id,table.cells[grid->row*table.columns+grid->column],table.cells[(grid->row+grid->rows-1)*table.columns+grid->column+grid->columns-1]);
+                editor.select_cells(table.id,table_cell_at(table,grid->row,grid->column),table_cell_at(table,grid->row+grid->rows-1,grid->column+grid->columns-1));
             }
             const auto insertion = active_->editor().insertion_style();
             if (!editor.table_selection() && editor.selection().first.position.paragraph == editor.selection().last.position.paragraph && editor.selection().first.position.byte_offset == editor.selection().last.position.byte_offset)
@@ -1079,16 +1082,22 @@ void Application::status() {
 #ifdef TYPELIOR_PAGED_PREVIEW
     message += " | Zoom " + std::to_string(static_cast<int>(active_->zoom() * 100)) + "%";
 #endif
-    bool in_table = false;
+    bool in_table = false; std::size_t selected_cells=1;
 #ifdef TYPELIOR_PAGED_PREVIEW
     in_table = find_story(*state, paragraph_story(*state, selected)).kind == StoryKind::table_cell;
     if (table_page_) ribbon_->available(*table_page_, in_table);
+    if(const auto grid=active_->table_selection()) {
+        selected_cells=0; const auto spans=table_cell_extents(find_table(*state,grid->table));
+        for(const auto& a:spans) if(a.row>=grid->row && a.row<grid->row+grid->rows && a.column>=grid->column && a.column<grid->column+grid->columns) ++selected_cells;
+    }
 #endif
     for (const auto& [widget, command] : command_buttons_) {
         bool enabled = true;
         if (command == undo) enabled = document_->can_undo();
         if (command == redo) enabled = document_->can_redo();
-        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove || command == automatic_columns || command == select_cell || command == select_row || command == select_column || command == select_table_all || command == table_properties || command == distribute_columns) enabled = in_table;
+        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove || command == automatic_columns || command == select_cell || command == select_row || command == select_column || command == select_table_all || command == table_properties || command == distribute_columns || command == cells_merge || command == cells_split) enabled = in_table;
+        if(command==cells_merge) enabled=in_table && selected_cells>1;
+        if(command==cells_split) enabled=in_table && selected_cells==1;
         if (command == table_insert) {
 #ifdef TYPELIOR_PAGED_PREVIEW
             const auto range = active_->selection();
@@ -1142,6 +1151,14 @@ void Application::execute(Command command) {
             return;
         }
         if (command == table_remove) { active_->remove_table(); active_->focus_editor(); return; }
+        if(command==cells_merge) {
+            const auto range=active_->table_selection(); if(!range) return;
+            Document validation(document_->checkpoint());
+            validation.edit("Merge preflight",[&](Edit& edit) { edit.merge_table_cells(range->table,{range->row,range->column,range->rows,range->columns}); });
+            (void)layout_document(validation.snapshot(),typelior::font_catalog().bindings());
+            active_->merge_cells(); active_->focus_editor(); return;
+        }
+        if(command==cells_split) { split_cell_dialog(); return; }
         if(command==clear_cells) {
             if(!active_->table_selection()) active_->select_table(TableSelectionKind::cells);
             active_->insert_text(""); active_->focus_editor(); return;
@@ -1155,7 +1172,9 @@ void Application::execute(Command command) {
             const auto geometry=active_->layout(); if(!geometry) return;
             const auto state=document_->snapshot(); const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
             const auto& table=find_table(*state,cell.owner); std::vector<Twips> widths(table.columns,0);
-            for(const auto& page:geometry->pages) for(const auto& box:page.cells) if(box.table==table.id && box.row==0) widths[box.column]=static_cast<Twips>(std::llround(box.width));
+            double extent=0; for(const auto& page:geometry->pages) for(const auto& box:page.cells) if(box.table==table.id && box.row==0) extent+=box.width;
+            const auto resolved=table_column_widths(*state,table.id,extent);
+            for(std::size_t c=0;c<table.columns;++c) widths[c]=static_cast<Twips>(std::llround(resolved[c]));
             const auto grid=active_->table_selection(); const auto begin=grid ? grid->column : 0, count=grid ? grid->columns : table.columns;
             std::int64_t total=0; for(auto c=begin;c<begin+count;++c) total+=widths[c];
             for(auto c=begin;c<begin+count;++c) widths[c]=static_cast<Twips>(total/count+(c-begin<total%count ? 1 : 0));

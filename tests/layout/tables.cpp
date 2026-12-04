@@ -191,6 +191,42 @@ int main(int argc, char** argv) {
             require(std::abs(placed.pages[0].cells[0].left-expected)<.001,"Table properties did not reach actual physical placement");
             sized.undo();
         }
+        Document spanning; ObjectId spanning_id=0;
+        spanning.edit("Span geometry",[&](Edit& edit) {
+            edit.set_page({7200,4800,480,480,480,480}); spanning_id=edit.insert_table(body_story,1,3,3);
+            edit.set_table_column_widths(spanning_id,{1000,2000,3000});
+            const auto owners=find_table(edit.state(),spanning_id).cells;
+            for(std::size_t n=0;n<owners.size();++n) edit.insert({find_story(edit.state(),owners[n]).blocks.front().id,0},"Span"+std::to_string(n));
+            edit.merge_table_cells(spanning_id,{0,0,2,2});
+        });
+        const auto spanning_layout=layout_document(spanning.snapshot(),fonts);
+        require(spanning_layout.pages.size()==1 && spanning_layout.pages[0].cells.size()==6,"Spanning layout duplicated/lost owner geometry");
+        const auto& merged=spanning_layout.pages[0].cells[0];
+        require(merged.rows==2 && merged.columns==2 && merged.width==3000,"Merged geometry ignored span columns");
+        for(const auto& line:spanning_layout.pages[0].lines) if(line.story==merged.story)
+            require(line.top>=merged.top+merged.padding && line.top+line.height<=merged.top+merged.height-merged.padding+.001,"Merged content escaped row-span height");
+        const auto merged_hit=hit_test(spanning_layout,0,merged.left+merged.width-merged.padding,merged.top+merged.height-merged.padding);
+        require(paragraph_story(*spanning.snapshot(),merged_hit.at.paragraph)==merged.story,"Covered grid area did not hit merged owner");
+        renderer.write_pdf(spanning_layout,directory/"spans.pdf");
+        const auto span_rgb=renderer.rasterize(spanning_layout,0,0,0,480,320,96./1440);
+        std::ofstream span_ppm(directory/"spans-direct.ppm",std::ios::binary); span_ppm<<"P6\n480 320\n255\n";
+        span_ppm.write(reinterpret_cast<const char*>(span_rgb.rgb.data()),static_cast<std::streamsize>(span_rgb.rgb.size()));
+        std::ofstream span_manifest(directory/"spans.json"); span_manifest<<"[";
+        bool span_comma=false; for(const auto& cell:spanning_layout.pages[0].cells) {
+            if(span_comma) span_manifest<<','; span_comma=true;
+            span_manifest<<'['<<cell.left/20<<','<<cell.top/20<<','<<cell.width/20<<','<<cell.height/20<<']';
+        }
+        span_manifest<<"]\n";
+        spanning.edit("Split layout",[&](Edit& edit) { edit.split_table_cell(spanning_id,merged.story,2,2); });
+        require(layout_document(spanning.snapshot(),fonts).pages[0].cells.size()==9,"Split geometry did not return separate owners");
+        spanning.undo(); require(layout_document(spanning.snapshot(),fonts).pages[0].cells==spanning_layout.pages[0].cells,"Span Undo did not restore exact geometry");
+        Document refinement; ObjectId refinement_id=0;
+        refinement.edit("Refinement geometry",[&](Edit& edit) { edit.set_page({7200,4800,480,480,480,480}); refinement_id=edit.insert_table(body_story,1,1,2); });
+        const auto base=layout_document(refinement.snapshot(),fonts); const auto other=base.pages[0].cells[1];
+        refinement.edit("Refine",[&](Edit& edit) { edit.split_table_cell(refinement_id,base.pages[0].cells[0].story,1,3); });
+        const auto refined_layout=layout_document(refinement.snapshot(),fonts);
+        const auto found=std::find_if(refined_layout.pages[0].cells.begin(),refined_layout.pages[0].cells.end(),[&](const auto& cell) { return cell.story==other.story; });
+        require(found!=refined_layout.pages[0].cells.end() && found->width==other.width && found->left==other.left,"Refinement changed an unrelated cell's physical extent");
         Document deep;
         deep.edit("Excessive raw topology depth", [](Edit& edit) {
             edit.set_page({30000, 30000, 480, 480, 480, 480});

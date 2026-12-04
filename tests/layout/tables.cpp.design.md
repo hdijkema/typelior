@@ -39,3 +39,7 @@ border proof, while existing automatic/nested pagination fixtures stay unchanged
 ## Structural tables (2026-12-04)
 
 The table fixture adds narrow preferred tables at left+indent, center and right, asserting exact common LayoutCell origins and one-command Undo between cases. Existing nested width/hit/raster/PDF checks remain; no Word table equivalence claim is added.
+
+## B.1 spanning cells (2026-12-04)
+
+Measure a top-left 2x2 owner span with unequal columns, retained paragraph flow/hits and six rectangles. Emit PDF/raster/manifest, check split returns nine owners and Undo restores exact geometry. A separate refinement case verifies unrelated horizontal extent remains unchanged.

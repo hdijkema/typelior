@@ -27,3 +27,10 @@ root event coordinates as well as local input globals. Dutch menu captures and
 spacing assertions require the shared 10px row/8px item-padding contract; the
 visible popup height catches silent fallback to compact native defaults. Captures
 use drained/redrawn native windows. No user window/clipboard is controlled.
+
+## B.1 spanning cells (2026-12-04)
+
+Drive actual host merge, readonly rejection, split modal Cancel/OK and two-step Undo. Assert current spanning geometry and original owners. Optional capture records the actual selected merged cell; existing context anchors, properties and selection tests remain.
+
+A native drag beneath a spanning owner verifies unit-column resolution, no
+drag-time publication, preserved merged extent and one Undo on release.

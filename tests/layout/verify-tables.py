@@ -93,8 +93,29 @@ def verify(directory):
                 cx, cy = round(px * 96 / 72), round(py * 96 / 72)
                 assert image.crop((cx - 2, cy - 2, cx + 3, cy + 3)).getextrema()[0] < 200
 
+    spans = PdfReader(directory / "spans.pdf")
+    assert len(spans.pages) == 1
+    span_text = spans.pages[0].extract_text()
+    for index in range(9):
+        assert len(re.findall(rf"Span{index}\b", span_text)) == 1, (index, span_text)
+    subprocess.run(["pdftoppm", "-r", "96", "-png", "-singlefile", str(directory / "spans.pdf"), str(directory / "spans")],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    span_cells = json.loads((directory / "spans.json").read_text(encoding="utf-8"))
+    assert len(span_cells) == 6 and abs(span_cells[0][2] - 150) < .001
+    for path in (directory / "spans-direct.ppm", directory / "spans.png"):
+        image = Image.open(path).convert("L")
+        for x, y, width, height in span_cells:
+            for px, py in ((x, y + height / 2), (x + width / 2, y)):
+                cx, cy = round(px * 96 / 72), round(py * 96 / 72)
+                assert image.crop((cx - 2, cy - 2, cx + 3, cy + 3)).getextrema()[0] < 200
+        x, y, width, height = span_cells[0]
+        # Imaginary internal column/row edges must remain paper, not hidden grid ink.
+        for px, py in ((x + 50, y + height - 5), (x + width - 5, y + height / 2)):
+            cx, cy = round(px * 96 / 72), round(py * 96 / 72)
+            assert image.crop((cx - 1, cy - 1, cx + 2, cy + 2)).getextrema()[0] > 240
+
     report = {"pages": len(reader.pages), "cells_checked": 24, "nested_cells_checked": 4,
-              "preferred_width_cells_checked": 6, "text_and_fonts": True,
+              "preferred_width_cells_checked": 6, "spanning_cells_checked": 6, "text_and_fonts": True,
               "independent_cell_text_envelopes_and_borders": True, "tolerance_device_pixels": 2,
               "limits": "Automatic/preferred columns, unsplit rows, synthetic Latin fixture; no Word parity or tagged table PDF claim."}
     (directory / "verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

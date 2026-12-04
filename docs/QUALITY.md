@@ -623,3 +623,42 @@ affected cases above (all 27 source cases covered). Installed-SDK layout/PDF sui
 passes 16/16 and core-only consumer 1/1. Binary is
 build/Release/table-grid/typelior.exe. These Windows checks preserve existing
 rectangular behavior; they do not establish merged-cell or complete Word parity.
+
+## B.1 span/merge/split qualification (2026-12-04)
+
+Windows source suite passes 28/28, covering ownership/coverage, split/refinement,
+crossing band edits, nested content/attachments/references and snapshot history.
+The deterministic 120-operation mixed campaign requires actual mutations and exact
+Undo/Redo. Navigation includes Tab skipping covered coordinates, leading-nested-
+block caret resolution and cell/table Select All progression. Native tests exercise
+Merge/Split modal OK/Cancel, readonly and column dragging beneath spanning owners,
+including no drag-time publication and one reversible release edit.
+
+Installed application suite passes 28/28; installed core consumer 1/1 against SDK
+0.11; viewport/edit/repaint/PDF suite 4/4. The layout/PDF suite passes 17/17 with
+independent absent-internal-edge checks and the offline Word baseline. Earlier
+v1-v11 profile/hash checks remain; conditional v12 verifies exact encode/decode,
+SQLite reopening, split Undo and malformed/truncated span rejection.
+
+An isolated bounded Word capture actually opened, resaved and exported the generated
+synthetic merged DOCX with Word 16.0.20625. The checked-in baseline pins source/PDF
+hashes and checks six unique owners, retained labels and a 3000-twip merged width
+against current output. This does not establish full Word glyph/row-height/pagination
+or general DOCX roundtrip parity. The synthetic ZIP generator is test tooling;
+application document import/export is separate. No user documents/macros/recent
+entries were used.
+
+The actual merged selection was inspected in
+build/table-spans-captures/proof.png.merged-table.png. Vertically connected spans
+are indivisible page bands; taller-than-page bands reject under the existing
+unsplit-row profile. B.2/table properties, page splitting/headers, custom borders/
+shading, floating/captions, accessibility and performance remain open.
+
+Source binary: build/Release/table-spans/typelior.exe. Installed-package proof:
+build/installed-font-tab/table-spans/typelior.exe (writer 0.1.4, SDK 0.11).
+
+The final installed suite remains 28/28 after the navigation checks; the rebuilt
+viewport suite remains 4/4. The installed core export consumer is 1/1 against the
+final archive. See [model design](../tests/model/table_merge.cpp.design.md),
+[native interaction design](../tests/ui/table_selection.cpp.design.md) and
+[Word baseline scope](../tests/reference/baselines/word-table-spans-16.0.20625.json.design.md).

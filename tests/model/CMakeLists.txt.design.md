@@ -123,3 +123,7 @@ Require engine SDK 0.10 and add typelior-table-selection-tests from table_select
 ## Merge/split preparation (2026-12-04)
 
 Installed standalone model tests require SDK 0.10.1 because the cell-selection fixture now calls additive logical grid lookup symbols.
+
+## B.1 spanning cells (2026-12-04)
+
+Require SDK 0.11 and register the core-only typelior-table-merge-model target for ownership, split/refinement, history and mixed-operation qualification.

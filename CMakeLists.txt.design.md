@@ -219,3 +219,7 @@ standard-theme provider. No library source is copied into Typelior.
 The local Office CSS files and preview-theme.h.in generation are removed. fltk-css
 0.3.3 owns ribbon roles, compact property text and embedding/configure dependencies
 alongside its standard themes. Typelior consumes theme_source directly.
+
+## B.1 spanning cells (2026-12-04)
+
+Installed writer discovery requires 0.1.4 with SDK 0.11 value layouts. Source builds compile the same reusable merge/split API; no new application dependency is introduced.

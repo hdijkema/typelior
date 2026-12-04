@@ -42,3 +42,7 @@ engine gesture or transient state lives in Application.
 ## Structural tables (2026-12-04)
 
 Command IDs now include structural cell/row/column/table selection, clear contents, column distribution and Table Properties. format_targets supplies either recursive structural IDs or ordinary half-open text targets. Private context/dialog entrypoints live in table_properties.cpp; the native selection probe is test-only. Application still owns presentation and each view callback lifetime.
+
+## B.1 spanning cells (2026-12-04)
+
+Add Merge/Split commands and the split_cell_dialog host workflow. The same commands are used by native context and table ribbon, with selected-owner state and readonly policy.

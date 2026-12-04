@@ -174,3 +174,12 @@ strings and truncated input reject through decode/import. SQLite schema is
 unchanged; older applications reject unsupported v11. Selection is view-local and
 not stored. Recovery tests use an isolated property document/database and check
 roundtrip, reopen and Undo. This is not a DOCX import/export implementation.
+
+## Merged cells, payload v12
+
+Nonempty explicit spans select complete v12 records keyed by table owner ID.
+Implicit rectangular tables retain exact prior v1-v11 writing. Record completeness,
+unique owners, scalar bounds and canonical coverage validate before accepting an
+import. Truncated, zero, overlap/hole or unknown-owner data rejects. SQLite schema
+is unchanged and old readers reject v12. Model history and view selections remain
+engine responsibilities; SQLite persists authored topology, not widget pointers.

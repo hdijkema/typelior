@@ -25,3 +25,7 @@ The preferred-width fixture independently rasterizes widths.pdf with Poppler,
 checks its text/6 cell regions and verifies visible borders at canonical unequal
 outer/nested coordinates in both PDF and direct raster. This is geometry evidence,
 not full Word/DOCX equivalence or tagged table PDF qualification.
+
+## B.1 spanning cells (2026-12-04)
+
+Independently render spanning output through Poppler, inspect PDF text once per label, require visible owner borders and paper at imaginary internal span edges. Preserve existing dense/nested/preferred-width proof.

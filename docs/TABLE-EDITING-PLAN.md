@@ -13,30 +13,43 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | Order | Deliverable | Current status / completion gate |
 | --- | --- | --- |
 | A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
-| B | Merge and split | **Active.** Central cell addressing, then canonical spans/coverage, horizontal/vertical merge, cell split, table split/join and consistent band edits. Preserve content, IDs, references and multi-view selections. |
+| B | Merge and split | **B.1 delivered; B.2 next.** Explicit spans/coverage, horizontal/vertical merge, cell split/refinement and span-aware bands. Table split/join and sustained campaigns remain. |
 | C | Complete table/row/column/cell properties | Row height (auto/minimum/exact), row/whole-table resize, vertical alignment, margins, direction, width modes and automatic fitting. Finish native property pages with private drafts and one Undo. |
 | D | Borders, fill and table styles | Shared-edge resolution, thickness/style/color, cell fill/patterns, header/first/last/banded style options and matching screen/PDF output. Contextual design/layout ribbon with shared SVG controls. |
 | E | Pagination and flow | Repeating header rows, rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
 
-### B.1 Next: merged-cell foundation
+### B.1 Completed: merged-cell foundation (2026-12-04)
 
 - [x] Route logical cell addressing through the engine in selection, band edits
   and layout; exercise forward/inverse queries, invalid shape/indexes and installed SDK use.
-- [ ] Describe a unique owning story per logical cell and explicit row/column spans.
+- [x] Describe a unique owning story per logical cell and explicit row/column spans.
   Covered grid positions refer to that owner; do not duplicate ownership or delete
   hidden stories behind a cosmetic merged rectangle.
-- [ ] Validate complete coverage, no overlap/gaps/outside spans, stable anchors,
+- [x] Validate complete coverage, no overlap/gaps/outside spans, stable anchors,
   nested ownership, reasonable dimensions and malformed imported data.
-- [ ] Merge a rectangular selection as one transaction, retaining content in authored
+- [x] Merge a rectangular selection as one transaction, retaining content in authored
   order, paragraph/object/bookmark IDs and nested tables. Resolve selection closure
   when a requested rectangle cuts an existing span.
-- [ ] Split a cell into rows/columns, including refining the underlying grid while
+- [x] Split a cell into rows/columns, including refining the underlying grid while
   preserving the extent of other cells. Define content placement explicitly.
-- [ ] Extend band insertion/deletion, Tab order, text extraction and view selection
+- [x] Extend band insertion/deletion, Tab order, text extraction and view selection
   consistently. Keep text clearing separate from deleting topology.
-- [ ] Add span-aware layout/ink/hit/PDF, conditional recovery and installed consumers.
+- [x] Add span-aware layout/ink/hit/PDF, conditional recovery and installed consumers.
   Expose Merge/Split in ribbon/context only after those paths work together.
+
+B.1 evidence: source/installed application cases, core merge/refinement/history,
+conditional v12 SQLite reopening, native Merge/Split/Cancel/readonly and separator
+interaction, installed SDK consumer, independent table PDF and an observed Word
+16.0.20625 ownership/content/width baseline. Vertically connected spans stay on one
+page band; full split-row pagination and complete Word parity remain later work.
+
+### B.2 Next: table split/join and sustained editing
+
+- [ ] Split a table at a row and join compatible adjacent tables, preserving owners,
+  widths, references and an explicit intervening-paragraph/history contract.
+- [ ] Extend sustained multi-window/native/nested editing campaigns; retain current
+  merged coverage through future row/cell properties and pagination increments.
 
 ### Reference and release gate for every milestone
 
@@ -86,14 +99,14 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
 
 - [x] Select cells/rows/columns/tables, including rectangular multi-cell selection,
   nested ownership and clear text-delete versus structure-delete commands.
-- [ ] Merge selected cells horizontally/vertically; retain ordered content and
+- [x] Merge selected cells horizontally/vertically; retain ordered content and
   nested objects, define spans and restore exact ownership/selection on Undo.
-- [ ] Split a cell into rows/columns, including previously merged cells; validate
+- [x] Split a cell into rows/columns, including previously merged cells; validate
   grid coverage and content distribution instead of merely drawing extra borders.
 - [ ] Split a table at a row and join adjacent tables, preserving stable references,
   widths/header semantics and a clear intervening-paragraph/history contract.
 - [x] Insert next to selected edges and delete multiple selected rectangular bands in one edit.
-- [ ] Extend band commands consistently to future merged/spanning cells.
+- [x] Extend band commands consistently to merged/spanning cells.
 - [ ] Resize rows and the whole table; auto/minimum/exact height and width rules,
   automatic content/window sizing, and equal row/column distribution.
 - [x] Preferred physical widths, in-flow alignment/indent and table/column scope.
@@ -190,10 +203,10 @@ Preferred physical width/distribution, left/center/right alignment, left indent
 and title/description work. Defaults retain automatic widths. Conditional payload
 v11 persists properties without changing SQLite schema or earlier byte profiles.
 
-Next implementation: introduce canonical cell spans and coverage validation,
-then merge/split transactions preserving owned content, references and selection.
-Only after those contracts pass model/history/recovery/layout tests should their
-menus/ribbon entries be exposed. Merge/split are not implemented by this increment.
+B.1 now implements canonical spans/coverage and merge/split transactions preserving
+owned content, references and tracked selections. Native commands are exposed with
+model/history/recovery/layout/GUI evidence. Table split/join is B.2; full row/cell
+properties, professional pagination and general Word/DOCX parity remain open.
 
 Menu consistency correction (2026-12-04): use shared fltk-css standard themes
 including shared ribbon roles (no Typelior CSS overlay), preserve the native

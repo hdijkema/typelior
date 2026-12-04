@@ -35,3 +35,7 @@ Dutch messages cover cell/row/column/table selection, content clearing, distribu
 
 Add the missing Distribute columns -> Kolommen gelijkmatig verdelen catalog
 entry, shared by ribbon, context menu and property dialog.
+
+## B.1 spanning cells (2026-12-04)
+
+Add Dutch Merge/Split, one-cell selection and dimension validation messages. Existing menu translation and authored-text boundaries are unchanged.

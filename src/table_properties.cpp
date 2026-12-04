@@ -110,8 +110,13 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
             item(presentation_.tr("Select")+"/"+presentation_.tr(name),command);
         for(auto [name,command]:{std::pair{"Insert above",row_above},{"Insert below",row_below},{"Insert left",column_left},{"Insert right",column_right}})
             item(presentation_.tr("Insert")+"/"+presentation_.tr(name),command,source.editable());
-        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Distribute columns",distribute_columns},{"Table properties...",table_properties}})
-            item(presentation_.tr(name),command,source.editable());
+        std::size_t count=1;
+        if(context.selection) {
+            count=0; const auto& g=*context.selection;
+            for(const auto& a:table_cell_extents(find_table(*context.state,context.table))) if(a.row>=g.row && a.row<g.row+g.rows && a.column>=g.column && a.column<g.column+g.columns) ++count;
+        }
+        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Table properties...",table_properties}})
+            item(presentation_.tr(name),command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
         presentation_.stylesheet().apply(menu);
         // FLTK converts event-window coordinates to screen coordinates itself.
         const auto* picked=menu.menu()->popup(context.x,context.y,nullptr,nullptr,&menu);
@@ -130,10 +135,39 @@ void Application::table_properties_dialog() {
         const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
         if(cell.kind!=StoryKind::table_cell) throw std::invalid_argument("Place the caret inside a table");
         auto draft=find_table(*state,cell.owner); std::vector<Twips> measured(draft.columns,0);
-        for(const auto& page:layout->pages) for(const auto& value:page.cells) if(value.table==draft.id && value.row==0) measured[value.column]=static_cast<Twips>(std::llround(value.width));
+        double extent=0; for(const auto& page:layout->pages) for(const auto& value:page.cells) if(value.table==draft.id && value.row==0) extent+=value.width;
+        const auto resolved=table_column_widths(*state,draft.id,extent);
+        for(std::size_t c=0;c<draft.columns;++c) measured[c]=static_cast<Twips>(std::llround(resolved[c]));
         if(!properties(draft,measured,active_->table_selection(),presentation_,dark_,document_->checkpoint())) return;
         auto apply=[&](Edit& edit) { edit.set_table_column_widths(draft.id,draft.column_widths); edit.set_table_properties(draft.id,draft.properties); };
         document_->edit(state->revision,"Table properties",apply); active_->focus_editor(); status();
+    } catch(const std::exception& error) { report_error(error); }
+}
+
+// Existing native controls edit only requested dimensions; canonical preflight
+// keeps invalid refinement private until one accepted revision-checked command.
+void Application::split_cell_dialog() {
+    try {
+        using namespace typelior::property_ui;
+        if(!active_->editable()) throw std::logic_error("Writer view is read-only");
+        const auto checkpoint=document_->checkpoint();
+        const auto& cell=find_story(*checkpoint.state,paragraph_story(*checkpoint.state,active_->selected_paragraph()));
+        if(cell.kind!=StoryKind::table_cell) throw std::invalid_argument("Place the caret inside a table");
+        if(const auto selection=active_->table_selection()) {
+            const auto& table=find_table(*checkpoint.state,cell.owner); const auto a=table_cell_address(table,cell.id).value();
+            if(selection->row!=a.row || selection->column!=a.column || selection->rows!=a.rows || selection->columns!=a.columns) throw std::invalid_argument("Select one cell to split");
+        }
+        Dialog form(350,180,"Split cells",presentation_);
+        auto* rows=new fltk_utils::OptionalNumber(165,30,130,24); rows->copy_label(presentation_.tr("Rows").c_str()); rows->copy_tooltip(presentation_.tr("Rows").c_str()); rows->range(1,64); rows->precision(0); rows->step(1); rows->value(1);
+        auto* columns=new fltk_utils::OptionalNumber(165,70,130,24); columns->copy_label(presentation_.tr("Columns").c_str()); columns->copy_tooltip(presentation_.tr("Columns").c_str()); columns->range(1,64); columns->precision(0); columns->step(1); columns->value(2);
+        form.show(presentation_,dark_);
+        while(form.accepted()) try {
+            const auto r=rows->value(),c=columns->value();
+            if(!r || !c || *r<1 || *r>64 || *c<1 || *c>64 || std::floor(*r)!=*r || std::floor(*c)!=*c) throw std::invalid_argument("Split dimensions must be 1 to 64");
+            auto action=[&](Edit& edit) { edit.split_table_cell(cell.owner,cell.id,static_cast<std::size_t>(*r),static_cast<std::size_t>(*c)); };
+            Document validation(checkpoint); validation.edit("Split cell",action); (void)layout_document(validation.snapshot(),typelior::font_catalog().bindings());
+            document_->edit(checkpoint.state->revision,"Split cell",action); active_->focus_editor(); status(); return;
+        } catch(const std::exception& error) { form.error(error,presentation_); }
     } catch(const std::exception& error) { report_error(error); }
 }
 

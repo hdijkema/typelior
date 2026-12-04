@@ -66,3 +66,7 @@ are reused; no GUI/shaping dependency is added to recovery tests.
 ## Structural tables (2026-12-04)
 
 Require SDK 0.10 to rebuild recovery/checkpoint tests against appended Table properties; SQLite remains a host test dependency, never an engine dependency.
+
+## B.1 spanning cells (2026-12-04)
+
+Recovery tests rebuild against SDK 0.11 canonical table layouts and the conditional v12 codec.

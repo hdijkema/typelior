@@ -386,7 +386,27 @@ int main(int argc, char** argv) {
             try { (void)decode_checkpoint(property_broken); } catch(const std::invalid_argument&) { property_rejected=true; }
             require(property_rejected,"Truncated v11 table metadata was accepted");
         }
-        std::cout << "PASS full graph/v1-v11 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto span_doc=std::make_shared<Document>(); TextEditor span_editor(span_doc);
+            const auto tid=span_editor.insert_table(2,3); const auto span_original=find_table(*span_doc->snapshot(),tid);
+            span_editor.insert("Retained text"); span_editor.select_cells(tid,span_original.cells[0],span_original.cells[4]); span_editor.merge_cells();
+            const auto span_bytes=encode_checkpoint(span_doc->checkpoint());
+            require(span_bytes[version_offset]==12 && encode_checkpoint(decode_checkpoint(span_bytes))==span_bytes,"v12 span roundtrip was not exact");
+            const auto database=directory/"table-spans.sqlite"; RecoveryStore span_store(database,span_doc); span_store.flush();
+            require(encode_checkpoint(read_recovery(database)->checkpoint)==span_bytes,"SQLite reopening lost merged topology");
+            span_editor.split_cell(3,2); span_store.flush();
+            const auto split_bytes=encode_checkpoint(span_doc->checkpoint());
+            require(encode_checkpoint(read_recovery(database)->checkpoint)==split_bytes,"SQLite reopening lost grid refinement");
+            span_doc->undo(); span_store.flush();
+            require(find_table(*read_recovery(database)->checkpoint.state,tid).spans==find_table(*decode_checkpoint(span_bytes).state,tid).spans,"Persisted split Undo lost merged coverage");
+            auto span_broken=span_bytes; span_broken.pop_back(); bool span_rejected=false;
+            try { (void)decode_checkpoint(span_broken); } catch(const std::invalid_argument&) { span_rejected=true; }
+            require(span_rejected,"Truncated span records were accepted");
+            span_broken=span_bytes; std::fill(span_broken.end()-8,span_broken.end(),static_cast<unsigned char>(0)); span_rejected=false;
+            try { (void)decode_checkpoint(span_broken); } catch(const std::invalid_argument&) { span_rejected=true; }
+            require(span_rejected,"Zero span width was accepted from recovery");
+        }
+        std::cout << "PASS full graph/v1-v12 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

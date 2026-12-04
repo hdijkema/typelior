@@ -125,3 +125,7 @@ hashes remain untouched. Only the explicit synthetic artifact directory is used.
 ## Structural tables (2026-12-04)
 
 A synthetic isolated property document exercises conditional v11 UTF-8 metadata roundtrip, SQLite flush/reopen, Undo to defaults and truncation rejection. Earlier fixture hashes and exact v1-v10 profiles remain checked. No user recovery store is opened.
+
+## B.1 spanning cells (2026-12-04)
+
+A synthetic v12 fixture exercises exact encode/decode, SQLite reopening, split/refinement persistence and Undo, plus truncated/zero-span rejection. Existing v1-v11 assertions/hashes remain intact. Test-local identifiers avoid shadow warnings.

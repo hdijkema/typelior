@@ -55,3 +55,7 @@ here doubled the window displacement. Mouse input uses the exact click point;
 Menu/Shift-F10 uses the view's caret anchor. Native monitor-edge fitting remains
 FLTK's responsibility. The stylesheet still supplies library menu padding/font/
 palette after population; generic spacing comes from the standard base theme.
+
+## B.1 spanning cells (2026-12-04)
+
+The context menu includes selection-aware Merge/Split entries. Existing native OptionalNumber/Dialog controls collect split dimensions; invalid shared-grid refinement or layout remains private, Cancel authors nothing and OK commits once against the captured revision. Table/column properties resolve unit widths via the engine rather than assuming visible one-column cells.

@@ -105,3 +105,7 @@ No SQLite schema changes; old readers reject v10 rather than discard widths.
 ## Structural tables (2026-12-04)
 
 Conditional v11 extends the complete v10 profile with one owner-keyed TableProperties record per table. Alignment/indent/title/description are retained exactly and validated through engine import; incomplete, duplicate, malformed and truncated data reject. Defaults keep exact earlier v1-v10 profiles; SQLite schema is unchanged. Earlier applications reject v11. Transient structural selections are never serialized.
+
+## B.1 spanning cells (2026-12-04)
+
+Conditional v12 extends complete v11 with a complete unique table-owner span set. Each nonempty extent list is parallel to unique cells; bounded coordinate scalars are decoded separately from record counts, then full engine coverage validation rejects gaps/overlaps/zero extents. Older v1-v11 profiles remain exact when no spans exist; SQLite schema is unchanged.

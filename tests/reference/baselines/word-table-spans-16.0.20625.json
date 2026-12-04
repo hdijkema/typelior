@@ -1,0 +1,32 @@
+{
+  "complete": true,
+  "word_version": "16.0",
+  "word_build": "16.0.20625",
+  "input_sha256": "b96e3e4bf1e80b2d3fabbb164fd155363dbcb561243a4538faf1668b20f81a22",
+  "word_pdf_sha256": "e2e56ed00a8791c85b37f6a88267a959502e64dbe410bf71aab4f73f5ed5af8e",
+  "unique_owners": 6,
+  "grid_twips": [
+    1000,
+    2000,
+    3000
+  ],
+  "merged_width_twips": 3000,
+  "merged_paragraphs": [
+    "Span0",
+    "Span1",
+    "Span3",
+    "Span4"
+  ],
+  "labels": [
+    "Span0",
+    "Span1",
+    "Span2",
+    "Span3",
+    "Span4",
+    "Span5",
+    "Span6",
+    "Span7",
+    "Span8"
+  ],
+  "scope": "One synthetic 2x2 merged area: ownership, content and physical width; no full Word pixel/pagination/DOCX roundtrip parity."
+}
