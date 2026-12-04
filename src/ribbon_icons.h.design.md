@@ -19,3 +19,7 @@ The pinned Fluent subset now includes font controls. themed retains UI foregroun
 substitution; accented adds a host-owned last-color swatch to a runtime copy.
 Automatic/no-highlight keeps an outline. Pinned MIT source bytes/hashes stay unchanged;
 icon colors are host UI state, never document formatting authority.
+
+## Word reference refinement (2026-12-04)
+
+Original table artwork adds foreground (#212121), insertion/structure blue (#1473b4), deletion red (#c4314b) and property-sheet paper (#fafafa) tokens. themed changes runtime copies for dark chrome; original source bytes remain immutable and hashed. The renderer/disabled/DPI image ownership remains SvgButton. These are command illustrations, not authored document colors.

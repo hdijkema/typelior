@@ -364,48 +364,61 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     button(workspace, "New window", new_shared_window, 0, 0, 210, 28);
     button(workspace, "Dark workspace", toggle_dark, 0, 33, 210, 28)->type(FL_TOGGLE_BUTTON);
     table_page_ = &ribbon_->add_page("Table &tools");
-    // Reuse ribbon columns/split controls and themed SVG buttons. The host only
-    // chooses command grouping; geometry, overflow and appearance stay shared.
-    auto& table_actions = table_page_->add_group("Table");
+    // Match the reference hierarchy with small table actions, a deletion menu,
+    // one prominent insertion action and three stacked merge/split rows.
+    auto table_button=[&](const char* label,Command command,const char* svg,int size=16,bool large=false) {
+        auto* widget=action_button(label,command,svg,size,large);
+        if(!large) { widget->align(FL_ALIGN_INSIDE|FL_ALIGN_LEFT|FL_ALIGN_IMAGE_NEXT_TO_TEXT); widget->label_image_spacing(4); }
+        return widget;
+    };
+    auto& table_actions=table_page_->add_group("Table");
     table_actions.collapse_priority(0);
-    auto& selecting=table_actions.add_column(64);
-    auto* select_split=new fltk_ribbon::SplitButton(*action_button("Select",select_table_all,typelior::icons::table_select,26,true),*ribbon_menu());
-    select_split->action().tooltip("Select whole table; use the arrow for cell, row or column selection");
-    select_split->menu().tooltip("Table selection options");
+    auto& table_column=table_actions.add_column(150);
+    auto* select_strip=new Fl_Group(0,0,150,20);
+    auto* select_split=new fltk_ribbon::SplitButton(*table_button("Select",table_select_menu,typelior::icons::layout_select),*ribbon_menu(),false);
+    select_split->resize(0,0,116,20);
+    table_select_menu_=&select_split->menu();
+    select_split->action().tooltip("Select a cell, row, column or table");
+    table_select_menu_->tooltip("Table selection options");
     for(const char* label:{"Cell","Row","Column","Whole table"})
-        select_split->menu().add(label,0,[](Fl_Widget* widget,void* context) {
+        table_select_menu_->add(label,0,[](Fl_Widget* widget,void* context) {
             auto& menu=*static_cast<Fl_Menu_Button*>(widget);
             const Command commands[]{select_cell,select_row,select_column,select_table_all};
             if(menu.value()>=0 && menu.value()<4) static_cast<Application*>(context)->execute(commands[menu.value()]);
         },this);
-    selecting.add_control(*select_split,3);
-    table_actions.add_column(100).add_control(*action_button("Properties...",table_properties,typelior::icons::table_properties,28,true),3);
-    auto& insertion=table_page_->add_group("Insert");
+    select_strip->resizable(nullptr); select_strip->end(); table_column.add_control(*select_strip);
+    table_column.add_control(*table_button("Properties",table_properties,typelior::icons::layout_properties));
+    auto& insertion=table_page_->add_group("Rows and columns");
     insertion.collapse_priority(10);
-    auto& row_buttons=insertion.add_column(112,2);
-    row_buttons.add_control(*action_button("Row above",row_above,typelior::icons::insert_row));
-    row_buttons.add_control(*action_button("Row below",row_below,typelior::icons::insert_row));
-    auto& column_buttons=insertion.add_column(112,2);
-    column_buttons.add_control(*action_button("Column left",column_left,typelior::icons::insert_column));
-    column_buttons.add_control(*action_button("Column right",column_right,typelior::icons::insert_column));
-    auto& deleting=table_page_->add_group("Delete");
-    deleting.collapse_priority(15);
-    auto& delete_buttons=deleting.add_column(112);
-    delete_buttons.add_control(*action_button("Row",row_remove,typelior::icons::delete_row));
-    delete_buttons.add_control(*action_button("Column",column_remove,typelior::icons::delete_column));
-    delete_buttons.add_control(*action_button("Table",table_remove,typelior::icons::remove_table));
-    auto& merging=table_page_->add_group("Merge and split");
+    auto* delete_split=new fltk_ribbon::SplitButton(*table_button("Delete",table_delete_menu,typelior::icons::layout_delete,28,true),*ribbon_menu());
+    table_delete_menu_=&delete_split->menu();
+    delete_split->action().tooltip("Choose what to delete"); table_delete_menu_->tooltip("Table deletion options");
+    for(const char* label:{"Delete row","Delete column","Delete table"})
+        table_delete_menu_->add(label,0,[](Fl_Widget* widget,void* context) {
+            auto& menu=*static_cast<Fl_Menu_Button*>(widget);
+            const Command commands[]{row_remove,column_remove,table_remove};
+            if(menu.value()>=0 && menu.value()<3) static_cast<Application*>(context)->execute(commands[menu.value()]);
+        },this);
+    insertion.add_column(72).add_control(*delete_split,3);
+    insertion.add_column(86).add_control(*table_button("Insert row\nabove",row_above,typelior::icons::layout_insert_above,28,true),3);
+    auto& insert_buttons=insertion.add_column(154);
+    insert_buttons.add_control(*table_button("Row below",row_below,typelior::icons::layout_insert_below));
+    insert_buttons.add_control(*table_button("Column left",column_left,typelior::icons::layout_insert_left));
+    insert_buttons.add_control(*table_button("Column right",column_right,typelior::icons::layout_insert_right));
+    auto& merging=table_page_->add_group("Merge");
     merging.collapse_priority(20);
-    merging.add_column(104).add_control(*action_button("Merge\ncells",cells_merge,typelior::icons::merge_cells,26,true),3);
-    auto& split_buttons=merging.add_column(174);
-    split_buttons.add_control(*action_button("Split cells...",cells_split,typelior::icons::split_cells));
-    split_buttons.add_control(*action_button("Split table",table_split,typelior::icons::split_table));
-    split_buttons.add_control(*action_button("Join next table",tables_join,typelior::icons::join_tables));
-    auto& sizing=table_page_->add_group("Column size");
+    auto& merge_buttons=merging.add_column(186);
+    merge_buttons.add_control(*table_button("Merge cells",cells_merge,typelior::icons::layout_merge));
+    merge_buttons.add_control(*table_button("Split cells",cells_split,typelior::icons::layout_split_cells));
+    auto* split_table_button=new fltk_ribbon::SplitButton(*table_button("Split table",table_split,typelior::icons::layout_split_table),*ribbon_menu(),false);
+    table_join_menu_=&split_table_button->menu(); table_join_menu_->tooltip("Table split and join options");
+    table_join_menu_->add("Join next table",0,[](Fl_Widget*,void* context) { static_cast<Application*>(context)->execute(tables_join); },this);
+    merge_buttons.add_control(*split_table_button);
+    auto& sizing=table_page_->add_group("Cell size");
     sizing.collapse_priority(30);
-    auto& size_buttons=sizing.add_column(174);
-    size_buttons.add_control(*action_button("Distribute",distribute_columns,typelior::icons::distribute_columns));
-    size_buttons.add_control(*action_button("Automatic widths",automatic_columns,typelior::icons::automatic_columns));
+    auto& size_buttons=sizing.add_column(184);
+    size_buttons.add_control(*table_button("Automatic widths",automatic_columns,typelior::icons::layout_automatic_width));
+    size_buttons.add_control(*table_button("Equal columns",distribute_columns,typelior::icons::layout_distribute_columns));
     for(const auto& [widget,command]:command_buttons_) {
         const char* tip=nullptr;
         switch(command) {
@@ -1153,6 +1166,13 @@ void Application::status() {
         if(command==cells_split) enabled=in_table && selected_cells==1;
         if(command==table_split) enabled=can_split_table;
         if(command==tables_join) enabled=can_join_tables;
+        if(command==table_select_menu) enabled=in_table;
+        if(command==table_delete_menu) {
+            enabled=in_table;
+#ifdef TYPELIOR_PAGED_PREVIEW
+            enabled=enabled && active_->editable();
+#endif
+        }
         if (command == table_insert) {
 #ifdef TYPELIOR_PAGED_PREVIEW
             const auto range = active_->selection();
@@ -1162,6 +1182,17 @@ void Application::status() {
         if (command == toggle_dark) static_cast<Fl_Button*>(widget)->value(dark_);
         if (enabled != bool(widget->active())) { if (enabled) widget->activate(); else widget->deactivate(); }
     }
+#ifdef TYPELIOR_PAGED_PREVIEW
+    // Arrow controls are independent of their primary action: joining may be
+    // available on row one even though splitting at that row is invalid.
+    if(table_delete_menu_) {
+        if(in_table && active_->editable()) table_delete_menu_->activate(); else table_delete_menu_->deactivate();
+    }
+    if(table_join_menu_) {
+        table_join_menu_->mode(0,can_join_tables ? 0 : FL_MENU_INACTIVE);
+        if(can_join_tables) table_join_menu_->activate(); else table_join_menu_->deactivate();
+    }
+#endif
     if (recovery_) {
         const auto revision = recovery_->saved_revision();
         message += " | " + presentation_.tr(revision && *revision == state->revision ? "Recovered locally" : "Saving recovery...");
@@ -1196,6 +1227,12 @@ void Application::execute(Command command) {
             return;
         }
 #ifdef TYPELIOR_PAGED_PREVIEW
+        if(command==table_select_menu || command==table_delete_menu) {
+            if(command==table_delete_menu && !active_->editable()) return;
+            auto* menu=command==table_select_menu ? table_select_menu_ : table_delete_menu_;
+            if(menu && menu->active_r()) menu->popup();
+            return;
+        }
         if (command == zoom_in) { active_->zoom(std::min(4., active_->zoom() * 1.1)); active_->focus_editor(); return; }
         if (command == zoom_out) { active_->zoom(std::max(.25, active_->zoom() / 1.1)); active_->focus_editor(); return; }
         if (command == fit_width) { active_->fit_width(); active_->focus_editor(); return; }

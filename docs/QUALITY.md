@@ -722,3 +722,28 @@ persistence or application-specific theme rule changes. Later row/cell propertie
 borders/shading/headers and full physical input/DPI/platform qualification remain
 open. Prior B.2 model/layout/PDF qualification remains the relevant engine boundary;
 it was not claimed to be a new complete Word-parity qualification here.
+
+## Word-reference table interface (2026-12-04)
+
+Final source native smoke passes with captures; the application smoke against
+installed writer/ribbon packages passes 1/1. Logs:
+build/word-table-ribbon-verified-native.log and
+build/word-table-ribbon-installed-native.log. Real popup opening/Escape proves
+Select/Delete does not apply an implicit action; actual deletion items retain
+row/column/table Undo checks. Nested/shared-window joins use the arrow item and
+remain accessible beside a disabled first-row split.
+
+fltk-ribbon 0.4.1 source and installed-consumer contracts each pass 1/1. They verify
+that Alt+Down cannot enter a disabled menu and that disabling only its primary
+action does not disable a still-valid menu. Typelior's installed proof explicitly
+uses the installed 0.4.1 ribbon archive, not the source target.
+
+All 49 manifest SVGs pass SHA256/XML checks: 36 unchanged pinned Fluent sources
+and 13 original MIT table command drawings. Adjacent SVG designs and LOCAL-LICENSE
+record the local artwork. Final reference captures are in
+build/word-table-ribbon-captures/verified.png.*. English/Dutch, dark and narrow
+variants were visually inspected; small commands align left and the selection
+arrow stays beside its caption. The physical geometry/hierarchy is closer to the
+provided Word reference; missing engine-backed dimensions/alignment/margins/data
+remain later milestones. No full Word parity or physical DPI/platform matrix is
+claimed. No engine/schema/document font behavior changes.

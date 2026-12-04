@@ -50,3 +50,7 @@ Add Merge/Split commands and the split_cell_dialog host workflow. The same comma
 ## B.2 (2026-12-04)
 
 Add table_split/tables_join commands to the existing host dispatcher. Engine queries and writer methods supply behavior; no new dialog or application topology state.
+
+## Word reference refinement (2026-12-04)
+
+Add UI-only table_select_menu/table_delete_menu commands and borrowed native selection/deletion/join menu pointers. FLTK parents own the controls. Opening choices never mutates the canonical document; item callbacks execute existing editing commands. None of these enum values/pointers is persisted.

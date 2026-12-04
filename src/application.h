@@ -45,7 +45,7 @@ public:
     int run(const char* capture=nullptr);
 private:
     int run_smoke(const char* capture);
-    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_properties, distribute_columns, clear_cells, cells_merge, cells_split, table_split, tables_join, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
+    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_select_menu, table_delete_menu, table_properties, distribute_columns, clear_cells, cells_merge, cells_split, table_split, tables_join, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
@@ -111,6 +111,9 @@ private:
     fltk_ribbon::Ribbon* ribbon_ = nullptr;
     fltk_ribbon::Page* table_page_ = nullptr;
     Fl_Menu_Button* paste_menu_ = nullptr;
+    Fl_Menu_Button* table_select_menu_ = nullptr;
+    Fl_Menu_Button* table_delete_menu_ = nullptr;
+    Fl_Menu_Button* table_join_menu_ = nullptr;
     Fl_Font_Chooser* font_choice_ = nullptr;
     Fl_Input_Choice* font_size_ = nullptr;
     fltk_ribbon::Gallery* style_gallery_ = nullptr;

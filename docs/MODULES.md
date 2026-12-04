@@ -367,3 +367,5 @@ Turjan owns topology/history; writer exposes reusable view commands; the host
 supplies workflow/translation/storage. No reusable widget is duplicated here.
 
 Table ribbon refresh: src/main.cpp composes the existing commands/columns/menu; resources/icons/manifest.json owns pinned SVG provenance; existing ribbon/toolbar/CSS libraries retain widget appearance and geometry. No engine module changes.
+
+Word-reference refinement: main.cpp owns native menu composition/eligibility; ribbon_icons.h adapts SVG theme tokens; resources/icons/layout_* owns original MIT vector geometry. Generic split-menu keyboard policy is in fltk-ribbon controls.cpp. See ADR 072 and adjacent designs.

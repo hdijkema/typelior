@@ -1,6 +1,6 @@
 # Ribbon SVG assets
 
-A pinned subset of unmodified regular 20/24-pixel assets from
+The upstream portion is a pinned subset of unmodified regular 20/24-pixel assets from
 [Microsoft Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons),
 pinned to revision `a3de63245b4fa49c30e20d9838593a105affe774`.
 [manifest.json](manifest.json) records exact upstream paths and SHA256 hashes;
@@ -26,4 +26,14 @@ properties, insertion/deletion, merge/split/join and column sizing. Table Split 
 available at 20px upstream; the remaining additions use 24px sources. Runtime
 SvgButton scaling supplies logical 18/26/28px controls. Shared row/column insertion
 icons identify the axis; the adjacent Row above/Row below/Column left/Column right
-captions specify the direction. No local icon variants or proprietary Office art.
+captions specify the direction. This initial subset has no modified upstream variants or proprietary Office art.
+
+## Original Word-reference table commands
+
+The layout_* assets are original drawings by Hans Dijkema, Copyright 2026, under
+MIT ([LOCAL-LICENSE](LOCAL-LICENSE)). They are not extracted/copied Office SVGs.
+They use thin square grids, directional insertion arrows, blue structural accents
+and a red deletion cross, with 16px small-command and 24px large-command viewBoxes.
+The existing Fluent sources remain unchanged. The manifest marks each local source
+and its hash, and each drawing has an adjacent design document. Runtime theme
+copies adapt foreground/accent/paper tokens; normal builds remain fully offline.

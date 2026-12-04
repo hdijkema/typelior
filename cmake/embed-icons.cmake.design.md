@@ -15,3 +15,7 @@ ribbon dependency or document model field. A hash mismatch fails configuration.
 bytes. Actual Git index blobs and a separate Windows checkout-index copy retain all
 fourteen upstream SVG hashes. This is resource reproducibility qualification, not
 a clean-machine distribution test.
+
+## Word reference refinement (2026-12-04)
+
+The manifest now includes both unchanged pinned Fluent assets and original local MIT table artwork. Both are hash-checked and embedded offline; generated comments no longer incorrectly attribute every geometry to Fluent. Per-entry origin/license identifies local sources. No normal build fetch or new image dependency.

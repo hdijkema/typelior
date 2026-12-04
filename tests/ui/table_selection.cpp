@@ -49,6 +49,32 @@ void Application::test_table_selection(const char* capture) {
         select_menu->value(choice); select_menu->menu()[choice].do_callback(select_menu);
         require(active_->table_selection() && active_->table_selection()->kind==scopes[choice] && document_->snapshot()==state,"Ribbon selection dropdown mapped to the wrong scope or edited content");
     }
+    // Both primary menu buttons open choices without selecting/deleting by
+    // default. Exercise the real popup grab and Escape rather than a mock menu.
+    struct MenuCancel {
+        bool seen=false; const char* capture; const char* suffix;
+        static void cancel(void* data) {
+            auto& probe=*static_cast<MenuCancel*>(data); auto* popup=Fl::grab();
+            if(!popup) { Fl::repeat_timeout(.02,cancel,data); return; }
+            probe.seen=true;
+#ifdef TYPELIOR_TEST_CAPTURE
+            if(probe.capture) {
+                popup->redraw(); Fl::flush();
+                std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(popup,0,0,popup->w(),popup->h()));
+                require(image && !fl_write_png((std::string(probe.capture)+probe.suffix).c_str(),image.get()),"Cannot capture ribbon popup");
+            }
+#endif
+            const auto key=Fl::e_keysym; Fl::e_keysym=FL_Escape; popup->handle(FL_KEYDOWN); Fl::e_keysym=key;
+            Fl::repeat_timeout(.03,cancel,data);
+        }
+    };
+    auto* previous_page=ribbon_->selected(); ribbon_->select(*table_page_); Fl::check();
+    for(auto command:{table_select_menu,table_delete_menu}) {
+        MenuCancel probe{false,capture,command==table_select_menu ? ".ribbon-select-menu.png" : ".ribbon-delete-menu.png"};
+        Fl::add_timeout(.02,MenuCancel::cancel,&probe); execute(command); Fl::remove_timeout(MenuCancel::cancel,&probe);
+        require(probe.seen && document_->snapshot()==state,"Ribbon menu opening/Cancel changed the document");
+    }
+    ribbon_->select(*previous_page); Fl::check();
 #ifdef TYPELIOR_TEST_CAPTURE
     if(capture) {
         Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
@@ -215,7 +241,8 @@ void Application::test_table_selection(const char* capture) {
         bool join_readonly=false; try { active_->join_table(); } catch(const std::logic_error&) { join_readonly=true; }
         require(join_readonly && document_->snapshot()==readonly_state,"Readonly join table authored state"); active_->editable(true);
         active_->select_cells(id,table.cells[0],table.cells[0]);
-        execute(tables_join); wait();
+        require(table_join_menu_->active_r(),"Join arrow is inaccessible while primary row-one split is disabled");
+        table_join_menu_->value(0); table_join_menu_->menu()[0].do_callback(table_join_menu_); wait();
         require(find_table(*document_->snapshot(),id).cells==table.cells && second_view->table_selection()->table==id,"Native join lost owners or independent view selection");
         document_->undo(); wait(); require(second_view->table_selection()->table==lower,"Join Undo lost lower table selection");
         document_->redo(); wait(); require(second_view->table_selection()->table==id,"Join Redo lost shared selection");
@@ -238,7 +265,8 @@ void Application::test_table_selection(const char* capture) {
         const auto lower=find_story(*document_->snapshot(),nested_table.cells.back()).owner;
         require(lower!=nested_id && second_view->table_selection()->table==lower,"Nested native split lost independent view ownership");
         active_->select_cells(nested_id,nested_table.cells[0],nested_table.cells[0]);
-        execute(tables_join); wait();
+        require(table_join_menu_->active_r(),"Nested join options are inaccessible");
+        table_join_menu_->value(0); table_join_menu_->menu()[0].do_callback(table_join_menu_); wait();
         require(find_table(*document_->snapshot(),nested_id).cells==nested_table.cells && second_view->table_selection()->table==nested_id,"Nested native join changed cell owners");
     }
     for(int edits=0;edits<7;++edits) document_->undo(); wait();

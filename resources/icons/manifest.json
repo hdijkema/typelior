@@ -146,6 +146,84 @@
     "automatic_columns": {
       "path": "assets/Table Column Top Bottom Arrow Repeat All/SVG/ic_fluent_table_column_top_bottom_arrow_repeat_all_24_regular.svg",
       "sha256": "b2f064c888785a20fd5e27a233783a689b70fc1c3f688353927b56b132aea7b6"
+    },
+    "layout_select": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_select.svg",
+      "sha256": "773dd87066df796a7274416999cec564ff0083221e19db67014107ae3d38c08a"
+    },
+    "layout_properties": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_properties.svg",
+      "sha256": "abc0256a623b70d16b8f6ff322a2d624c222ab8b15d2b3d438075fa88061c4f5"
+    },
+    "layout_insert_above": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_insert_above.svg",
+      "sha256": "87dfd68f06570e19d8db3e2fc5ac829cd65f767b428137859bc03829ebf6623d"
+    },
+    "layout_insert_below": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_insert_below.svg",
+      "sha256": "2e640aabc9835f8af080f988b1af44b3ed15b3e95d19e41bece6417f159ccaff"
+    },
+    "layout_insert_left": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_insert_left.svg",
+      "sha256": "2738cdf28237a47bdfb971164d15e97378b37179457711692e8d4269fc24994b"
+    },
+    "layout_insert_right": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_insert_right.svg",
+      "sha256": "28889af738e60f700c5aeb9d620604811d194d836ac0a81da0785df33afc95e6"
+    },
+    "layout_delete": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_delete.svg",
+      "sha256": "33b2aa166677b0abcca309b77363f67fd7cfc278642dd9a8baa3164aee28134e"
+    },
+    "layout_merge": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_merge.svg",
+      "sha256": "140440c99008df2a545402940c044965b07917fa25de4ee840230c645f270bb4"
+    },
+    "layout_split_cells": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_split_cells.svg",
+      "sha256": "626a9d0d325262769fc8a5a131239319ea59d087f434346243b365533b1e9509"
+    },
+    "layout_split_table": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_split_table.svg",
+      "sha256": "b32f7d99933f60168c48bc0f08406f10878c2b60d7d32270e5e16355bbb8a8e7"
+    },
+    "layout_join_tables": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_join_tables.svg",
+      "sha256": "8a618a95b3945492229244956bff6319417210d4ed79bd013025c5ec1877641a"
+    },
+    "layout_automatic_width": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_automatic_width.svg",
+      "sha256": "c3559a04c6d1e908e039376fc02b286b562e7a4bd60feee665408492ce0898ea"
+    },
+    "layout_distribute_columns": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_distribute_columns.svg",
+      "sha256": "75d01ff0503a0666e02dc61b02d8ab525e667529a58505515ddcfea7b1d0ebdb"
     }
   }
 }

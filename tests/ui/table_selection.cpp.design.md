@@ -48,3 +48,7 @@ fixture, invoke its four real item callbacks and require the expected cell/row/
 column/table scope without a document revision. The remaining context/property/
 shared-window/history tests are unchanged. Existing ribbon SplitButton owns native
 popup/cancellation/keyboard behavior; no new widget test framework.
+
+## Word reference refinement (2026-12-04)
+
+Open both real menu-only primary actions and cancel their actual native popup with Escape. Require snapshot identity to prove that opening Delete never removes content. Optional captures record the actual selection/deletion popups. Existing selection item scope checks remain. Repeated body/nested shared-window joins now invoke the real split-table arrow item and prove it stays reachable when splitting row one is disabled.

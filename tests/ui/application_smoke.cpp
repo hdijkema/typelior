@@ -865,7 +865,8 @@ int Application::run_smoke(const char* capture) {
                 throw std::runtime_error("Ribbon row/column undo lost original caret or geometry");
         }
         for (const auto command : {row_remove, column_remove}) {
-            for (const auto& [widget, action] : command_buttons_) if (action == command) widget->do_callback();
+            table_delete_menu_->value(command==row_remove ? 0 : 1);
+            table_delete_menu_->menu()[table_delete_menu_->value()].do_callback(table_delete_menu_);
             wait_layout();
             const auto reduced = find_table(*document_->snapshot(), table_id);
             if (reduced.rows != (command == row_remove ? 1u : 2u) || reduced.columns != (command == row_remove ? 2u : 1u) ||
@@ -921,7 +922,7 @@ int Application::run_smoke(const char* capture) {
             window_.size(prior_width,prior_height); language(prior_language); Fl::check();
         }
 #endif
-        for (const auto& [widget, command] : command_buttons_) if (command == table_remove) widget->do_callback();
+        table_delete_menu_->value(2); table_delete_menu_->menu()[2].do_callback(table_delete_menu_);
         wait_layout();
         if (!document_->snapshot()->tables.empty()) throw std::runtime_error("App table removal did not commit");
         if (ribbon_->available(*table_page_) || ribbon_->selected() == table_page_) throw std::runtime_error("Table deletion left a stale context tab");

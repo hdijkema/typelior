@@ -20,3 +20,11 @@ Twelve additions reuse the pinned upstream revision and MIT notices. Each has an
 exact upstream path and unmodified SVG hash; Table Split uses its available 20px
 source, the others 24px. Build-time embedding/hash validation stays offline and
 unchanged. Theme/DPI/disabled images remain owned by existing SvgButton bindings.
+
+## Original table command family
+
+Entries with origin=Typelior original are locally authored MIT SVGs, covered by
+LOCAL-LICENSE; their path is project-relative rather than an upstream repository
+path. They are maintained source with adjacent .svg.design.md documents. Existing
+Fluent entries retain the upstream revision/path/license and unchanged bytes. All
+entries, including originals, have exact SHA256 and are embedded offline.

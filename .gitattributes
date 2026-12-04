@@ -2,3 +2,4 @@
 resources/icons/*.svg -text
 resources/icons/LICENSE -text
 resources/icons/NOTICE -text
+resources/icons/LOCAL-LICENSE -text

@@ -7,15 +7,18 @@
 #include <sstream>
 
 namespace typelior::icons {
-// Keep checked-in MIT artwork unchanged. Recolor its foreground at runtime for
+// Keep checked-in MIT artwork unchanged. Recolor its theme tokens at runtime for
 // contrast; SvgButton retains DPI/disabled/selected rendering and image ownership.
 inline std::string themed(const char* svg, bool dark) {
     std::string result(svg);
-    const std::string from = "#212121", to = dark ? "#e5e9ef" : "#303b4b";
-    std::size_t at = 0;
-    while ((at = result.find(from, at)) != std::string::npos) {
-        result.replace(at, from.size(), to);
-        at += to.size();
+    const std::string from[]{"#212121","#1473b4","#c4314b","#fafafa"};
+    const std::string to[]{dark ? "#e5e9ef" : "#303b4b",dark ? "#69bfff" : "#1473b4",dark ? "#ff8b91" : "#c4314b",dark ? "#1f1f1f" : "#fafafa"};
+    for(std::size_t token=0;token<4;++token) {
+        std::size_t at=0;
+        while((at=result.find(from[token],at))!=std::string::npos) {
+            result.replace(at,from[token].size(),to[token]);
+            at+=to[token].size();
+        }
     }
     return result;
 }

@@ -249,3 +249,16 @@ DPI/physical-input matrix or Word-level table editing complete.
 This is presentation of working A/B commands. It does not mark C/D/E engine
 capabilities delivered. Source icon provenance and reusable layout ownership are
 recorded in ADR 071; no application-specific ribbon CSS is added.
+
+## Word-reference refinement (2026-12-04)
+
+- [x] Follow the supplied layout hierarchy: small Table actions, menu-only Delete,
+  prominent upper insertion, three small insertion rows and three Merge rows.
+- [x] Draw direction-specific original thin SVGs and retain theme/DPI handling.
+- [x] Keep Select/Delete opening non-destructive; retain table Join in the split
+  arrow/context and qualify independent primary/menu enabled state.
+- [ ] Add Word's remaining row/cell dimensions, nine alignment actions, margins,
+  text direction and header/data workflows through their engine milestones.
+
+ADR 072 supersedes the earlier large Select/Properties and large Merge layout.
+Unimplemented drawing/gridline/row-height controls are not cosmetic placeholders.

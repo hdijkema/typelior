@@ -122,3 +122,7 @@ ribbon layouts. Full physical input/DPI/platform qualification remains separate.
 Small table actions use native label_image_spacing(4) for a visible icon/text gap;
 large stacked controls retain their existing height/spacing. This configures native
 content layout and introduces no application CSS or custom renderer.
+
+## Word reference refinement (2026-12-04)
+
+Supersede ADR 071 composition with the supplied Word layout reference: small left-aligned Select/Properties; a large menu-only Delete, large upper-row insertion and three small directional insertions in Rows and columns; three small Merge rows; current supported Cell size actions. The selection strip keeps its arrow near the caption instead of at the wide group edge. Select/Delete primary clicks only open the native menu. Join remains under the split-table arrow and in context menus; its arrow state is independent of disabled first-row split. No drawing/gridline/row-height/alignment placeholder actions are exposed before engine support. Existing shared columns, SVG buttons and split controls own layout/rendering/style; the host supplies composition and callbacks.

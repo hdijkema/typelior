@@ -739,3 +739,17 @@ role or engine/persistence change is required. See [ADR 071](../../fltk-writer/d
 and resources/icons/README.md for grouping, ownership and provenance. The native
 application smoke provides functional regression and optional localized/themed/
 narrow visual captures; builds continue to embed/hash local assets offline.
+
+## Word-reference table ribbon
+
+The supplied Word screenshot now drives hierarchy/alignment, not just group names.
+Select and Delete are menu-only primary actions; their items use existing commands.
+The split-table arrow retains Join next table without adding a fourth merge row.
+Mode/query state comes from the same canonical table selection and editor policy.
+
+Small commands use original 16px vector artwork and native left alignment; the two
+prominent actions use 24px source artwork scaled through SvgButton. These sources
+and licenses are recorded in resources/icons. No ribbon CSS is added to Typelior.
+The shared component patch (fltk-ribbon 0.4.1) prevents Alt+Down entering disabled
+menus while allowing an active menu beside a disabled primary action. See
+[ADR 072](../../fltk-writer/docs/adr/072-word-table-layout-reference.md).

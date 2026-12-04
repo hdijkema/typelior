@@ -66,3 +66,7 @@ compact layout. Restore language/theme/window geometry after capture before late
 editing checks. The ordinary smoke still exercises the same full table selection,
 band/delete/merge/split/properties/history commands. Captures use only test-owned
 windows and synthetic documents; user preferences/storage/clipboard are untouched.
+
+## Word reference refinement (2026-12-04)
+
+Row/column/table deletion now invokes the actual new native menu item callbacks, then checks canonical topology and Undo as before. Existing optional Dutch/light/dark/narrow captures inspect the reference hierarchy and new original SVGs. No user windows, storage or clipboard are touched.

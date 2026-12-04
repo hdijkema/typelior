@@ -227,3 +227,7 @@ Installed writer discovery requires 0.1.4 with SDK 0.11 value layouts. Source bu
 ## B.2 (2026-12-04)
 
 Require installed fltk-writer 0.1.5 for split/join symbols. Source fallback and existing build profiles remain explicit.
+
+## Word reference refinement (2026-12-04)
+
+Require installed fltk-ribbon 0.4.1 for disabled-menu keyboard behavior. Source builds use the same component. No new document engine or image-rendering dependency.
