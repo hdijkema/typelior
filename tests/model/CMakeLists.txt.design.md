@@ -131,3 +131,7 @@ Require SDK 0.11 and register the core-only typelior-table-merge-model target fo
 ## B.2 (2026-12-04)
 
 Add core-only table_topology.cpp as typelior-table-topology-model (30-second bound), using SDK 0.11.1. Tests remain owned by Typelior.
+
+## Vertical cell alignment (2026-12-04)
+
+Register the SDK 0.12 vertical cell alignment contract as a core-only CTest target with a bounded timeout. Existing workflow targets remain independent.

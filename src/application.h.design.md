@@ -54,3 +54,7 @@ Add table_split/tables_join commands to the existing host dispatcher. Engine que
 ## Word reference refinement (2026-12-04)
 
 Add UI-only table_select_menu/table_delete_menu commands and borrowed native selection/deletion/join menu pointers. FLTK parents own the controls. Opening choices never mutates the canonical document; item callbacks execute existing editing commands. None of these enum values/pointers is persisted.
+
+## Vertical cell alignment (2026-12-04)
+
+Add top/middle/bottom host commands. The canonical editor owns cell scope and formatting, while the host composes reusable SVG controls and native property/context workflows.

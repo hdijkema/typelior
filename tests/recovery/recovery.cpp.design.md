@@ -133,3 +133,7 @@ A synthetic v12 fixture exercises exact encode/decode, SQLite reopening, split/r
 ## B.2 (2026-12-04)
 
 Existing conditional v12 fixture now refines vertical coverage into horizontal bands, splits the table, reopens SQLite and joins again. Exact bytes/topology and restored lower ID after Undo are checked. Only explicit build artifact paths are used.
+
+## Vertical cell alignment (2026-12-04)
+
+Synthetic isolated v13 codec/SQLite reopening checks retain center/bottom, persist Undo, preserve older all-top byte profiles and reject malformed/truncated enums. User recovery databases are never used.

@@ -74,3 +74,7 @@ Recovery tests rebuild against SDK 0.11 canonical table layouts and the conditio
 ## B.2 (2026-12-04)
 
 Require engine 0.11.1 for split/join recovery fixtures; historical pre-extraction profile/hash gates remain unchanged.
+
+## Vertical cell alignment (2026-12-04)
+
+Require SDK 0.12 for Story alignment in conditional v13 checkpoints and SQLite reopening.

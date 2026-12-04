@@ -14,7 +14,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | --- | --- | --- |
 | A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
-| C | Complete table/row/column/cell properties | Row height (auto/minimum/exact), row/whole-table resize, vertical alignment, margins, direction, width modes and automatic fitting. Finish native property pages with private drafts and one Undo. |
+| C | Complete table/row/column/cell properties | **In progress: vertical alignment delivered.** Row height (auto/minimum/exact), row/whole-table resize, vertical alignment, margins, direction, width modes and automatic fitting. Finish native property pages with private drafts and one Undo. |
 | D | Borders, fill and table styles | Shared-edge resolution, thickness/style/color, cell fill/patterns, header/first/last/banded style options and matching screen/PDF output. Contextual design/layout ribbon with shared SVG controls. |
 | E | Pagination and flow | Repeating header rows, rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
@@ -68,9 +68,9 @@ The Word baseline covers one horizontal-span case and records its grid
 normalization; vertical clean-boundary splits are covered by engine tests. Full
 physical input/DPI/platform/performance and general DOCX/Word parity remain open.
 
-Next deliverable is **C: row/cell properties**, beginning with canonical row
-height (automatic/minimum/exact), cell vertical alignment/margins, persisted values
-and shared screen/PDF geometry before the native Row/Cell property pages.
+C is in progress: vertical cell alignment is delivered first at the user's request.
+Next: row height (automatic/minimum/exact), margins, direction and remaining
+row/cell properties, with persisted values and shared screen/PDF geometry.
 
 ### Reference and release gate for every milestone
 
@@ -133,8 +133,8 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
   automatic content/window sizing, and equal row/column distribution.
 - [x] Preferred physical widths, in-flow alignment/indent and table/column scope.
 - [ ] Relative width units, layout direction and remaining row/cell properties.
-- [ ] Cell vertical alignment, independent margins/padding, text direction and
-  paragraph formatting without conflating cell and paragraph properties.
+- [x] Cell vertical alignment (top/middle/bottom), independently of paragraph formatting.
+- [ ] Independent margins/padding, text direction and remaining cell properties.
 - [ ] Per-edge border style/thickness/color, outside/inside edges and deterministic
   shared-edge resolution in both screen and PDF output.
 - [ ] Cell background color and patterned shading (foreground/background), theme
@@ -262,3 +262,29 @@ recorded in ADR 071; no application-specific ribbon CSS is added.
 
 ADR 072 supersedes the earlier large Select/Properties and large Merge layout.
 Unimplemented drawing/gridline/row-height controls are not cosmetic placeholders.
+
+## C.1: Vertical cell alignment (2026-12-04)
+
+- [x] Canonical top/center/bottom per stable cell owner; mixed selection, no-op,
+  atomic Undo/Redo and independent views without changing paragraph formatting.
+- [x] Reuse measured content/row geometry, including nested flows and vertical spans;
+  fixed borders, correct hit/selection/caret and matching screen/PDF offsets.
+- [x] Native translated Alignment ribbon group, context radio actions and Cell
+  property page, private draft/Cancel and one revision-checked Undo on OK.
+- [x] Conditional v13 persistence with old all-top byte profiles unchanged.
+- [ ] Remaining C: row height controls/resizing, custom margins, text direction,
+  relative widths/auto-fit and complete row/cell property pages.
+
+Top is the default; visible displacement requires free cell height (for example a
+taller adjacent cell). New split/band owners inherit a neighbor, merge retains the
+upper-left owner, and table split/join preserve each moved cell's value. Nested
+cell properties stay independent while the containing flow moves as one unit.
+See [ADR 073](../../fltk-writer/docs/adr/073-vertical-cell-alignment.md).
+
+C.1 evidence: source and installed application **30/30** each, layout/PDF **18/18**,
+viewport/edit/repaint/PDF **4/4**, installed SDK core **1/1**, shared CSS contracts
+**3/3** and installed CSS consumer **1/1**. Owned-window captures verify the Cell
+page, bottom-aligned ink and translated light/dark table tools. Shared fltk-css
+0.3.4 supplies native radio/toggle checked feedback; there is no application CSS.
+Existing Word baselines remain passing; this slice does not claim a new Word
+vertical-alignment comparison or full DPI/physical-input/platform qualification.

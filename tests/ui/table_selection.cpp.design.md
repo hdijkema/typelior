@@ -52,3 +52,7 @@ popup/cancellation/keyboard behavior; no new widget test framework.
 ## Word reference refinement (2026-12-04)
 
 Open both real menu-only primary actions and cancel their actual native popup with Escape. Require snapshot identity to prove that opening Delete never removes content. Optional captures record the actual selection/deletion popups. Existing selection item scope checks remain. Repeated body/nested shared-window joins now invoke the real split-table arrow item and prove it stays reachable when splitting row one is disabled.
+
+## Vertical cell alignment (2026-12-04)
+
+Exercise actual ribbon callbacks, native Cell property draft/OK/Cancel and single-Undo restoration, mixed/shared canonical state and read-only rejection. A taller sibling makes movement observable while borders stay identical; synthetic fixture edits are undone. Optional captures use the owned smoke window only.

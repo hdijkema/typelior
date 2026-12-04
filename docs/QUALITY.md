@@ -747,3 +747,26 @@ arrow stays beside its caption. The physical geometry/hierarchy is closer to the
 provided Word reference; missing engine-backed dimensions/alignment/margins/data
 remain later milestones. No full Word parity or physical DPI/platform matrix is
 claimed. No engine/schema/document font behavior changes.
+
+## Vertical cell alignment: 2026-12-04
+
+Synthetic SDK 0.12/writer 0.1.6 cases cover uniform/mixed scope, no-op/invalid
+rollback, independent editors, nested cell independence, span-combined height,
+split/band inheritance, merge survivor and table split/join. Conditional v13 is
+roundtripped through isolated SQLite reopening with Undo and older byte profiles.
+Common geometry checks preserve borders while moving lines, selection/hit and
+nested rectangles; independent PDF extraction verifies baseline order/midpoint.
+
+The source application suite passes **30/30**, installed SDK core **1/1**,
+layout/PDF **18/18** and viewport/edit/repaint/PDF **4/4**. Actual owned-window
+captures show the bottom-aligned text, translated light/dark table ribbon and Cell
+property page. A visual defect in selected native radio feedback is repaired in
+shared fltk-css 0.3.4, with checked-state contract checks for all four themes.
+The installed-writer/SDK application suite also passes **30/30**. The final source
+smoke/capture passes after the shared CSS correction, as do fltk-css native/theme
+contracts **3/3** and its installed-header consumer **1/1**.
+
+These are Windows synthetic/model/native/PDF checks. Existing Word baselines
+continue passing; no new Word vertical-alignment parity or full physical-input,
+DPI/platform/large-table-performance claim is made. Row heights, margins and
+text direction remain open in milestone C.

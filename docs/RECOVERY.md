@@ -196,3 +196,13 @@ splits at a clean row, flushes/reopens SQLite and checks exact bytes/neighbors.
 Join is flushed/reopened again; Undo restores the original lower table ID and gap.
 View selections/caret maps remain transient engine history, never a second stored
 representation. An older reader still rejects unsupported v12 explicitly.
+
+## Vertical cell alignment, payload v13
+
+A non-top cell selects v13. After the complete v12 scaffold, append the number
+of cell stories and `(StoryId, alignment)` for every cell. Values are top=0,
+center=1, bottom=2. Require the exact complete set, known unique cell IDs and valid
+enums before full graph validation. Non-cell stories cannot carry non-top values.
+All-top documents keep earlier byte profiles exactly; SQLite schema is unchanged.
+Older readers reject unsupported v13 rather than silently dropping formatting.
+Background snapshot persistence and Undo publication use the existing paths.

@@ -3,8 +3,12 @@
 #ifdef TYPELIOR_PAGED_PREVIEW
 #include "property_dialog.h"
 #include "font_catalog.h"
+#include "ribbon_icons.h"
+#include <fltk_toolbar_svg.h>
+#include <fltk_css.h>
 #include <fltk_utils/optional_number.h>
 #include <FL/Fl_Check_Button.H>
+#include <FL/Fl_Box.H>
 #include <FL/Fl_Multiline_Input.H>
 #include <FL/Fl_Tabs.H>
 #include <FL/Fl_Menu_Button.H>
@@ -12,11 +16,12 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <tuple>
 using namespace turjan;
 namespace {
 constexpr double cm=1440./2.54;
 // Rendered widths seed a private draft; the empty authored vector retains auto.
-bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint) {
+bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint) {
     using namespace typelior::property_ui;
     Dialog form(540,455,"Table properties",text);
     auto* tabs=new Fl_Tabs(12,12,516,380);
@@ -42,6 +47,22 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     if(!selected || selected->columns==1) all->hide();
     auto* distribute=new Fl_Button(24,205,230,28); distribute->copy_label(text.tr("Distribute columns").c_str());
     columns->end();
+    auto* cells=new Fl_Group(14,36,512,354); cells->copy_label(text.tr("Cell").c_str());
+    auto* heading=new Fl_Box(24,58,468,24); heading->copy_label(text.tr("Vertical alignment").c_str()); heading->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    fltk_toolbar::SvgButton* cell_buttons[3]{};
+    std::function<void()> choose_vertical[3];
+    const char* cell_labels[]{"Top","Middle","Bottom"};
+    const char* cell_icons[]{typelior::icons::cell_align_top,typelior::icons::cell_align_middle,typelior::icons::cell_align_bottom};
+    for(int i=0;i<3;++i) {
+        auto* button=new Fl_Css_Widget<fltk_toolbar::SvgButton>(text.stylesheet(),32+i*148,94,128,64);
+        button->copy_label(text.tr(cell_labels[i]).c_str()); button->copy_tooltip(text.tr(cell_labels[i]).c_str());
+        button->type(FL_RADIO_BUTTON); button->align(FL_ALIGN_INSIDE|FL_ALIGN_IMAGE_OVER_TEXT); button->svg(typelior::icons::themed(cell_icons[i],dark),28);
+        button->value(vertical==static_cast<CellVerticalAlignment>(i)); cell_buttons[i]=button;
+        choose_vertical[i]=[&,i] { vertical=static_cast<CellVerticalAlignment>(i); for(int n=0;n<3;++n) cell_buttons[n]->value(n==i); };
+        on_change(*button,choose_vertical[i]);
+    }
+    if(!vertical) { auto* note=new Fl_Box(24,180,468,40); note->copy_label(text.tr("Mixed alignment; choose a value to apply").c_str()); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP); }
+    cells->end();
     auto* alt=new Fl_Group(14,36,512,354); alt->copy_label(text.tr("Alternative text").c_str());
     auto* title=input(24,83,468,"Title",text); title->align(FL_ALIGN_TOP_LEFT); title->value(draft.properties.title.c_str());
     auto* description=new Fl_Multiline_Input(24,145,468,170); description->copy_label(text.tr("Description").c_str()); description->align(FL_ALIGN_TOP_LEFT); description->value(draft.properties.description.c_str());
@@ -86,7 +107,10 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         candidate.properties.title=title->value(); candidate.properties.description=description->value();
         validate_table_widths(candidate); validate_table_properties(candidate.properties);
         Document validation(checkpoint);
-        validation.edit("Table properties",[&](Edit& edit) { edit.set_table_column_widths(candidate.id,candidate.column_widths); edit.set_table_properties(candidate.id,candidate.properties); });
+        validation.edit("Table properties",[&](Edit& edit) {
+            edit.set_table_column_widths(candidate.id,candidate.column_widths); edit.set_table_properties(candidate.id,candidate.properties);
+            if(vertical) for(auto cell:targets) edit.set_cell_vertical_alignment(cell,*vertical);
+        });
         (void)layout_document(validation.snapshot(),typelior::font_catalog().bindings());
         draft=std::move(candidate); return true;
     } catch(const std::exception& error) { form.error(error,text); }
@@ -121,6 +145,9 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
         const auto row=context.selection ? context.selection->row : table_cell_address(table,context.cell).value().row;
         item(presentation_.tr("Split table"),table_split,source.editable() && table_split_allowed(table,row));
         item(presentation_.tr("Join next table"),tables_join,source.editable() && table_join_candidate(*context.state,context.table).has_value());
+        const auto alignment=source.editor().cell_vertical_alignment();
+        for(auto [name,command,value]:{std::tuple{"Top",cell_top,CellVerticalAlignment::top},{"Middle",cell_middle,CellVerticalAlignment::center},{"Bottom",cell_bottom,CellVerticalAlignment::bottom}})
+            item(presentation_.tr("Cell alignment")+"/"+presentation_.tr(name),command,source.editable(),FL_MENU_RADIO|(alignment==value ? FL_MENU_VALUE : 0));
         presentation_.stylesheet().apply(menu);
         // FLTK converts event-window coordinates to screen coordinates itself.
         const auto* picked=menu.menu()->popup(context.x,context.y,nullptr,nullptr,&menu);
@@ -134,6 +161,7 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
 // Private modal draft, canonical preflight and revision-checked one-command OK.
 void Application::table_properties_dialog() {
     try {
+        if(!active_->editable()) return;
         const auto state=document_->snapshot(); const auto layout=active_->layout();
         if(!layout) return;
         const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
@@ -142,8 +170,13 @@ void Application::table_properties_dialog() {
         double extent=0; for(const auto& page:layout->pages) for(const auto& value:page.cells) if(value.table==draft.id && value.row==0) extent+=value.width;
         const auto resolved=table_column_widths(*state,draft.id,extent);
         for(std::size_t c=0;c<draft.columns;++c) measured[c]=static_cast<Twips>(std::llround(resolved[c]));
-        if(!properties(draft,measured,active_->table_selection(),presentation_,dark_,document_->checkpoint())) return;
-        auto apply=[&](Edit& edit) { edit.set_table_column_widths(draft.id,draft.column_widths); edit.set_table_properties(draft.id,draft.properties); };
+        auto targets=active_->editor().selected_cell_stories(); if(targets.empty()) targets.push_back(cell.id);
+        auto vertical=active_->editor().cell_vertical_alignment();
+        if(!properties(draft,measured,active_->table_selection(),targets,vertical,presentation_,dark_,document_->checkpoint())) return;
+        auto apply=[&](Edit& edit) {
+            edit.set_table_column_widths(draft.id,draft.column_widths); edit.set_table_properties(draft.id,draft.properties);
+            if(vertical) for(auto target:targets) edit.set_cell_vertical_alignment(target,*vertical);
+        };
         document_->edit(state->revision,"Table properties",apply); active_->focus_editor(); status();
     } catch(const std::exception& error) { report_error(error); }
 }

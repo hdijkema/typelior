@@ -753,3 +753,13 @@ and licenses are recorded in resources/icons. No ribbon CSS is added to Typelior
 The shared component patch (fltk-ribbon 0.4.1) prevents Alt+Down entering disabled
 menus while allowing an active menu beside a disabled primary action. See
 [ADR 072](../../fltk-writer/docs/adr/072-word-table-layout-reference.md).
+
+## Vertical cell alignment
+
+The host dispatches ribbon/context Top/Middle/Bottom through the reusable writer
+command; Cell properties capture root IDs and edit a private optional draft.
+Canonical preflight and a revision-checked transaction combine table/column/cell
+changes in one Undo. The engine owns Story metadata and complete-flow geometry;
+the host owns conditional v13 recovery, native presentation and translations.
+See [ADR 073](../../fltk-writer/docs/adr/073-vertical-cell-alignment.md) and
+[recovery](RECOVERY.md). No host-specific ribbon CSS or new widget is introduced.

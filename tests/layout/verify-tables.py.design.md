@@ -33,3 +33,7 @@ Independently render spanning output through Poppler, inspect PDF text once per 
 ## B.2 (2026-12-04)
 
 Independent pypdf extraction sees every Span label once in both split-table.pdf and joined-table.pdf. Existing Poppler border/raster and legacy preferred/nested checks remain.
+
+## Vertical cell alignment (2026-12-04)
+
+Independently extract aligned PDF text and coordinates using pypdf. Labels occur once; PDF baseline order and midpoint agree with top/center/bottom placement. Existing font/border checks remain intact. This is not a full Word rendering parity claim.

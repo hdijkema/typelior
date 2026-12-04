@@ -267,6 +267,69 @@ int main(int argc, char** argv) {
         const auto refined_layout=layout_document(refinement.snapshot(),fonts);
         const auto found=std::find_if(refined_layout.pages[0].cells.begin(),refined_layout.pages[0].cells.end(),[&](const auto& cell) { return cell.story==other.story; });
         require(found!=refined_layout.pages[0].cells.end() && found->width==other.width && found->left==other.left,"Refinement changed an unrelated cell's physical extent");
+        Document aligned; ObjectId aligned_id=0;
+        aligned.edit("Vertical alignment fixture",[&](Edit& edit) {
+            edit.set_page({10000,6000,480,480,480,480}); aligned_id=edit.insert_table(body_story,1,1,4);
+            const auto owners=find_table(edit.state(),aligned_id).cells;
+            const char* labels[]{"AlignTop","AlignMiddle","AlignBottom","Tall0\nTall1\nTall2\nTall3"};
+            for(std::size_t n=0;n<4;++n) edit.insert({find_story(edit.state(),owners[n]).blocks.front().id,0},labels[n]);
+        });
+        const auto align_cells=find_table(*aligned.snapshot(),aligned_id).cells;
+        const auto at_top=layout_document(aligned.snapshot(),fonts);
+        aligned.edit("Middle and bottom",[&](Edit& edit) {
+            edit.set_cell_vertical_alignment(align_cells[1],CellVerticalAlignment::center);
+            edit.set_cell_vertical_alignment(align_cells[2],CellVerticalAlignment::bottom);
+        });
+        const auto positioned=layout_document(aligned.snapshot(),fonts);
+        require(positioned.pages[0].cells==at_top.pages[0].cells,"Alignment changed cell borders/row height");
+        std::vector<double> vertical_positions;
+        for(std::size_t n=0;n<3;++n) {
+            const auto line=std::find_if(positioned.pages[0].lines.begin(),positioned.pages[0].lines.end(),[&](const auto& value) { return value.story==align_cells[n]; });
+            require(line!=positioned.pages[0].lines.end(),"Aligned content has no line geometry"); vertical_positions.push_back(line->top);
+            const auto& cell=positioned.pages[0].cells[n];
+            const auto hit=hit_test(positioned,0,line->left,line->top+line->height/2);
+            require(hit.at.paragraph==line->paragraph,"Aligned hit/caret points to another cell");
+            const auto selection=selection_boxes(positioned,{{{line->paragraph,0}},{{line->paragraph,3}}});
+            require(!selection.empty() && std::abs(selection.front().y-line->top)<.001,"Selection did not follow aligned text");
+            require(line->top>=cell.top+cell.padding && line->top+line->height<=cell.top+cell.height-cell.padding+.001,"Vertical alignment escaped inner cell box");
+        }
+        require(vertical_positions[0]<vertical_positions[1] && vertical_positions[1]<vertical_positions[2] && std::abs(vertical_positions[1]*2-vertical_positions[0]-vertical_positions[2])<.001,"Top/middle/bottom offsets are not centered within free space");
+        renderer.write_pdf(positioned,directory/"cell-alignment.pdf");
+        std::ofstream align_manifest(directory/"cell-alignment.json");
+        align_manifest<<"["<<vertical_positions[0]<<','<<vertical_positions[1]<<','<<vertical_positions[2]<<"]\n";
+        aligned.undo(); require(layout_document(aligned.snapshot(),fonts).pages[0].lines[1].top==at_top.pages[0].lines[1].top,"Alignment Undo lost original line geometry");
+        // A nested grid moves with its containing flow while its own cell alignment
+        // remains independent. A tall sibling supplies the outer free space.
+        Document nested_alignment; ObjectId outer_alignment=0,inner_alignment=0;
+        nested_alignment.edit("Nested alignment",[&](Edit& edit) {
+            outer_alignment=edit.insert_table(body_story,1,1,2);
+            const auto owners=find_table(edit.state(),outer_alignment).cells;
+            inner_alignment=edit.insert_table(owners[0],0,1,1);
+            const auto child=find_table(edit.state(),inner_alignment).cells[0];
+            edit.insert({find_story(edit.state(),child).blocks.front().id,0},"Nested align");
+            edit.insert({find_story(edit.state(),owners[1]).blocks.front().id,0},"A\nB\nC\nD\nE\nF");
+        });
+        const auto nested_before=layout_document(nested_alignment.snapshot(),fonts);
+        const auto nested_owner=find_table(*nested_alignment.snapshot(),outer_alignment).cells[0];
+        nested_alignment.edit("Bottom outer",[&](Edit& edit) { edit.set_cell_vertical_alignment(nested_owner,CellVerticalAlignment::bottom); });
+        const auto nested_after=layout_document(nested_alignment.snapshot(),fonts);
+        require(nested_after.pages[0].cells[0]==nested_before.pages[0].cells[0] && nested_after.pages[0].cells[1].top>nested_before.pages[0].cells[1].top,"Nested rectangles did not move with aligned parent content");
+        const auto nested_story=find_table(*nested_alignment.snapshot(),inner_alignment).cells[0];
+        const auto before_line=std::find_if(nested_before.pages[0].lines.begin(),nested_before.pages[0].lines.end(),[&](const auto& line) { return line.story==nested_story; });
+        const auto after_line=std::find_if(nested_after.pages[0].lines.begin(),nested_after.pages[0].lines.end(),[&](const auto& line) { return line.story==nested_story; });
+        require(std::abs((after_line->top-before_line->top)-(nested_after.pages[0].cells[1].top-nested_before.pages[0].cells[1].top))<.001,"Nested text and borders acquired different vertical offsets");
+        spanning.edit("Free space in a vertical span",[&](Edit& edit) {
+            const auto neighbor=table_cell_at(find_table(edit.state(),spanning_id),0,2);
+            const auto p=find_story(edit.state(),neighbor).blocks.front().id;
+            edit.insert({p,0},"A\nB\nC\nD\n");
+        });
+        const auto span_top=layout_document(spanning.snapshot(),fonts);
+        spanning.edit("Bottom spanning owner",[&](Edit& edit) { edit.set_cell_vertical_alignment(merged.story,CellVerticalAlignment::bottom); });
+        const auto span_bottom=layout_document(spanning.snapshot(),fonts);
+        require(span_top.pages[0].cells==span_bottom.pages[0].cells,"Span alignment changed shared row geometry");
+        const auto span_first=std::find_if(span_top.pages[0].lines.begin(),span_top.pages[0].lines.end(),[&](const auto& line) { return line.story==merged.story; });
+        const auto span_last=std::find_if(span_bottom.pages[0].lines.begin(),span_bottom.pages[0].lines.end(),[&](const auto& line) { return line.story==merged.story; });
+        require(span_last->top>span_first->top,"Vertical span did not use its combined free height");
         Document deep;
         deep.edit("Excessive raw topology depth", [](Edit& edit) {
             edit.set_page({30000, 30000, 480, 480, 480, 480});

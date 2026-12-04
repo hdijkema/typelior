@@ -122,6 +122,21 @@ def verify(directory):
         for index in range(9):
             assert len(re.findall(rf"Span{index}\b", topology_text)) == 1, (name, index)
 
+    aligned_pdf = PdfReader(directory / "cell-alignment.pdf")
+    aligned_text = aligned_pdf.pages[0].extract_text()
+    for label in ("AlignTop", "AlignMiddle", "AlignBottom", "Tall0", "Tall1", "Tall2", "Tall3"):
+        assert aligned_text.count(label) == 1, (label, aligned_text)
+    y = json.loads((directory / "cell-alignment.json").read_text())
+    assert y[0] < y[1] < y[2] and abs(2*y[1]-y[0]-y[2]) < .02
+    extracted = {}
+    def aligned_fragment(text, cm, tm, font, size):
+        for label in ("AlignTop", "AlignMiddle", "AlignBottom"):
+            if label in text:
+                extracted[label] = tm[4]*cm[1]+tm[5]*cm[3]+cm[5]
+    aligned_pdf.pages[0].extract_text(visitor_text=aligned_fragment)
+    values = [extracted[label] for label in ("AlignTop", "AlignMiddle", "AlignBottom")]
+    assert values[0] > values[1] > values[2] and abs(values[0]+values[2]-2*values[1]) < .1, values
+
     report = {"pages": len(reader.pages), "cells_checked": 24, "nested_cells_checked": 4,
               "preferred_width_cells_checked": 6, "spanning_cells_checked": 6, "text_and_fonts": True,
               "split_join_content_once": True,

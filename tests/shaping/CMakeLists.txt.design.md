@@ -66,3 +66,7 @@ Require SDK 0.11 headers/archive so canonical Table/address values are not mixed
 ## B.2 (2026-12-04)
 
 Requalify installed engine 0.11.1 without changing the existing typography fixtures.
+
+## Vertical cell alignment (2026-12-04)
+
+Require coherent SDK 0.12 headers/archives after the Story ABI change; shaping behavior itself is unchanged.

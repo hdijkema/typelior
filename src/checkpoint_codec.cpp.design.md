@@ -109,3 +109,7 @@ Conditional v11 extends the complete v10 profile with one owner-keyed TablePrope
 ## B.1 spanning cells (2026-12-04)
 
 Conditional v12 extends complete v11 with a complete unique table-owner span set. Each nonempty extent list is parallel to unique cells; bounded coordinate scalars are decoded separately from record counts, then full engine coverage validation rejects gaps/overlaps/zero extents. Older v1-v11 profiles remain exact when no spans exist; SQLite schema is unchanged.
+
+## Vertical cell alignment (2026-12-04)
+
+Non-top cell alignment selects conditional payload v13, appending one (cell StoryId, enum) record for every cell after complete v12 scaffolding. Decode requires the exact cell set, unique known owners and valid enums, then validates the graph. All-top v1-v12 byte profiles remain unchanged. SQLite schema is unchanged; older readers explicitly reject v13. Background persistence receives the same immutable snapshot.

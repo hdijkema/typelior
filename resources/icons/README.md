@@ -37,3 +37,10 @@ and a red deletion cross, with 16px small-command and 24px large-command viewBox
 The existing Fluent sources remain unchanged. The manifest marks each local source
 and its hash, and each drawing has an adjacent design document. Runtime theme
 copies adapt foreground/accent/paper tokens; normal builds remain fully offline.
+
+## Cell vertical alignment
+
+Three original MIT `cell_align_top/middle/bottom` assets add a fixed cell frame
+and blue text strokes at the three positions. These use the existing theme tokens
+and SvgButton scaling. The offline set now has 52 assets (36 pinned Fluent and
+16 original drawings), with manifest hashes and individual design documents.

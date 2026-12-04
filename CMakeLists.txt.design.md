@@ -231,3 +231,7 @@ Require installed fltk-writer 0.1.5 for split/join symbols. Source fallback and 
 ## Word reference refinement (2026-12-04)
 
 Require installed fltk-ribbon 0.4.1 for disabled-menu keyboard behavior. Source builds use the same component. No new document engine or image-rendering dependency.
+
+## Vertical cell alignment (2026-12-04)
+
+Require writer 0.1.6 (engine 0.12) for the new canonical alignment ABI/API. Native icon embedding automatically validates the expanded manifest.

@@ -54,3 +54,7 @@ retains action/scope. Translation changes only chrome, never document data.
 ## Word reference refinement (2026-12-04)
 
 Translate menu-only selection/deletion guidance, two-line upper-row insertion, Properties and Cell size/column distribution captions. Existing context labels are retained. The toolbar follows Word compact caption conventions without dialog ellipses; tooltips retain scope.
+
+## Vertical cell alignment (2026-12-04)
+
+Translate vertical alignment, Top/Middle/Bottom actions and tooltips, and the mixed-state note. Labels identify cell flow position separately from paragraph alignment.

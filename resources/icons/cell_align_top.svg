@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<!-- SPDX-License-Identifier: MIT; Copyright (c) 2026 Hans Dijkema -->
+<rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="#212121"/>
+<path d="M4 3.5h8 M4 5.5h8 M4 7.5h8" fill="none" stroke="#1473b4" stroke-width="1"/>
+</svg>

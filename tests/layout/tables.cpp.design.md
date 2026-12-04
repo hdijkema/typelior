@@ -49,3 +49,7 @@ Measure a top-left 2x2 owner span with unequal columns, retained paragraph flow/
 Add a matching horizontal-span Word reference fixture, canonical split and join layouts, original widths, lower-table identity, hit stories, exact Undo geometry and PDF output. Existing vertical-span geometry tests remain separate.
 
 The topology.json manifest records actual split rows, unique owner count, original unit widths and first-row physical widths, allowing the offline Word test to compare geometry despite Word grid normalization.
+
+## Vertical cell alignment (2026-12-04)
+
+Synthetic unequal-height cells assert top/center/bottom order and exact midpoint while retaining identical cell borders. Hit testing/selection follow shifted text. Nested flows move together; vertical spans use their combined row height. Write a dedicated PDF/geometry fixture for independent extraction.

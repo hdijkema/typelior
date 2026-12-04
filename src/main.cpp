@@ -419,6 +419,14 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& size_buttons=sizing.add_column(184);
     size_buttons.add_control(*table_button("Automatic widths",automatic_columns,typelior::icons::layout_automatic_width));
     size_buttons.add_control(*table_button("Equal columns",distribute_columns,typelior::icons::layout_distribute_columns));
+    auto& cell_alignment=table_page_->add_group("Alignment");
+    cell_alignment.collapse_priority(25);
+    auto& cell_align_buttons=cell_alignment.add_column(104);
+    cell_align_buttons.add_control(*table_button("Top",cell_top,typelior::icons::cell_align_top));
+    cell_align_buttons.add_control(*table_button("Middle",cell_middle,typelior::icons::cell_align_middle));
+    cell_align_buttons.add_control(*table_button("Bottom",cell_bottom,typelior::icons::cell_align_bottom));
+    for(auto& [widget,command]:command_buttons_)
+        if(command==cell_top || command==cell_middle || command==cell_bottom) static_cast<Fl_Button*>(widget)->type(FL_TOGGLE_BUTTON);
     for(const auto& [widget,command]:command_buttons_) {
         const char* tip=nullptr;
         switch(command) {
@@ -436,6 +444,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         case distribute_columns: tip="Distribute selected columns evenly"; break;
         case automatic_columns: tip="Restore automatic column widths"; break;
         case table_properties: tip="Table properties"; break;
+        case cell_top: tip="Align cell contents at the top"; break;
+        case cell_middle: tip="Align cell contents in the middle"; break;
+        case cell_bottom: tip="Align cell contents at the bottom"; break;
         default: break;
         }
         if(tip) {
@@ -1166,6 +1177,15 @@ void Application::status() {
         if(command==cells_split) enabled=in_table && selected_cells==1;
         if(command==table_split) enabled=can_split_table;
         if(command==tables_join) enabled=can_join_tables;
+#ifdef TYPELIOR_PAGED_PREVIEW
+        if(command==cell_top || command==cell_middle || command==cell_bottom) {
+            enabled=in_table && active_->editable();
+            const auto value=active_->editor().cell_vertical_alignment();
+            const auto wanted=command==cell_top ? CellVerticalAlignment::top : command==cell_middle ? CellVerticalAlignment::center : CellVerticalAlignment::bottom;
+            static_cast<Fl_Button*>(widget)->value(in_table && value==wanted);
+        }
+        if(command==table_properties) enabled=in_table && active_->editable();
+#endif
         if(command==table_select_menu) enabled=in_table;
         if(command==table_delete_menu) {
             enabled=in_table;
@@ -1251,6 +1271,10 @@ void Application::execute(Command command) {
             active_->merge_cells(); active_->focus_editor(); return;
         }
         if(command==cells_split) { split_cell_dialog(); return; }
+        if(command==cell_top || command==cell_middle || command==cell_bottom) {
+            active_->align_cells_vertically(command==cell_top ? CellVerticalAlignment::top : command==cell_middle ? CellVerticalAlignment::center : CellVerticalAlignment::bottom);
+            active_->focus_editor(); return;
+        }
         if(command==table_split || command==tables_join) {
             const auto state=document_->snapshot();
             const auto& owner=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));

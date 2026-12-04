@@ -63,3 +63,10 @@ The context menu includes selection-aware Merge/Split entries. Existing native O
 ## B.2 (2026-12-04)
 
 The existing replaceable table context menu includes Split table/Join next table. Enabled state uses canonical queries and readonly input policy; the native popup still anchors at cursor/caret and inherits shared CSS.
+
+## Vertical cell alignment (2026-12-04)
+
+The native Cell property page edits a private optional vertical-alignment draft. A mixed selection starts with no radio selected; unchanged mixed scope preserves each cell. Selected root IDs are captured before showing the dialog. Canonical preflight and expected-revision commit combine table/column/cell changes into one Undo; Cancel publishes nothing. Context radio entries use the same commands and native cursor anchor. Existing SvgButton/CSS owns paint, no host-specific widget or CSS is introduced.
+
+The Cell page uses actual native radio types; shared fltk-css 0.3.4 exposes their
+checked value and a persistent selected background in every standard theme.

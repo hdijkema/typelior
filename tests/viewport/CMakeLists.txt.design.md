@@ -92,3 +92,7 @@ Require fltk-writer 0.1.4 and engine 0.11, rebuilding native editing/repaint/vie
 ## B.2 (2026-12-04)
 
 Requalify installed engine 0.11.1 and writer 0.1.5 through the existing view/edit/repaint/PDF suite.
+
+## Vertical cell alignment (2026-12-04)
+
+Require coherent SDK 0.12 headers/archives after the Story ABI change; existing viewport geometry/paint tests remain the regression boundary.

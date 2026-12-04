@@ -28,3 +28,7 @@ LOCAL-LICENSE; their path is project-relative rather than an upstream repository
 path. They are maintained source with adjacent .svg.design.md documents. Existing
 Fluent entries retain the upstream revision/path/license and unchanged bytes. All
 entries, including originals, have exact SHA256 and are embedded offline.
+
+## Vertical cell alignment (2026-12-04)
+
+Three original MIT cell_align_* SVGs extend the existing offline validated source set. Each includes exact origin/hash and a neighboring design file; pinned Fluent assets remain unchanged.

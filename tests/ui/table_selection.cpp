@@ -167,6 +167,7 @@ void Application::test_table_selection(const char* capture) {
         auto* automatic=dynamic_cast<Fl_Check_Button*>(control(*modal,"Automatic width")); require(automatic,"Table automatic-width checkbox missing"); automatic->value(0); automatic->do_callback();
         auto* total=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Preferred width (cm)")); require(total,"Preferred width control missing"); total->value(10); total->do_callback();
         auto* alignment=dynamic_cast<Fl_Choice*>(control(*modal,"Alignment")); require(alignment,"Table alignment missing"); alignment->value(2); alignment->do_callback();
+        auto* middle=dynamic_cast<Fl_Button*>(control(*modal,"Middle")); require(middle,"Cell vertical alignment control missing"); middle->value(1); middle->do_callback();
 #ifdef TYPELIOR_TEST_CAPTURE
         if(p.capture) for(int i=0;i<modal->children();++i) if(auto* tabs=dynamic_cast<Fl_Tabs*>(modal->child(i)))
             for(int page=0;page<tabs->children();++page) {
@@ -181,7 +182,9 @@ void Application::test_table_selection(const char* capture) {
     require(find_table(*document_->snapshot(),id).properties.title=="Accessible table" && find_table(*document_->snapshot(),id).properties.alignment==TableAlignment::right,"Table Properties OK did not author metadata/alignment");
     const auto edited=find_table(*document_->snapshot(),id);
     require(edited.column_widths.size()==2 && std::abs(edited.column_widths[0]+edited.column_widths[1]-std::llround(10*1440./2.54))<=1,"Preferred physical table width did not match the dialog");
+    require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::center,"Cell property OK did not author vertical alignment");
     document_->undo(); wait(); require(find_table(*document_->snapshot(),id).properties==table.properties && find_table(*document_->snapshot(),id).column_widths==table.column_widths,"Table Properties did not undo as one command");
+    require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::top,"Cell properties did not share the dialog Undo");
     const auto cancel_state=document_->snapshot(); probe.accept=false; probe.capture=nullptr;
     Fl::add_timeout(.02,properties_action,&probe); execute(table_properties); Fl::remove_timeout(properties_action,&probe);
     require(document_->snapshot()==cancel_state,"Table Properties Cancel edited the document");
@@ -272,6 +275,37 @@ void Application::test_table_selection(const char* capture) {
     for(int edits=0;edits<7;++edits) document_->undo(); wait();
     require(find_table(*document_->snapshot(),id).cells==table.cells,"Nested native campaign Undo lost outer table");
     extra_windows_.back().window->hide(); extra_windows_.pop_back(); active_=previous_active;
+    // A taller sibling makes the three vertical positions visible. Actual ribbon
+    // callbacks must move text/caret, retaining borders, selection and one Undo.
+    document_->edit("Tall alignment sibling",[&](Edit& edit) {
+        const auto p=find_story(edit.state(),table.cells[1]).blocks.front().id;
+        edit.insert({p,find_paragraph(edit.state(),p).text.size()},"\nTall1\nTall2\nTall3");
+    }); wait();
+    active_->select_cells(id,table.cells[0],table.cells[0]);
+    const auto fixed_cells=active_->layout()->pages[0].cells;
+    double previous_y=-1;
+    for(auto command:{cell_middle,cell_bottom}) {
+        for(auto& [button,action]:command_buttons_) if(action==command) button->do_callback(); wait();
+        const auto expected=command==cell_middle ? CellVerticalAlignment::center : CellVerticalAlignment::bottom;
+        require(active_->editor().cell_vertical_alignment()==expected && active_->layout()->pages[0].cells==fixed_cells,"Ribbon alignment missed scope or changed borders");
+        const auto& lines=active_->layout()->pages[0].lines;
+        const auto line=std::find_if(lines.begin(),lines.end(),[&](const auto& item) { return item.story==table.cells[0]; });
+        require(line!=lines.end() && line->top>previous_y,"Native vertical alignment did not move text downward"); previous_y=line->top;
+    }
+    active_->editable(false); const auto readonly_align=document_->snapshot(); bool alignment_rejected=false;
+    try { active_->align_cells_vertically(CellVerticalAlignment::top); } catch(const std::logic_error&) { alignment_rejected=true; }
+    require(alignment_rejected && document_->snapshot()==readonly_align,"Readonly vertical alignment changed content"); active_->editable(true);
+#ifdef TYPELIOR_TEST_CAPTURE
+    if(capture) {
+        auto* saved_page=ribbon_->selected(); ribbon_->select(*table_page_); Fl::check(); window_.redraw(); Fl::flush();
+        std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
+        require(image && !fl_write_png((std::string(capture)+".cell-alignment-bottom.png").c_str(),image.get()),"Cannot capture aligned cells"); ribbon_->select(*saved_page);
+    }
+#endif
+    for(auto& [button,command]:command_buttons_) if(command==cell_top) button->do_callback(); wait();
+    require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::top,"Top alignment command failed");
+    for(int undo_count=0;undo_count<4;++undo_count) document_->undo(); wait();
+    require(find_table(*document_->snapshot(),id).cells==table.cells,"Alignment campaign Undo lost table owners");
     active_->select(old);
 #endif
 }

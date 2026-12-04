@@ -421,7 +421,30 @@ int main(int argc, char** argv) {
             try { (void)decode_checkpoint(span_broken); } catch(const std::invalid_argument&) { span_rejected=true; }
             require(span_rejected,"Zero span width was accepted from recovery");
         }
-        std::cout << "PASS full graph/v1-v12 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto aligned=std::make_shared<Document>(); TextEditor editor(aligned);
+            const auto tid=editor.insert_table(1,3); const auto cells=find_table(*aligned->snapshot(),tid).cells;
+            const auto previous=aligned->checkpoint(); const auto old_bytes=encode_checkpoint(previous);
+            aligned->edit("Vertical alignment",[&](Edit& edit) {
+                edit.set_cell_vertical_alignment(cells[1],CellVerticalAlignment::center);
+                edit.set_cell_vertical_alignment(cells[2],CellVerticalAlignment::bottom);
+            });
+            const auto bytes=encode_checkpoint(aligned->checkpoint());
+            require(bytes[version_offset]==13 && encode_checkpoint(decode_checkpoint(bytes))==bytes,"v13 cell alignment roundtrip failed");
+            const auto database=directory/"cell-alignment.sqlite"; RecoveryStore store(database,aligned); store.flush();
+            const auto opened=read_recovery(database)->checkpoint;
+            require(find_story(*opened.state,cells[1]).vertical_alignment==CellVerticalAlignment::center && find_story(*opened.state,cells[2]).vertical_alignment==CellVerticalAlignment::bottom,"SQLite reopening lost vertical alignment");
+            aligned->undo(); store.flush();
+            require(find_story(*read_recovery(database)->checkpoint.state,cells[1]).vertical_alignment==CellVerticalAlignment::top,"Persisted alignment Undo failed");
+            require(encode_checkpoint(decode_checkpoint(old_bytes))==old_bytes,"Default alignment changed older profile bytes");
+            auto invalid=bytes; std::fill(invalid.end()-8,invalid.end(),static_cast<unsigned char>(255)); bool alignment_rejected=false;
+            try { (void)decode_checkpoint(invalid); } catch(const std::invalid_argument&) { alignment_rejected=true; }
+            require(alignment_rejected,"Invalid v13 alignment enumeration was accepted");
+            invalid=bytes; invalid.pop_back(); alignment_rejected=false;
+            try { (void)decode_checkpoint(invalid); } catch(const std::invalid_argument&) { alignment_rejected=true; }
+            require(alignment_rejected,"Truncated v13 alignment was accepted");
+        }
+        std::cout << "PASS full graph/v1-v13 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

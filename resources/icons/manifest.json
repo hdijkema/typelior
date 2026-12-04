@@ -224,6 +224,24 @@
       "license": "MIT",
       "path": "resources/icons/layout_distribute_columns.svg",
       "sha256": "75d01ff0503a0666e02dc61b02d8ab525e667529a58505515ddcfea7b1d0ebdb"
+    },
+    "cell_align_top": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/cell_align_top.svg",
+      "sha256": "c8129d51b119b0331db616f8b0b5dc8a5d050a718e09b5279221d2e2b98e5691"
+    },
+    "cell_align_middle": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/cell_align_middle.svg",
+      "sha256": "597dd4319aef3ddab95591df99cc0c34223ef830a37f4257deb59865417d2f51"
+    },
+    "cell_align_bottom": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/cell_align_bottom.svg",
+      "sha256": "693cc74e15254345f4867f03ad0f413cbbcd5ff956fe9b32ed40e8db90b1b963"
     }
   }
 }
