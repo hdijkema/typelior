@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include "../../src/application.h"
+#include <fltk_utils/optional_number.h>
+#include <FL/Fl.H>
+#include <FL/Fl_Input.H>
+#include <FL/Fl_Choice.H>
+#include <FL/Fl_Check_Button.H>
+#include <FL/Fl_Tabs.H>
+#include <FL/Fl_PNG_Image.H>
+#include <FL/fl_draw.H>
+#include <chrono>
+#include <cmath>
+#include <stdexcept>
+using namespace turjan;
+namespace {
+void require(bool v,const char* m) { if(!v) throw std::runtime_error(m); }
+Fl_Widget* control(Fl_Group& group,const char* label) {
+    for(int i=0;i<group.children();++i) {
+        auto* child=group.child(i);
+        if((child->tooltip() && std::string_view(child->tooltip())==label) || (child->label() && std::string_view(child->label())==label && !child->as_group())) return child;
+        if(auto* nested=child->as_group()) if(auto* found=control(*nested,label)) return found;
+    }
+    return nullptr;
+}
+}
+// Test-owned model, windows, modal drafts and event globals only; no OS clipboard.
+void Application::test_table_selection(const char* capture) {
+    (void)capture;
+#ifdef TYPELIOR_PAGED_PREVIEW
+    auto wait=[&] {
+        const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(5);
+        while(!session_->result() && session_->error().empty() && std::chrono::steady_clock::now()<until) Fl::wait(.01);
+        active_->refresh(); require(bool(active_->layout()),"Grid fixture layout did not publish");
+    };
+    const auto old=active_->selection(); const auto state=document_->snapshot();
+    const auto id=find_story(*state,paragraph_story(*state,active_->selected_paragraph())).owner;
+    const auto table=find_table(*state,id);
+    execute(select_row); require(active_->table_selection()->rows==1 && active_->table_selection()->columns==2,"Row ribbon selection failed");
+    execute(select_column); require(active_->table_selection()->rows==2 && active_->table_selection()->columns==1,"Column ribbon selection failed");
+    execute(select_table_all); require(active_->table_selection()->rows==2 && active_->editor().selected_text().find('\t')!=std::string::npos,"Whole-table selection/copy failed");
+    require(document_->snapshot()==state,"Structural selection authored a revision");
+#ifdef TYPELIOR_TEST_CAPTURE
+    if(capture) {
+        Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
+        require(image && !fl_write_png((std::string(capture)+".grid-selection.png").c_str(),image.get()),"Cannot capture structural selection");
+    }
+#endif
+    // Replacement menu hooks receive identity and the retained structural range.
+    auto* canvas=active_->child(0); const auto cell=active_->layout()->pages[0].cells[0]; const auto rect=active_->page_rectangle(0);
+    const int x=static_cast<int>(std::round(rect.x+(cell.left+cell.padding)*active_->zoom()/15));
+    const int y=static_cast<int>(std::round(rect.y+(cell.top+cell.height/2)*active_->zoom()/15));
+    const int ox=Fl::e_x,oy=Fl::e_y,okey=Fl::e_keysym,ostate=Fl::e_state;
+    auto click=[&](int px,int py) {
+        Fl::e_x=px; Fl::e_y=py; Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=0;
+        canvas->handle(FL_PUSH); canvas->handle(FL_RELEASE);
+    };
+    const int left=static_cast<int>(std::round(rect.x+cell.left*active_->zoom()/15));
+    const int top=static_cast<int>(std::round(rect.y+cell.top*active_->zoom()/15));
+    click(left-4,y); require(active_->table_selection() && active_->table_selection()->kind==TableSelectionKind::rows,"Left gutter did not select a row");
+    click(x,top-4); require(active_->table_selection() && active_->table_selection()->kind==TableSelectionKind::columns,"Top gutter did not select a column");
+    click(left-4,top-4); require(active_->table_selection() && active_->table_selection()->kind==TableSelectionKind::table,"Corner gutter did not select the table");
+    bool called=false;
+    active_->table_context_menu([&](auto&,const auto& context) { called=context.table==id && context.selection && context.selection->rows==2; });
+    Fl::e_x=x; Fl::e_y=y; Fl::e_keysym=FL_Button+FL_RIGHT_MOUSE; Fl::e_state=0; canvas->handle(FL_PUSH);
+    require(called && document_->snapshot()==state,"Replaceable table context lost selection or edited state");
+    called=false; Fl::e_keysym=FL_Menu; canvas->handle(FL_KEYDOWN);
+    require(called && document_->snapshot()==state,"Keyboard table context lost the selection");
+    Fl::e_keysym=FL_Button+FL_RIGHT_MOUSE;
+    configure_table_context(*active_);
+    struct Menu {
+        bool seen=false,primed=false; const char* capture;
+        static void cancel(void* data) {
+            auto& m=*static_cast<Menu*>(data); auto* popup=Fl::grab();
+            if(!popup) { Fl::repeat_timeout(.02,cancel,data); return; }
+            Fl::check();
+            if(!m.primed) { m.primed=true; Fl::repeat_timeout(.03,cancel,data); return; }
+#ifdef TYPELIOR_TEST_CAPTURE
+            if(!m.seen && m.capture) {
+                Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(popup,0,0,popup->w(),popup->h()));
+                require(image && !fl_write_png((std::string(m.capture)+".table-context.png").c_str(),image.get()),"Cannot capture actual table menu");
+            }
+#endif
+            m.seen=true; const auto key=Fl::e_keysym; Fl::e_keysym=FL_Escape; popup->handle(FL_KEYDOWN); Fl::e_keysym=key;
+            Fl::repeat_timeout(.03,cancel,data);
+        }
+    } menu{false,false,capture};
+    Fl::add_timeout(.03,Menu::cancel,&menu); canvas->handle(FL_PUSH); Fl::remove_timeout(Menu::cancel,&menu);
+    require(menu.seen && document_->snapshot()==state && active_->table_selection(),"Actual context Cancel changed the grid");
+    Fl::e_x=ox; Fl::e_y=oy; Fl::e_keysym=okey; Fl::e_state=ostate;
+    const auto selected=active_->editor().selected_paragraphs();
+    execute(align_center); wait();
+    for(auto paragraph:selected) require(find_paragraph(*document_->snapshot(),paragraph).style.layout.alignment==Alignment::center,"Host alignment affected only part of the selected grid");
+    document_->undo(); wait();
+    for(auto paragraph:selected) require(find_paragraph(*document_->snapshot(),paragraph).style.layout==find_paragraph(*state,paragraph).style.layout,"Grid alignment Undo lost original paragraph properties");
+    const auto previous_bold=active_->editor().character_format().bold;
+    execute(bold); wait();
+    require(active_->editor().character_format().bold==!previous_bold.value_or(false),"Host character formatting did not cover the selected grid");
+    document_->undo(); wait();
+    active_->clear_table_selection(); active_->select(old);
+    struct Probe { bool accept; const char* capture; } probe{true,capture};
+    auto properties_action=[](void* data) {
+        auto& p=*static_cast<Probe*>(data); auto* modal=Fl::modal(); require(modal,"Table properties modal missing");
+        auto* title=dynamic_cast<Fl_Input*>(control(*modal,"Title")); require(title,"Alternative title field missing"); title->value(p.accept ? "Accessible table" : "Cancelled title");
+        auto* automatic=dynamic_cast<Fl_Check_Button*>(control(*modal,"Automatic width")); require(automatic,"Table automatic-width checkbox missing"); automatic->value(0); automatic->do_callback();
+        auto* total=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Preferred width (cm)")); require(total,"Preferred width control missing"); total->value(10); total->do_callback();
+        auto* alignment=dynamic_cast<Fl_Choice*>(control(*modal,"Alignment")); require(alignment,"Table alignment missing"); alignment->value(2); alignment->do_callback();
+#ifdef TYPELIOR_TEST_CAPTURE
+        if(p.capture) for(int i=0;i<modal->children();++i) if(auto* tabs=dynamic_cast<Fl_Tabs*>(modal->child(i)))
+            for(int page=0;page<tabs->children();++page) {
+                tabs->value(tabs->child(page)); Fl::check(); modal->redraw(); Fl::flush();
+                std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal,0,0,modal->w(),modal->h()));
+                require(image && !fl_write_png((std::string(p.capture)+".table-properties-"+std::to_string(page)+".png").c_str(),image.get()),"Cannot capture table properties");
+            }
+#endif
+        auto* finish=control(*modal,p.accept ? "OK" : "Cancel"); require(finish,"Table properties decision missing"); finish->do_callback();
+    };
+    Fl::add_timeout(.02,properties_action,&probe); execute(table_properties); Fl::remove_timeout(properties_action,&probe); wait();
+    require(find_table(*document_->snapshot(),id).properties.title=="Accessible table" && find_table(*document_->snapshot(),id).properties.alignment==TableAlignment::right,"Table Properties OK did not author metadata/alignment");
+    const auto edited=find_table(*document_->snapshot(),id);
+    require(edited.column_widths.size()==2 && std::abs(edited.column_widths[0]+edited.column_widths[1]-std::llround(10*1440./2.54))<=1,"Preferred physical table width did not match the dialog");
+    document_->undo(); wait(); require(find_table(*document_->snapshot(),id).properties==table.properties && find_table(*document_->snapshot(),id).column_widths==table.column_widths,"Table Properties did not undo as one command");
+    const auto cancel_state=document_->snapshot(); probe.accept=false; probe.capture=nullptr;
+    Fl::add_timeout(.02,properties_action,&probe); execute(table_properties); Fl::remove_timeout(properties_action,&probe);
+    require(document_->snapshot()==cancel_state,"Table Properties Cancel edited the document");
+    document_->edit("Pending geometry probe",[&](Edit& edit) { edit.insert({old.last.position.paragraph,0},"x"); });
+    const auto pending=document_->snapshot(); require(!active_->layout(),"Geometry probe unexpectedly retained current layout");
+    execute(distribute_columns); require(document_->snapshot()==pending,"Pending geometry distribution changed the document");
+    document_->undo(); wait();
+    active_->select(old);
+#endif
+}

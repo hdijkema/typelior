@@ -6,6 +6,12 @@ namespace {
 // The English source ID stays stable. Native menus copy returned UTF-8 labels;
 // this small built-in catalog requires no installation/runtime search path.
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
+    {"Table properties","Tabeleigenschappen"}, {"Table properties...","Tabeleigenschappen..."}, {"Properties...","Eigenschappen..."},
+    {"Select","Selecteren"}, {"Cell","Cel"}, {"Row","Rij"}, {"Column","Kolom"}, {"Whole table","Hele tabel"},
+    {"Automatic width","Automatische breedte"}, {"Preferred width (cm)","Voorkeursbreedte (cm)"},
+    {"Left indent (cm)","Links inspringen (cm)"}, {"Width (cm)","Breedte (cm)"}, {"Apply to selected columns","Toepassen op geselecteerde kolommen"},
+    {"Alternative text","Alternatieve tekst"}, {"Description","Beschrijving"}, {"Clear cell contents","Celinhoud wissen"},
+    {"Enter valid table dimensions","Vul geldige tabelafmetingen in"}, {"Enter a valid table indent","Vul een geldige tabelinspringing in"},
     {"&Styles...","&Stijlen..."}, {"&Paragraph...","&Alinea..."}, {"Table &tools","Tabel&indeling"},
     {"Table","Tabel"}, {"Table...","Tabel..."}, {"Delete table","Tabel verwijderen"},
     {"Automatic widths","Automatische breedtes"}, {"Size","Afmetingen"},

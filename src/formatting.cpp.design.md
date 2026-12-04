@@ -79,3 +79,7 @@ paragraph_format aggregates LineSpacing independently; apply_format forwards pre
 ## Paragraph pagination (2026-12-03)
 
 Mixed selection aggregates each pagination flag independently. apply_format changes only specified flags in one canonical document edit and marks the layout group direct. Named-style inheritance remains engine-owned.
+
+## Structural tables (2026-12-04)
+
+Ordinary range wrappers delegate to explicit-target implementations. Structural callers supply TextEditor recursive selected paragraphs so aggregate/style/alignment/indent operations cannot silently affect just the first cell. No cross-story TextRange is constructed; nested block order remains canonical.

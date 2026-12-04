@@ -82,3 +82,7 @@ Host carriers append optional atomic LineSpacing for independent mixed queries a
 ## Paragraph pagination (2026-12-03)
 
 ParagraphFormat and its patch include optional keep_with_next/keep_lines/widow_control. Query absence means mixed; patch absence means preserve every target. Explicit false remains an authored change.
+
+## Structural tables (2026-12-04)
+
+Named paragraph_format_for/apply_format_to/apply_preset_to/change_indent_to APIs accept explicit ParagraphId vectors for structural cell selections. Existing TextRange APIs retain their half-open single-story policy. Callers must supply IDs from the current snapshot; canonical transaction validation remains the failure boundary.

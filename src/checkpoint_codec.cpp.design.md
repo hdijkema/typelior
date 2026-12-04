@@ -101,3 +101,7 @@ for every table. Nonempty preferred widths select v10; automatic-only documents
 keep exact v1-v9 profiles. Decoder checks completeness, unknown/duplicate owners,
 column counts, integer bounds, truncation and final canonical structure validation.
 No SQLite schema changes; old readers reject v10 rather than discard widths.
+
+## Structural tables (2026-12-04)
+
+Conditional v11 extends the complete v10 profile with one owner-keyed TableProperties record per table. Alignment/indent/title/description are retained exactly and validated through engine import; incomplete, duplicate, malformed and truncated data reject. Defaults keep exact earlier v1-v10 profiles; SQLite schema is unchanged. Earlier applications reject v11. Transient structural selections are never serialized.

@@ -181,6 +181,16 @@ int main(int argc, char** argv) {
             "Containing column ignored structural nested minima");
         sized.undo();
         require(layout_document(sized.snapshot(),fonts).pages[0].cells==sized_layout.pages[0].cells,"Width Undo lost nested cell geometry");
+        for(const auto align:{TableAlignment::left,TableAlignment::center,TableAlignment::right}) {
+            sized.edit("Table placement",[&](Edit& edit) {
+                edit.set_table_column_widths(sized_id,{1000,2000});
+                TableProperties p; p.alignment=align; p.left_indent=360; edit.set_table_properties(sized_id,p);
+            });
+            const auto placed=layout_document(sized.snapshot(),fonts);
+            const auto expected=align==TableAlignment::left ? 840. : align==TableAlignment::center ? 2100. : 3720.;
+            require(std::abs(placed.pages[0].cells[0].left-expected)<.001,"Table properties did not reach actual physical placement");
+            sized.undo();
+        }
         Document deep;
         deep.edit("Excessive raw topology depth", [](Edit& edit) {
             edit.set_page({30000, 30000, 480, 480, 480, 480});

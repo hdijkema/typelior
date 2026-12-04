@@ -80,3 +80,7 @@ Require installed Turjan SDK 0.8 so viewport geometry tests compile against matc
 Viewport qualification consumes rebuilt SDK 0.9.0 and writer 0.1.2 for the public
 Table ABI and reusable width gesture implementation. Synthetic native tests remain
 sequential and use explicit artifacts/fonts and private clipboard slot 0 only.
+
+## Structural tables (2026-12-04)
+
+Require fltk-writer 0.1.3 and Turjan SDK 0.10 after structural editor state/public Table changes. Existing native viewport/edit/repaint/PDF regression targets rebuild against the installed packages.

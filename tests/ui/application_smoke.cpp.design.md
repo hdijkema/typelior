@@ -48,3 +48,7 @@ Existing nested/whole-table insertion, deletion and history probes remain.
 After synthetic table creation the fixture calls test_table_resizing, which drives
 the actual canvas rather than a second geometry implementation. Existing row/column,
 nested table and theme/style checks remain intact.
+
+## Structural tables (2026-12-04)
+
+The smoke sequence now invokes test_table_selection after separator resizing and before table growth. Its synthetic table/windows exercise the structural menus and modal properties without accessing native clipboard or user persistence.

@@ -849,6 +849,7 @@ int Application::run_smoke(const char* capture) {
             paragraph_story(*document_->snapshot(), active_->selected_paragraph()) != cell_stories.back())
             throw std::runtime_error("App table insertion/cell editing did not reach canonical geometry");
         test_table_resizing(capture); wait_layout();
+        test_table_selection(capture); wait_layout();
         if (!ribbon_->available(*table_page_)) throw std::runtime_error("Cell selection did not expose table tools");
         auto* home_page = ribbon_->selected();
         ribbon_->select(*table_page_);

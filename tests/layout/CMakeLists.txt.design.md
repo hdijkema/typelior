@@ -105,3 +105,7 @@ started by CTest or needed by ordinary builds.
 Table layout fixtures consume rebuilt SDK 0.9 for preferred widths and the pure
 structural minima query. Existing independent PDF verification also checks unequal
 outer/nested border positions; optional Python/Poppler inputs remain explicit.
+
+## Structural tables (2026-12-04)
+
+Require installed Turjan SDK 0.10 so the appended Table value layout matches the table geometry fixtures. Optional layout/render discovery remains separate from core-only model tests.

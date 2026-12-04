@@ -15,7 +15,7 @@ The existing canonical rectangular/nested table model is the starting point.
   corresponding next/previous band; last-band deletion removes that table only.
 - [x] Cover edge/middle bands, nested resources, rollback, read-only view rejection,
   history, checkpoint import and actual view cell geometry.
-- [ ] Add structural row/column/table selections and contextual commands, with a
+- [x] Add structural row/column/table selections and contextual commands, with a
   clear distinction between deleting text and deleting table structure.
 
 ### 1.2 Column widths and resizing (first profile delivered)
@@ -28,13 +28,14 @@ The existing canonical rectangular/nested table model is the starting point.
 - [x] Model/no-op/history/import and conditional v10 SQLite recovery checks.
 - [x] Native release-only commit, Escape, readonly, automatic reset and stale-revision
   checks at multiple zooms; independent unequal/nested screen/PDF border proof.
-- [ ] Add precise numeric width/distribution controls and complete table properties.
+- [x] Add precise numeric table/column width and distribution controls.
+- [ ] Complete remaining row/cell properties and professional flow behavior.
 - [ ] Extend nested separator interaction, full DPI/physical-input, sustained
   multi-view and large-table performance qualification.
 
 ### 1.3 Complete grid and structure
 
-- [ ] Select cells/rows/columns/tables, including rectangular multi-cell selection,
+- [x] Select cells/rows/columns/tables, including rectangular multi-cell selection,
   nested ownership and clear text-delete versus structure-delete commands.
 - [ ] Merge selected cells horizontally/vertically; retain ordered content and
   nested objects, define spans and restore exact ownership/selection on Undo.
@@ -42,18 +43,21 @@ The existing canonical rectangular/nested table model is the starting point.
   grid coverage and content distribution instead of merely drawing extra borders.
 - [ ] Split a table at a row and join adjacent tables, preserving stable references,
   widths/header semantics and a clear intervening-paragraph/history contract.
-- [ ] Insert/delete multiple bands consistently with merged/spanning cells.
+- [x] Insert next to selected edges and delete multiple selected rectangular bands in one edit.
+- [ ] Extend band commands consistently to future merged/spanning cells.
 - [ ] Resize rows and the whole table; auto/minimum/exact height and width rules,
   automatic content/window sizing, and equal row/column distribution.
-- [ ] Table width in physical/relative units, alignment and indentation, layout
-  direction and properties with a documented scope (table/row/column/cell).
+- [x] Preferred physical widths, in-flow alignment/indent and table/column scope.
+- [ ] Relative width units, layout direction and remaining row/cell properties.
 - [ ] Cell vertical alignment, independent margins/padding, text direction and
   paragraph formatting without conflating cell and paragraph properties.
 - [ ] Per-edge border style/thickness/color, outside/inside edges and deterministic
   shared-edge resolution in both screen and PDF output.
 - [ ] Cell background color and patterned shading (foreground/background), theme
   handling and useful table style presets with explicit overrides.
-- [ ] Keyboard and pointer selection tests across cells, including nested tables.
+- [x] Headless nested/independent selection and native row/column/corner gutters,
+  keyboard context, menu Cancel and private property-draft/history checks.
+- [ ] Full nested physical drag/keyboard selection, DPI and multi-window stress campaign.
 
 ## 2. Usable table tools
 
@@ -61,13 +65,16 @@ The existing canonical rectangular/nested table model is the starting point.
 
 - [x] Contextual Table tools with insert/delete band commands and Dutch labels.
 - [ ] Compact insertion size grid, numeric dimensions and clear destructive scope.
-- [ ] Table context menu, selection-dependent state and consistent SVG icons.
-- [ ] Table Properties pages for table/row/column/cell settings and accessible
-  descriptions; native controls, private drafts, preview/Cancel and one Undo on OK.
+- [x] Replaceable table context menu, selection-aware commands and readonly state.
+- [ ] Consistent context SVG icons and floating formatting toolbar.
+- [x] Table/Column/Alternative-text pages with native controls, private drafts,
+  canonical geometry validation, Cancel and one Undo on OK.
+- [ ] Row/Cell pages, live visual preview and complete accessible properties/output.
 - [ ] Contextual table design/layout ribbon groups for borders, shading, headers,
   alignment and structural commands. Only expose functioning engine features.
 - [ ] Shared color chooser, consistent SVG icons, tooltips and Dutch translations.
-- [ ] Precise numeric dimensions, units and keyboard-operable alternatives to drag.
+- [x] Numeric centimetre table/column controls and keyboard-operable width alternatives.
+- [ ] Additional unit choices and row/cell dimensions.
 
 ### 2.2 Visual/input qualification
 
@@ -124,3 +131,17 @@ an explicit span/coverage model before interface commands: never represent merge
 cells by duplicating ownership IDs or by drawing over existing cells. Preserve
 paragraph/object identities and map structural selections through the same atomic
 history; qualify recovery/geometry before exposing those commands.
+
+
+Structural/profile boundary (2026-12-04): SDK 0.10 owns cell rectangles through
+tracked anchors, recursive formatting, atomic clear/replacement and multi-band
+history; fltk-writer 0.1.3 owns gutter/rectangle/context gestures and themed paint.
+Typelior owns native menus/ribbon and Table/Column/Alternative-text property pages.
+Preferred physical width/distribution, left/center/right alignment, left indent
+and title/description work. Defaults retain automatic widths. Conditional payload
+v11 persists properties without changing SQLite schema or earlier byte profiles.
+
+Next implementation: introduce canonical cell spans and coverage validation,
+then merge/split transactions preserving owned content, references and selection.
+Only after those contracts pass model/history/recovery/layout tests should their
+menus/ribbon entries be exposed. Merge/split are not implemented by this increment.

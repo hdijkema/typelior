@@ -121,3 +121,7 @@ Preferred widths select v10 and roundtrip byte-for-byte, flush/reopen through an
 isolated SQLite store and persist Undo/Redo. Truncation and a padding-only malformed
 width reject. Automatic-table/v9 payloads retain exact historical bytes; old fixture
 hashes remain untouched. Only the explicit synthetic artifact directory is used.
+
+## Structural tables (2026-12-04)
+
+A synthetic isolated property document exercises conditional v11 UTF-8 metadata roundtrip, SQLite flush/reopen, Undo to defaults and truncation rejection. Earlier fixture hashes and exact v1-v10 profiles remain checked. No user recovery store is opened.

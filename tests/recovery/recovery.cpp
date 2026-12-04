@@ -369,7 +369,24 @@ int main(int argc, char** argv) {
             require(encode_checkpoint(decode_checkpoint(widths_automatic_bytes))==widths_automatic_bytes && encode_checkpoint(decode_checkpoint(flow_bytes))==flow_bytes,
                     "Width extension changed exact legacy v1/v9 byte profiles");
         }
-        std::cout << "PASS full graph/v1-v10 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto property_document=std::make_shared<Document>(); TextEditor property_editor(property_document);
+            const auto property_table=property_editor.insert_table(2,2);
+            TableProperties props; props.alignment=TableAlignment::center; props.left_indent=360; props.title="Accessible table"; props.description="UTF-8 caf\xC3\xA9\nDescription";
+            property_document->edit("Properties",[&](Edit& edit) { edit.set_table_properties(property_table,props); });
+            const auto property_bytes=encode_checkpoint(property_document->checkpoint());
+            require(property_bytes[version_offset]==11 && encode_checkpoint(decode_checkpoint(property_bytes))==property_bytes &&
+                find_table(*decode_checkpoint(property_bytes).state,property_table).properties==props,"v11 table metadata roundtrip was not exact");
+            const auto property_database=directory/"table-properties.sqlite";
+            RecoveryStore property_store(property_database,property_document); property_store.flush();
+            require(encode_checkpoint(read_recovery(property_database)->checkpoint)==property_bytes,"SQLite reopen lost table metadata");
+            property_document->undo(); property_store.flush();
+            require(find_table(*read_recovery(property_database)->checkpoint.state,property_table).properties==TableProperties{},"Persisted table properties Undo lost defaults");
+            auto property_broken=property_bytes; property_broken.pop_back(); bool property_rejected=false;
+            try { (void)decode_checkpoint(property_broken); } catch(const std::invalid_argument&) { property_rejected=true; }
+            require(property_rejected,"Truncated v11 table metadata was accepted");
+        }
+        std::cout << "PASS full graph/v1-v11 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

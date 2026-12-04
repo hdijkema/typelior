@@ -70,9 +70,10 @@ std::vector<ParagraphId> paragraph_targets(const Snapshot& state, TextRange rang
 
 // Mixed property state is independent per property; it must not inherit the first
 // paragraph's value after later paragraphs disagree.
-ParagraphFormat paragraph_format(const Snapshot& state, TextRange range) {
+ParagraphFormat paragraph_format(const Snapshot& state, TextRange range) { return paragraph_format_for(state,paragraph_targets(state,range)); }
+ParagraphFormat paragraph_format_for(const Snapshot& state,const std::vector<ParagraphId>& targets) {
     ParagraphFormat result;
-    for (auto id : paragraph_targets(state, range)) {
+    for (auto id : targets) {
         const auto& paragraph = find_paragraph(*state, id);
         const auto& style = paragraph.style;
         const bool first = result.count++ == 0;
@@ -96,9 +97,9 @@ ParagraphFormat paragraph_format(const Snapshot& state, TextRange range) {
 
 // Preserve unmentioned properties and references. Core validates the whole draft
 // before a single publication, including an invalid later target.
-void apply_format(Document& document, TextRange range, const ParagraphFormatPatch& patch) {
+void apply_format(Document& document, TextRange range, const ParagraphFormatPatch& patch) { apply_format_to(document,paragraph_targets(document.snapshot(),range),patch); }
+void apply_format_to(Document& document,const std::vector<ParagraphId>& targets, const ParagraphFormatPatch& patch) {
     const auto source = document.snapshot();
-    const auto targets = paragraph_targets(source, range);
     document.edit("Paragraph formatting", [&](Edit& edit) {
         for (auto id : targets) {
             auto style = find_paragraph(*source, id).style;
@@ -193,9 +194,9 @@ StyleId ensure_preset(Edit& edit, ParagraphPreset preset) {
 
 // Retain an explicit page boundary when replacing formatting; a style selection
 // must not accidentally remove an authored section-opening break.
-void apply_preset(Document& document, TextRange range, ParagraphPreset preset) {
+void apply_preset(Document& document, TextRange range, ParagraphPreset preset) { apply_preset_to(document,paragraph_targets(document.snapshot(),range),preset); }
+void apply_preset_to(Document& document,const std::vector<ParagraphId>& targets, ParagraphPreset preset) {
     const auto source = document.snapshot();
-    const auto targets = paragraph_targets(source, range);
     document.edit("Apply paragraph style", [&](Edit& edit) {
         const auto definition = ensure_preset(edit, preset);
         for (auto id : targets) edit.apply_named_style(id, definition);
@@ -204,9 +205,9 @@ void apply_preset(Document& document, TextRange range, ParagraphPreset preset) {
 
 // Relative indent keeps differences across a mixed selection; clamp the authored
 // nonnegative property without overflowing. Layout still enforces usable width.
-void change_indent(Document& document, TextRange range, Twips delta) {
+void change_indent(Document& document, TextRange range, Twips delta) { change_indent_to(document,paragraph_targets(document.snapshot(),range),delta); }
+void change_indent_to(Document& document,const std::vector<ParagraphId>& targets, Twips delta) {
     const auto source = document.snapshot();
-    const auto targets = paragraph_targets(source, range);
     document.edit("Change paragraph indent", [&](Edit& edit) {
         for (auto id : targets) {
             auto style = find_paragraph(*source, id).style;

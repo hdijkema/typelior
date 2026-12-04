@@ -45,7 +45,7 @@ public:
     int run(const char* capture=nullptr);
 private:
     int run_smoke(const char* capture);
-    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
+    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_properties, distribute_columns, clear_cells, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
@@ -53,6 +53,7 @@ private:
     void layout_chrome();
     turjan::TextRange format_range() const;
     typelior::ParagraphFormat format_values() const;
+    std::vector<turjan::ParagraphId> format_targets() const;
     void formatting(const typelior::ParagraphFormatPatch& patch);
     void choose_font();
     void choose_size();
@@ -69,10 +70,13 @@ private:
     fltk_ribbon::GalleryItem* gallery_item(const std::string& key) const;
     void sync_font_resources();
     void refresh_style_previews();
+    void test_table_selection(const char* capture);
     void test_table_resizing(const char* capture); // Synthetic native drag/revision checks.
     void test_style_gallery(); // Synthetic native smoke only; never called by normal startup.
 #ifdef TYPELIOR_PAGED_PREVIEW
     void new_window();
+    void configure_table_context(fltk_writer::Fl_Paged_Writer_View& view);
+    void table_properties_dialog();
     void insert_table(std::size_t rows, std::size_t columns);
 #endif
     void execute(Command command);

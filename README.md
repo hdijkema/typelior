@@ -120,3 +120,12 @@ See [current responsibilities and contracts](docs/ARCHITECTURE.md) for SDK 0.7 l
 The formatting UI now has a [detailed sub-plan](docs/FORMATTING-PLAN.md). Ordinary
 startup defaults to Dutch; choose Beeld/Taal to switch to English. The language is
 remembered independently of the document. See [translation scope](docs/TRANSLATION.md).
+
+## Current table interaction increment
+
+Tracked cell/row/column/table selections, plain TSV copying, selected-content clearing
+and selected-band operations now share canonical history. First properties cover
+physical widths/distribution, in-flow alignment/indent and title/description.
+The engine is SDK 0.10; fltk-writer is 0.1.3. Rebuild static consumers.
+See [contracts, progress and remaining scope](docs/TABLE-EDITING-PLAN.md). Merge/split, Row/Cell
+properties, headers, borders/shading, floating wrap and captions remain open.

@@ -366,6 +366,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     table_page_ = &ribbon_->add_page("Table &tools");
     auto& table_actions = table_page_->add_group("Table", 168);
     button(table_actions, "Delete table", table_remove, 0, 0, 150, 60, typelior::icons::remove_table);
+    auto& selecting=table_page_->add_group("Select",156);
+    button(selecting,"Cell",select_cell,0,0,64,28); button(selecting,"Row",select_row,70,0,64,28);
+    button(selecting,"Column",select_column,0,33,64,28); button(selecting,"Whole table",select_table_all,70,33,70,28);
     auto& rows = table_page_->add_group("Rows", 186);
     button(rows, "Insert above", row_above, 0, 0, 168, 20);
     button(rows, "Insert below", row_below, 0, 22, 168, 20);
@@ -375,7 +378,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     button(columns, "Insert right", column_right, 0, 22, 168, 20);
     button(columns, "Delete column", column_remove, 0, 44, 168, 20);
     auto& sizing=table_page_->add_group("Size",168);
-    button(sizing,"Automatic widths",automatic_columns,0,0,150,28);
+    button(sizing,"Properties...",table_properties,0,0,150,20);
+    button(sizing,"Distribute columns",distribute_columns,0,22,150,20);
+    button(sizing,"Automatic widths",automatic_columns,0,44,150,20);
     ribbon_->available(*table_page_, false);
 #endif
     menu->add("&View/Collapse &ribbon", FL_CTRL + FL_F + 1, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(toggle_ribbon); }, this);
@@ -407,6 +412,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         app.selection();
     };
     left_->callback(changed_selection, this);
+    configure_table_context(*left_);
 #else
     left_->callback([](Fl_Widget*, void* p) { static_cast<Application*>(p)->selection(); }, this);
 #endif
@@ -573,10 +579,19 @@ TextRange Application::format_range() const {
 #endif
 }
 
+// Grid selection supplies canonical paragraph IDs; ordinary ranges keep the
+// established half-open paragraph formatting policy.
+std::vector<ParagraphId> Application::format_targets() const {
+#ifdef TYPELIOR_PAGED_PREVIEW
+    if(active_->table_selection()) return active_->editor().selected_paragraphs();
+#endif
+    return typelior::paragraph_targets(document_->snapshot(),format_range());
+}
+
 // Character state follows exact selection/typing attributes; paragraph properties
 // retain touched-paragraph scope. There is still only one canonical text model.
 typelior::ParagraphFormat Application::format_values() const {
-    auto values = typelior::paragraph_format(document_->snapshot(), format_range());
+    auto values = typelior::paragraph_format_for(document_->snapshot(), format_targets());
 #ifdef TYPELIOR_PAGED_PREVIEW
     const auto characters = active_->editor().character_format();
     values.family = characters.family; values.size = characters.size;
@@ -620,8 +635,12 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
             // Validate exact resources on a private candidate before changing authored state.
             auto validation = std::make_shared<Document>(document_->checkpoint());
             TextEditor editor(validation); editor.select(active_->editor().selection());
+            if(const auto grid=active_->table_selection()) {
+                const auto& table=find_table(*validation->snapshot(),grid->table);
+                editor.select_cells(table.id,table.cells[grid->row*table.columns+grid->column],table.cells[(grid->row+grid->rows-1)*table.columns+grid->column+grid->columns-1]);
+            }
             const auto insertion = active_->editor().insertion_style();
-            if (editor.selection().first.position.paragraph == editor.selection().last.position.paragraph && editor.selection().first.position.byte_offset == editor.selection().last.position.byte_offset)
+            if (!editor.table_selection() && editor.selection().first.position.paragraph == editor.selection().last.position.paragraph && editor.selection().first.position.byte_offset == editor.selection().last.position.byte_offset)
                 editor.format_characters(character_patch(insertion));
             editor.format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden,patch.scale_percent,patch.tracking,patch.baseline_raise,patch.kerning,patch.kerning_minimum});
             typelior::font_catalog().ensure(editor.insertion_style());
@@ -629,7 +648,7 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
             sync_font_resources();
             active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden,patch.scale_percent,patch.tracking,patch.baseline_raise,patch.kerning,patch.kerning_minimum});
         }
-        else typelior::apply_format(*document_, format_range(), patch);
+        else typelior::apply_format_to(*document_, format_targets(), patch);
 #else
         typelior::apply_format(*document_, format_range(), patch);
 #endif
@@ -707,10 +726,10 @@ void Application::choose_style(typelior::ParagraphPreset preset) {
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().break_group();
         Document validation(document_->checkpoint());
-        typelior::apply_preset(validation, format_range(), preset);
+        typelior::apply_preset_to(validation, format_targets(), preset);
         typelior::font_catalog().ensure_document(validation.snapshot()); sync_font_resources();
 #endif
-        typelior::apply_preset(*document_, format_range(), preset);
+        typelior::apply_preset_to(*document_, format_targets(), preset);
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().clear_typing_format();
         active_->focus_editor();
@@ -772,7 +791,7 @@ void Application::refresh_style_pane() {
         for (const auto& existing : state->styles)
             if (std::none_of(pane_entries_.begin(),pane_entries_.end(),[&](const auto& entry) { return entry.definition.key == existing.key; })) add(existing);
     }
-    const auto values = typelior::paragraph_format(state,format_range());
+    const auto values = typelior::paragraph_format_for(state,format_targets());
     std::string selected;
     for (const auto& entry : pane_entries_)
         if (entry.definition.id ? values.style_id == entry.definition.id : values.style == entry.definition.name) selected = entry.definition.key;
@@ -852,7 +871,7 @@ void Application::style_action(typelior::StyleCommand command,const std::string&
             definition.layout.line_spacing=layout.line_spacing; definition.layout.keep_with_next=layout.keep_with_next;
             definition.layout.keep_lines=layout.keep_lines; definition.layout.widow_control=layout.widow_control;
         }
-        const auto targets = command == Action::apply ? typelior::paragraph_targets(state,format_range()) : std::vector<ParagraphId>{};
+        const auto targets = command == Action::apply ? format_targets() : std::vector<ParagraphId>{};
         auto mutation = [&](Edit& edit) {
             auto id = definition.id;
             if (command == Action::remove) { edit.remove_named_style(id); return; }
@@ -880,10 +899,9 @@ void Application::style_action(typelior::StyleCommand command,const std::string&
 void Application::manage_styles(std::string key,bool create) {
     try {
         const auto state = document_->snapshot();
-        const auto range = format_range();
-        const auto values = typelior::paragraph_format(state, range);
+        const auto values = typelior::paragraph_format_for(state, format_targets());
         if (auto change = typelior::edit_styles(state, values.style_id.value_or(0), presentation_, dark_,key,create)) {
-            const auto targets = change->action == typelior::StyleAction::apply ? typelior::paragraph_targets(state, range) : std::vector<ParagraphId>{};
+            const auto targets = change->action == typelior::StyleAction::apply ? format_targets() : std::vector<ParagraphId>{};
             auto action = [&](Edit& edit) {
                 auto style = change->definition;
                 if (change->action == typelior::StyleAction::remove) edit.remove_named_style(style.id);
@@ -915,7 +933,7 @@ void Application::manage_styles(std::string key,bool create) {
 // mixed target and only the validated paragraph group reaches the command layer.
 void Application::paragraph_dialog() {
     try {
-        const auto values=typelior::paragraph_format(document_->snapshot(),format_range());
+        const auto values=typelior::paragraph_format_for(document_->snapshot(),format_targets());
         NamedStyle draft; draft.name="Selected paragraphs"; draft.based_on=values.style_id.value_or(0);
 #ifdef TYPELIOR_PAGED_PREVIEW
         draft.character=character_patch(active_->editor().insertion_style());
@@ -949,6 +967,7 @@ void Application::insert_table(std::size_t rows, std::size_t columns) {
 void Application::new_window() {
     auto window = std::make_unique<Fl_Double_Window>(800, 750, "Typelior | Shared document");
     auto* view = new Fl_Paged_Writer_View(0, 0, 800, 750, session_);
+    configure_table_context(*view);
     window->end(); window->resizable(view); window->size_range(400, 300);
     view->callback([](Fl_Widget* widget, void* context) {
         auto& app = *static_cast<Application*>(context);
@@ -1069,11 +1088,11 @@ void Application::status() {
         bool enabled = true;
         if (command == undo) enabled = document_->can_undo();
         if (command == redo) enabled = document_->can_redo();
-        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove || command == automatic_columns) enabled = in_table;
+        if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove || command == automatic_columns || command == select_cell || command == select_row || command == select_column || command == select_table_all || command == table_properties || command == distribute_columns) enabled = in_table;
         if (command == table_insert) {
 #ifdef TYPELIOR_PAGED_PREVIEW
             const auto range = active_->selection();
-            enabled = range.first.position.paragraph == range.last.position.paragraph && range.first.position.byte_offset == range.last.position.byte_offset;
+            enabled = !active_->table_selection() && range.first.position.paragraph == range.last.position.paragraph && range.first.position.byte_offset == range.last.position.byte_offset;
 #endif
         }
         if (command == toggle_dark) static_cast<Fl_Button*>(widget)->value(dark_);
@@ -1123,6 +1142,25 @@ void Application::execute(Command command) {
             return;
         }
         if (command == table_remove) { active_->remove_table(); active_->focus_editor(); return; }
+        if(command==clear_cells) {
+            if(!active_->table_selection()) active_->select_table(TableSelectionKind::cells);
+            active_->insert_text(""); active_->focus_editor(); return;
+        }
+        if(command==table_properties) { table_properties_dialog(); return; }
+        if(command==select_cell || command==select_row || command==select_column || command==select_table_all) {
+            active_->select_table(command==select_cell ? TableSelectionKind::cells : command==select_row ? TableSelectionKind::rows : command==select_column ? TableSelectionKind::columns : TableSelectionKind::table);
+            active_->focus_editor(); return;
+        }
+        if(command==distribute_columns) {
+            const auto geometry=active_->layout(); if(!geometry) return;
+            const auto state=document_->snapshot(); const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
+            const auto& table=find_table(*state,cell.owner); std::vector<Twips> widths(table.columns,0);
+            for(const auto& page:geometry->pages) for(const auto& box:page.cells) if(box.table==table.id && box.row==0) widths[box.column]=static_cast<Twips>(std::llround(box.width));
+            const auto grid=active_->table_selection(); const auto begin=grid ? grid->column : 0, count=grid ? grid->columns : table.columns;
+            std::int64_t total=0; for(auto c=begin;c<begin+count;++c) total+=widths[c];
+            for(auto c=begin;c<begin+count;++c) widths[c]=static_cast<Twips>(total/count+(c-begin<total%count ? 1 : 0));
+            active_->set_table_column_widths(table.id,widths); return;
+        }
         if(command==automatic_columns) {
             const auto state=document_->snapshot();
             const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
@@ -1144,7 +1182,7 @@ void Application::execute(Command command) {
 #endif
         if (command == paragraph_settings) { paragraph_dialog(); return; }
         if (command == indent_less || command == indent_more) {
-            typelior::change_indent(*document_, format_range(), command == indent_more ? 180 : -180);
+            typelior::change_indent_to(*document_, format_targets(), command == indent_more ? 180 : -180);
 #ifdef TYPELIOR_PAGED_PREVIEW
             active_->focus_editor();
 #endif
@@ -1190,7 +1228,7 @@ void Application::execute(Command command) {
         }
         std::vector<ParagraphId> targets{id};
 #ifdef TYPELIOR_PAGED_PREVIEW
-        targets = typelior::paragraph_targets(document_->snapshot(), active_->selection());
+        targets = format_targets();
 #endif
         std::sort(targets.begin(), targets.end());
         document_->edit(command == append || command == prefix ? "Insert text" : "Paragraph formatting", [&](Edit& edit) {

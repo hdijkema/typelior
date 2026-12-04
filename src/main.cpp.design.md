@@ -82,3 +82,10 @@ The contextual Size group offers Automatic widths. execute resolves the active
 cell owner and calls the public paged-view setter with an empty vector, restoring
 canonical automatic mode in one Undo entry. Body context rejects. Actual drag
 behavior belongs to the reusable fltk-writer canvas, not the host controller.
+
+## Structural tables (2026-12-04)
+
+Table tools select cell/row/column/whole table and offer Properties/Distribute/Automatic widths. Context hooks are installed for the main and shared views. format_targets routes paragraph alignment, indentation, presets, named styles and style-pane state across every selected cell; character preflight mirrors the structural selection before validation. Multi-band mutations remain engine transactions. No merge/split command is exposed yet.
+
+Distribution requires current published geometry; while layout is pending it
+returns without dereferencing stale/missing cell boxes or authoring a revision.

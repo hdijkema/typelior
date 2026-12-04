@@ -54,3 +54,7 @@ Require rebuilt Turjan SDK 0.5 for appended public character/shaping structures.
 Core-only discovery remains independent of GUI, shaping and rendering dependencies; the
 optional component requirements of this consumer remain explicit. Normal builds stay
 offline.
+
+## Structural tables (2026-12-04)
+
+Installed engine minimum is SDK 0.10 so reused canonical Table/TextEditor layouts cannot mix with earlier static headers. Shaping fixtures themselves retain their existing contract.

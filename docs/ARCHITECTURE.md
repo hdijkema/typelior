@@ -152,3 +152,28 @@ See the [complete table plan](TABLE-EDITING-PLAN.md) and
 [engine contract](../../../turjan-docengine/docs/TABLE-WIDTHS.md). Floating wrap,
 spans/merge/split, header pagination, border/shading and captions remain distinct
 canonical features to implement, not cosmetic ribbon placeholders.
+
+## Structural selection and first table properties (2026-12-04)
+
+Table tools/context -> fltk-writer view-local selection -> Turjan tracked cell
+anchors -> normalized rectangle -> recursive paragraph formatting or atomic
+clear/band operations -> immutable publication/history -> shared layout/overlays.
+The host uses explicit selected paragraph IDs, never a cross-story TextRange.
+Ordinary text selections retain their existing half-open paragraph behavior.
+
+The reusable context hook belongs to fltk-writer, with snapshot/cell/range identity
+and GUI-thread coordinates. Application composes native menus and shares command
+IDs with the ribbon. Table Properties uses native tabs/controls and a private draft
+in [table_properties.cpp](../src/table_properties.cpp.design.md). Widths, physical
+alignment/indent and metadata validate through an isolated engine/layout preflight;
+OK commits once, Cancel leaves shared state unchanged. No per-cell widgets or
+application menus enter the document engine. Static packages rebuild for writer
+0.1.3/Turjan 0.10.
+
+Conditional v11 stores complete table properties while preserving exact older
+profiles when not needed; SQLite schema is unchanged. Structural selection is
+transient. TSV is plain copied text, not structured rich-table paste. Metadata is
+retained but tagged-PDF/UIA export is still open. Row/Cell pages, spans/merge/split,
+headers, border/shading, floating wrap and captions remain in the
+[table plan](TABLE-EDITING-PLAN.md). See
+[ADR-067](../../fltk-writer/docs/adr/067-structural-table-selection.md).

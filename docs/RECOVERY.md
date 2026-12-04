@@ -164,3 +164,13 @@ Counts and duplicate/unknown owners are checked before full engine import valida
 rules/amounts. Truncated tails reject. Legacy-only documents retain exact v1-v7
 encoding; older applications reject v8. SQLite schema/transactions/retention remain.
 Isolated background flush/reopen, explicit defaults and exact legacy bytes are tested.
+
+## Table properties, payload v11
+
+Nondefault TableProperties select v11: complete v10 followed by complete unique
+owner records for alignment, indent, UTF-8 title and description. Legacy-only
+v1-v10 profiles remain exact. Unknown/duplicate/missing owners, invalid dimensions,
+strings and truncated input reject through decode/import. SQLite schema is
+unchanged; older applications reject unsupported v11. Selection is view-local and
+not stored. Recovery tests use an isolated property document/database and check
+roundtrip, reopen and Undo. This is not a DOCX import/export implementation.

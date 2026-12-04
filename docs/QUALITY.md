@@ -546,3 +546,31 @@ visible-work-area 200% test. The rebuilt viewport suite passes 4/4 after LCD-awa
 color probing; layout/PDF remains 16/16 and the core SDK consumer 1/1. Final source
 affected app/style cases also pass, with five consecutive strict 200% comparisons.
 No non-Windows, complete Word-table parity or large-table latency claim is made.
+
+## Structural selection and property qualification (2026-12-04)
+
+Windows source and installed-writer application suites pass 27/27 each with
+fltk-writer 0.1.3/Turjan SDK 0.10. Installed core-only consumer passes 1/1;
+rebuilt layout/PDF suite passes 16/16 and viewport/edit/repaint/PDF passes 4/4.
+Final menu-theme/numeric-display refinement also passes each affected native
+application smoke case. Build logs retain MSB8028 warnings in reused source build
+intermediate directories; no compiler diagnostics for these changes were observed.
+
+New core coverage checks reverse rectangles, TSV, independent editors, recursive
+formatting, clear-versus-structure deletion, selected bands, nested attachment
+cleanup, snapshot retention and history. v11 recovery checks exact metadata,
+SQLite flush/reopen, Undo and truncated input. Existing historical byte profiles
+and fixture checks remain. Layout adds precise left/center/right narrow origins.
+
+The native smoke drives ribbon selection, actual left/top/corner gutter events,
+right-click/Menu callbacks, real context Cancel and actual modal property OK/Cancel.
+The width/metadata change is one Undo. Test-owned captures live under
+build/table-selection-captures/proof.png.*: structural selection, context popup
+and all three properties pages. No user windows, DB/recovery or OS clipboard are
+used. Numeric display uses centimetres while canonical storage remains twips.
+
+The usable binary is build/Release/table-selection/typelior.exe; installed-package
+proof is build/installed-font-tab/table-selection/typelior.exe. Full spans/merge/split,
+Row/Cell pages, headers/row splitting, borders/shading, floating wrap, captions,
+DOCX/Word table parity, accessibility and performance remain open. Native event
+injection/captures do not replace full physical-input/DPI/platform qualification.

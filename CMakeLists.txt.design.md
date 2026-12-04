@@ -201,3 +201,7 @@ the same public methods without adding dependency downloads.
 Compile the separate synthetic native table_resizing.cpp into the diagnostic
 application path. Installed writer minimum is 0.1.2 (engine SDK 0.9), while ordinary
 startup never invokes the fixture. Current model tests add a core-only width case.
+
+## Structural tables (2026-12-04)
+
+Installed writer discovery now requires 0.1.3. The application adds src/table_properties.cpp and tests/ui/table_selection.cpp to its existing production/test boundary. Test fixtures remain private entrypoints, while production composes the host menu/dialog. Source and installed builds use Turjan SDK 0.10.

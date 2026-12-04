@@ -38,3 +38,7 @@ The synthetic test_style_gallery method is called only from the explicit smoke p
 automatic_columns is a host command for the active cell's table. The private
 native test_table_resizing implementation is diagnostic-only under tests/ui; no
 engine gesture or transient state lives in Application.
+
+## Structural tables (2026-12-04)
+
+Command IDs now include structural cell/row/column/table selection, clear contents, column distribution and Table Properties. format_targets supplies either recursive structural IDs or ordinary half-open text targets. Private context/dialog entrypoints live in table_properties.cpp; the native selection probe is test-only. Application still owns presentation and each view callback lifetime.

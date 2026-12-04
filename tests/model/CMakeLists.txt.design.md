@@ -115,3 +115,7 @@ to the existing headless suite with a bounded timeout.
 
 Require SDK 0.9 and add typelior-table-width-model, a core-only physical-value,
 no-op/validation, snapshot/history/import and band-preservation contract.
+
+## Structural tables (2026-12-04)
+
+Require engine SDK 0.10 and add typelior-table-selection-tests from table_selection.cpp, registered as typelior-table-selection-model. This target links core only and owns synthetic in-memory documents.

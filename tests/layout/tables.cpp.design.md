@@ -35,3 +35,7 @@ An additional 1560/4680-twip table contains a fitted 600/1800 nested grid. Exact
 outer/nested cell bounds, hit stories, structural minimum clamping and Undo are
 asserted. widths.pdf, widths-direct.ppm and widths-geometry.json feed the independent
 border proof, while existing automatic/nested pagination fixtures stay unchanged.
+
+## Structural tables (2026-12-04)
+
+The table fixture adds narrow preferred tables at left+indent, center and right, asserting exact common LayoutCell origins and one-command Undo between cases. Existing nested width/hit/raster/PDF checks remain; no Word table equivalence claim is added.

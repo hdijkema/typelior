@@ -63,6 +63,11 @@ std::vector<turjan::ParagraphId> paragraph_targets(const turjan::Snapshot& state
 // Body and nested table-cell paragraphs in authored reading order, not registry
 // allocation order. Used by host style navigation/counting; no document mutation.
 std::vector<turjan::ParagraphId> body_paragraphs(const turjan::Snapshot& state);
+// Explicit canonical targets let structural cell selection retain paragraph scope.
+ParagraphFormat paragraph_format_for(const turjan::Snapshot& state,const std::vector<turjan::ParagraphId>& targets);
+void apply_format_to(turjan::Document&,const std::vector<turjan::ParagraphId>&,const ParagraphFormatPatch&);
+void apply_preset_to(turjan::Document&,const std::vector<turjan::ParagraphId>&,ParagraphPreset);
+void change_indent_to(turjan::Document&,const std::vector<turjan::ParagraphId>&,turjan::Twips);
 ParagraphFormat paragraph_format(const turjan::Snapshot& state, turjan::TextRange range);
 void apply_format(turjan::Document& document, turjan::TextRange range, const ParagraphFormatPatch& patch);
 void apply_preset(turjan::Document& document, turjan::TextRange range, ParagraphPreset preset);
