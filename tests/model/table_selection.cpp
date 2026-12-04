@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <turjan/text_editor.h>
 #include <iostream>
+#include <limits>
 using namespace turjan;
 namespace {
 void require(bool v,const char* m) { if(!v) throw std::runtime_error(m); }
@@ -10,6 +11,32 @@ int main() {
     try {
         auto document=std::make_shared<Document>(); TextEditor editor(document),other(document);
         const auto id=editor.insert_table(3,3); const auto cells=find_table(*document->snapshot(),id).cells;
+        {
+            const auto stable=document->snapshot(); const auto& grid=find_table(*stable,id);
+            for(std::size_t row=0;row<3;++row) for(std::size_t column=0;column<3;++column) {
+                const auto cell=table_cell_at(grid,row,column);
+                require(cell==cells[row*3+column] && table_cell_address(grid,cell)==TableCellAddress{row,column},"Logical grid lookup did not roundtrip");
+            }
+            require(!table_cell_address(grid,body_story),"A foreign story acquired a cell address");
+            for(auto outside:{TableCellAddress{3,0},TableCellAddress{0,3}}) {
+                bool rejected=false;
+                try { (void)table_cell_at(grid,outside.row,outside.column); } catch(const std::out_of_range&) { rejected=true; }
+                require(rejected,"Out-of-grid lookup was accepted");
+            }
+            for(int fault=0;fault<4;++fault) {
+                auto broken=grid;
+                if(fault==0) broken.rows=0;
+                if(fault==1) broken.columns=0;
+                if(fault==2) broken.rows=std::numeric_limits<std::size_t>::max();
+                if(fault==3) broken.cells.pop_back();
+                bool rejected=false;
+                try { (void)table_cell_at(broken,0,0); } catch(const std::invalid_argument&) { rejected=true; }
+                require(rejected,"Invalid grid shape reached forward lookup"); rejected=false;
+                try { (void)table_cell_address(broken,cells[0]); } catch(const std::invalid_argument&) { rejected=true; }
+                require(rejected,"Invalid grid shape reached inverse lookup");
+            }
+            require(document->snapshot()==stable,"Cell address queries published state");
+        }
         document->edit("Label cells",[&](Edit& edit) {
             for(std::size_t n=0;n<cells.size();++n) edit.insert({find_story(edit.state(),cells[n]).blocks.front().id,0},"C"+std::to_string(n));
         });

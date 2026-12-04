@@ -4,6 +4,55 @@ Priority updated 2026-12-04: full professional table functionality, delivered in
 qualified increments. The earlier ribbon correction is complete. Checkboxes describe delivered behavior; unchecked items remain open.
 The existing canonical rectangular/nested table model is the starting point.
 
+## Execution order towards Word-level table workflows
+
+This is the delivery order, not a claim of existing Word parity. Each milestone
+includes engine behavior, the reusable widget API, usable controls, persistence,
+Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
+
+| Order | Deliverable | Current status / completion gate |
+| --- | --- | --- |
+| A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
+| B | Merge and split | **Active.** Central cell addressing, then canonical spans/coverage, horizontal/vertical merge, cell split, table split/join and consistent band edits. Preserve content, IDs, references and multi-view selections. |
+| C | Complete table/row/column/cell properties | Row height (auto/minimum/exact), row/whole-table resize, vertical alignment, margins, direction, width modes and automatic fitting. Finish native property pages with private drafts and one Undo. |
+| D | Borders, fill and table styles | Shared-edge resolution, thickness/style/color, cell fill/patterns, header/first/last/banded style options and matching screen/PDF output. Contextual design/layout ribbon with shared SVG controls. |
+| E | Pagination and flow | Repeating header rows, rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
+| F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
+
+### B.1 Next: merged-cell foundation
+
+- [x] Route logical cell addressing through the engine in selection, band edits
+  and layout; exercise forward/inverse queries, invalid shape/indexes and installed SDK use.
+- [ ] Describe a unique owning story per logical cell and explicit row/column spans.
+  Covered grid positions refer to that owner; do not duplicate ownership or delete
+  hidden stories behind a cosmetic merged rectangle.
+- [ ] Validate complete coverage, no overlap/gaps/outside spans, stable anchors,
+  nested ownership, reasonable dimensions and malformed imported data.
+- [ ] Merge a rectangular selection as one transaction, retaining content in authored
+  order, paragraph/object/bookmark IDs and nested tables. Resolve selection closure
+  when a requested rectangle cuts an existing span.
+- [ ] Split a cell into rows/columns, including refining the underlying grid while
+  preserving the extent of other cells. Define content placement explicitly.
+- [ ] Extend band insertion/deletion, Tab order, text extraction and view selection
+  consistently. Keep text clearing separate from deleting topology.
+- [ ] Add span-aware layout/ink/hit/PDF, conditional recovery and installed consumers.
+  Expose Merge/Split in ribbon/context only after those paths work together.
+
+### Reference and release gate for every milestone
+
+Use synthetic cases in Typelior; no engine test fixtures belong to the application
+widget library. Cover ordinary/nested/unequal-width cells, partial selections,
+empty/multiline text, attached objects, references and independent views. For B,
+include horizontal, vertical and rectangular merges, split/remerge, boundary band
+edits, Undo/Redo and reopened recovery. Compare supported output/interaction with
+Word, retaining the exact input/font/version and known differences. Engine/model,
+native GUI, recovery and independent PDF checks complement that comparison.
+
+A checkbox is complete only with working implementation and recorded evidence;
+a model-only increment does not count as a finished menu feature. Preserve old
+checkpoint byte profiles where the model is unchanged, and reject unsupported new
+payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
+
 ## 1. Reliable structure and direct manipulation
 
 ### 1.1 Insert and remove

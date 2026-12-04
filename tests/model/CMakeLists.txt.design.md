@@ -119,3 +119,7 @@ no-op/validation, snapshot/history/import and band-preservation contract.
 ## Structural tables (2026-12-04)
 
 Require engine SDK 0.10 and add typelior-table-selection-tests from table_selection.cpp, registered as typelior-table-selection-model. This target links core only and owns synthetic in-memory documents.
+
+## Merge/split preparation (2026-12-04)
+
+Installed standalone model tests require SDK 0.10.1 because the cell-selection fixture now calls additive logical grid lookup symbols.

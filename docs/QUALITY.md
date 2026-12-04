@@ -604,3 +604,22 @@ build/menu-consistency-captures/proof.png.table-context-*.png were inspected.
 Menu placement assertions pass for all four cases. Binary:
 build/Release/menu-consistency/typelior.exe; installed-writer build:
 build/installed-font-tab/menu-consistency/typelior.exe.
+
+## Table milestone B.1: logical addressing (2026-12-04)
+
+Turjan SDK 0.10.1 adds table_cell_at/table_cell_address and centralizes current
+rectangular addressing in selection/extraction, band edits and layout. Shape,
+zero dimensions, multiplication overflow, outside coordinates, foreign owners,
+roundtrip and unchanged-snapshot assertions pass in the augmented selection
+fixture. Five affected model/recovery cases pass; installed core consumer passes
+1/1 against the rebuilt SDK. No public existing value layout or payload changes.
+
+This completes only the first B.1 checklist item. No merged-cell topology, merge/
+split command, new Word reference result or performance gain is claimed. The plan
+now tracks six ordered milestones with implementation and evidence gates.
+
+Final regression evidence: the remaining 22 source cases pass after the five
+affected cases above (all 27 source cases covered). Installed-SDK layout/PDF suite
+passes 16/16 and core-only consumer 1/1. Binary is
+build/Release/table-grid/typelior.exe. These Windows checks preserve existing
+rectangular behavior; they do not establish merged-cell or complete Word parity.

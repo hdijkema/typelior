@@ -686,3 +686,12 @@ screen-edge fitting. The native fixture checks nonzero window origins, both inpu
 paths, light/dark styling and Dutch menu text. The missing column-distribution
 translation is supplied. Canonical geometry, history and SQLite payloads do not
 change. Full table functionality remains tracked in TABLE-EDITING-PLAN.md.
+
+## Ordered table implementation and grid queries
+
+TABLE-EDITING-PLAN.md now orders six milestones and B.1 merge/split gates. Turjan
+SDK 0.10.1 centralizes logical lookup for engine selection, band edits and layout;
+owned-story traversal remains distinct from grid addressing. No existing public
+value layout, UI command, checkpoint version or SQLite schema changes here.
+Current tables remain rectangular. Span coverage and atomic content moves must
+precede merged-cell UI; see the plan and fltk-writer ADR-068.
