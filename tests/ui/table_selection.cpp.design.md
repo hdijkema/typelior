@@ -17,3 +17,13 @@ The host alignment/font actions are also exercised across the whole grid and
 undone. A pending-layout probe verifies distribution is a safe no-op until current
 geometry exists. Captures drain native events and request a full modal redraw
 before reading each tab, so first-paint timing does not yield blank evidence.
+
+## Shared menu correction (2026-12-04)
+
+The actual popup probe now moves its test-owned window to a nonzero screen
+origin and checks menu position against mouse/caret anchors (within native frame
+tolerance), for both input paths in light and dark mode. It preserves/restores
+root event coordinates as well as local input globals. Dutch menu captures and
+spacing assertions require the shared 10px row/8px item-padding contract; the
+visible popup height catches silent fallback to compact native defaults. Captures
+use drained/redrawn native windows. No user window/clipboard is controlled.

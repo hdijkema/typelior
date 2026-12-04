@@ -116,9 +116,8 @@ APIs and record why graph topology must join canonical document history.
   [design](../tests/recovery/application.py.design.md).
 - [Presentation](../src/presentation.h), [API design](../src/presentation.h.design.md),
   [implementation](../src/presentation.cpp), [design](../src/presentation.cpp.design.md).
-- [Compiled UI styles](../cmake/preview-theme.h.in.design.md),
-  [light CSS](../resources/themes/office-light.css.design.md),
-  [dark CSS](../resources/themes/office-dark.css.design.md).
+- [Shared UI themes and ribbon roles](../../fltk-css/docs/THEMES.md),
+  consumed directly by Presentation; no local theme files.
 
 [Recovery architecture](RECOVERY.md) explains the normal working document and
 SQLite publication, retention, validation and exact storage/qualification limits.

@@ -145,3 +145,10 @@ Next implementation: introduce canonical cell spans and coverage validation,
 then merge/split transactions preserving owned content, references and selection.
 Only after those contracts pass model/history/recovery/layout tests should their
 menus/ribbon entries be exposed. Merge/split are not implemented by this increment.
+
+Menu consistency correction (2026-12-04): use shared fltk-css standard themes
+including shared ribbon roles (no Typelior CSS overlay), preserve the native
+click/caret anchor, and supply
+the Dutch distribution caption. Native regression checks cover nonzero window
+origins and both mouse/keyboard paths in light/dark. This does not mark the full
+DPI/physical-input matrix or Word-level table editing complete.

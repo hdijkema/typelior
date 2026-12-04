@@ -52,3 +52,9 @@ nested table and theme/style checks remain intact.
 ## Structural tables (2026-12-04)
 
 The smoke sequence now invokes test_table_selection after separator resizing and before table growth. Its synthetic table/windows exercise the structural menus and modal properties without accessing native clipboard or user persistence.
+
+## Shared palette boundary (2026-12-04)
+
+Theme assertions now require the shared Office (#0f6cbd) and dark (#264f78)
+selection accents rather than removed Typelior-only colors. Native shared-window,
+text selection and light/dark dialog checks otherwise retain their contract.

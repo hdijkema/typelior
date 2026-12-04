@@ -46,3 +46,12 @@ headers, border/shading, DOCX mapping or tagged-PDF/UIA behavior is claimed.
 checks exact physical width/metadata and one-command Undo, and verifies Cancel.
 Headless/model/recovery/layout suites qualify the canonical data and persistence.
 See [the remaining table plan](../docs/TABLE-EDITING-PLAN.md).
+
+## Shared menu correction (2026-12-04)
+
+Popup coordinates must remain relative to the window receiving the triggering
+event. Fl_Menu_Item::popup performs its own screen conversion; adding x_root/y_root
+here doubled the window displacement. Mouse input uses the exact click point;
+Menu/Shift-F10 uses the view's caret anchor. Native monitor-edge fitting remains
+FLTK's responsibility. The stylesheet still supplies library menu padding/font/
+palette after population; generic spacing comes from the standard base theme.

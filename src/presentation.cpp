@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "presentation.h"
 #include "translations.h"
-#include "preview-theme.h"
 #include <FL/Fl_Widget.H>
 #include <stdexcept>
 
@@ -25,7 +24,7 @@ void Presentation::language(std::string_view tag) {
 // Reuse CSS's palette/ordinary-widget support so menus, fields and buttons agree.
 // PageRenderer never reads this stylesheet: paper typography remains authored data.
 void Presentation::apply(Fl_Widget& window, bool dark) {
-    if (!css_.parse(dark ? preview_dark_css : preview_light_css)) {
+    if (!css_.parse(FLTK_Css::theme_source(dark ? "dark" : "office"))) {
         const auto& errors = css_.errors();
         throw std::runtime_error("Cannot parse application theme" + (errors.empty() ? std::string{} : ": " + errors.front()));
     }

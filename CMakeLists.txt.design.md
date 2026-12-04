@@ -92,9 +92,9 @@ engine/widget dependency or download is added to ordinary configure/build/use.
 
 include(cmake/embed-icons.cmake) verifies and compiles the pinned local SVG subset
 into a private generated header. No additional GUI/rasterizer dependency or fetch
-is added. Theme configure dependencies use absolute source paths, so editing either
-CSS file actually regenerates preview-theme.h during the next build. This also
-prevents stale compiled theme data from masking a corrected source stylesheet.
+is added. fltk-css now tracks and embeds its canonical theme files itself.
+Typelior consumes the exported standard themes and does not generate a private
+theme header or maintain parallel theme copies.
 
 ## Gallery SDK 0.2
 
@@ -205,3 +205,17 @@ startup never invokes the fixture. Current model tests add a core-only width cas
 ## Structural tables (2026-12-04)
 
 Installed writer discovery now requires 0.1.3. The application adds src/table_properties.cpp and tests/ui/table_selection.cpp to its existing production/test boundary. Test fixtures remain private entrypoints, while production composes the host menu/dialog. Source and installed builds use Turjan SDK 0.10.
+
+## Shared menu correction (2026-12-04)
+
+The complete sibling fltk-css CMake target now replaces manual compilation of
+three implementation files. It supplies its embedded standard themes as well as
+ordinary widget styling. A small function scopes static/offline/no-example/no-test
+subproject options without changing sibling projects; typelior-css remains an
+alias used by existing app/test linkage. This fixes omission of the reusable
+standard-theme provider. No library source is copied into Typelior.
+
+
+The local Office CSS files and preview-theme.h.in generation are removed. fltk-css
+0.3.3 owns ribbon roles, compact property text and embedding/configure dependencies
+alongside its standard themes. Typelior consumes theme_source directly.

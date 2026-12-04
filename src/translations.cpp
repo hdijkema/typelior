@@ -11,6 +11,7 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Automatic width","Automatische breedte"}, {"Preferred width (cm)","Voorkeursbreedte (cm)"},
     {"Left indent (cm)","Links inspringen (cm)"}, {"Width (cm)","Breedte (cm)"}, {"Apply to selected columns","Toepassen op geselecteerde kolommen"},
     {"Alternative text","Alternatieve tekst"}, {"Description","Beschrijving"}, {"Clear cell contents","Celinhoud wissen"},
+    {"Distribute columns","Kolommen gelijkmatig verdelen"},
     {"Enter valid table dimensions","Vul geldige tabelafmetingen in"}, {"Enter a valid table indent","Vul een geldige tabelinspringing in"},
     {"&Styles...","&Stijlen..."}, {"&Paragraph...","&Alinea..."}, {"Table &tools","Tabel&indeling"},
     {"Table","Tabel"}, {"Table...","Tabel..."}, {"Delete table","Tabel verwijderen"},

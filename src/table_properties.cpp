@@ -113,7 +113,8 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
         for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Distribute columns",distribute_columns},{"Table properties...",table_properties}})
             item(presentation_.tr(name),command,source.editable());
         presentation_.stylesheet().apply(menu);
-        const auto* picked=menu.menu()->popup(source.window()->x_root()+context.x,source.window()->y_root()+context.y,nullptr,nullptr,&menu);
+        // FLTK converts event-window coordinates to screen coordinates itself.
+        const auto* picked=menu.menu()->popup(context.x,context.y,nullptr,nullptr,&menu);
         if(!picked || alive.deleted() || document_->snapshot()!=context.state) return;
         const auto action=static_cast<Command>(picked->argument());
         if((action==copy || action==cut) && !source.table_selection() && source.selection().first.position.paragraph==source.selection().last.position.paragraph && source.selection().first.position.byte_offset==source.selection().last.position.byte_offset)

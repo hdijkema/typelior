@@ -333,7 +333,7 @@ int Application::run_smoke(const char* capture) {
         extra_windows_[0].view->refresh();
         if (extra_windows_[0].view->layout() != left_->layout()) throw std::runtime_error("Secondary window layout differs");
         theme(true);
-        if (left_->selection_color() != fl_rgb_color(71, 116, 168)) throw std::runtime_error("Dark CSS selection accent did not reach the writer");
+        if (left_->selection_color() != fl_rgb_color(38, 79, 120)) throw std::runtime_error("Shared dark CSS selection accent did not reach the writer");
 #ifdef TYPELIOR_TEST_CAPTURE
         if (capture) {
             Fl::check();
@@ -343,7 +343,7 @@ int Application::run_smoke(const char* capture) {
         }
 #endif
         theme(false);
-        if (left_->selection_color() != fl_rgb_color(0, 102, 204)) throw std::runtime_error("Light CSS selection accent did not reach the writer");
+        if (left_->selection_color() != fl_rgb_color(15, 108, 189)) throw std::runtime_error("Shared Office CSS selection accent did not reach the writer");
         auto* closing_view = extra_windows_[0].view;
         extra_windows_[0].window->do_callback();
         closing_view->do_callback(); // Simulate a queued notification before deferred deletion.

@@ -574,3 +574,33 @@ proof is build/installed-font-tab/table-selection/typelior.exe. Full spans/merge
 Row/Cell pages, headers/row splitting, borders/shading, floating wrap, captions,
 DOCX/Word table parity, accessibility and performance remain open. Native event
 injection/captures do not replace full physical-input/DPI/platform qualification.
+
+## Shared themes and table popup placement (2026-12-04)
+
+The host previously loaded its own complete CSS, omitting the library's standard
+menu metrics. It also added the window/root offset to Fl_Menu_Item::popup inputs,
+which FLTK converts itself. Typelior now consumes the full fltk-css target and
+shared Office/dark themes directly. Ribbon/property roles belong to fltk-css
+0.3.3; local CSS files and template generation are removed. Distribution's missing
+Dutch caption is supplied. Canonical document/persistence formats are unchanged.
+
+Windows source suite passes 27/27. The native table fixture asserts both mouse
+and keyboard popup anchors from a nonzero test-window origin, shared 10px row/8px
+item metrics, Dutch text and Cancel in both palettes. Palette tests now expect
+the shared Office/dark selection accents; old app-only expected colors were
+removed. Existing style-pane 100/125/150/200% checks retain strict repaint equality.
+Library standard-role/native tests and its installed consumer qualify CSS reuse.
+Physical multi-monitor/DPI and complete Word-level table editing remain separate
+open work. Captures are test-owned and use no real clipboard or recovery store.
+
+Final installed-writer qualification also covers all 27 cases: the nine native/
+reference cases passed first, then the remaining 18 passed after relinking all
+test targets into the new menu-consistency output directory. Initial missing
+executables were Not Run, not passing results. Source suite is 27/27, fltk-css
+style/checkbox/native suite 3/3 and its isolated installed consumer 1/1.
+
+Actual Dutch light/dark mouse/keyboard menu captures under
+build/menu-consistency-captures/proof.png.table-context-*.png were inspected.
+Menu placement assertions pass for all four cases. Binary:
+build/Release/menu-consistency/typelior.exe; installed-writer build:
+build/installed-font-tab/menu-consistency/typelior.exe.

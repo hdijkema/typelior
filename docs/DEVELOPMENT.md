@@ -668,3 +668,21 @@ retained but tagged-PDF/UIA export is still open. Row/Cell pages, spans/merge/sp
 headers, border/shading, floating wrap and captions remain in the
 [table plan](TABLE-EDITING-PLAN.md). See
 [ADR-067](../../fltk-writer/docs/adr/067-structural-table-selection.md).
+
+## Shared theme and popup correction (2026-12-04)
+
+Typelior now consumes the complete fltk-css CMake target and its embedded Office
+and dark themes, just like Penthario. Ribbon roles and compact property-dialog
+text are part of those shared library themes too. Typelior has no local CSS
+theme/overlay files or generated theme header. Generic menu metrics (10px row spacing, 8px horizontal
+item padding), borders, fields and tabs are inherited rather than duplicated.
+No fltk-css regression caused the previous compact menu: the host was parsing
+its older complete local CSS and omitted the shared theme provider.
+
+The table popup also incorrectly added screen/window displacement to already
+window-local coordinates. Fl_Menu_Item::popup does that conversion itself. Mouse
+menus now anchor at the click; keyboard menus use the caret anchor, with native
+screen-edge fitting. The native fixture checks nonzero window origins, both input
+paths, light/dark styling and Dutch menu text. The missing column-distribution
+translation is supplied. Canonical geometry, history and SQLite payloads do not
+change. Full table functionality remains tracked in TABLE-EDITING-PLAN.md.

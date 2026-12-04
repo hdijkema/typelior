@@ -30,3 +30,8 @@ language independent.
 ## Structural tables (2026-12-04)
 
 Dutch messages cover cell/row/column/table selection, content clearing, distribution, Table Properties, widths/indent, Alternative text/title/description and dimension validation. Stable English message IDs are translated at UI copy boundaries; authored metadata is not translated.
+
+## Shared menu correction (2026-12-04)
+
+Add the missing Distribute columns -> Kolommen gelijkmatig verdelen catalog
+entry, shared by ribbon, context menu and property dialog.

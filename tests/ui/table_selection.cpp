@@ -50,6 +50,7 @@ void Application::test_table_selection(const char* capture) {
     const int x=static_cast<int>(std::round(rect.x+(cell.left+cell.padding)*active_->zoom()/15));
     const int y=static_cast<int>(std::round(rect.y+(cell.top+cell.height/2)*active_->zoom()/15));
     const int ox=Fl::e_x,oy=Fl::e_y,okey=Fl::e_keysym,ostate=Fl::e_state;
+    const int root_x=Fl::e_x_root,root_y=Fl::e_y_root;
     auto click=[&](int px,int py) {
         Fl::e_x=px; Fl::e_y=py; Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=0;
         canvas->handle(FL_PUSH); canvas->handle(FL_RELEASE);
@@ -59,34 +60,60 @@ void Application::test_table_selection(const char* capture) {
     click(left-4,y); require(active_->table_selection() && active_->table_selection()->kind==TableSelectionKind::rows,"Left gutter did not select a row");
     click(x,top-4); require(active_->table_selection() && active_->table_selection()->kind==TableSelectionKind::columns,"Top gutter did not select a column");
     click(left-4,top-4); require(active_->table_selection() && active_->table_selection()->kind==TableSelectionKind::table,"Corner gutter did not select the table");
-    bool called=false;
-    active_->table_context_menu([&](auto&,const auto& context) { called=context.table==id && context.selection && context.selection->rows==2; });
+    bool called=false; int keyboard_x=0,keyboard_y=0;
+    active_->table_context_menu([&](auto&,const auto& context) {
+        called=context.table==id && context.selection && context.selection->rows==2;
+        keyboard_x=context.x; keyboard_y=context.y;
+    });
     Fl::e_x=x; Fl::e_y=y; Fl::e_keysym=FL_Button+FL_RIGHT_MOUSE; Fl::e_state=0; canvas->handle(FL_PUSH);
     require(called && document_->snapshot()==state,"Replaceable table context lost selection or edited state");
+    require(keyboard_x==x && keyboard_y==y,"Mouse context coordinates changed before reaching the host");
     called=false; Fl::e_keysym=FL_Menu; canvas->handle(FL_KEYDOWN);
     require(called && document_->snapshot()==state,"Keyboard table context lost the selection");
     Fl::e_keysym=FL_Button+FL_RIGHT_MOUSE;
     configure_table_context(*active_);
     struct Menu {
         bool seen=false,primed=false; const char* capture;
+        int x,y; bool dark,keyboard;
         static void cancel(void* data) {
             auto& m=*static_cast<Menu*>(data); auto* popup=Fl::grab();
             if(!popup) { Fl::repeat_timeout(.02,cancel,data); return; }
             Fl::check();
             if(!m.primed) { m.primed=true; Fl::repeat_timeout(.03,cancel,data); return; }
+            require(std::abs(popup->x_root()-m.x)<=3 && std::abs(popup->y_root()-m.y)<=3,"Table context popup is offset from its cursor/caret anchor");
+            require(Fl::menu_linespacing()==10 && popup->h()>=264,"Table menu lost shared native row spacing");
 #ifdef TYPELIOR_TEST_CAPTURE
             if(!m.seen && m.capture) {
                 Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(popup,0,0,popup->w(),popup->h()));
-                require(image && !fl_write_png((std::string(m.capture)+".table-context.png").c_str(),image.get()),"Cannot capture actual table menu");
+                const auto suffix=m.dark ? ".table-context-dark" : ".table-context-light";
+                require(image && !fl_write_png((std::string(m.capture)+suffix+(m.keyboard ? "-keyboard.png" : ".png")).c_str(),image.get()),"Cannot capture actual table menu");
             }
 #endif
             m.seen=true; const auto key=Fl::e_keysym; Fl::e_keysym=FL_Escape; popup->handle(FL_KEYDOWN); Fl::e_keysym=key;
             Fl::repeat_timeout(.03,cancel,data);
         }
-    } menu{false,false,capture};
-    Fl::add_timeout(.03,Menu::cancel,&menu); canvas->handle(FL_PUSH); Fl::remove_timeout(Menu::cancel,&menu);
-    require(menu.seen && document_->snapshot()==state && active_->table_selection(),"Actual context Cancel changed the grid");
+    };
+    const int window_x=window_.x(),window_y=window_.y();
+    int work_x,work_y,work_w,work_h; Fl::screen_work_area(work_x,work_y,work_w,work_h,window_.screen_num());
+    window_.position(work_x+32,work_y+32); Fl::check();
+    const auto previous_language=std::string(presentation_.language()); presentation_.language("nl");
+    require(presentation_.tr("Distribute columns")=="Kolommen gelijkmatig verdelen","Dutch table distribution label missing");
+    for(bool dark:{false,true}) {
+        theme(dark); Fl::check();
+        FLTK_Css_Node node; node.type="menu";
+        const auto style=presentation_.stylesheet().style(node);
+        require(style.menu_horizontal_padding==8 && style.menu_line_spacing==10,"Typelior did not inherit fltk-css standard menu metrics");
+        for(bool keyboard:{false,true}) {
+            Fl::e_x=x; Fl::e_y=y; Fl::e_x_root=window_.x_root()+x; Fl::e_y_root=window_.y_root()+y;
+            Fl::e_keysym=keyboard ? FL_Menu : FL_Button+FL_RIGHT_MOUSE; Fl::e_state=0;
+            Menu menu{false,false,capture,window_.x_root()+(keyboard ? keyboard_x : x),window_.y_root()+(keyboard ? keyboard_y : y),dark,keyboard};
+            Fl::add_timeout(.03,Menu::cancel,&menu); canvas->handle(keyboard ? FL_KEYDOWN : FL_PUSH); Fl::remove_timeout(Menu::cancel,&menu);
+            require(menu.seen && document_->snapshot()==state && active_->table_selection(),"Actual context Cancel changed the grid");
+        }
+    }
+    presentation_.language(previous_language); theme(false); window_.position(window_x,window_y); Fl::check();
     Fl::e_x=ox; Fl::e_y=oy; Fl::e_keysym=okey; Fl::e_state=ostate;
+    Fl::e_x_root=root_x; Fl::e_y_root=root_y;
     const auto selected=active_->editor().selected_paragraphs();
     execute(align_center); wait();
     for(auto paragraph:selected) require(find_paragraph(*document_->snapshot(),paragraph).style.layout.alignment==Alignment::center,"Host alignment affected only part of the selected grid");
