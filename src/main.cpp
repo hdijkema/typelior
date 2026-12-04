@@ -419,6 +419,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& size_buttons=sizing.add_column(184);
     size_buttons.add_control(*table_button("Automatic widths",automatic_columns,typelior::icons::layout_automatic_width));
     size_buttons.add_control(*table_button("Equal columns",distribute_columns,typelior::icons::layout_distribute_columns));
+    size_buttons.add_control(*table_button("Row height...",row_height_settings,typelior::icons::row_height));
     auto& cell_alignment=table_page_->add_group("Alignment");
     cell_alignment.collapse_priority(25);
     auto& cell_align_buttons=cell_alignment.add_column(104);
@@ -444,6 +445,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         case distribute_columns: tip="Distribute selected columns evenly"; break;
         case automatic_columns: tip="Restore automatic column widths"; break;
         case table_properties: tip="Table properties"; break;
+        case row_height_settings: tip="Set automatic, minimum or exact row height"; break;
         case cell_top: tip="Align cell contents at the top"; break;
         case cell_middle: tip="Align cell contents in the middle"; break;
         case cell_bottom: tip="Align cell contents at the bottom"; break;
@@ -1184,7 +1186,7 @@ void Application::status() {
             const auto wanted=command==cell_top ? CellVerticalAlignment::top : command==cell_middle ? CellVerticalAlignment::center : CellVerticalAlignment::bottom;
             static_cast<Fl_Button*>(widget)->value(in_table && value==wanted);
         }
-        if(command==table_properties) enabled=in_table && active_->editable();
+        if(command==table_properties || command==row_height_settings) enabled=in_table && active_->editable();
 #endif
         if(command==table_select_menu) enabled=in_table;
         if(command==table_delete_menu) {
@@ -1293,7 +1295,7 @@ void Application::execute(Command command) {
             if(!active_->table_selection()) active_->select_table(TableSelectionKind::cells);
             active_->insert_text(""); active_->focus_editor(); return;
         }
-        if(command==table_properties) { table_properties_dialog(); return; }
+        if(command==table_properties || command==row_height_settings) { table_properties_dialog(command==row_height_settings); return; }
         if(command==select_cell || command==select_row || command==select_column || command==select_table_all) {
             active_->select_table(command==select_cell ? TableSelectionKind::cells : command==select_row ? TableSelectionKind::rows : command==select_column ? TableSelectionKind::columns : TableSelectionKind::table);
             active_->focus_editor(); return;

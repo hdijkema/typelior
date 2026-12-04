@@ -58,3 +58,7 @@ Add UI-only table_select_menu/table_delete_menu commands and borrowed native sel
 ## Vertical cell alignment (2026-12-04)
 
 Add top/middle/bottom host commands. The canonical editor owns cell scope and formatting, while the host composes reusable SVG controls and native property/context workflows.
+
+## Row heights (2026-12-04)
+
+Add row-height settings and a Row-page entry flag on the existing table property workflow. Application owns native presentation; engine owns authored values/geometry.

@@ -58,3 +58,7 @@ Translate menu-only selection/deletion guidance, two-line upper-row insertion, P
 ## Vertical cell alignment (2026-12-04)
 
 Translate vertical alignment, Top/Middle/Bottom actions and tooltips, and the mixed-state note. Labels identify cell flow position separately from paragraph alignment.
+
+## Row heights (2026-12-04)
+
+Translate Row height, centimetre input, selected-row scope, exact-overflow explanation, tooltip and validation. Existing Automatic/At least/Exactly translations are reused.

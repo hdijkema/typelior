@@ -32,3 +32,7 @@ entries, including originals, have exact SHA256 and are embedded offline.
 ## Vertical cell alignment (2026-12-04)
 
 Three original MIT cell_align_* SVGs extend the existing offline validated source set. Each includes exact origin/hash and a neighboring design file; pinned Fluent assets remain unchanged.
+
+## Row heights (2026-12-04)
+
+Add one original MIT row-height icon and exact hash. Existing pinned Fluent and original SVG bytes remain unchanged.

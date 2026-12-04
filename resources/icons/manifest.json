@@ -242,6 +242,12 @@
       "license": "MIT",
       "path": "resources/icons/cell_align_bottom.svg",
       "sha256": "693cc74e15254345f4867f03ad0f413cbbcd5ff956fe9b32ed40e8db90b1b963"
+    },
+    "row_height": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/row_height.svg",
+      "sha256": "b9e28419f53ac91f0a96cd22eb1296d8c45f76376d09bcbe35eb321650b58770"
     }
   }
 }

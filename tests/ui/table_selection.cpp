@@ -167,6 +167,9 @@ void Application::test_table_selection(const char* capture) {
         auto* automatic=dynamic_cast<Fl_Check_Button*>(control(*modal,"Automatic width")); require(automatic,"Table automatic-width checkbox missing"); automatic->value(0); automatic->do_callback();
         auto* total=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Preferred width (cm)")); require(total,"Preferred width control missing"); total->value(10); total->do_callback();
         auto* alignment=dynamic_cast<Fl_Choice*>(control(*modal,"Alignment")); require(alignment,"Table alignment missing"); alignment->value(2); alignment->do_callback();
+        auto* rule=dynamic_cast<Fl_Choice*>(control(*modal,"Row height")); require(rule,"Row height rule missing"); rule->value(1); rule->do_callback();
+        auto* height=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Height (cm)")); require(height,"Row height field missing"); height->value(1.5); height->do_callback();
+        require(height->input().active_r() && Fl::get_color(height->input().textcolor())==Fl::get_color(modal->labelcolor()),"Enabled row height input retained disabled theme paint");
         auto* middle=dynamic_cast<Fl_Button*>(control(*modal,"Middle")); require(middle,"Cell vertical alignment control missing"); middle->value(1); middle->do_callback();
 #ifdef TYPELIOR_TEST_CAPTURE
         if(p.capture) for(int i=0;i<modal->children();++i) if(auto* tabs=dynamic_cast<Fl_Tabs*>(modal->child(i)))
@@ -182,9 +185,11 @@ void Application::test_table_selection(const char* capture) {
     require(find_table(*document_->snapshot(),id).properties.title=="Accessible table" && find_table(*document_->snapshot(),id).properties.alignment==TableAlignment::right,"Table Properties OK did not author metadata/alignment");
     const auto edited=find_table(*document_->snapshot(),id);
     require(edited.column_widths.size()==2 && std::abs(edited.column_widths[0]+edited.column_widths[1]-std::llround(10*1440./2.54))<=1,"Preferred physical table width did not match the dialog");
+    require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,static_cast<Twips>(std::llround(1.5*1440./2.54))},"Row Properties OK lost height");
     require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::center,"Cell property OK did not author vertical alignment");
     document_->undo(); wait(); require(find_table(*document_->snapshot(),id).properties==table.properties && find_table(*document_->snapshot(),id).column_widths==table.column_widths,"Table Properties did not undo as one command");
     require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::top,"Cell properties did not share the dialog Undo");
+    require(find_table(*document_->snapshot(),id).row_heights.empty(),"Row properties did not share dialog Undo");
     const auto cancel_state=document_->snapshot(); probe.accept=false; probe.capture=nullptr;
     Fl::add_timeout(.02,properties_action,&probe); execute(table_properties); Fl::remove_timeout(properties_action,&probe);
     require(document_->snapshot()==cancel_state,"Table Properties Cancel edited the document");
@@ -306,6 +311,51 @@ void Application::test_table_selection(const char* capture) {
     require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::top,"Top alignment command failed");
     for(int undo_count=0;undo_count<4;++undo_count) document_->undo(); wait();
     require(find_table(*document_->snapshot(),id).cells==table.cells,"Alignment campaign Undo lost table owners");
+    // A numeric exact row set through the reusable writer command keeps logical
+    // text intact, and readonly guards reject before any publication.
+    active_->select_cells(id,table.cells[0],table.cells[0]);
+    active_->set_row_height({RowHeightRule::exact,720}); wait();
+    require(active_->layout()->pages[0].cells[0].height==720,"Native exact row geometry missed command");
+    const auto clipped_paragraph=find_story(*document_->snapshot(),table.cells[0]).blocks.front().id;
+    document_->edit("Clipped caret fixture",[&](Edit& edit) { edit.insert({clipped_paragraph,0},"A\nB\nC\nD\nE\n"); }); wait();
+    const auto last=find_paragraph(*document_->snapshot(),clipped_paragraph).text.size();
+    active_->clear_table_selection(); active_->select({{{clipped_paragraph,last}},{{clipped_paragraph,last}}});
+    bool clipped_context=false;
+    active_->table_context_menu([&](auto&,const auto& context) { clipped_context=context.cell==table.cells[0]; });
+    const auto saved_key=Fl::e_keysym; Fl::e_keysym=FL_Menu; canvas->handle(FL_KEYDOWN); Fl::e_keysym=saved_key;
+    require(clipped_context,"Keyboard context for hidden caret escaped its exact row"); configure_table_context(*active_);
+    document_->undo(); wait();
+    active_->editable(false); const auto readonly_row=document_->snapshot(); bool row_rejected=false;
+    try { active_->set_row_height({}); } catch(const std::logic_error&) { row_rejected=true; }
+    require(row_rejected && document_->snapshot()==readonly_row,"Readonly row height changed content"); active_->editable(true);
+    document_->undo(); wait();
+    // Ribbon entry opens the actual Row page; Cancel remains a no-op.
+    struct HeightDialog {
+        bool seen=false,accept=false,apply=false;
+        static void cancel(void* data) {
+            auto& probe=*static_cast<HeightDialog*>(data); auto* modal=Fl::modal(); require(modal,"Row height modal missing");
+            for(int i=0;i<modal->children();++i) if(auto* tabs=dynamic_cast<Fl_Tabs*>(modal->child(i))) probe.seen=std::string_view(tabs->value()->label())=="Row";
+            if(probe.apply) {
+                auto* scope=dynamic_cast<Fl_Check_Button*>(control(*modal,"Apply to selected rows")); require(scope,"Selected-row scope missing");
+                scope->value(1); scope->do_callback();
+            }
+            auto* close=control(*modal,probe.accept ? "OK" : "Cancel"); require(close,"Row dialog decision missing"); close->do_callback();
+        }
+    } height_probe;
+    const auto before_dialog=document_->snapshot(); Fl::add_timeout(.02,HeightDialog::cancel,&height_probe);
+    for(auto& [button,command]:command_buttons_) if(command==row_height_settings) button->do_callback();
+    Fl::remove_timeout(HeightDialog::cancel,&height_probe);
+    require(height_probe.seen && document_->snapshot()==before_dialog,"Row ribbon page or Cancel failed");
+    document_->edit("Mixed row draft fixture",[&](Edit& edit) {
+        edit.set_table_row_height(id,0,{RowHeightRule::minimum,720}); edit.set_table_row_height(id,1,{RowHeightRule::exact,900});
+    }); wait(); active_->select_cells(id,table.cells[0],table.cells[2]);
+    const auto mixed=document_->snapshot(); height_probe.accept=true;
+    Fl::add_timeout(.02,HeightDialog::cancel,&height_probe); execute(row_height_settings); Fl::remove_timeout(HeightDialog::cancel,&height_probe);
+    require(document_->snapshot()==mixed,"Plain Row OK homogenized mixed values");
+    height_probe.apply=true; Fl::add_timeout(.02,HeightDialog::cancel,&height_probe); execute(row_height_settings); Fl::remove_timeout(HeightDialog::cancel,&height_probe); wait();
+    require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,720},"Explicit selected-row scope did not apply current height");
+    document_->undo(); document_->undo(); wait();
+    require(find_table(*document_->snapshot(),id).row_heights.empty(),"Row draft campaign Undo retained metadata");
     active_->select(old);
 #endif
 }

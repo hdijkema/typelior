@@ -78,3 +78,7 @@ Require engine 0.11.1 for split/join recovery fixtures; historical pre-extractio
 ## Vertical cell alignment (2026-12-04)
 
 Require SDK 0.12 for Story alignment in conditional v13 checkpoints and SQLite reopening.
+
+## Row heights (2026-12-04)
+
+Require SDK 0.13 for the public Table layout and v14 row metadata.

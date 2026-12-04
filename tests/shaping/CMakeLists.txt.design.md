@@ -70,3 +70,7 @@ Requalify installed engine 0.11.1 without changing the existing typography fixtu
 ## Vertical cell alignment (2026-12-04)
 
 Require coherent SDK 0.12 headers/archives after the Story ABI change; shaping behavior itself is unchanged.
+
+## Row heights (2026-12-04)
+
+Require coherent SDK 0.13 after public value-layout changes; shaping itself is unchanged.

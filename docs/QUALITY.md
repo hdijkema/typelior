@@ -770,3 +770,29 @@ These are Windows synthetic/model/native/PDF checks. Existing Word baselines
 continue passing; no new Word vertical-alignment parity or full physical-input,
 DPI/platform/large-table-performance claim is made. Row heights, margins and
 text direction remain open in milestone C.
+
+## Logical row heights: 2026-12-04
+
+SDK 0.13/writer 0.1.7 synthetic cases cover auto/minimum/exact values, validation,
+mixed/shared editor state, no-op/reset/history, structural inheritance and v14
+SQLite reopening. Nested clipping keeps retained text/borders, hit/selection/caret
+and damage geometry inside exact ancestors. Independent Poppler/Pillow PDF and
+direct-raster checks verify that no nested ink leaks under an exact row.
+The layout/PDF suite passes **20/20**, including existing Word baselines, and the
+installed SDK core consumer passes **1/1**. Native tests include Row/Cell/table
+one-Undo drafts, exact geometry, readonly, hidden-caret keyboard context and mixed
+plain-OK versus explicit scope. The enlarged sustained native smoke has a bounded
+45-second timeout; the old 20-second limit expired despite an isolated successful
+full run. Ordinary enabled inputs reapply the shared stylesheet after activation.
+
+The observed source render/captures use only synthetic documents and explicit
+artifact paths. A live Word reference was not run while another Word session was
+open. Exact here measures the complete outer rectangle, with no claim of Word's
+historical extra bottom padding, full DOCX parity, row drag/splitting, physical DPI
+or other-platform/performance qualification. See ADR 074 and the table plan.
+
+Final C.2 qualification: source and installed application **31/31** each,
+layout/PDF **20/20**, viewport/edit/repaint/PDF **4/4**, and installed standalone
+core SDK consumer **1/1**. The final native smoke also asserts enabled input
+colors after changing Auto to Minimum and passes mixed-row draft/scope workflows.
+Owned captures are in `build/row-height-captures`; all inputs are synthetic.

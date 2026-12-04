@@ -137,3 +137,7 @@ Existing conditional v12 fixture now refines vertical coverage into horizontal b
 ## Vertical cell alignment (2026-12-04)
 
 Synthetic isolated v13 codec/SQLite reopening checks retain center/bottom, persist Undo, preserve older all-top byte profiles and reject malformed/truncated enums. User recovery databases are never used.
+
+## Row heights (2026-12-04)
+
+Synthetic isolated conditional v14 codec and SQLite reopening preserve row rules/values and Undo. Earlier profiles roundtrip unchanged; truncation and zero exact heights reject.

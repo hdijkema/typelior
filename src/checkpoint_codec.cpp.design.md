@@ -113,3 +113,7 @@ Conditional v12 extends complete v11 with a complete unique table-owner span set
 ## Vertical cell alignment (2026-12-04)
 
 Non-top cell alignment selects conditional payload v13, appending one (cell StoryId, enum) record for every cell after complete v12 scaffolding. Decode requires the exact cell set, unique known owners and valid enums, then validates the graph. All-top v1-v12 byte profiles remain unchanged. SQLite schema is unchanged; older readers explicitly reject v13. Background persistence receives the same immutable snapshot.
+
+## Row heights (2026-12-04)
+
+Nonempty authored row metadata selects conditional v14 and complete v13 scaffolding. Append all table IDs and optional complete per-row rule/value sets. Reject unknown/duplicate tables, count mismatch, invalid rules/values and truncated input before publication. Canonical automatic rows retain earlier byte profiles; SQLite schema and background snapshot ownership are unchanged.

@@ -235,3 +235,9 @@ Require installed fltk-ribbon 0.4.1 for disabled-menu keyboard behavior. Source 
 ## Vertical cell alignment (2026-12-04)
 
 Require writer 0.1.6 (engine 0.12) for the new canonical alignment ABI/API. Native icon embedding automatically validates the expanded manifest.
+
+## Row heights (2026-12-04)
+
+Require writer 0.1.7 for SDK 0.13 public layouts and row commands; local SVG embedding validates the expanded manifest.
+
+The expanded native smoke has a bounded 45-second timeout. The old 20-second limit expired during the sustained table/property campaign; an isolated full diagnostic completed successfully. Headless document workflow retains its existing bound.

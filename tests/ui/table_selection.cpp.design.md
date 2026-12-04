@@ -56,3 +56,9 @@ Open both real menu-only primary actions and cancel their actual native popup wi
 ## Vertical cell alignment (2026-12-04)
 
 Exercise actual ribbon callbacks, native Cell property draft/OK/Cancel and single-Undo restoration, mixed/shared canonical state and read-only rejection. A taller sibling makes movement observable while borders stay identical; synthetic fixture edits are undone. Optional captures use the owned smoke window only.
+
+## Row heights (2026-12-04)
+
+Actual native Row property controls combine row/cell/table changes in one Undo; Cancel retains the snapshot. Exercise exact row geometry and readonly command rejection, and the actual ribbon entry opens Row. Existing selection/topology/shared-view campaigns continue.
+
+Native checks also cover a hidden-caret keyboard context staying in its exact row, mixed plain-OK preservation versus explicit scope application, and enabled numeric input paint after an automatic-to-minimum switch.

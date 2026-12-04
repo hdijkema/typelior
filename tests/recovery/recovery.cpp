@@ -444,7 +444,25 @@ int main(int argc, char** argv) {
             try { (void)decode_checkpoint(invalid); } catch(const std::invalid_argument&) { alignment_rejected=true; }
             require(alignment_rejected,"Truncated v13 alignment was accepted");
         }
-        std::cout << "PASS full graph/v1-v13 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto heights=std::make_shared<Document>(); TextEditor rows(heights); const auto id=rows.insert_table(2,2);
+            const auto prior=encode_checkpoint(heights->checkpoint());
+            heights->edit("Row dimensions",[&](Edit& e) { e.set_table_row_height(id,0,{RowHeightRule::minimum,720}); e.set_table_row_height(id,1,{RowHeightRule::exact,1440}); });
+            const auto bytes=encode_checkpoint(heights->checkpoint());
+            require(bytes[version_offset]==14 && encode_checkpoint(decode_checkpoint(bytes))==bytes,"v14 height roundtrip failed");
+            const auto row_path=directory/"row-height.sqlite"; RecoveryStore store(row_path,heights); store.flush();
+            require(find_table(*read_recovery(row_path)->checkpoint.state,id).row_heights==find_table(*heights->snapshot(),id).row_heights,"SQLite lost row heights");
+            heights->undo(); store.flush();
+            require(find_table(*read_recovery(row_path)->checkpoint.state,id).row_heights.empty(),"Persisted row Undo lost automatic profile");
+            require(encode_checkpoint(decode_checkpoint(prior))==prior,"Row defaults changed older bytes");
+            auto broken_rows=bytes; broken_rows.pop_back(); bool row_rejected=false;
+            try { (void)decode_checkpoint(broken_rows); } catch(const std::invalid_argument&) { row_rejected=true; }
+            require(row_rejected,"Truncated row heights accepted");
+            broken_rows=bytes; std::fill(broken_rows.end()-8,broken_rows.end(),static_cast<unsigned char>(0)); row_rejected=false;
+            try { (void)decode_checkpoint(broken_rows); } catch(const std::invalid_argument&) { row_rejected=true; }
+            require(row_rejected,"Exact row with zero height accepted");
+        }
+        std::cout << "PASS full graph/v1-v14 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

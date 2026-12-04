@@ -96,3 +96,7 @@ Requalify installed engine 0.11.1 and writer 0.1.5 through the existing view/edi
 ## Vertical cell alignment (2026-12-04)
 
 Require coherent SDK 0.12 headers/archives after the Story ABI change; existing viewport geometry/paint tests remain the regression boundary.
+
+## Row heights (2026-12-04)
+
+Require SDK 0.13 and writer 0.1.7 for coherent clip geometry and native paint/input regression.

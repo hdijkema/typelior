@@ -123,3 +123,7 @@ Register typelior-table-topology-word-baseline behind the existing verification 
 ## Vertical cell alignment (2026-12-04)
 
 Require SDK 0.12 for the expanded cell layout contract. Tests use synthetic documents and independent PDF extraction.
+
+## Row heights (2026-12-04)
+
+SDK 0.13 row-height geometry and independent PDF proof are fixture-linked bounded CTests. Existing font hashes/Word baseline tests remain unchanged.

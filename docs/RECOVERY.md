@@ -206,3 +206,12 @@ enums before full graph validation. Non-cell stories cannot carry non-top values
 All-top documents keep earlier byte profiles exactly; SQLite schema is unchanged.
 Older readers reject unsupported v13 rather than silently dropping formatting.
 Background snapshot persistence and Undo publication use the existing paths.
+
+## Row height metadata, conditional payload v14
+
+A nonempty authored row-height vector selects v14, including complete v13
+scaffolding. Append all table IDs, each optional row count, then `(rule,twips)`
+for every stored row. Count is zero or exactly the table row count. Require unique
+known table IDs, valid rule/value pairs and full graph validation. Canonical
+automatic rows retain earlier profiles byte-for-byte; old readers reject v14.
+SQLite schema and background immutable-checkpoint publication are unchanged.

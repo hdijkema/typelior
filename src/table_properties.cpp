@@ -21,7 +21,7 @@ using namespace turjan;
 namespace {
 constexpr double cm=1440./2.54;
 // Rendered widths seed a private draft; the empty authored vector retains auto.
-bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint) {
+bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint,bool row_page) {
     using namespace typelior::property_ui;
     Dialog form(540,455,"Table properties",text);
     auto* tabs=new Fl_Tabs(12,12,516,380);
@@ -38,6 +38,18 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     alignment->value(static_cast<int>(draft.properties.alignment));
     auto* indent=number(170,205,"Left indent (cm)"); indent->value(draft.properties.left_indent/cm);
     table->end();
+    auto heights=draft.row_heights; heights.resize(draft.rows);
+    auto* rows=new Fl_Group(14,36,512,354); rows->copy_label(text.tr("Row").c_str());
+    auto* row=choice(170,62,190,"Row",text);
+    for(std::size_t r=0;r<draft.rows;++r) option(*row,std::to_string(r+1));
+    row->value(static_cast<int>(selected ? selected->row : 0));
+    auto* height_rule=choice(170,108,190,"Row height",text);
+    for(auto label:{"Automatic","At least","Exactly"}) option(*height_rule,text.tr(label));
+    auto* height=number(170,154,"Height (cm)"); height->precision(3); height->step(.05);
+    auto* row_scope=new Fl_Check_Button(24,199,480,24); row_scope->copy_label(text.tr("Apply to selected rows").c_str()); row_scope->value(selected && selected->rows>1);
+    if(!selected || selected->rows==1) row_scope->hide();
+    auto* height_note=new Fl_Box(24,246,468,68); height_note->copy_label(text.tr("Exact height clips overflow; all cell content is retained.").c_str()); height_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    rows->end();
     auto* columns=new Fl_Group(14,36,512,354); columns->copy_label(text.tr("Column").c_str());
     auto* column=choice(170,62,190,"Column",text);
     for(std::size_t c=0;c<draft.columns;++c) option(*column,std::to_string(c+1));
@@ -66,7 +78,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     auto* alt=new Fl_Group(14,36,512,354); alt->copy_label(text.tr("Alternative text").c_str());
     auto* title=input(24,83,468,"Title",text); title->align(FL_ALIGN_TOP_LEFT); title->value(draft.properties.title.c_str());
     auto* description=new Fl_Multiline_Input(24,145,468,170); description->copy_label(text.tr("Description").c_str()); description->align(FL_ALIGN_TOP_LEFT); description->value(draft.properties.description.c_str());
-    alt->end(); tabs->end(); tabs->value(table);
+    alt->end(); tabs->end(); tabs->value(row_page ? rows : table);
     auto load=[&] {
         std::int64_t sum=0; for(auto v:widths) sum+=v;
         total->value(sum/cm); width->value(widths.at(static_cast<std::size_t>(column->value()))/cm);
@@ -74,6 +86,28 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         else { total->activate(); width->activate(); distribute->activate(); }
         if(alignment->value()==0) indent->activate(); else indent->deactivate();
     };
+    auto load_height=[&] {
+        const auto value=heights.at(static_cast<std::size_t>(row->value()));
+        height_rule->value(static_cast<int>(value.rule)); height->value(value.value/cm);
+        if(value.rule==RowHeightRule::automatic) height->deactivate(); else height->activate();
+        text.stylesheet().apply(*height);
+    };
+    std::function<void()> change_height=[&] {
+        const auto rule=static_cast<RowHeightRule>(height_rule->value()); const auto value=height->value();
+        if(rule!=RowHeightRule::automatic && (!value || *value<=0 || *value*cm>INT32_MAX)) return;
+        const TableRowHeight candidate{rule,rule==RowHeightRule::automatic ? 0 : static_cast<Twips>(std::llround(*value*cm))};
+        const auto begin=row_scope->value() && selected ? selected->row : static_cast<std::size_t>(row->value());
+        const auto count=row_scope->value() && selected ? selected->rows : 1;
+        for(auto r=begin;r<begin+count;++r) heights[r]=candidate;
+    };
+    std::function<void()> change_rule=[&] {
+        if(height_rule->value()==0) height->deactivate();
+        else { height->activate(); if(!height->value() || *height->value()<=0) height->value(.5); }
+        text.stylesheet().apply(*height); change_height();
+    };
+    std::function<void()> change_row=[&] { row_scope->value(0); load_height(); };
+    on_change(*height,change_height); on_change(*height_rule,change_rule); on_change(*row,change_row); on_change(*row_scope,change_height);
+    load_height();
     std::function<void()> width_change=[&] {
         const auto value=width->value(); if(!value) return;
         const auto v=std::llround(*value*cm); if(v<=216 || v>INT32_MAX) return;
@@ -100,7 +134,9 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     on_change(*automatic,refresh); on_change(*alignment,refresh); on_change(*distribute,equal);
     load(); form.show(text,dark);
     while(form.accepted()) try {
-        auto candidate=draft; candidate.column_widths=automatic->value() ? std::vector<Twips>{} : widths;
+        if(height_rule->value()!=0 && (!height->value() || *height->value()<=0 || *height->value()*cm<.5)) throw std::invalid_argument("Enter a valid row height");
+        auto candidate=draft; candidate.row_heights=heights; validate_table_heights(candidate);
+        candidate.column_widths=automatic->value() ? std::vector<Twips>{} : widths;
         if(!automatic->value() && (!width->value() || !total->value() || *width->value()*cm<=216 || *total->value()*cm<217*draft.columns)) throw std::invalid_argument("Enter valid table dimensions");
         const auto value=indent->value(); if(!value) throw std::invalid_argument("Enter a valid table indent");
         candidate.properties.alignment=static_cast<TableAlignment>(alignment->value()); candidate.properties.left_indent=static_cast<Twips>(std::llround(*value*cm));
@@ -109,6 +145,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         Document validation(checkpoint);
         validation.edit("Table properties",[&](Edit& edit) {
             edit.set_table_column_widths(candidate.id,candidate.column_widths); edit.set_table_properties(candidate.id,candidate.properties);
+            for(std::size_t r=0;r<candidate.rows;++r) edit.set_table_row_height(candidate.id,r,candidate.row_heights[r]);
             if(vertical) for(auto cell:targets) edit.set_cell_vertical_alignment(cell,*vertical);
         });
         (void)layout_document(validation.snapshot(),typelior::font_catalog().bindings());
@@ -139,7 +176,7 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
             count=0; const auto& g=*context.selection;
             for(const auto& a:table_cell_extents(find_table(*context.state,context.table))) if(a.row>=g.row && a.row<g.row+g.rows && a.column>=g.column && a.column<g.column+g.columns) ++count;
         }
-        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Table properties...",table_properties}})
+        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Row height...",row_height_settings},{"Table properties...",table_properties}})
             item(presentation_.tr(name),command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
         const auto& table=find_table(*context.state,context.table);
         const auto row=context.selection ? context.selection->row : table_cell_address(table,context.cell).value().row;
@@ -159,7 +196,7 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
     });
 }
 // Private modal draft, canonical preflight and revision-checked one-command OK.
-void Application::table_properties_dialog() {
+void Application::table_properties_dialog(bool row_page) {
     try {
         if(!active_->editable()) return;
         const auto state=document_->snapshot(); const auto layout=active_->layout();
@@ -172,9 +209,12 @@ void Application::table_properties_dialog() {
         for(std::size_t c=0;c<draft.columns;++c) measured[c]=static_cast<Twips>(std::llround(resolved[c]));
         auto targets=active_->editor().selected_cell_stories(); if(targets.empty()) targets.push_back(cell.id);
         auto vertical=active_->editor().cell_vertical_alignment();
-        if(!properties(draft,measured,active_->table_selection(),targets,vertical,presentation_,dark_,document_->checkpoint())) return;
+        auto selected=active_->table_selection();
+        if(!selected) { const auto a=table_cell_address(draft,cell.id).value(); selected=TableCellRange{draft.id,a.row,a.column,a.rows,a.columns,TableSelectionKind::cells}; }
+        if(!properties(draft,measured,selected,targets,vertical,presentation_,dark_,document_->checkpoint(),row_page)) return;
         auto apply=[&](Edit& edit) {
             edit.set_table_column_widths(draft.id,draft.column_widths); edit.set_table_properties(draft.id,draft.properties);
+            for(std::size_t r=0;r<draft.rows;++r) edit.set_table_row_height(draft.id,r,table_row_height(draft,r));
             if(vertical) for(auto target:targets) edit.set_cell_vertical_alignment(target,*vertical);
         };
         document_->edit(state->revision,"Table properties",apply); active_->focus_editor(); status();

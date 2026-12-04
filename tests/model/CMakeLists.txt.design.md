@@ -135,3 +135,7 @@ Add core-only table_topology.cpp as typelior-table-topology-model (30-second bou
 ## Vertical cell alignment (2026-12-04)
 
 Register the SDK 0.12 vertical cell alignment contract as a core-only CTest target with a bounded timeout. Existing workflow targets remain independent.
+
+## Row heights (2026-12-04)
+
+Register the bounded headless row height contract target against SDK 0.13; no GUI is introduced into model tests.

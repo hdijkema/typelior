@@ -121,7 +121,9 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         const auto& c=definition.character;
         typography |= bool(c.scale_percent || c.tracking || c.baseline_raise || c.kerning || c.kerning_minimum);
     }
-    const bool cell_alignment=std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.vertical_alignment!=CellVerticalAlignment::top; });
+    const bool row_heights=std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) { return !table.row_heights.empty(); });
+    for(const auto& table:s.tables) validate_table_heights(table);
+    const bool cell_alignment=row_heights || std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.vertical_alignment!=CellVerticalAlignment::top; });
     if(cell_alignment) for(const auto& story:s.stories) {
         if(story.kind!=StoryKind::table_cell && story.vertical_alignment!=CellVerticalAlignment::top) throw std::invalid_argument("Only table cells have vertical alignment");
         if(static_cast<unsigned>(story.vertical_alignment)>2) throw std::invalid_argument("Invalid cell vertical alignment");
@@ -140,7 +142,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -298,6 +300,13 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(std::count_if(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.kind==StoryKind::table_cell; }));
         for(const auto& story:s.stories) if(story.kind==StoryKind::table_cell) { e.number(story.id); e.number(static_cast<unsigned>(story.vertical_alignment)); }
     }
+    if(row_heights) {
+        e.number(s.tables.size());
+        for(const auto& table:s.tables) {
+            e.number(table.id); e.number(table.row_heights.size());
+            for(const auto& height:table.row_heights) { e.number(static_cast<unsigned>(height.rule)); e.integer(height.value); }
+        }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -309,7 +318,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 13) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 14) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -547,6 +556,16 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
             if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate cell alignment owner");
             at->vertical_alignment=static_cast<CellVerticalAlignment>(d.kind(2));
+        }
+    }
+    if(version>=14) {
+        if(d.count()!=s->tables.size()) throw std::invalid_argument("Incomplete row height table set");
+        std::unordered_set<ObjectId> seen;
+        for(std::size_t n=0;n<s->tables.size();++n) {
+            const auto id=d.number(); auto at=std::find_if(s->tables.begin(),s->tables.end(),[&](const auto& table) { return table.id==id; });
+            if(at==s->tables.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate row height owner");
+            const auto count=d.count(); if(count && count!=at->rows) throw std::invalid_argument("Incomplete row height set");
+            for(std::size_t r=0;r<count;++r) { const auto rule=static_cast<RowHeightRule>(d.kind(2)); at->row_heights.push_back({rule,d.integer()}); }
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

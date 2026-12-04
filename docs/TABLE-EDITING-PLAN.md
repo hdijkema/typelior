@@ -14,7 +14,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | --- | --- | --- |
 | A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
-| C | Complete table/row/column/cell properties | **In progress: vertical alignment delivered.** Row height (auto/minimum/exact), row/whole-table resize, vertical alignment, margins, direction, width modes and automatic fitting. Finish native property pages with private drafts and one Undo. |
+| C | Complete table/row/column/cell properties | **In progress: vertical alignment and row height delivered.** Row/whole-table resize, vertical alignment, margins, direction, width modes and automatic fitting. Finish native property pages with private drafts and one Undo. |
 | D | Borders, fill and table styles | Shared-edge resolution, thickness/style/color, cell fill/patterns, header/first/last/banded style options and matching screen/PDF output. Contextual design/layout ribbon with shared SVG controls. |
 | E | Pagination and flow | Repeating header rows, rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
@@ -129,8 +129,9 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
   contract. Header behavior remains milestone E.
 - [x] Insert next to selected edges and delete multiple selected rectangular bands in one edit.
 - [x] Extend band commands consistently to merged/spanning cells.
-- [ ] Resize rows and the whole table; auto/minimum/exact height and width rules,
-  automatic content/window sizing, and equal row/column distribution.
+- [x] Logical row heights: automatic, minimum and exact, with retained/clipped overflow.
+- [ ] Drag-resize rows and the whole table; remaining width rules, automatic
+  content/window sizing, and equal row/column distribution.
 - [x] Preferred physical widths, in-flow alignment/indent and table/column scope.
 - [ ] Relative width units, layout direction and remaining row/cell properties.
 - [x] Cell vertical alignment (top/middle/bottom), independently of paragraph formatting.
@@ -153,7 +154,8 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
 - [ ] Consistent context SVG icons and floating formatting toolbar.
 - [x] Table/Column/Alternative-text pages with native controls, private drafts,
   canonical geometry validation, Cancel and one Undo on OK.
-- [ ] Row/Cell pages, live visual preview and complete accessible properties/output.
+- [x] Row and Cell pages for height and vertical alignment, with private drafts.
+- [ ] Remaining Row/Cell options, live visual preview and complete accessible properties/output.
 - [ ] Contextual table design/layout ribbon groups for borders, shading, headers,
   alignment and structural commands. Only expose functioning engine features.
 - [ ] Shared color chooser, consistent SVG icons, tooltips and Dutch translations.
@@ -288,3 +290,29 @@ page, bottom-aligned ink and translated light/dark table tools. Shared fltk-css
 0.3.4 supplies native radio/toggle checked feedback; there is no application CSS.
 Existing Word baselines remain passing; this slice does not claim a new Word
 vertical-alignment comparison or full DPI/physical-input/platform qualification.
+
+## C.2: Logical row heights (2026-12-04)
+
+- [x] Canonical auto/minimum/exact logical-row rules, positive twip validation,
+  mixed/shared editor query, no-op/atomic history and reset to implicit defaults.
+- [x] Row insertion/deletion, split/join and height-conserving grid refinement.
+- [x] Content grows flexible rows; exact rows retain content and clip text/nested
+  borders, hit/selection/caret/IME and ink damage to shared visible geometry.
+- [x] Translated native Row page and Row height ribbon/context entry, centimetres,
+  current/selected row scope and one private preflight/revision-checked Undo.
+- [x] Conditional v14 recovery, preserving earlier canonical byte profiles/schema.
+- [ ] Remaining C: manual row/whole-table resizing, distribution, cell margins,
+  text direction, relative widths and automatic fitting.
+
+Exact values currently measure the outer row rectangle. The Word-specific extra
+bottom-padding rule and a fresh live Word reference are not claimed. Existing Word
+baselines remain regression tests; an already-open Word session is left untouched.
+See [ADR 074](../../fltk-writer/docs/adr/074-row-heights-and-clipped-cell-flow.md).
+
+C.2 evidence: source and installed application **31/31** each, layout/PDF **20/20**,
+viewport/edit/repaint/PDF **4/4**, installed standalone core **1/1**. Tests include
+mixed row drafts, explicit selected-row scope, one-Undo/Cancel/readonly, hidden
+caret context, zero-height import rejection, stable structural inheritance and
+independent direct/PDF clipping. Native Row/Cell pages and localized table ribbons
+have owned-window captures. Remaining manual row/whole-table drag, margins,
+direction and width modes stay unchecked.

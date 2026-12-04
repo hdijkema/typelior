@@ -130,3 +130,7 @@ Supersede ADR 071 composition with the supplied Word layout reference: small lef
 ## Vertical cell alignment (2026-12-04)
 
 The contextual Alignment group exposes translated Top/Middle/Bottom SVG toggles. Status derives uniform/mixed state from TextEditor, disables mutation outside cells/read-only, and dispatches the reusable writer command.
+
+## Row heights (2026-12-04)
+
+Add a translated row-height action to Cell size, reusing native SVG controls. It opens the existing private table dialog directly on Row and disables mutation outside cells/read-only.

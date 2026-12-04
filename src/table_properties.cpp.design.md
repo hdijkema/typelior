@@ -70,3 +70,12 @@ The native Cell property page edits a private optional vertical-alignment draft.
 
 The Cell page uses actual native radio types; shared fltk-css 0.3.4 exposes their
 checked value and a persistent selected background in every standard theme.
+
+## Row heights (2026-12-04)
+
+Add a native Row page with row selector, auto/at-least/exact rule, centimetre optional number and selected-row scope. Callbacks change only private row drafts; plain OK preserves mixed row values. Exact clipping is explained in the page. Preflight lays out a private candidate before one revision-checked commit combining width/table/row/cell properties. Cancel publishes nothing. A caret seeds the actual row/column and span instead of row zero.
+
+Explicit selected-row scope changes apply the current private height to that scope;
+plain OK without editing does not homogenize a mixed selection.
+
+When native row controls change enabled state, reapply their existing shared stylesheet to refresh ordinary child input colors. No application CSS or new widget is introduced.

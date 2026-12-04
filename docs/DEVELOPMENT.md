@@ -763,3 +763,13 @@ changes in one Undo. The engine owns Story metadata and complete-flow geometry;
 the host owns conditional v13 recovery, native presentation and translations.
 See [ADR 073](../../fltk-writer/docs/adr/073-vertical-cell-alignment.md) and
 [recovery](RECOVERY.md). No host-specific ribbon CSS or new widget is introduced.
+
+## Row height workflow
+
+Cell size ? Row height opens the existing native properties dialog directly on
+Row. Native callbacks edit private row drafts for one/selected logical rows;
+preflight and one revision-checked transaction combine table/width/row/cell edits.
+Turjan owns logical height rules, structural inheritance, history and final clip
+geometry. Writer consumes those bounds for paint/input overlays; Typelior owns
+translated controls and conditional v14 recovery. See
+[ADR 074](../../fltk-writer/docs/adr/074-row-heights-and-clipped-cell-flow.md).
