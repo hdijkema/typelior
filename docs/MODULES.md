@@ -350,3 +350,18 @@ Conditional v12 stores complete keyed extents; exact older profiles and the SQLi
 schema remain intact. Older applications reject unsupported v12. Static consumers
 must rebuild. See the [engine contract](../../../turjan-docengine/docs/TABLE-SPANS.md)
 and [ADR-069](../../fltk-writer/docs/adr/069-cell-spans-merge-and-split.md).
+
+## B.2 table split/join (2026-12-04)
+
+- src/main.cpp: Structure ribbon, canonical eligibility and private layout preflight.
+- src/table_properties.cpp: same split/join actions in replaceable native context.
+- src/translations.cpp: compact Dutch captions and failure guidance.
+- tests/model/table_topology.cpp: owner/reference/gap/history and sustained campaigns.
+- tests/ui/table_selection.cpp: readonly and two actual shared views, body/nested.
+- tests/recovery/recovery.cpp: existing ordered-block/v12 representation reopened.
+- tests/layout/tables.cpp and reference/*table-topology.py: current geometry/PDF
+  and observed Word operation comparison. See adjacent per-file designs and
+  [ADR 070](../../fltk-writer/docs/adr/070-table-split-and-join.md).
+
+Turjan owns topology/history; writer exposes reusable view commands; the host
+supplies workflow/translation/storage. No reusable widget is duplicated here.

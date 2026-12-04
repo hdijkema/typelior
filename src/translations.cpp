@@ -150,6 +150,9 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Theme colors","Themakleuren"}, {"Standard colors","Standaardkleuren"}, {"More colors...","Meer kleuren..."},
     {"No color","Geen kleur"}, {"Colors","Kleuren"}, {"Standard","Standaard"}, {"Custom","Aangepast"},
     {"New color","Nieuwe kleur"}, {"Current color","Huidige kleur"}, {"Red","Rood"}, {"Green","Groen"}, {"Blue","Blauw"},
+    {"Structure","Structuur"}, {"Split table","Tabel splitsen"}, {"Join next table","Tabellen samenvoegen"},
+    {"Split requires an interior row without crossing merged cells","Kies een rij na de eerste rij zonder doorkruisende samengevoegde cellen"},
+    {"Join requires a compatible adjacent table and an empty unreferenced separator","Samenvoegen vereist een aansluitende tabel met dezelfde eigenschappen en een lege tussenalinea zonder verwijzingen"},
 };
 }
 // Lookups occur only for GUI chrome. Unknown/error messages remain readable English.

@@ -186,6 +186,54 @@ void Application::test_table_selection(const char* capture) {
     require(find_table(*document_->snapshot(),id).cells.size()==4,"Native split did not restore separate owners");
     document_->undo(); wait(); require(find_table(*document_->snapshot(),id).cells.size()==3,"Split Undo lost the merged cell");
     document_->undo(); wait(); require(find_table(*document_->snapshot(),id).cells==table.cells,"Merge Undo lost original table owners");
+    // Two actual views share topology/history through repeated split/join and
+    // band edits. No clipboard or application windows outside this fixture.
+    auto* previous_active=active_; const auto windows_before=extra_windows_.size();
+    new_window(); auto* second_view=extra_windows_.back().view; active_=previous_active;
+    second_view->callback(static_cast<Fl_Callback*>(nullptr));
+    require(extra_windows_.size()==windows_before+1,"Shared topology test window missing");
+    second_view->select_cells(id,table.cells[2],table.cells[3]);
+    for(int cycle=0;cycle<6;++cycle) {
+        active_->select_cells(id,table.cells[2],table.cells[3]);
+        execute(table_split); wait();
+        const auto lower=find_story(*document_->snapshot(),table.cells[2]).owner;
+        require(lower!=id && second_view->table_selection() && second_view->table_selection()->table==lower,"Shared view did not follow split table");
+        require(table_join_candidate(*document_->snapshot(),id)==lower,"Native split did not create joinable tables");
+        active_->editable(false); const auto readonly_state=document_->snapshot(); bool split_readonly=false;
+        try { active_->split_table(); } catch(const std::logic_error&) { split_readonly=true; }
+        require(split_readonly && document_->snapshot()==readonly_state,"Readonly split table authored state");
+        bool join_readonly=false; try { active_->join_table(); } catch(const std::logic_error&) { join_readonly=true; }
+        require(join_readonly && document_->snapshot()==readonly_state,"Readonly join table authored state"); active_->editable(true);
+        active_->select_cells(id,table.cells[0],table.cells[0]);
+        execute(tables_join); wait();
+        require(find_table(*document_->snapshot(),id).cells==table.cells && second_view->table_selection()->table==id,"Native join lost owners or independent view selection");
+        document_->undo(); wait(); require(second_view->table_selection()->table==lower,"Join Undo lost lower table selection");
+        document_->redo(); wait(); require(second_view->table_selection()->table==id,"Join Redo lost shared selection");
+        execute(row_below); wait(); execute(row_remove); wait();
+        // Remove the just inserted row, then undo both band operations: the
+        // split/join result must remain available for the next cycle.
+        document_->undo(); document_->undo(); wait();
+        require(find_table(*document_->snapshot(),id).cells==table.cells,"Split/join followed by bands corrupted coverage");
+    }
+    ObjectId nested_id=0;
+    document_->edit("Native nested topology fixture",[&](Edit& edit) {
+        nested_id=edit.insert_table(table.cells[0],0,2,2);
+        edit.merge_table_cells(nested_id,{0,0,1,2});
+    }); wait();
+    const auto nested_table=find_table(*document_->snapshot(),nested_id);
+    second_view->select_cells(nested_id,nested_table.cells.back(),nested_table.cells.back());
+    for(int cycle=0;cycle<3;++cycle) {
+        active_->select_cells(nested_id,nested_table.cells.back(),nested_table.cells.back());
+        execute(table_split); wait();
+        const auto lower=find_story(*document_->snapshot(),nested_table.cells.back()).owner;
+        require(lower!=nested_id && second_view->table_selection()->table==lower,"Nested native split lost independent view ownership");
+        active_->select_cells(nested_id,nested_table.cells[0],nested_table.cells[0]);
+        execute(tables_join); wait();
+        require(find_table(*document_->snapshot(),nested_id).cells==nested_table.cells && second_view->table_selection()->table==nested_id,"Nested native join changed cell owners");
+    }
+    for(int edits=0;edits<7;++edits) document_->undo(); wait();
+    require(find_table(*document_->snapshot(),id).cells==table.cells,"Nested native campaign Undo lost outer table");
+    extra_windows_.back().window->hide(); extra_windows_.pop_back(); active_=previous_active;
     active_->select(old);
 #endif
 }

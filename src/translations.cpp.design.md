@@ -39,3 +39,7 @@ entry, shared by ribbon, context menu and property dialog.
 ## B.1 spanning cells (2026-12-04)
 
 Add Dutch Merge/Split, one-cell selection and dimension validation messages. Existing menu translation and authored-text boundaries are unchanged.
+
+## B.2 (2026-12-04)
+
+Dutch B.2 captions/error guidance cover structure, split and join. The compact join caption fits the native ribbon; semantic behavior still means the compatible following sibling.

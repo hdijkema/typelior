@@ -380,6 +380,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& merging=table_page_->add_group("Merge",168);
     button(merging,"Merge cells",cells_merge,0,0,150,28);
     button(merging,"Split cells...",cells_split,0,33,150,28);
+    auto& topology=table_page_->add_group("Structure",186);
+    button(topology,"Split table",table_split,0,0,168,28);
+    button(topology,"Join next table",tables_join,0,33,168,28);
     auto& sizing=table_page_->add_group("Size",168);
     button(sizing,"Properties...",table_properties,0,0,150,20);
     button(sizing,"Distribute columns",distribute_columns,0,22,150,20);
@@ -1082,10 +1085,17 @@ void Application::status() {
 #ifdef TYPELIOR_PAGED_PREVIEW
     message += " | Zoom " + std::to_string(static_cast<int>(active_->zoom() * 100)) + "%";
 #endif
-    bool in_table = false; std::size_t selected_cells=1;
+    bool in_table = false,can_split_table=false,can_join_tables=false; std::size_t selected_cells=1;
 #ifdef TYPELIOR_PAGED_PREVIEW
     in_table = find_story(*state, paragraph_story(*state, selected)).kind == StoryKind::table_cell;
     if (table_page_) ribbon_->available(*table_page_, in_table);
+    if(in_table) {
+        const auto& owner=find_story(*state,paragraph_story(*state,selected));
+        const auto& table=find_table(*state,owner.owner); const auto range=active_->table_selection();
+        const auto row=range ? range->row : table_cell_address(table,owner.id)->row;
+        can_split_table=table_split_allowed(table,row) && active_->editable();
+        can_join_tables=table_join_candidate(*state,table.id).has_value() && active_->editable();
+    }
     if(const auto grid=active_->table_selection()) {
         selected_cells=0; const auto spans=table_cell_extents(find_table(*state,grid->table));
         for(const auto& a:spans) if(a.row>=grid->row && a.row<grid->row+grid->rows && a.column>=grid->column && a.column<grid->column+grid->columns) ++selected_cells;
@@ -1098,6 +1108,8 @@ void Application::status() {
         if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove || command == automatic_columns || command == select_cell || command == select_row || command == select_column || command == select_table_all || command == table_properties || command == distribute_columns || command == cells_merge || command == cells_split) enabled = in_table;
         if(command==cells_merge) enabled=in_table && selected_cells>1;
         if(command==cells_split) enabled=in_table && selected_cells==1;
+        if(command==table_split) enabled=can_split_table;
+        if(command==tables_join) enabled=can_join_tables;
         if (command == table_insert) {
 #ifdef TYPELIOR_PAGED_PREVIEW
             const auto range = active_->selection();
@@ -1159,6 +1171,20 @@ void Application::execute(Command command) {
             active_->merge_cells(); active_->focus_editor(); return;
         }
         if(command==cells_split) { split_cell_dialog(); return; }
+        if(command==table_split || command==tables_join) {
+            const auto state=document_->snapshot();
+            const auto& owner=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
+            if(owner.kind!=StoryKind::table_cell) throw std::invalid_argument("Place the caret inside a table");
+            const auto range=active_->table_selection();
+            const auto row=range ? range->row : table_cell_address(find_table(*state,owner.owner),owner.id)->row;
+            Document validation({state,document_->checkpoint().next_id});
+            validation.edit("Table structure preflight",[&](Edit& edit) {
+                if(command==table_split) edit.split_table(owner.owner,row); else edit.join_tables(owner.owner);
+            });
+            (void)layout_document(validation.snapshot(),typelior::font_catalog().bindings());
+            if(command==table_split) active_->split_table(); else active_->join_table();
+            active_->focus_editor(); return;
+        }
         if(command==clear_cells) {
             if(!active_->table_selection()) active_->select_table(TableSelectionKind::cells);
             active_->insert_text(""); active_->focus_editor(); return;

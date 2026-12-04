@@ -711,3 +711,21 @@ Conditional v12 stores complete keyed extents; exact older profiles and the SQLi
 schema remain intact. Older applications reject unsupported v12. Static consumers
 must rebuild. See the [engine contract](../../../turjan-docengine/docs/TABLE-SPANS.md)
 and [ADR-069](../../fltk-writer/docs/adr/069-cell-spans-merge-and-split.md).
+
+## B.2 table split/join (2026-12-04)
+
+Rebuild SDK 0.11.1 and fltk-writer 0.1.5 before building installed consumers;
+reinstall the complete SDK when reusing an existing bundled install prefix, so
+older include/turjan headers cannot shadow the selected SDK. Source and installed
+application suites exercise the same host/native commands and core fixtures.
+
+New table_topology.cpp covers the conservative neighbor/gap policy, references,
+tracked independent editors and sustained history. Native table_selection.cpp
+adds two-window body/nested campaigns. Recovery tests reopen after split/join;
+layout fixtures emit split-table.pdf, joined-table.pdf and topology.json. The
+optional Word runner performs actual Split and separator-delete operations; its
+recorded baseline is checked offline during ordinary layout tests.
+
+Current-row split rejects the first row and crossing vertical spans. Join requires
+matching columns/widths/all current properties and only an empty unreferenced gap.
+Implementation/API details: [ADR 070](../../fltk-writer/docs/adr/070-table-split-and-join.md).

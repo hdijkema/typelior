@@ -1,0 +1,97 @@
+{
+  "complete": true,
+  "word_build": "16.0.20625",
+  "input_sha256": "9be3431e07ac8c1d7debf90981b5fd57b6c22c2ef8fb298f79955dfb912e5cad",
+  "cases": [
+    {
+      "operation": {
+        "operation": "split",
+        "split_tables": 2,
+        "separator": "\r",
+        "result_tables": 2
+      },
+      "rows": [
+        2,
+        1
+      ],
+      "normalized_grids": [
+        [
+          3000,
+          3000
+        ],
+        [
+          1000,
+          2000,
+          3000
+        ]
+      ],
+      "first_row_widths": [
+        [
+          3000,
+          3000
+        ],
+        [
+          1000,
+          2000,
+          3000
+        ]
+      ],
+      "labels": [
+        "Span0",
+        "Span1",
+        "Span2",
+        "Span3",
+        "Span4",
+        "Span5",
+        "Span6",
+        "Span7",
+        "Span8"
+      ],
+      "pdf_sha256": "77ca555b46fabf49b5b9b01aa61b005773eae593c722d7a3f405ef38e253c208"
+    },
+    {
+      "operation": {
+        "operation": "split-join",
+        "split_tables": 2,
+        "separator": "\r",
+        "result_tables": 1
+      },
+      "rows": [
+        3
+      ],
+      "normalized_grids": [
+        [
+          1000,
+          2000,
+          3000
+        ]
+      ],
+      "first_row_widths": [
+        [
+          3000,
+          3000
+        ]
+      ],
+      "labels": [
+        "Span0",
+        "Span1",
+        "Span2",
+        "Span3",
+        "Span4",
+        "Span5",
+        "Span6",
+        "Span7",
+        "Span8"
+      ],
+      "pdf_sha256": "b48a48ec66392182c966f25df4a390b2f61ab8600f2a19d75b8b7f2adb4bd968"
+    }
+  ],
+  "grid_twips": [
+    1000,
+    2000,
+    3000
+  ],
+  "unique_owners": 7,
+  "merged_width_twips": 3000,
+  "scope": "One synthetic horizontal-span table: actual Word Split, empty separator, separator-delete join, row counts, widths and retained content. No full DOCX/pixel/pagination parity."
+}

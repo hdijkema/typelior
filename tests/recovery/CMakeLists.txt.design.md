@@ -70,3 +70,7 @@ Require SDK 0.10 to rebuild recovery/checkpoint tests against appended Table pro
 ## B.1 spanning cells (2026-12-04)
 
 Recovery tests rebuild against SDK 0.11 canonical table layouts and the conditional v12 codec.
+
+## B.2 (2026-12-04)
+
+Require engine 0.11.1 for split/join recovery fixtures; historical pre-extraction profile/hash gates remain unchanged.

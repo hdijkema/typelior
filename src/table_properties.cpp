@@ -117,6 +117,10 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
         }
         for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Table properties...",table_properties}})
             item(presentation_.tr(name),command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
+        const auto& table=find_table(*context.state,context.table);
+        const auto row=context.selection ? context.selection->row : table_cell_address(table,context.cell).value().row;
+        item(presentation_.tr("Split table"),table_split,source.editable() && table_split_allowed(table,row));
+        item(presentation_.tr("Join next table"),tables_join,source.editable() && table_join_candidate(*context.state,context.table).has_value());
         presentation_.stylesheet().apply(menu);
         // FLTK converts event-window coordinates to screen coordinates itself.
         const auto* picked=menu.menu()->popup(context.x,context.y,nullptr,nullptr,&menu);

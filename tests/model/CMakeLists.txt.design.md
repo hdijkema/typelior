@@ -127,3 +127,7 @@ Installed standalone model tests require SDK 0.10.1 because the cell-selection f
 ## B.1 spanning cells (2026-12-04)
 
 Require SDK 0.11 and register the core-only typelior-table-merge-model target for ownership, split/refinement, history and mixed-operation qualification.
+
+## B.2 (2026-12-04)
+
+Add core-only table_topology.cpp as typelior-table-topology-model (30-second bound), using SDK 0.11.1. Tests remain owned by Typelior.

@@ -59,3 +59,7 @@ palette after population; generic spacing comes from the standard base theme.
 ## B.1 spanning cells (2026-12-04)
 
 The context menu includes selection-aware Merge/Split entries. Existing native OptionalNumber/Dialog controls collect split dimensions; invalid shared-grid refinement or layout remains private, Cancel authors nothing and OK commits once against the captured revision. Table/column properties resolve unit widths via the engine rather than assuming visible one-column cells.
+
+## B.2 (2026-12-04)
+
+The existing replaceable table context menu includes Split table/Join next table. Enabled state uses canonical queries and readonly input policy; the native popup still anchors at cursor/caret and inherits shared CSS.

@@ -93,3 +93,7 @@ returns without dereferencing stale/missing cell boxes or authoring a revision.
 ## B.1 spanning cells (2026-12-04)
 
 Table tools add a Merge group. Count unique owners in the closed rectangle to enable Merge for multiple owners and Split for one. Merge privately preflights canonical layout before forwarding one edit. Font preflight resolves span owners via table_cell_at. Distribution materializes unit widths even when visible cells span columns.
+
+## B.2 (2026-12-04)
+
+Compose native Table tools Structure buttons. Status computes split/join eligibility from current canonical owner/selected row and readonly state. execute preflights a private Document/layout, then invokes one reusable view command. Failure leaves the shared document/history unchanged.

@@ -34,3 +34,9 @@ Drive actual host merge, readonly rejection, split modal Cancel/OK and two-step 
 
 A native drag beneath a spanning owner verifies unit-column resolution, no
 drag-time publication, preserved merged extent and one Undo on release.
+
+## B.2 (2026-12-04)
+
+Add six actual split/join cycles in two test-owned native views, keeping the second view host callback disabled during scripted dispatch so focus events cannot change the active fixture command target. Check readonly split/join, independent selection ownership, Undo/Redo and subsequent row edits. Dispose only that window; no OS clipboard/user apps. Full physical input/DPI/platform stress remains open.
+
+The native campaign additionally creates a leading nested table with a horizontal merged cell, repeats split/join three times in both views and undoes all seven fixture edits to recover the outer document. It never writes the user recovery path.

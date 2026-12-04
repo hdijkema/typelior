@@ -114,8 +114,17 @@ def verify(directory):
             cx, cy = round(px * 96 / 72), round(py * 96 / 72)
             assert image.crop((cx - 1, cy - 1, cx + 2, cy + 2)).getextrema()[0] > 240
 
+    # Independent text extraction must see each moved paragraph exactly once.
+    for name in ("split-table", "joined-table"):
+        topology_pdf = PdfReader(directory / (name + ".pdf"))
+        assert len(topology_pdf.pages) == 1
+        topology_text = topology_pdf.pages[0].extract_text()
+        for index in range(9):
+            assert len(re.findall(rf"Span{index}\b", topology_text)) == 1, (name, index)
+
     report = {"pages": len(reader.pages), "cells_checked": 24, "nested_cells_checked": 4,
               "preferred_width_cells_checked": 6, "spanning_cells_checked": 6, "text_and_fonts": True,
+              "split_join_content_once": True,
               "independent_cell_text_envelopes_and_borders": True, "tolerance_device_pixels": 2,
               "limits": "Automatic/preferred columns, unsplit rows, synthetic Latin fixture; no Word parity or tagged table PDF claim."}
     (directory / "verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

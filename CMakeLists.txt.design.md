@@ -223,3 +223,7 @@ alongside its standard themes. Typelior consumes theme_source directly.
 ## B.1 spanning cells (2026-12-04)
 
 Installed writer discovery requires 0.1.4 with SDK 0.11 value layouts. Source builds compile the same reusable merge/split API; no new application dependency is introduced.
+
+## B.2 (2026-12-04)
+
+Require installed fltk-writer 0.1.5 for split/join symbols. Source fallback and existing build profiles remain explicit.

@@ -113,3 +113,9 @@ Require installed Turjan SDK 0.10 so the appended Table value layout matches the
 ## B.1 spanning cells (2026-12-04)
 
 Require SDK 0.11 and add an offline Word table-span baseline check to the existing table-PDF fixture group. Native Word is not a CTest dependency; actual capture is optional and separately bounded.
+
+## B.2 (2026-12-04)
+
+Require engine 0.11.1. Table PDF fixtures exercise split/join output and exact geometry Undo; independent verification retains existing dependencies.
+
+Register typelior-table-topology-word-baseline behind the existing verification Python option and table_pdf fixture. It reads the pinned actual Word baseline offline and current engine topology/PDF output; no installed Word is needed for routine tests.

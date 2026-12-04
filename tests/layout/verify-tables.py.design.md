@@ -29,3 +29,7 @@ not full Word/DOCX equivalence or tagged table PDF qualification.
 ## B.1 spanning cells (2026-12-04)
 
 Independently render spanning output through Poppler, inspect PDF text once per label, require visible owner borders and paper at imaginary internal span edges. Preserve existing dense/nested/preferred-width proof.
+
+## B.2 (2026-12-04)
+
+Independent pypdf extraction sees every Span label once in both split-table.pdf and joined-table.pdf. Existing Poppler border/raster and legacy preferred/nested checks remain.

@@ -46,3 +46,7 @@ Command IDs now include structural cell/row/column/table selection, clear conten
 ## B.1 spanning cells (2026-12-04)
 
 Add Merge/Split commands and the split_cell_dialog host workflow. The same commands are used by native context and table ribbon, with selected-owner state and readonly policy.
+
+## B.2 (2026-12-04)
+
+Add table_split/tables_join commands to the existing host dispatcher. Engine queries and writer methods supply behavior; no new dialog or application topology state.

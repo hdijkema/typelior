@@ -62,3 +62,7 @@ Installed engine minimum is SDK 0.10 so reused canonical Table/TextEditor layout
 ## B.1 spanning cells (2026-12-04)
 
 Require SDK 0.11 headers/archive so canonical Table/address values are not mixed with older packages; shaping behavior itself is unchanged.
+
+## B.2 (2026-12-04)
+
+Requalify installed engine 0.11.1 without changing the existing typography fixtures.

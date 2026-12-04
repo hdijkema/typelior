@@ -662,3 +662,41 @@ viewport suite remains 4/4. The installed core export consumer is 1/1 against th
 final archive. See [model design](../tests/model/table_merge.cpp.design.md),
 [native interaction design](../tests/ui/table_selection.cpp.design.md) and
 [Word baseline scope](../tests/reference/baselines/word-table-spans-16.0.20625.json.design.md).
+
+## B.2 completed (2026-12-04)
+
+SDK 0.11.1/writer 0.1.5: source suite 29/29 and installed application suite 29/29;
+layout/PDF 18/18 including offline Word B.2 reference; viewport/edit/repaint/PDF
+4/4; installed core consumer 1/1. Logs: build/table-topology-final-source-tests.log,
+build/table-topology-final-installed-tests.log,
+build/table-topology-final-layout-tests.log and
+build/table-topology-final-viewport-tests.log. Source/installed builds and tests
+are distinct; installed qualification reinstalled the complete bundled SDK so no
+older headers shadow current public methods.
+
+The core table_topology.cpp covers spans, unequal widths, all current properties,
+reference identities, independent grid/text endpoints, cross-table inactive scope,
+separator late/existing carets, exact Undo/Redo, incompatible/text/referenced/field
+gaps, row limit, nested/direct neighbors and owned images. Deterministic campaigns
+exercise 240 mixed operations plus 40 nested split/join cycles. Native tests repeat
+six body and three nested cycles through real commands in two views, including
+readonly guards, current geometry and subsequent bands. Recovery reopens split,
+joined and undone topology through the unchanged SQLite schema/conditional v12.
+
+The optional isolated Word runner actually applies Table.Split and separator-only
+Range.Delete to synthetic horizontal-span documents, saves copies and exports PDFs.
+The checked-in baseline pins source/PDF hashes for Word 16.0.20625, empty separator,
+row counts, seven content owners and physical cell widths. Word normalizes an
+unused grid boundary after split; the engine retains logical columns and explicit
+spans. The geometry/content comparison records that difference. Word COM rejected
+the earlier vertical-span input without splitting; that is not passed evidence.
+Engine tests independently cover clean splits around vertical spans. General DOCX,
+pixel/row-height/pagination parity, physical input/DPI/platform/accessibility and
+large-document performance remain unqualified.
+
+An actual captured Table tools ribbon was visually inspected at
+build/table-topology-captures/proof.png.table-tools.png. The Structure actions fit;
+existing ribbon horizontal overflow remains when all table groups exceed width.
+Testable source binary: build/Release/table-spans/typelior.exe. Installed-package
+proof: build/installed-font-tab/table-spans/typelior.exe. Row/cell properties and
+later table milestones remain tracked in TABLE-EDITING-PLAN.md.

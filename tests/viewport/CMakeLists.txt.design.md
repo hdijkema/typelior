@@ -88,3 +88,7 @@ Require fltk-writer 0.1.3 and Turjan SDK 0.10 after structural editor state/publ
 ## B.1 spanning cells (2026-12-04)
 
 Require fltk-writer 0.1.4 and engine 0.11, rebuilding native editing/repaint/viewport/PDF clients for the changed LayoutCell stride.
+
+## B.2 (2026-12-04)
+
+Requalify installed engine 0.11.1 and writer 0.1.5 through the existing view/edit/repaint/PDF suite.

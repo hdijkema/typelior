@@ -43,3 +43,9 @@ The table fixture adds narrow preferred tables at left+indent, center and right,
 ## B.1 spanning cells (2026-12-04)
 
 Measure a top-left 2x2 owner span with unequal columns, retained paragraph flow/hits and six rectangles. Emit PDF/raster/manifest, check split returns nine owners and Undo restores exact geometry. A separate refinement case verifies unrelated horizontal extent remains unchanged.
+
+## B.2 (2026-12-04)
+
+Add a matching horizontal-span Word reference fixture, canonical split and join layouts, original widths, lower-table identity, hit stories, exact Undo geometry and PDF output. Existing vertical-span geometry tests remain separate.
+
+The topology.json manifest records actual split rows, unique owner count, original unit widths and first-row physical widths, allowing the offline Word test to compare geometry despite Word grid normalization.

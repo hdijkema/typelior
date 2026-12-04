@@ -37,3 +37,7 @@ and always uninitialize this COM apartment. Timeout cleanup is the parent's job.
 ## Paragraph Word references (2026-12-03)
 
 An optional --cases file selects a separate campaign without changing the original six cases. New campaigns record actual Word KeepWithNext/KeepTogether/WidowControl and exact line-spacing properties for every paragraph. Existing fresh-folder, read-only/no-recent-files, macro-disabled and owned-process cleanup behavior is unchanged; Word remains optional reference equipment.
+
+## B.2 (2026-12-04)
+
+An opt-in table_operation case applies actual Word Table.Split before row 3, verifies two tables and one empty parent paragraph, and optionally deletes only that paragraph to join. These operations run solely in the existing bounded, identity-checked, test-owned Word document, with macro security/read-only inputs/no recent entries unchanged. Version/hash/observed operations go into the manifest. Normal paragraph capture cases are unchanged.

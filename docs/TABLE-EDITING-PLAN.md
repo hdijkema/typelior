@@ -13,7 +13,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | Order | Deliverable | Current status / completion gate |
 | --- | --- | --- |
 | A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
-| B | Merge and split | **B.1 delivered; B.2 next.** Explicit spans/coverage, horizontal/vertical merge, cell split/refinement and span-aware bands. Table split/join and sustained campaigns remain. |
+| B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
 | C | Complete table/row/column/cell properties | Row height (auto/minimum/exact), row/whole-table resize, vertical alignment, margins, direction, width modes and automatic fitting. Finish native property pages with private drafts and one Undo. |
 | D | Borders, fill and table styles | Shared-edge resolution, thickness/style/color, cell fill/patterns, header/first/last/banded style options and matching screen/PDF output. Contextual design/layout ribbon with shared SVG controls. |
 | E | Pagination and flow | Repeating header rows, rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
@@ -44,12 +44,33 @@ interaction, installed SDK consumer, independent table PDF and an observed Word
 16.0.20625 ownership/content/width baseline. Vertically connected spans stay on one
 page band; full split-row pagination and complete Word parity remain later work.
 
-### B.2 Next: table split/join and sustained editing
+### B.2 Completed: table split/join and sustained editing (2026-12-04)
 
-- [ ] Split a table at a row and join compatible adjacent tables, preserving owners,
+- [x] Split a table at a row and join compatible adjacent tables, preserving owners,
   widths, references and an explicit intervening-paragraph/history contract.
-- [ ] Extend sustained multi-window/native/nested editing campaigns; retain current
-  merged coverage through future row/cell properties and pagination increments.
+- [x] Extend sustained model, multi-window/native and nested editing campaigns for
+  current merged coverage; keep future property/pagination profiles behind these invariants.
+
+B.2 contract: split inserts one fresh empty parent paragraph and a lower table,
+retaining cell/content IDs and widths/properties. A vertical span crossing the row
+boundary rejects. Join consumes only the compatible following sibling, directly
+adjacent or across one empty unreferenced expendable paragraph. All current table
+properties and exact preferred widths must match. Independent grid selections
+follow moved owners; cross-table endpoints are inactive until reunited by Undo.
+
+B.2 evidence: source and installed application suites **29/29** each, layout/PDF
+**18/18** including actual Word 16.0.20625 split/separator-delete reference,
+viewport/edit/repaint/PDF **4/4** and installed SDK consumer **1/1**. The model runs
+240 mixed edits plus 40 nested split/join cycles; native tests run six body and
+three nested cycles in two real shared views, with readonly/history checks.
+SQLite split/join reopening uses existing records, with no format/schema change.
+The Word baseline covers one horizontal-span case and records its grid
+normalization; vertical clean-boundary splits are covered by engine tests. Full
+physical input/DPI/platform/performance and general DOCX/Word parity remain open.
+
+Next deliverable is **C: row/cell properties**, beginning with canonical row
+height (automatic/minimum/exact), cell vertical alignment/margins, persisted values
+and shared screen/PDF geometry before the native Row/Cell property pages.
 
 ### Reference and release gate for every milestone
 
@@ -103,8 +124,9 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
   nested objects, define spans and restore exact ownership/selection on Undo.
 - [x] Split a cell into rows/columns, including previously merged cells; validate
   grid coverage and content distribution instead of merely drawing extra borders.
-- [ ] Split a table at a row and join adjacent tables, preserving stable references,
-  widths/header semantics and a clear intervening-paragraph/history contract.
+- [x] Split a table at a row and join compatible adjacent tables, preserving stable
+  references, widths/current properties and a clear intervening-paragraph/history
+  contract. Header behavior remains milestone E.
 - [x] Insert next to selected edges and delete multiple selected rectangular bands in one edit.
 - [x] Extend band commands consistently to merged/spanning cells.
 - [ ] Resize rows and the whole table; auto/minimum/exact height and width rules,
@@ -205,7 +227,7 @@ v11 persists properties without changing SQLite schema or earlier byte profiles.
 
 B.1 now implements canonical spans/coverage and merge/split transactions preserving
 owned content, references and tracked selections. Native commands are exposed with
-model/history/recovery/layout/GUI evidence. Table split/join is B.2; full row/cell
+model/history/recovery/layout/GUI evidence. B.2 also delivers table split/join; full row/cell
 properties, professional pagination and general Word/DOCX parity remain open.
 
 Menu consistency correction (2026-12-04): use shared fltk-css standard themes

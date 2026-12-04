@@ -183,3 +183,16 @@ unique owners, scalar bounds and canonical coverage validate before accepting an
 import. Truncated, zero, overlap/hole or unknown-owner data rejects. SQLite schema
 is unchanged and old readers reject v12. Model history and view selections remain
 engine responsibilities; SQLite persists authored topology, not widget pointers.
+
+## B.2 table split/join (2026-12-04)
+
+No new schema, payload version or record is necessary. Existing ordered parent
+blocks represent upper table, fresh empty separator paragraph and lower table;
+table records contain reparented owners/rebased spans. Conditional v12 retains
+merged coverage, and unchanged dense documents keep their earlier profile.
+
+The fixture first converts crossing vertical coverage into horizontal spans,
+splits at a clean row, flushes/reopens SQLite and checks exact bytes/neighbors.
+Join is flushed/reopened again; Undo restores the original lower table ID and gap.
+View selections/caret maps remain transient engine history, never a second stored
+representation. An older reader still rejects unsupported v12 explicitly.

@@ -220,3 +220,19 @@ Conditional v12 stores complete keyed extents; exact older profiles and the SQLi
 schema remain intact. Older applications reject unsupported v12. Static consumers
 must rebuild. See the [engine contract](../../../turjan-docengine/docs/TABLE-SPANS.md)
 and [ADR-069](../../fltk-writer/docs/adr/069-cell-spans-merge-and-split.md).
+
+## B.2 table split/join (2026-12-04)
+
+Application status/context asks Turjan table_split_allowed/table_join_candidate
+about the current canonical selection. Dispatch preflights a private Document and
+layout, then invokes one readonly-checked fltk-writer split/join command. Turjan
+reparents existing owners/rebases spans and supplies separator history maps;
+LayoutSession refreshes all shared views from the published snapshot. No app-side
+model, new widget, CSS overlay or database schema is introduced.
+
+Independent structural endpoint anchors resolve their current common table owner.
+Endpoints on opposite sides of a split are inactive until history reunites them.
+The reusable API requires SDK 0.11.1/writer 0.1.5. Exact split/join eligibility,
+separator/history and persistence contracts are in
+[the engine table design](../../../turjan-docengine/docs/TABLE-SPANS.md) and
+[ADR 070](../../fltk-writer/docs/adr/070-table-split-and-join.md).

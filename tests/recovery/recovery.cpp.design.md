@@ -129,3 +129,7 @@ A synthetic isolated property document exercises conditional v11 UTF-8 metadata 
 ## B.1 spanning cells (2026-12-04)
 
 A synthetic v12 fixture exercises exact encode/decode, SQLite reopening, split/refinement persistence and Undo, plus truncated/zero-span rejection. Existing v1-v11 assertions/hashes remain intact. Test-local identifiers avoid shadow warnings.
+
+## B.2 (2026-12-04)
+
+Existing conditional v12 fixture now refines vertical coverage into horizontal bands, splits the table, reopens SQLite and joins again. Exact bytes/topology and restored lower ID after Undo are checked. Only explicit build artifact paths are used.

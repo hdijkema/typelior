@@ -220,6 +220,46 @@ int main(int argc, char** argv) {
         spanning.edit("Split layout",[&](Edit& edit) { edit.split_table_cell(spanning_id,merged.story,2,2); });
         require(layout_document(spanning.snapshot(),fonts).pages[0].cells.size()==9,"Split geometry did not return separate owners");
         spanning.undo(); require(layout_document(spanning.snapshot(),fonts).pages[0].cells==spanning_layout.pages[0].cells,"Span Undo did not restore exact geometry");
+        Document topology; ObjectId topology_id=0,lower_table=0;
+        topology.edit("Horizontal spans for split reference",[&](Edit& edit) {
+            edit.set_page({7200,4800,480,480,480,480}); topology_id=edit.insert_table(body_story,1,3,3);
+            edit.set_table_column_widths(topology_id,{1000,2000,3000});
+            const auto owners=find_table(edit.state(),topology_id).cells;
+            for(std::size_t n=0;n<owners.size();++n) edit.insert({find_story(edit.state(),owners[n]).blocks.front().id,0},"Span"+std::to_string(n));
+            edit.merge_table_cells(topology_id,{0,0,1,2}); edit.merge_table_cells(topology_id,{1,0,1,2});
+        });
+        const auto topology_layout=layout_document(topology.snapshot(),fonts);
+        topology.edit("Split table layout",[&](Edit& edit) { lower_table=edit.split_table(topology_id,2); });
+        const auto split_table_layout=layout_document(topology.snapshot(),fonts);
+        require(split_table_layout.pages.size()==1 && split_table_layout.pages[0].cells.size()==7,"Table split duplicated/lost cell geometry");
+        for(const auto& cell:split_table_layout.pages[0].cells) {
+            require(cell.width==topology_layout.pages[0].cells[&cell-split_table_layout.pages[0].cells.data()].width,"Table split changed physical widths");
+            const auto hit=hit_test(split_table_layout,0,cell.left+cell.padding,cell.top+cell.padding);
+            require(paragraph_story(*topology.snapshot(),hit.at.paragraph)==cell.story,"Split table hit resolved wrong story");
+        }
+        require(split_table_layout.pages[0].cells.back().table==lower_table,"Lower table geometry retained old table identity");
+        std::ofstream topology_manifest(directory/"topology.json");
+        topology_manifest<<"{\"split_rows\":["<<find_table(*topology.snapshot(),topology_id).rows<<','<<find_table(*topology.snapshot(),lower_table).rows
+            <<"],\"unique_owners\":"<<split_table_layout.pages[0].cells.size()<<",\"merged_width_twips\":"<<split_table_layout.pages[0].cells.front().width<<",\"grid_twips\":[";
+        const auto& topology_widths=find_table(*topology.snapshot(),topology_id).column_widths;
+        for(std::size_t c=0;c<topology_widths.size();++c) { if(c) topology_manifest<<','; topology_manifest<<topology_widths[c]; }
+        topology_manifest<<"],\"split_first_row_widths\":[";
+        bool table_comma=false;
+        for(auto table_id:{topology_id,lower_table}) {
+            if(table_comma) topology_manifest<<','; table_comma=true; topology_manifest<<'['; bool width_comma=false;
+            for(const auto& cell:split_table_layout.pages[0].cells) if(cell.table==table_id && cell.row==0) {
+                if(width_comma) topology_manifest<<','; width_comma=true; topology_manifest<<cell.width;
+            }
+            topology_manifest<<']';
+        }
+        topology_manifest<<"]}\n";
+        renderer.write_pdf(split_table_layout,directory/"split-table.pdf");
+        topology.edit("Join table layout",[&](Edit& edit) { edit.join_tables(topology_id); });
+        const auto joined_table_layout=layout_document(topology.snapshot(),fonts);
+        require(joined_table_layout.pages[0].cells==topology_layout.pages[0].cells,"Join did not recover original cell geometry");
+        renderer.write_pdf(joined_table_layout,directory/"joined-table.pdf");
+        topology.undo(); require(layout_document(topology.snapshot(),fonts).pages[0].cells==split_table_layout.pages[0].cells,"Join Undo lost split geometry");
+        topology.undo(); require(layout_document(topology.snapshot(),fonts).pages[0].cells==topology_layout.pages[0].cells,"Split Undo lost original geometry");
         Document refinement; ObjectId refinement_id=0;
         refinement.edit("Refinement geometry",[&](Edit& edit) { edit.set_page({7200,4800,480,480,480,480}); refinement_id=edit.insert_table(body_story,1,1,2); });
         const auto base=layout_document(refinement.snapshot(),fonts); const auto other=base.pages[0].cells[1];

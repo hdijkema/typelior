@@ -399,6 +399,21 @@ int main(int argc, char** argv) {
             require(encode_checkpoint(read_recovery(database)->checkpoint)==split_bytes,"SQLite reopening lost grid refinement");
             span_doc->undo(); span_store.flush();
             require(find_table(*read_recovery(database)->checkpoint.state,tid).spans==find_table(*decode_checkpoint(span_bytes).state,tid).spans,"Persisted split Undo lost merged coverage");
+            // Split/join need no new payload: owners/ordered blocks/spans already
+            // encode the topology. Reopen SQLite after each atomic operation.
+            ObjectId lower_table=0;
+            span_doc->edit("Split table for recovery",[&](Edit& edit) {
+                edit.split_table_cell(tid,span_original.cells[0],2,1);
+                lower_table=edit.split_table(tid,1);
+            });
+            span_store.flush(); const auto topology_bytes=encode_checkpoint(span_doc->checkpoint());
+            const auto topology_reopened=read_recovery(database)->checkpoint;
+            require(encode_checkpoint(topology_reopened)==topology_bytes && table_join_candidate(*topology_reopened.state,tid)==lower_table,"SQLite reopening lost split-table neighbor topology");
+            span_doc->edit("Join tables for recovery",[&](Edit& edit) { edit.join_tables(tid); }); span_store.flush();
+            const auto joined_bytes=encode_checkpoint(span_doc->checkpoint());
+            require(encode_checkpoint(read_recovery(database)->checkpoint)==joined_bytes,"SQLite reopening lost joined table");
+            span_doc->undo(); span_store.flush();
+            require(table_join_candidate(*read_recovery(database)->checkpoint.state,tid)==lower_table,"Persisted join Undo lost lower table identity");
             auto span_broken=span_bytes; span_broken.pop_back(); bool span_rejected=false;
             try { (void)decode_checkpoint(span_broken); } catch(const std::invalid_argument&) { span_rejected=true; }
             require(span_rejected,"Truncated span records were accepted");

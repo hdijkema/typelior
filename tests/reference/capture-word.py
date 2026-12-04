@@ -71,6 +71,29 @@ def capture(source, output, observe_only=False, skip_pdf=False, case_file=None):
                 finally:
                     server_handle.Close()
                 (output / "owned-server.json").write_text(json.dumps(server), encoding="utf-8")
+            operation = case.get("table_operation")
+            table_observation = None
+            if operation:
+                # Opt-in synthetic table cases only, inside this owned document.
+                # Word Table.Split inserts the parent paragraph; deleting only
+                # that paragraph tests the corresponding adjacent-table join.
+                if operation not in ("split", "split-join"):
+                    raise ValueError("Unsupported table reference operation")
+                document.Repaginate()
+                original_table = document.Tables.Item(1)
+                original_table.Split(BeforeRow=3)
+                if document.Tables.Count != 2:
+                    raise RuntimeError("Word table split did not create two tables")
+                first, second = document.Tables.Item(1), document.Tables.Item(2)
+                gap = document.Range(Start=first.Range.End, End=second.Range.Start)
+                if gap.Text != "\r":
+                    raise RuntimeError("Word split separator was not one empty paragraph")
+                table_observation = {"operation": operation, "split_tables": 2, "separator": gap.Text}
+                if operation == "split-join":
+                    gap.Delete()
+                    if document.Tables.Count != 1:
+                        raise RuntimeError("Deleting Word separator did not join tables")
+                table_observation["result_tables"] = int(document.Tables.Count)
             document.Repaginate()
             paragraphs = []
             for paragraph in document.Paragraphs:
@@ -98,6 +121,8 @@ def capture(source, output, observe_only=False, skip_pdf=False, case_file=None):
                         "margins_pt": {name: float(getattr(document.PageSetup, name))
                                        for name in ("TopMargin", "BottomMargin", "LeftMargin", "RightMargin")},
                         "default_tab_pt": float(document.DefaultTabStop), "paragraphs": paragraphs}
+            if table_observation:
+                observed["table_operation"] = table_observation
             saved = output / (stem + "-word.docx")
             pdf = output / (stem + ".pdf")
             observed["resaved_sha256"] = None
