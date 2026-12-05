@@ -96,3 +96,7 @@ No application-specific ribbon CSS or custom menu painter is introduced.
 
 Floating formatting toolbar and a live draft table preview remain open; the shared
 style selector is currently a native choice, not a Word-style preview gallery.
+
+## System-font campaign diagnostics
+
+The stage log now includes elapsed time from smoke entry, allowing cumulative dialog/font/table duration to be distinguished from a stuck operation. Stage names and assertions are preserved; normal interactive startup does not invoke this fixture.

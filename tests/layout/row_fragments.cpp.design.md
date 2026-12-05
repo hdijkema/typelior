@@ -15,3 +15,7 @@ A separate ordinary soft-wrap source has no hard line breaks. It checks contiguo
 first/last UTF-8 byte coverage across pages and progress when keep-lines is too
 large for a fresh body. This complements the explicitly numbered hard-break/PDF
 conservation fixture.
+
+## Cell paragraph links
+
+Keep-next is now supported for direct cell flow. The prior unsupported terminal-flag case becomes a positive inert-terminal regression; nested/span/alignment guards remain unchanged.

@@ -9,6 +9,8 @@ set(TYPELIOR_WRITER_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../fltk-writer" CACHE PA
     "Local fltk-writer checkout; used when installed mode is off")
 if(TYPELIOR_USE_INSTALLED_WRITER)
     if(TYPELIOR_PAGED_PREVIEW)
+        # Cell paragraph links require this engine behavior patch, not a new ABI.
+        find_package(turjan-docengine 0.18.1 CONFIG REQUIRED COMPONENTS renderer)
         find_package(fltk-writer 0.1.12 CONFIG REQUIRED COMPONENTS view paged-view)
     else()
         find_package(fltk-writer 0.1.12 CONFIG REQUIRED COMPONENTS view)
@@ -157,7 +159,9 @@ if(TYPELIOR_NATIVE_TESTS)
         add_test(NAME typelior-system-font-resources COMMAND typelior --font-probe "${CMAKE_CURRENT_BINARY_DIR}/font-proof")
         set_tests_properties(typelior-system-font-resources PROPERTIES TIMEOUT 40)
         add_test(NAME typelior-system-font-ui COMMAND typelior --system-font-smoke)
-        set_tests_properties(typelior-system-font-ui PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+        # Full dialog/table campaign using the OS font corpus; one complete run
+        # reached 59.3s locally. Individual resize publication still has a 5s bound.
+        set_tests_properties(typelior-system-font-ui PROPERTIES TIMEOUT 90 RUN_SERIAL TRUE)
     endif()
     if(TYPELIOR_REFERENCE_PYTHON)
         add_test(NAME typelior-application-recovery COMMAND "${TYPELIOR_REFERENCE_PYTHON}"
@@ -167,6 +171,7 @@ if(TYPELIOR_NATIVE_TESTS)
     endif()
     set_tests_properties(typelior-document-workflow typelior-application-smoke
         PROPERTIES TIMEOUT 20)
-    # Includes sustained table campaigns and private Row/Cell property workflows.
-    set_tests_properties(typelior-application-smoke PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE)
+    # Same complete dialog/table campaign as the OS-font variant above.
+    # Its aggregate budget is distinct from individual publication deadlines.
+    set_tests_properties(typelior-application-smoke PROPERTIES TIMEOUT 90 RUN_SERIAL TRUE)
 endif()

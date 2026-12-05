@@ -276,3 +276,19 @@ Require rebuilt SDK 0.18.0 / writer 0.1.12 wherever these installed components a
 consumed. Layout adds synthetic row-fragment and independent PDF/raster fixtures;
 viewport adds a serial two-view native input test. Existing fixture ownership and
 optional dependency separation remain unchanged.
+
+## Cell keep dependency minimum
+
+The installed paged host/viewport requires engine 0.18.1 explicitly because the
+new cell keep behavior is tested, while writer API/ABI compatibility stays at
+0.1.12. This rejects an older behavior package at configure time. Core-only
+consumers retain their compatible 0.18.0 minimum.
+
+## System-font campaign diagnostics
+
+The system-font smoke includes the complete dialog/table campaign. A measured complete run took 59.3s against the former 60s cap; its aggregate budget is now 90s. The resize publication check still requires the current revision within five seconds. Stage timing and repeated bounded runs qualify this budget; it is not a production latency guarantee.
+
+The bundled-font application smoke executes the same expanded dialog/table
+campaign; its earlier 45s cap was also exceeded with progressing checks. Both
+full variants now have the same 90s aggregate limit. Per-operation assertions
+and publication deadlines are retained.

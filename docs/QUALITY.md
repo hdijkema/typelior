@@ -979,3 +979,69 @@ Word/DOCX reference was taken. Existing offline Word baselines remain regression
 No patient data, user recovery, native clipboard or existing Word session was used.
 
 Validated engine commit: 2086737; writer commit: fa5103a. Both are pushed to main.
+
+## Cell paragraph link qualification (2026-12-05)
+
+Engine patch 0.18.1, unchanged writer API/version 0.1.12; rebuilt source and
+installed static packages. No new dependency, public structure/ABI, widget,
+checkpoint version or SQLite schema. ParagraphLayout remains the authored source.
+
+Final checks:
+
+- Source full host **33/33**: build/Release/cell-keep-qualified-tests.log.
+- Installed full host **33/33**:
+  build/installed-font-tab/cell-keep-qualified-tests.log.
+- Layout/PDF/bidi/old Word baselines **29/29**:
+  build/layout/cell-keep-tests.log.
+- Native viewport/repaint/edit/header/linked-row **6/6**:
+  build/viewport/cell-keep-tests.log.
+- Installed standalone core **1/1**: engine
+  build/consumer-full-core/cell-keep-tests.log.
+
+Fixed-metric tests distinguish linked/unlinked starts, multi-paragraph chains,
+header reservation, a long paragraph's two-line tail and impossible links versus
+feasible keep-lines/widows. A paragraph-gap case checks measured before/after
+spacing is retained exactly once. Source line conservation, complete geometry,
+source snapshots and Undo are checked. Independent pypdf extraction verifies the
+resulting page assignments and searchable text. The owned linked-page PDF was
+rendered with Poppler and visually inspected.
+
+A 600-paragraph all-linked source made bounded progress through 76 synthetic
+small pages; one layout run recorded 140.28 ms under concurrent compilation.
+This is not a latency/memory SLA or long-duration campaign. Link barriers use a
+linear difference-array pass rather than repeatedly scanning overlapping chains.
+
+The native two-view case now has a linked long paragraph with a kept two-line
+successor, exercising its same canonical source during six insert/Undo cycles.
+It uses injected FLTK fields, not real OS events. The isolated mixed-table recovery
+fixture now also asserts the cell link after reopen, preserving existing format.
+
+New live Word comparison, recursive nested/vertical-span flow, rotated/center-
+bottom continuation and the full physical/DPI stress campaign remain open. No
+patient/user-recovery/clipboard/Word state is used by these tests.
+
+### Aggregate smoke budget investigation
+
+The first installed suite hit its former 60s system-font UI cap, and a repeat
+campaign reproduced that cap. A diagnostic complete run took 59.3s. The next
+bundled-font application smoke also exceeded its earlier 45s cap. These variants
+execute the same expanded font/dialog/table/style campaign; the last visible
+resize marker alone did not identify the slow portion.
+
+Nested insert/push/drag/release/Undo/restore timing showed that campaign itself
+finishing in roughly 1.2-2.2s. Smoke stages now report elapsed time. The resize
+wait explicitly requires the current session result/source revision within its
+existing five-second publication deadline. Unexpected command errors still throw
+in synthetic mode rather than wait in a native alert. No assertions were removed.
+
+Both full aggregate variants now have a consistent 90s test budget, separate from
+per-operation deadlines. The instrumented system-font case passed three consecutive
+bounded runs at **47.15s, 45.54s and 53.37s** in
+build/installed-font-tab/cell-keep-system-font-final-campaign.log. Final complete
+source and installed suites then passed 33/33 each. Their bundled/system UI cases
+recorded **45.55s/37.12s** and **45.54s/47.24s**, respectively. These are qualification
+measurements of many actions, not per-action production latency targets. Earlier
+failure/diagnostic logs are retained under the same build directories.
+
+Validated engine commit: ca02e27; writer documentation commit: 23e3006. Both are
+pushed to main.

@@ -550,12 +550,16 @@ int main(int argc, char** argv) {
         {
             auto rows=std::make_shared<Document>(); TextEditor view(rows); const auto id=view.insert_table(2,2);
             rows->edit("Independent default table",[&](Edit& e) { e.insert_table(body_story,find_story(e.state(),body_story).blocks.size(),2,1); });
+            const auto story=find_table(*rows->snapshot(),id).cells[2];
+            const auto heading=find_story(*rows->snapshot(),story).blocks.front().id;
+            rows->edit("Linked cell paragraphs",[&](Edit& e) { auto style=find_paragraph(e.state(),heading).style; style.layout.keep_with_next=true; e.set_style(heading,style); e.append_paragraph(story,"Following paragraph"); });
             const auto prior=encode_checkpoint(rows->checkpoint());
             rows->edit("Split permission",[&](Edit& e) { e.set_table_row_height(id,1,{RowHeightRule::automatic,0,true}); });
             const auto payload=encode_checkpoint(rows->checkpoint());
             require(payload[version_offset]==20 && encode_checkpoint(decode_checkpoint(payload))==payload,"v20 row split permission failed roundtrip");
             const auto file=directory/"split-row.sqlite"; RecoveryStore store(file,rows); store.flush();
             require(table_row_height(find_table(*read_recovery(file)->checkpoint.state,id),1).allow_split,"Row split permission was not recovered");
+            require(find_paragraph(*read_recovery(file)->checkpoint.state,heading).style.layout.keep_with_next,"Recovery lost the cell paragraph link");
             rows->undo(); store.flush(); const auto row_checkpoint=read_recovery(file)->checkpoint;
             require(!table_row_height(find_table(*row_checkpoint.state,id),1).allow_split && row_checkpoint.state->revision==rows->snapshot()->revision,"Row split Undo did not recover its current source revision");
             require(encode_checkpoint(row_checkpoint)[version_offset]==prior[version_offset],"Undo retained an unnecessary v20 profile");

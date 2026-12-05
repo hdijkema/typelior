@@ -24,3 +24,11 @@ Drive real canvas row and corner paths at multiple zooms, release-only mutation,
 The nested campaign inserts an isolated child grid, drags its internal separator
 at .75/1/1.5 zoom, and checks parent width isolation, release-only publication and
 one-step Undo. Stage logging separates guide/history/row/corner/fit failures.
+
+## Publication and nested-timeout diagnostics
+
+The bounded wait now requires the current session result and exact source revision
+after refresh, so retained stale geometry cannot satisfy publication. Nested
+insert/push/drag/release/Undo/restore stages report elapsed time at each zoom to
+locate an intermittent system-font smoke timeout. The local five-second publication deadline is unchanged. The overall system-font
+campaign budget is qualified separately in root CMake/QUALITY.md.

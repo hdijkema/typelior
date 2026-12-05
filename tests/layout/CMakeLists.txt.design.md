@@ -162,3 +162,7 @@ Require rebuilt SDK 0.18.0 / writer 0.1.12 wherever these installed components a
 consumed. Layout adds synthetic row-fragment and independent PDF/raster fixtures;
 viewport adds a serial two-view native input test. Existing fixture ownership and
 optional dependency separation remain unchanged.
+
+## Cell paragraph links
+
+Require SDK 0.18.1 for cell-link behavior. Add a headless fixed-metric cell keep fixture and a dependent independent PDF extraction check; no new dependency is introduced.

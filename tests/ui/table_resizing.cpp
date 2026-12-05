@@ -31,7 +31,8 @@ void Application::test_table_resizing(const char* capture) {
     auto wait=[&] {
         const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(5);
         while(!session_->result() && session_->error().empty() && std::chrono::steady_clock::now()<deadline) Fl::wait(.01);
-        active_->refresh(); require(bool(active_->layout()),"Resize layout did not publish");
+        if(!session_->result()) throw std::runtime_error("Resize layout did not publish the current revision: "+session_->error());
+        active_->refresh(); require(active_->layout() && active_->layout()->document==document_->snapshot(),"Resize retained stale revision geometry");
     };
     auto start=[&] {
         const auto layout=active_->layout();
@@ -130,30 +131,34 @@ void Application::test_table_resizing(const char* capture) {
     // Innermost separators keep ancestor dimensions stable, with the same
     // revision/Cancel contract as body tables at several viewport zooms.
     std::cerr<<"Resize: nested separator campaign"<<std::endl;
+    const auto nested_start=std::chrono::steady_clock::now();
+    auto nested_stage=[&](const char* stage) { std::cerr<<"Resize nested: "<<stage<<" +"<<std::chrono::duration<double>(std::chrono::steady_clock::now()-nested_start).count()<<"s"<<std::endl; };
+    nested_stage("insert");
     ObjectId nested=0;
     const auto parent_owner=find_table(*document_->snapshot(),id).cells[0];
     document_->edit("Nested resize fixture",[&](Edit& edit) {
         nested=edit.insert_table(parent_owner,1,2,2);
         for(std::size_t row=0;row<2;++row) edit.set_table_row_height(nested,row,{RowHeightRule::minimum,600});
         for(auto owner:find_table(edit.state(),nested).cells) edit.insert({find_story(edit.state(),owner).blocks.front().id,0},"N");
-    }); wait();
+    }); nested_stage("layout after insert"); wait();
     for(auto zoom:{.75,1.,1.5}) {
+        std::cerr<<"Resize nested zoom: "<<zoom<<std::endl;
         active_->zoom(zoom); active_->scroll_to(0,0); wait();
         const auto snapshot=document_->snapshot(); const auto geometry=active_->layout();
         const auto box=std::find_if(geometry->pages[0].cells.begin(),geometry->pages[0].cells.end(),[&](const auto& cell) { return cell.table==nested && cell.row==0 && cell.column==0; });
         require(box!=geometry->pages[0].cells.end(),"Nested separator geometry missing"); const auto page=active_->page_rectangle(0);
         Fl::e_x=static_cast<int>(std::round(page.x+(box->left+box->width)*active_->zoom()/15));
         Fl::e_y=static_cast<int>(std::round(page.y+(box->top+box->height/2)*active_->zoom()/15)); Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1;
-        canvas->handle(FL_PUSH); Fl::e_x+=8; canvas->handle(FL_DRAG);
-        require(document_->snapshot()==snapshot,"Nested guide changed document before release"); canvas->handle(FL_RELEASE); wait();
+        nested_stage("push"); canvas->handle(FL_PUSH); nested_stage("drag"); Fl::e_x+=8; canvas->handle(FL_DRAG);
+        require(document_->snapshot()==snapshot,"Nested guide changed document before release"); nested_stage("release"); canvas->handle(FL_RELEASE); nested_stage("layout after release"); wait();
         require(!find_table(*document_->snapshot(),nested).column_widths.empty() && find_table(*document_->snapshot(),id).column_widths==find_table(*snapshot,id).column_widths,"Nested drag changed ancestor columns or missed child");
-        document_->undo(); wait(); require(find_table(*document_->snapshot(),nested).column_widths.empty(),"Nested drag did not Undo atomically");
+        nested_stage("undo"); document_->undo(); wait(); require(find_table(*document_->snapshot(),nested).column_widths.empty(),"Nested drag did not Undo atomically");
     }
-    document_->undo(); wait(); active_->select(selected);
+    nested_stage("remove fixture"); document_->undo(); wait(); active_->select(selected);
     active_->editable(false); before=document_->snapshot(); bool rejected=false;
     try { active_->set_table_column_widths(id,{3000,3000}); } catch(const std::logic_error&) { rejected=true; }
     active_->editable(true); require(rejected && document_->snapshot()==before,"Read-only width command edited the document");
-    active_->zoom(original_zoom); active_->scroll_to(original_x,original_y); wait();
+    nested_stage("restore viewport"); active_->zoom(original_zoom); active_->scroll_to(original_x,original_y); wait(); nested_stage("complete");
 #else
     (void)capture;
 #endif

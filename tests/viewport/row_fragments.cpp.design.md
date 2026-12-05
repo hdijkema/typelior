@@ -9,3 +9,7 @@ See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and 
 The final fixture explicitly requires the intended UTF-8 accent bytes and rejects
 mojibake, independently of its source-text comparison. The owned screenshot is
 inspected after the native run; source files are read/written explicitly as UTF-8.
+
+## Cell paragraph links
+
+The long cell paragraph now has keep-next/widow control and a kept two-line successor. Existing native continuation click/edit/Undo/read-only checks therefore qualify this source shape in two views.

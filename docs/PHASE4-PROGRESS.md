@@ -756,3 +756,24 @@ Qualification completed for this bounded profile: source/installed host 33/33
 each, layout/PDF 27/27 plus final accented/soft-wrap checks 2/2, viewport 6/6 plus
 final native fixture 1/1, installed core 1/1. See QUALITY.md. All broad recursive
 flow/physical-input gates remain open.
+
+## Cell paragraph link checkpoint (2026-12-05)
+
+SDK patch 0.18.1 now honors keep-next inside opt-in direct cell continuations.
+It reserves feasible chains/successor starts or long-paragraph widow tails;
+impossible links relax before keep-lines/widow preferences on a fresh data body.
+The header reservation uses the same planner, preserving source identity and
+paragraph gaps. Writer 0.1.12 needs no new ABI or source path. Existing Paragraph
+properties/recovery v20 remain authoritative.
+
+Layout/PDF qualification is 29/29, native viewport/edit/Undo is 6/6, installed
+standalone core is 1/1 and both source/installed host suites are 33/33. See
+QUALITY.md for the completed runs and aggregate smoke budget qualification. Recursive nested/span/other-direction flow and physical input/DPI stress
+remain open; no new live Word reference is claimed.
+
+Cell-link qualification is complete: source/installed host 33/33 each,
+layout/PDF 29/29, native viewport 6/6, installed core 1/1, plus three consecutive
+system-font smoke runs. The expanded aggregate smoke budgets are now consistent
+at 90s; current-revision assertions and short publication deadlines remain.
+See QUALITY.md for measured runs, initial cap failures and exact limits. Nested/
+vertical-span/direction flow and physical-input stress remain separate open gates.

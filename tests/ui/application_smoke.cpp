@@ -98,9 +98,10 @@ int Application::run_smoke(const char* capture) {
     (void)capture;
 #endif
     const char* stage = "initial editing";
+    const auto smoke_started=std::chrono::steady_clock::now();
     auto enter_stage = [&](const char* value) {
         stage = value;
-        if (smoke) std::cerr << "Smoke: " << stage << '\n';
+        if (smoke) std::cerr << "Smoke: " << stage << " +" << std::chrono::duration<double>(std::chrono::steady_clock::now()-smoke_started).count() << "s\n";
     };
     try {
     window_.show();

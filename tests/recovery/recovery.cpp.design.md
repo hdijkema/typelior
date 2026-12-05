@@ -175,3 +175,7 @@ v19 exact codec/reopen/Undo and malformed count/ID/bool/truncation remain isolat
 Adds conditional v20 byte-stable roundtrip, isolated RecoveryStore reopen/Undo and malformed/truncated/unknown/count/boolean rejection. Earlier fixture profiles remain checked.
 
 See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.
+
+## Cell paragraph links
+
+The mixed-table v20 fixture also contains a cell keep-next paragraph and a successor. Reopen asserts the authored cell link, with no format migration or extra row-level state.

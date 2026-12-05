@@ -854,3 +854,12 @@ versions are 0.18.0/0.1.12. See engine TABLE-ROW-CONTINUATIONS.md and writer ADR
 Only simple top-aligned horizontal outer rows are supported initially. Exact,
 nested, vertical-span, rotated/aligned and keep-with-next flow remain intact or
 fail on oversize. Full Word parity and physical input/DPI stress stay open.
+
+## Cell paragraph links (SDK 0.18.1)
+
+The existing Paragraph dialog writes canonical keep-next/keep-lines/widow values
+for cell paragraphs. Engine row continuation now consumes feasible chains/tails
+and relaxes impossible links first. Shared header reservation prevents an orphan
+prefix. Writer uses the same source geometry; no widget/ABI/schema/recovery version
+changes. See writer ADR 083 and engine TABLE-ROW-CONTINUATIONS.md. Nested/vertical
+span/rotated/center-bottom flow remains open.

@@ -475,8 +475,8 @@ Prioritize row pagination before further keyboard range selection, as requested.
   unequal font sizes, horizontal merges, repeated headers and short-cell caret hits.
 - [x] Wire private Row properties, Dutch labels, history and conditional v20 recovery.
 - [x] Qualify the new source/installed/native/PDF tests and record actual results.
-- [ ] Extend recursive nested/vertical-span flow, center/bottom/rotated content and
-  cell keep-with-next chains; qualify against independent Word fixtures.
+- [ ] Extend recursive nested/vertical-span flow and center/bottom/rotated content;
+  qualify against independent Word fixtures. Cell keep chains follow below.
 
 The first profile keeps exact/header and unsupported bands intact and rejects
 oversized unsupported flow explicitly. Broad 1.2/1.3/2.1/2.2 gates remain open.
@@ -489,3 +489,23 @@ and installed standalone core **1/1**. The 1,031-line source continues over 130
 pages without losing lines; its one-run timing is not a performance guarantee.
 See QUALITY.md for paths, visual inspection and remaining qualification limits.
 These checks complete the simple profile above, not the broad 1.2/1.3 gates.
+
+## Cell paragraph link increment (2026-12-05)
+
+- [x] Reuse authored cell paragraph keep-next values in row continuation.
+- [x] Reserve feasible chains/successor starts and two-line long-paragraph tails;
+  relax impossible links before feasible keep-lines/widow constraints.
+- [x] Share first-fragment reservation with repeated headers and body lookahead.
+- [x] Qualify fixed-metric/PDF, two-view edit/Undo and existing recovery/source/
+  installed regressions; record results in QUALITY.md.
+- [ ] Continue recursive nested/vertical-span flow and other alignment/direction
+  profiles, with independent reference qualification.
+
+This completes a constraint increment, not the broad 1.2/1.3 flow gates. It adds
+no duplicate row properties, API/ABI, new widget/dependency or checkpoint version.
+
+Final cell-link qualification: source and installed host **33/33** each,
+layout/PDF **29/29**, native viewport **6/6**, installed core **1/1**. The aggregate
+system-font UI campaign also passed **three consecutive runs**. Its cumulative
+time budget and per-operation publication checks are documented in QUALITY.md;
+this is not completion of the physical-input/performance gate.

@@ -31,6 +31,8 @@ int main(int argc,char** argv) {
         e.set_table_header_rows(id,1); e.set_table_row_height(id,0,{RowHeightRule::exact,600}); e.set_table_row_height(id,1,{RowHeightRule::automatic,0,true});
         paragraph=find_story(e.state(),cells[2]).blocks.front().id;
         std::string text; for(int n=0;n<40;++n) { if(n) text+="\n"; text+="Line"+std::to_string(n)+" café"; } e.insert({paragraph,0},text);
+        auto style=find_paragraph(e.state(),paragraph).style; style.layout.keep_with_next=true; style.layout.widow_control=true; e.set_style(paragraph,style);
+        const auto following=e.append_paragraph(cells[2],"FollowingA\nFollowingB"); style=find_paragraph(e.state(),following).style; style.layout.keep_lines=true; e.set_style(following,style);
         e.insert({find_story(e.state(),cells[0]).blocks.front().id,0},"Header");
     });
     auto session=std::make_shared<LayoutSession>(d,std::vector<FontBinding>{{"Liberation Serif",false,false,{FontFace(bytes)}}}); ready(*session);

@@ -130,3 +130,10 @@ Require rebuilt SDK 0.18.0 / writer 0.1.12 wherever these installed components a
 consumed. Layout adds synthetic row-fragment and independent PDF/raster fixtures;
 viewport adds a serial two-view native input test. Existing fixture ownership and
 optional dependency separation remain unchanged.
+
+## Cell keep dependency minimum
+
+The installed paged host/viewport requires engine 0.18.1 explicitly because the
+new cell keep behavior is tested, while writer API/ABI compatibility stays at
+0.1.12. This rejects an older behavior package at configure time. Core-only
+consumers retain their compatible 0.18.0 minimum.
