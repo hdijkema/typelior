@@ -8,6 +8,7 @@
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Tabs.H>
+#include <FL/Fl_Menu_Bar.H>
 #include <FL/Fl_PNG_Image.H>
 #include <FL/fl_draw.H>
 #include <chrono>
@@ -41,6 +42,8 @@ void Application::test_table_selection(const char* capture) {
     execute(select_row); require(active_->table_selection()->rows==1 && active_->table_selection()->columns==2,"Row ribbon selection failed");
     execute(select_column); require(active_->table_selection()->rows==2 && active_->table_selection()->columns==1,"Column ribbon selection failed");
     execute(select_table_all); require(active_->table_selection()->rows==2 && active_->editor().selected_text().find('\t')!=std::string::npos,"Whole-table selection/copy failed");
+    require(std::string(table_delete_menu_->text(0)).find("(2)")!=std::string::npos && std::string(table_delete_menu_->text(1)).find("(2)")!=std::string::npos,"Deletion dropdown lost selected row/column counts");
+    for(const auto& [index,name]:menu_ids_) if(name=="Delete &row" || name=="Delete &column") require(std::string(menu_->text(index)).find("(2)")!=std::string::npos && !(menu_->menu()[index].flags&FL_MENU_INACTIVE),"Menubar deletion scope differs from ribbon");
     require(document_->snapshot()==state,"Structural selection authored a revision");
     // The compact selection menu uses real native item callbacks; all four
     // scopes still share the unchanged canonical command path.
@@ -173,6 +176,7 @@ void Application::test_table_selection(const char* capture) {
         auto* height=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Height (cm)")); require(height,"Row height field missing"); height->value(1.5); height->do_callback();
         require(height->input().active_r() && Fl::get_color(height->input().textcolor())==Fl::get_color(modal->labelcolor()),"Enabled row height input retained disabled theme paint");
         auto* headers=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Repeat the first N rows on following pages. Zero disables repetition.")); require(headers,"Header count field missing"); headers->value(1);
+        auto* keep=dynamic_cast<Fl_Check_Button*>(control(*modal,"Move the whole table to the next page if it fits there. Larger tables may span pages.")); require(keep,"Keep table checkbox missing"); keep->value(1);
         auto* middle=dynamic_cast<Fl_Button*>(control(*modal,"Middle")); require(middle,"Cell vertical alignment control missing"); middle->value(1); middle->do_callback();
 #ifdef TYPELIOR_TEST_CAPTURE
         if(p.capture) for(int i=0;i<modal->children();++i) if(auto* tabs=dynamic_cast<Fl_Tabs*>(modal->child(i)))
@@ -191,6 +195,7 @@ void Application::test_table_selection(const char* capture) {
     require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,static_cast<Twips>(std::llround(1.5*1440./2.54))},"Row Properties OK lost height");
     require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::center,"Cell property OK did not author vertical alignment");
     require(find_table(*document_->snapshot(),id).header_rows==1,"Row property OK lost repeating headers");
+    require(find_table(*document_->snapshot(),id).properties.keep_together,"Table property OK lost keep-together rule");
     document_->undo(); wait(); require(find_table(*document_->snapshot(),id).properties==table.properties && find_table(*document_->snapshot(),id).column_widths==table.column_widths,"Table Properties did not undo as one command");
     require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::top,"Cell properties did not share the dialog Undo");
     require(find_table(*document_->snapshot(),id).row_heights.empty(),"Row properties did not share dialog Undo");
@@ -351,10 +356,12 @@ void Application::test_table_selection(const char* capture) {
     for(auto& [button,command]:command_buttons_) if(command==row_height_settings) button->do_callback();
     Fl::remove_timeout(HeightDialog::cancel,&height_probe);
     require(height_probe.seen && document_->snapshot()==before_dialog,"Row ribbon page or Cancel failed");
+    ribbon_->select(*table_design_page_);
     height_probe.seen=false; Fl::add_timeout(.02,HeightDialog::cancel,&height_probe);
     for(auto& [button,command]:command_buttons_) if(command==header_rows_settings) button->do_callback();
     Fl::remove_timeout(HeightDialog::cancel,&height_probe);
     require(height_probe.seen && document_->snapshot()==before_dialog,"Header ribbon page or Cancel failed");
+    ribbon_->select(*table_page_);
     document_->edit("Mixed row draft fixture",[&](Edit& edit) {
         edit.set_table_row_height(id,0,{RowHeightRule::minimum,720}); edit.set_table_row_height(id,1,{RowHeightRule::exact,900});
     }); wait(); active_->select_cells(id,table.cells[0],table.cells[2]);
@@ -366,6 +373,27 @@ void Application::test_table_selection(const char* capture) {
     document_->undo(); document_->undo(); wait();
     require(find_table(*document_->snapshot(),id).row_heights.empty(),"Row draft campaign Undo retained metadata");
     active_->select(old); execute(select_table_all);
+    // Both contextual pages operate on the same table. Style controls author one
+    // property edit and restore their native values after Undo.
+    require(ribbon_->available(*table_design_page_),"Table design context is unavailable in a cell");
+    ribbon_->select(*table_design_page_);
+    const auto original_style=find_table(*document_->snapshot(),id).properties.style;
+    for(int style=1;style<=4;++style) {
+        table_style_choice_->value(style); table_style_choice_->do_callback(); wait();
+        require(find_table(*document_->snapshot(),id).properties.style==static_cast<TableStyle>(style),"Ribbon table preset did not reach canonical properties");
+        document_->undo(); wait(); require(find_table(*document_->snapshot(),id).properties.style==original_style,"Ribbon table preset did not undo once");
+    }
+    const auto flags_before=find_table(*document_->snapshot(),id).properties;
+    for(auto command:{table_style_header,table_style_total,table_style_first,table_style_last,table_style_rows,table_style_columns}) {
+        for(auto [button,action]:command_buttons_) if(action==command) button->do_callback(); wait();
+        require(find_table(*document_->snapshot(),id).properties!=flags_before,"Ribbon table flag did not change properties");
+        document_->undo(); wait(); require(find_table(*document_->snapshot(),id).properties==flags_before,"Ribbon table flag did not undo once");
+    }
+#ifdef TYPELIOR_TEST_CAPTURE
+    if(capture) { window_.redraw(); Fl::check(); Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h())); require(image && !fl_write_png((std::string(capture)+".table-design.png").c_str(),image.get()),"Cannot capture table design ribbon"); }
+#endif
+    active_->editable(false); const auto readonly_style=document_->snapshot(); execute(table_style_header); execute(table_style_set); require(document_->snapshot()==readonly_style,"Readonly table design edited properties"); active_->editable(true);
+    ribbon_->select(*table_page_);
     // Draft controls use production callbacks and canonical preview, with no
     // published edits until accepted. Palette state never touches OS clipboard.
     struct Appearance {
@@ -453,5 +481,6 @@ void Application::test_table_selection(const char* capture) {
     active_->editable(false); execute(cell_properties);
     require(document_->snapshot()==direction_probe.before && !Fl::modal(),"Readonly direction opened a dialog or changed data"); active_->editable(true);
     active_->select(old);
+    ribbon_->select(*previous_page);
 #endif
 }

@@ -26,3 +26,10 @@ for prefix,suffix in [('page','ppm'),('pdf','png')]:
     assert ImageChops.difference(images[0].crop(header),images[2].crop(header)).getbbox() is None
     assert images[1].getpixel((430,45))==(217,232,251)
 print('PASS independent PDF/raster: two identical searchable header rows on each page; data rows once')
+kept=PdfReader(root/'kept-table.pdf')
+assert len(kept.pages)==2 and 'KeptRow' not in kept.pages[0].extract_text()
+for row in range(3):
+    assert kept.pages[1].extract_text().count(f'KeptRow{row}')==1
+flowing=PdfReader(root/'flowing-table.pdf')
+assert len(flowing.pages)==3 and all('HeaderA0' in page.extract_text() for page in flowing.pages)
+print('PASS fitting table moves whole; oversized kept table flows with repeated headers')

@@ -92,3 +92,37 @@ See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for con
 
 Both the row-height and header-count ribbon SVG actions must open the Row page;
 Cancel preserves the exact snapshot for either entrypoint.
+
+## Table flow and insertion increment (2026-12-05)
+
+Native keep-together checkbox authors beside other properties and undoes/cancels atomically.
+
+## Contextual design and native icons
+
+## Contextual table design and menu images
+
+Table layout and Table design are separate contextual pages, both hidden outside
+cells. Layout keeps structure, sizing and cell alignment. Design hosts the shared
+border/shading/header dialogs, five existing table presets and six appearance
+flags. Native choice/check callbacks author one revision-checked property edit;
+readonly is inert and Undo restores canonical and control state. These appearance
+flags are independent of actual repeated-header count. No new engine property is
+needed for these existing styles.
+
+Table context SVGs use fltk-toolbar MenuIcons after complete submenu construction
+and CSS application. Resolve final indices by command ID, since inserting children
+into an earlier submenu shifts later numeric positions. The adapter preserves
+original CSS text label type, native shortcuts/checks, and restores FLTK caption
+ownership before cleanup. Use the source window screen for DPI, not monitor zero.
+No application-specific ribbon CSS or custom menu painter is introduced.
+
+Floating formatting toolbar and a live draft table preview remain open; the shared
+style selector is currently a native choice, not a Word-style preview gallery.
+
+The fixture restores its original ribbon page before returning, checks selected
+row/column counts in the deletion dropdown, and opens header settings from the
+actual Design page. This avoids leaking test chrome state into later narrow tests.
+
+## Final table menu consistency
+
+Assert root menubar and ribbon deletion both expose selected row/column counts.

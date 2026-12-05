@@ -265,3 +265,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 Requires writer 0.1.10 and SDK 0.16 for repeated header metadata and caret occurrence.
 
 See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+
+## Table flow and insertion increment (2026-12-05)
+
+Link new table insertion module/native fixture, SDK 0.17, writer 0.1.11 and utils 0.2.0.

@@ -70,3 +70,29 @@ windows and synthetic documents; user preferences/storage/clipboard are untouche
 ## Word reference refinement (2026-12-04)
 
 Row/column/table deletion now invokes the actual new native menu item callbacks, then checks canonical topology and Undo as before. Existing optional Dutch/light/dark/narrow captures inspect the reference hierarchy and new original SVGs. No user windows, storage or clipboard are touched.
+
+## Table flow and insertion increment (2026-12-05)
+
+Run the reusable insertion workflow before existing table interaction campaign; no user clipboard/recovery participates.
+
+## Contextual design and native icons
+
+## Contextual table design and menu images
+
+Table layout and Table design are separate contextual pages, both hidden outside
+cells. Layout keeps structure, sizing and cell alignment. Design hosts the shared
+border/shading/header dialogs, five existing table presets and six appearance
+flags. Native choice/check callbacks author one revision-checked property edit;
+readonly is inert and Undo restores canonical and control state. These appearance
+flags are independent of actual repeated-header count. No new engine property is
+needed for these existing styles.
+
+Table context SVGs use fltk-toolbar MenuIcons after complete submenu construction
+and CSS application. Resolve final indices by command ID, since inserting children
+into an earlier submenu shifts later numeric positions. The adapter preserves
+original CSS text label type, native shortcuts/checks, and restores FLTK caption
+ownership before cleanup. Use the source window screen for DPI, not monitor zero.
+No application-specific ribbon CSS or custom menu painter is introduced.
+
+Floating formatting toolbar and a live draft table preview remain open; the shared
+style selector is currently a native choice, not a Word-style preview gallery.

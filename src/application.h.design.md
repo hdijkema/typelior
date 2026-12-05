@@ -77,3 +77,32 @@ Table appearance uses the existing engine border/shading/preset model, native pr
 Header rows command routes to the Row properties draft; source state remains engine owned.
 
 See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+
+## Table flow and insertion increment (2026-12-05)
+
+Borrowed size menu, popup source snapshot and insertion methods stay host-owned; utility has no document knowledge.
+
+## Contextual design and native icons
+
+## Contextual table design and menu images
+
+Table layout and Table design are separate contextual pages, both hidden outside
+cells. Layout keeps structure, sizing and cell alignment. Design hosts the shared
+border/shading/header dialogs, five existing table presets and six appearance
+flags. Native choice/check callbacks author one revision-checked property edit;
+readonly is inert and Undo restores canonical and control state. These appearance
+flags are independent of actual repeated-header count. No new engine property is
+needed for these existing styles.
+
+Table context SVGs use fltk-toolbar MenuIcons after complete submenu construction
+and CSS application. Resolve final indices by command ID, since inserting children
+into an earlier submenu shifts later numeric positions. The adapter preserves
+original CSS text label type, native shortcuts/checks, and restores FLTK caption
+ownership before cleanup. Use the source window screen for DPI, not monitor zero.
+No application-specific ribbon CSS or custom menu painter is introduced.
+
+Floating formatting toolbar and a live draft table preview remain open; the shared
+style selector is currently a native choice, not a Word-style preview gallery.
+
+The picker revision is a uint64_t rather than an owned Snapshot; closed chrome
+does not unnecessarily retain old document graphs.

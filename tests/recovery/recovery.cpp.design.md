@@ -165,3 +165,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 v18 isolated SQLite reopening, Undo, exact roundtrip and malformed header tail/count/ID checks complement unchanged default historical profiles.
 
 See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+
+## Table flow and insertion increment (2026-12-05)
+
+v19 exact codec/reopen/Undo and malformed count/ID/bool/truncation remain isolated from user storage.

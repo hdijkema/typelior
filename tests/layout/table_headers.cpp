@@ -85,6 +85,19 @@ int main(int argc,char** argv) {
     require(kept.pages.size()==2 && std::none_of(kept.pages[0].lines.begin(),kept.pages[0].lines.end(),[&](const auto& line) { return line.paragraph==introduction; }),"Keep-with-next introduction detached from the complete header/data reservation");
     orphan.edit("All rows are headers",[&](Edit& e) { e.set_table_header_rows(other,3); });
     const auto all=layout_document(orphan.snapshot(),fonts); require(all.pages.size()==2 && all.pages[1].rows.size()==3 && !all.pages[1].rows.back().repeated,"All-header table did not stay together");
+    // A fitting table can move whole; an oversized table must still make progress.
+    orphan.edit("Ordinary row flow",[&](Edit& e) {
+        auto style=find_paragraph(e.state(),1).style; style.layout.space_after=1800; e.set_style(1,style); e.set_table_header_rows(other,0);
+        const auto cells=find_table(e.state(),other).cells;
+        for(std::size_t row=0;row<3;++row) e.insert({find_story(e.state(),cells[row]).blocks.front().id,0},"KeptRow"+std::to_string(row));
+    });
+    const auto divided=layout_document(orphan.snapshot(),fonts); require(divided.pages[0].rows.size()==2,"Keep fixture does not distinguish ordinary row flow");
+    orphan.edit("Keep fitting table",[&](Edit& e) { auto p=find_table(e.state(),other).properties; p.keep_together=true; e.set_table_properties(other,p); });
+    const auto held=layout_document(orphan.snapshot(),fonts); require(held.pages[0].rows.empty() && held.pages[1].rows.size()==3,"Fitting kept table did not move whole"); renderer.write_pdf(held,directory/"kept-table.pdf");
+    chained.edit("Keep intro with whole table",[&](Edit& e) { const auto t=e.state().tables[0].id; e.set_table_header_rows(t,0); auto p=find_table(e.state(),t).properties; p.keep_together=true; e.set_table_properties(t,p); });
+    const auto chain=layout_document(chained.snapshot(),fonts); require(std::none_of(chain.pages[0].lines.begin(),chain.pages[0].lines.end(),[&](const auto& line) { return line.paragraph==introduction; }),"Introduction detached from a whole kept table");
+    d.edit("Keep oversized table",[&](Edit& e) { auto p=find_table(e.state(),id).properties; p.keep_together=true; e.set_table_properties(id,p); });
+    const auto flowing=layout_document(d.snapshot(),fonts); require(flowing.pages.size()==3 && flowing.pages[1].rows[0].repeated,"Oversized kept table did not paginate with headers"); renderer.write_pdf(flowing,directory/"flowing-table.pdf");
     d.edit("Impossible header reservation",[&](Edit& e) { e.set_table_row_height(id,0,{RowHeightRule::exact,3300}); }); bool rejected=false;
     try { (void)layout_document(d.snapshot(),fonts); } catch(const std::invalid_argument&) { rejected=true; } require(rejected,"Impossible header/data fit was silently truncated or looped");
     std::cout<<"PASS repeated multirow headers, source ownership, hit/selection, style/borders and orphan guards\n"; return 0;

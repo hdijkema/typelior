@@ -158,3 +158,37 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 Header rows ribbon action uses a shared themed SVGButton and existing Row dialog command routing/read-only checks.
 
 See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+
+## Table flow and insertion increment (2026-12-05)
+
+Ribbon uses existing SplitButton with shared SizeMenu. Language updates further caption. Insertion privately preflights layout and readonly/scoped deletion control state is explicit.
+
+## Contextual design and native icons
+
+## Contextual table design and menu images
+
+Table layout and Table design are separate contextual pages, both hidden outside
+cells. Layout keeps structure, sizing and cell alignment. Design hosts the shared
+border/shading/header dialogs, five existing table presets and six appearance
+flags. Native choice/check callbacks author one revision-checked property edit;
+readonly is inert and Undo restores canonical and control state. These appearance
+flags are independent of actual repeated-header count. No new engine property is
+needed for these existing styles.
+
+Table context SVGs use fltk-toolbar MenuIcons after complete submenu construction
+and CSS application. Resolve final indices by command ID, since inserting children
+into an earlier submenu shifts later numeric positions. The adapter preserves
+original CSS text label type, native shortcuts/checks, and restores FLTK caption
+ownership before cleanup. Use the source window screen for DPI, not monitor zero.
+No application-specific ribbon CSS or custom menu painter is introduced.
+
+Floating formatting toolbar and a live draft table preview remain open; the shared
+style selector is currently a native choice, not a Word-style preview gallery.
+
+Table appearance flags use ordinary FLTK checkboxes wrapped by the shared CSS
+template; CSS 0.3.5 retains their native small indicator rather than framing the
+whole label as a push button. Ribbon CSS remains shared, not application-local.
+
+## Final table menu consistency
+
+The complete menubar now shares row/column counts and read-only/context availability with ribbon deletion. Captured final indices are stable; mode updates retain submenu/divider flags. Initial status applies after menu construction.

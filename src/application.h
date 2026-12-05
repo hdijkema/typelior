@@ -22,15 +22,17 @@ class Fl_Box;
 class Fl_Button;
 class Fl_Font_Chooser;
 class Fl_Input_Choice;
+class Fl_Choice;
 class Fl_Menu_Bar;
 class Fl_Menu_;
 class Fl_Menu_Button;
 class Fl_Preferences;
-namespace fltk_ribbon { class Ribbon; class Page; class Gallery; class GalleryItem; }
+namespace fltk_ribbon { class Ribbon; class Page; class Group; class Gallery; class GalleryItem; }
 namespace fltk_toolbar { class SvgButton; }
 namespace fltk_colorchooser { class Button; }
 namespace fltk_dock { class Host; class Panel; }
 namespace typelior { class RecoveryStore; }
+namespace fltk_utils { class SizeMenu; }
 
 // goal: Host writer's public engine/widget APIs in the first Typelior preview.
 // pre: Construct/run/destroy on the FLTK owner thread; tests supply isolated storage.
@@ -45,7 +47,7 @@ public:
     int run(const char* capture=nullptr);
 private:
     int run_smoke(const char* capture);
-    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_select_menu, table_delete_menu, table_properties, row_height_settings, header_rows_settings, distribute_columns, distribute_rows, fit_contents, fit_window, fixed_columns, cell_properties, table_appearance, clear_cells, cells_merge, cells_split, cell_top, cell_middle, cell_bottom, table_split, tables_join, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
+    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_picker, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_select_menu, table_delete_menu, table_properties, table_style_set, table_style_header, table_style_total, table_style_first, table_style_last, table_style_rows, table_style_columns, row_height_settings, header_rows_settings, distribute_columns, distribute_rows, fit_contents, fit_window, fixed_columns, cell_properties, table_appearance, clear_cells, cells_merge, cells_split, cell_top, cell_middle, cell_bottom, table_split, tables_join, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_ribbon, focus_ribbon };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
@@ -80,6 +82,12 @@ private:
     void table_appearance_dialog();
     void split_cell_dialog();
     void insert_table(std::size_t rows, std::size_t columns);
+    void create_table_picker(Fl_Button& action,fltk_ribbon::Group& group);
+    void open_table_picker();
+    void table_dimensions_dialog();
+    void test_table_insertion(const char* capture);
+    fltk_utils::SizeMenu* table_size_menu_=nullptr; // Borrowed ribbon child.
+    std::uint64_t table_picker_revision_=0; // No document retention for a closed popup.
 #endif
     void execute(Command command);
     void selection();
@@ -111,6 +119,8 @@ private:
     bool start_maximized_ = false;
     fltk_ribbon::Ribbon* ribbon_ = nullptr;
     fltk_ribbon::Page* table_page_ = nullptr;
+    fltk_ribbon::Page* table_design_page_=nullptr;
+    Fl_Choice* table_style_choice_=nullptr;
     Fl_Menu_Button* paste_menu_ = nullptr;
     Fl_Menu_Button* table_select_menu_ = nullptr;
     Fl_Menu_Button* table_delete_menu_ = nullptr;

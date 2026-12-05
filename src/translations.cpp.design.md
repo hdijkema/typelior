@@ -86,3 +86,11 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 Dutch captions/tooltips/errors cover header count and prefix boundary/fit validation.
 
 See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+
+## Table flow and insertion increment (2026-12-05)
+
+Dutch captions/errors cover keep-together, insertion limits, dimensions, stale selection and destructive scope.
+
+## Final table menu consistency
+
+Private insertion preflight errors for column/cell width and unsupported cell page breaks have user-facing Dutch explanations.

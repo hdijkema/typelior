@@ -266,3 +266,22 @@ count, known unique table IDs, bounded row counts and a fully validated graph;
 merged owners crossing the header boundary reject. The final 64 MiB bound includes
 the extension. Defaults retain older exact encoding; older readers reject v18.
 Isolated SQLite reopen/Undo, truncation, invalid counts and unknown IDs are tested.
+
+## Keep a fitting table together (SDK 0.17)
+
+`TableProperties::keep_together` defaults to false. The existing validated
+`Edit::set_table_properties` authors the option in one history step; equal values
+are no-ops. Splits inherit it, join requires matching properties. Canonical layout
+measures all intact bands. If their total fits one page body but not the remaining
+space, move the whole table to the next page. If it is taller than the body,
+ordinary band pagination and repeated headers remain active. Keep-with-next
+paragraph lookahead reserves the whole table only when that complete group is
+feasible; oversized groups fall back to the existing minimum-fragment policy.
+
+Nested tables remain inside their parent intact band. This does not implement
+splitting an oversized row or floating placement. Typelior's Table page owns the
+private checkbox/preflight, writer owns no new state. Conditional v19 appends the
+complete unique table-ID/boolean set to complete v18; false defaults retain exact
+older encodings and the SQLite schema is unchanged. Rebuild static SDK clients.
+Host tests exercise fitting/oversized tables, repeated headers, chained
+introductions, history/split/join, private drafts and isolated recovery.

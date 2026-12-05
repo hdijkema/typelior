@@ -797,3 +797,47 @@ The icon is original MIT SVG and shares existing theme/DPI/disabled treatment.
 
 Full row splitting, floating tables and broad physical-input/DPI qualification
 remain open. Text-to-table conversion is not yet implemented.
+
+## Table insertion and explicit scope (2026-12-05)
+
+Insert/Table uses a shared `fltk-utils::SizeMenu` with a 10x8 rectangle picker.
+Hover previews dimensions without editing. Arrow keys/Home/End choose a rectangle;
+Enter/Space commit once; Escape/outside dismissal preserve source and restore
+modal/grab/focus. The menu's further action opens native OptionalNumber fields
+for 1..64 integral rows/columns. Exact counts remain constrained by available
+page/cell width. Both paths use the same host insertion preflight on a private
+Document/TextEditor and synchronous canonical layout, then one real view command.
+Cancel, readonly and preflight failure publish nothing. A changed document while
+the picker is open rejects its selection rather than silently targeting new text.
+
+FLTK-utils owns primitive input/drawing and popup lifetime; Typelior owns labels,
+theme callback, current source/revision, numeric dialog and commands. Existing
+ribbon SplitButton composes the standard SVG action and native menu arrow. No
+engine/SQLite/CSS dependency enters the utility. Source and installed utility
+contracts exercise light/dark, four FLTK screen scales and popup restoration.
+These synthetic native events are not physical mouse/keyboard qualification.
+
+Deletion menus name selected rows/columns and their count; deleting the table and
+its contents is separate from clearing selected cell contents. Readonly disables
+destructive ribbon controls. See TABLE-EDITING-PLAN.md for remaining professional
+row/cell, full physical/DPI, floating toolbar and accessibility gates.
+
+## Contextual table design and menu images
+
+Table layout and Table design are separate contextual pages, both hidden outside
+cells. Layout keeps structure, sizing and cell alignment. Design hosts the shared
+border/shading/header dialogs, five existing table presets and six appearance
+flags. Native choice/check callbacks author one revision-checked property edit;
+readonly is inert and Undo restores canonical and control state. These appearance
+flags are independent of actual repeated-header count. No new engine property is
+needed for these existing styles.
+
+Table context SVGs use fltk-toolbar MenuIcons after complete submenu construction
+and CSS application. Resolve final indices by command ID, since inserting children
+into an earlier submenu shifts later numeric positions. The adapter preserves
+original CSS text label type, native shortcuts/checks, and restores FLTK caption
+ownership before cleanup. Use the source window screen for DPI, not monitor zero.
+No application-specific ribbon CSS or custom menu painter is introduced.
+
+Floating formatting toolbar and a live draft table preview remain open; the shared
+style selector is currently a native choice, not a Word-style preview gallery.

@@ -16,7 +16,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
 | C | Complete table/row/column/cell properties | **Sizing/margins increment delivered.** Row/corner resize, vertical alignment, row/column distribution, percent widths, RTL grid order and content/window fitting. Horizontal/90/270 cell text is delivered; remaining row/cell and flow options are open. |
 | D | Borders, fill and table styles | **Initial native profile delivered.** Shared-edge borders, thickness/style/color, cell fill/patterns, five presets, header/total/first/last/banded flags and matching screen/PDF output. Native private-draft dialog and shared ribbon SVG. |
-| E | Pagination and flow | Repeating leading header rows delivered; rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
+| E | Pagination and flow | Repeating leading header rows and whole-table keep delivered; rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
 
 ### B.1 Completed: merged-cell foundation (2026-12-04)
@@ -115,6 +115,8 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
 - [x] Add precise numeric table/column width and distribution controls.
 - [x] Repeat contiguous leading header rows on continuation pages, retaining one
   editable source, stable caret occurrence, appearance and recovery/history.
+- [x] Keep a whole fitting table together; allow oversized tables to paginate,
+  retaining headers and the preceding feasible keep-with-next chain.
 - [ ] Complete remaining row/cell properties and professional flow behavior.
 - [ ] Extend nested separator interaction, full DPI/physical-input, sustained
   multi-view and large-table performance qualification.
@@ -137,6 +139,7 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
   content/window sizing, and equal row/column distribution.
 - [x] Preferred physical widths, in-flow alignment/indent and table/column scope.
 - [x] Parent-relative percent widths and RTL logical grid order.
+- [x] Table-level keep-together-if-possible with private draft/history/recovery.
 - [ ] Remaining row/cell properties and professional flow options.
 - [x] Cell vertical alignment (top/middle/bottom), independently of paragraph formatting.
 - [x] Independent top/right/bottom/left cell margins, including mixed selections.
@@ -220,16 +223,18 @@ The original broad professional-flow gates above remain open.
 ### 2.1 Discoverable commands
 
 - [x] Contextual Table tools with insert/delete band commands and Dutch labels.
-- [ ] Compact insertion size grid, numeric dimensions and clear destructive scope.
+- [x] Compact insertion size grid, numeric dimensions and clear destructive scope.
 - [x] Replaceable table context menu, selection-aware commands and readonly state.
-- [ ] Consistent context SVG icons and floating formatting toolbar.
+- [x] Shared SVG icons in native table context menus, retaining common CSS metrics.
+- [ ] Floating formatting toolbar.
 - [x] Table/Column/Alternative-text pages with native controls, private drafts,
   canonical geometry validation, Cancel and one Undo on OK.
 - [x] Row and Cell pages for height and vertical alignment, with private drafts.
 - [ ] Remaining Row/Cell options, live visual preview and complete accessible properties/output.
-- [ ] Contextual table design/layout ribbon groups for borders, shading, headers,
+- [x] Contextual table design/layout ribbon groups for borders, shading, headers,
   alignment and structural commands. Only expose functioning engine features.
-- [ ] Shared color chooser, consistent SVG icons, tooltips and Dutch translations.
+- [x] Shared color chooser, consistent SVG icons, tooltips and Dutch translations
+  for the delivered table controls.
 - [x] Numeric centimetre table/column controls and keyboard-operable width alternatives.
 - [ ] Additional unit choices and row/cell dimensions.
 
@@ -430,3 +435,32 @@ lookahead/caret adjustments. See [QUALITY.md](QUALITY.md#repeated-header-qualifi
 for test paths, exact scope and limits. New tests include complex header contents,
 one editable source on three pages, six native edit/Undo cycles and independent
 searchable PDF/raster checks. This checks only the specific header item above.
+
+## Remaining scope in 1.2, 1.3, 2.1 and 2.2
+
+The broad original checkboxes stay open. Their concrete remainder is:
+
+| Section | Delivered increment | Still needed before full completion |
+| --- | --- | --- |
+| 1.2 | Widths, separators, row/corner size, repeat headers, keep fitting table | Split-row fragments and cell/row flow constraints; broader nested physical input/performance qualification |
+| 1.3 | Spans, selections, merge/split/join, appearance, direction/margins, whole-table keep | Full keyboard range extension across nested cells, professional row/cell flow and full physical multi-window/DPI campaign |
+| 2.1 | Grid and exact insertion, explicit delete scope, two contextual pages, preset/flag controls, native SVG context menus and shared colors | Floating formatting toolbar; live visual Row/Cell draft preview; remaining working constraints/units; complete accessible properties/output |
+| 2.2 | Four-scale light/dark size-picker native tests plus existing style-pane tests | Real OS-delivered drag/key events across nested/merged cells, focus/window transitions, narrow layouts and accessibility/contrast across the full app |
+
+?Full nested physical drag/keyboard selection, DPI and multi-window stress campaign?
+means testing the actual OS-to-FLTK-to-writer input path on nested/merged tables,
+including range selection/resize, Escape and Undo at 100/125/150/200% scale, after
+moving windows between displays and repeatedly editing one document in independent
+views. Existing direct callbacks and FLTK event-field tests cover a useful subset;
+they do not prove this complete path. Some keyboard range behavior still needs
+implementation. The 1024-cell timing fixture is not a long-duration latency/memory
+qualification. These distinctions are not hidden by checking the broad gates.
+
+### Current delivery checkpoint
+
+Whole-table keep, the insertion grid/exact dialog, explicit deletion scopes,
+Table layout/design pages, preset/flag controls and shared native SVG menus have
+working native/recovery/history evidence. Source/installed host 33/33 each,
+layout/PDF 25/25, viewport 5/5; utils 6/6 and installed 3/3; toolbar 2/2 in both
+modes; CSS 3/3 plus installed 1/1. See [QUALITY.md](QUALITY.md) for precise final
+run paths, visual inspection, compatibility, and remaining input/flow limits.

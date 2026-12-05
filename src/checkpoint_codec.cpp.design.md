@@ -141,3 +141,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 Conditional v18 appends complete unique table-ID/header-count records to v17. Count zero retains historical exact bytes; decode validates the whole graph. Schema unchanged.
 
 See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+
+## Table flow and insertion increment (2026-12-05)
+
+Conditional v19 extends complete v18 with full unique table-ID/keep booleans. False defaults retain historical exact bytes; decode validates counts, IDs, bool and canonical graph.

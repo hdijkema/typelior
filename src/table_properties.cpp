@@ -5,6 +5,7 @@
 #include "font_catalog.h"
 #include "ribbon_icons.h"
 #include <fltk_toolbar_svg.h>
+#include <fltk_menu_icons.h>
 #include <fltk_css.h>
 #include <fltk_utils/optional_number.h>
 #include <FL/Fl_Check_Button.H>
@@ -50,6 +51,8 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     alignment->value(static_cast<int>(draft.properties.alignment));
     auto* indent=number(170,205,"Left indent (cm)"); indent->value(draft.properties.left_indent/cm);
     auto* rtl=new Fl_Check_Button(24,260,480,24); rtl->copy_label(text.tr("Right-to-left table").c_str()); rtl->value(draft.properties.right_to_left);
+    auto* keep=new Fl_Check_Button(24,298,480,24); keep->copy_label(text.tr("Keep table together if possible").c_str()); keep->value(draft.properties.keep_together);
+    keep->copy_tooltip(text.tr("Move the whole table to the next page if it fits there. Larger tables may span pages.").c_str());
     table->end();
     auto heights=draft.row_heights; heights.resize(draft.rows);
     auto* rows=new Fl_Group(14,36,512,354); rows->copy_label(text.tr("Row").c_str());
@@ -180,6 +183,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         candidate.column_widths=automatic->value() ? std::vector<Twips>{} : widths_changed || draft.column_widths.empty() ? widths : draft.column_widths;
         candidate.properties.relative_width=automatic->value() || !units->value() ? 0 : static_cast<Twips>(std::llround(total->value().value_or(0)*100));
         candidate.properties.right_to_left=rtl->value()!=0;
+        candidate.properties.keep_together=keep->value()!=0;
         for(std::size_t n=0;n<4;++n) { const auto value=margin_fields[n]->value(); margin_draft[n]=value ? std::optional<Twips>(static_cast<Twips>(std::llround(*value*cm))) : std::nullopt; }
         if(!automatic->value() && (!width->value() || !total->value() || *width->value()<=0 || *total->value()<=0)) throw std::invalid_argument("Enter valid table dimensions");
         const auto value=indent->value(); if(!value) throw std::invalid_argument("Enter a valid table indent");
@@ -209,9 +213,30 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
         auto* parent=Fl_Group::current(); Fl_Group::current(nullptr);
         Fl_Menu_Button menu(0,0,1,1); menu.type(Fl_Menu_Button::POPUP3); menu.box(FL_NO_BOX); Fl_Group::current(parent);
         menu.color(FL_BACKGROUND_COLOR); menu.textcolor(FL_FOREGROUND_COLOR); menu.selection_color(FL_SELECTION_COLOR); menu.textsize(13);
+        std::vector<std::pair<Command,const char*>> artwork;
         auto item=[&](const std::string& name,Command command,bool enabled=true,int flags=0) {
-            const auto at=menu.add(name.c_str(),0,nullptr,nullptr,flags|(enabled ? 0 : FL_MENU_INACTIVE));
+            const int shortcut=command==copy ? FL_CTRL+'c' : command==cut ? FL_CTRL+'x' : command==paste ? FL_CTRL+'v' : 0;
+            const auto at=menu.add(name.c_str(),shortcut,nullptr,nullptr,flags|(enabled ? 0 : FL_MENU_INACTIVE));
             const_cast<Fl_Menu_Item*>(menu.menu())[at].argument(command);
+            const char* svg=nullptr;
+            switch(command) {
+            case cut: svg=typelior::icons::cut; break; case copy: svg=typelior::icons::copy; break; case paste: svg=typelior::icons::paste; break;
+            case select_cell: case select_row: case select_column: case select_table_all: svg=typelior::icons::layout_select; break;
+            case row_above: svg=typelior::icons::layout_insert_above; break; case row_below: svg=typelior::icons::layout_insert_below; break;
+            case column_left: svg=typelior::icons::layout_insert_left; break; case column_right: svg=typelior::icons::layout_insert_right; break;
+            case row_remove: case column_remove: case table_remove: svg=typelior::icons::layout_delete; break;
+            case clear_cells: svg=typelior::icons::clear_format; break;
+            case cells_merge: svg=typelior::icons::layout_merge; break; case cells_split: svg=typelior::icons::layout_split_cells; break;
+            case table_split: svg=typelior::icons::layout_split_table; break; case tables_join: svg=typelior::icons::layout_join_tables; break;
+            case distribute_columns: svg=typelior::icons::layout_distribute_columns; break; case distribute_rows: svg=typelior::icons::layout_distribute_rows; break;
+            case fit_contents: case fit_window: case fixed_columns: svg=typelior::icons::layout_automatic_width; break;
+            case row_height_settings: svg=typelior::icons::row_height; break; case header_rows_settings: svg=typelior::icons::repeat_header; break;
+            case cell_properties: case table_properties: svg=typelior::icons::layout_properties; break;
+            case table_appearance: svg=typelior::icons::table_appearance; break;
+            case cell_top: svg=typelior::icons::cell_align_top; break; case cell_middle: svg=typelior::icons::cell_align_middle; break; case cell_bottom: svg=typelior::icons::cell_align_bottom; break;
+            default: break;
+            }
+            if(svg) artwork.push_back({command,svg});
         };
         for(auto [name,command]:{std::pair{"Cut",cut}, {"Copy",copy},{"Paste",paste}}) item(presentation_.tr(name),command,command==copy || source.editable());
         for(auto [name,command]:{std::pair{"Cell",select_cell},{"Row",select_row},{"Column",select_column},{"Whole table",select_table_all}})
@@ -226,7 +251,12 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
         for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Distribute rows",distribute_rows},{"Fit contents",fit_contents},{"Fit window",fit_window},{"Fixed columns",fixed_columns},{"Cell properties...",cell_properties},{"Borders and shading...",table_appearance},{"Row height...",row_height_settings},{"Header rows...",header_rows_settings},{"Table properties...",table_properties}})
         {
             const auto group=command==distribute_columns || command==distribute_rows || command==row_height_settings || command==header_rows_settings ? "Size" : command==fit_contents || command==fit_window || command==fixed_columns ? "AutoFit" : "";
-            item((std::string_view(group).empty() ? std::string{} : presentation_.tr(group)+"/")+presentation_.tr(name),command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
+            auto caption=presentation_.tr(name);
+            if(command==row_remove) caption=presentation_.tr("Delete selected rows")+" ("+std::to_string(context.selection ? context.selection->rows : 1)+")";
+            if(command==column_remove) caption=presentation_.tr("Delete selected columns")+" ("+std::to_string(context.selection ? context.selection->columns : 1)+")";
+            if(command==table_remove) caption=presentation_.tr("Delete table and contents");
+            if(command==clear_cells) caption=presentation_.tr("Clear selected cell contents")+" ("+std::to_string(count)+")";
+            item((std::string_view(group).empty() ? std::string{} : presentation_.tr(group)+"/")+caption,command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
         }
         const auto& table=find_table(*context.state,context.table);
         const auto row=context.selection ? context.selection->row : table_cell_address(table,context.cell).value().row;
@@ -236,6 +266,18 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
         for(auto [name,command,value]:{std::tuple{"Top",cell_top,CellVerticalAlignment::top},{"Middle",cell_middle,CellVerticalAlignment::center},{"Bottom",cell_bottom,CellVerticalAlignment::bottom}})
             item(presentation_.tr("Cell alignment")+"/"+presentation_.tr(name),command,source.editable(),FL_MENU_RADIO|(alignment==value ? FL_MENU_VALUE : 0));
         presentation_.stylesheet().apply(menu);
+        // Attach after all native item construction and CSS label padding. The
+        // scoped adapter restores captions before FLTK frees its owned strings.
+        fltk_toolbar::MenuIcons images(menu,source.window()->screen_num());
+        for(int index=0;index<menu.size();++index) {
+            const auto& entry=menu.menu()[index]; if(!entry.label()) continue;
+            if(entry.submenu()) {
+                for(auto [caption,svg]:{std::pair{"Select",typelior::icons::layout_select},{"Insert",typelior::icons::layout_insert_above},{"Size",typelior::icons::row_height},{"AutoFit",typelior::icons::layout_automatic_width},{"Cell alignment",typelior::icons::cell_align_middle}})
+                    if(presentation_.tr(caption)==entry.label()) { images.svg(index,typelior::icons::themed(svg,dark_)); break; }
+                continue;
+            }
+            for(const auto& [command,svg]:artwork) if(entry.argument()==command) { images.svg(index,typelior::icons::themed(svg,dark_)); break; }
+        }
         // FLTK converts event-window coordinates to screen coordinates itself.
         const auto* picked=menu.menu()->popup(context.x,context.y,nullptr,nullptr,&menu);
         if(!picked || alive.deleted() || document_->snapshot()!=context.state) return;

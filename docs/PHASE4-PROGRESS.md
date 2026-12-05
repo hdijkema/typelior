@@ -692,3 +692,47 @@ fixture evidence, not a sustained editing latency or general performance guarant
 No live Word comparison, user documents/recovery, native clipboard 1 or physical
 input/DPI qualification was performed. Split-row/floating/professional-flow gates
 remain open; text-to-table remains planned, not implemented.
+
+## Whole-table flow and discoverable controls (2026-12-05)
+
+Versions: Turjan 0.17.0, writer 0.1.11, utils 0.2.0, toolbar 0.2.0, CSS 0.3.5.
+Source/installed Typelior suites passed **33/33 each**. Final source full run is
+`build/Release/table-final-tests.log`; installed full run is
+`build/installed-font-tab/table-qualified-tests.log`, followed by the focused
+menubar-state smoke in `table-menu-final-smoke.log`. Two final Dutch preflight
+message additions were rebuilt after those runs; no behavior/API changed there.
+Layout/PDF **25/25** (`build/layout/table-flow-tests.log`), viewport **5/5**
+(`build/viewport/table-flow-tests.log`), installed core **1/1**. All GUI campaigns
+run serially on Windows and use synthetic, test-owned content/windows only.
+
+Utils source **6/6**, including light/dark size-picker tests at 100/125/150/200%
+FLTK scale; installed consumers **3/3**. Toolbar source/installed **2/2 each**,
+with real native menu popups, custom/CSS-compatible label ownership, disabled/check/
+shortcut metadata and cancellation. CSS source **3/3**, installed consumer **1/1**;
+CSS-wrapped checkboxes retain the native indicator/no outer button frame.
+
+Native Typelior tests cover grid hover/Cancel, 3x2 commit, numeric 17x2 beyond the
+visible grid, private width rejection, readonly, one Undo, preset/flag controls,
+two contextual page availability and root/ribbon/context deletion scope. Full
+capture smoke passed in `build/table-interface-captures/qualified.log`; light/dark
+picker and context captures plus the design ribbon were visually inspected.
+The menu image adapter resolves final item indices by command ID, since inserting
+into earlier submenus moves later positions. The selection test restores its entry
+ribbon page so later narrow-Home captures target the correct page.
+
+Keep-together tests cover ordinary pagination between intact row bands versus moving a
+whole fitting table, oversized table fallback with repeated headers, preceding
+keep-with-next, no-op/Undo, inherited split/join properties, and conditional v19
+codec/reopen/Undo/malformed counts, IDs, bool and truncation. Independent PDF
+extraction verifies all kept row labels on page two and searchable headers across
+an oversized table. Older default checkpoint byte profiles and SQLite schema
+remain unchanged. No fresh live Word/DOCX comparison was performed.
+
+The 1024-cell/four-page fixture recorded a 114.13 ms median layout and 69.41 ms for
+its 24 model edits under a shared/concurrently compiling Windows run. This does
+not establish latency, memory, OS input or long-duration performance guarantees.
+The broad original 1.2/1.3 and 2.2 gates remain open. Row continuation fragments,
+full nested keyboard range extension, floating toolbar, live Row/Cell draft preview,
+additional units and complete accessibility are not delivered by this increment.
+Text-to-table conversion remains planned, not implemented. No user recovery,
+patient data, keys, clipboard 1 or existing Word session was accessed.

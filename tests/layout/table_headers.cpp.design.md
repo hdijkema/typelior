@@ -7,3 +7,7 @@ The host owns regression evidence; this change adds no external dependency. See 
 Additional fixtures cover merged/rotated/nested repeated headers, all-header table
 placement and keep-with-next introductions near page boundaries. The test restores
 the simple fixture before checking explicit impossible-fit rejection.
+
+## Table flow and insertion increment (2026-12-05)
+
+Fitting kept table moves whole; oversized table retains repeated headers; preceding keep-with-next reserves the whole feasible table. Export both cases independently.

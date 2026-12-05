@@ -10,6 +10,7 @@
 #include <fltk_dock.h>
 #include <fltk_utils/window_state.h>
 #include <fltk_utils/optional_number.h>
+#include <fltk_utils/size_grid.h>
 #include <FL/Fl_Preferences.H>
 #include <unordered_map>
 #include <fltk_colorchooser/color_chooser.h>
@@ -67,39 +68,6 @@ std::filesystem::path utf8_path(const char* value) {
 }
 
 #ifdef TYPELIOR_PAGED_PREVIEW
-// Reuse ordinary modal FLTK controls. Only validated dimensions leave the dialog;
-// cancellation changes neither document nor selection, and labels are owned copies.
-static std::optional<std::pair<std::size_t, std::size_t>> table_dimensions(typelior::Presentation& presentation, bool dark) {
-    Fl_Double_Window dialog(370, 180);
-    dialog.copy_label(presentation.tr("Insert table").c_str());
-    auto* rows = new Fl_Int_Input(120, 25, 215, 28);
-    rows->copy_label(presentation.tr("Rows").c_str()); rows->value("2");
-    auto* columns = new Fl_Int_Input(120, 65, 215, 28);
-    columns->copy_label(presentation.tr("Columns").c_str()); columns->value("2");
-    auto* insert = new Fl_Return_Button(145, 125, 90, 30);
-    insert->copy_label(presentation.tr("Insert").c_str());
-    auto* cancel = new Fl_Button(245, 125, 90, 30);
-    cancel->copy_label(presentation.tr("Cancel").c_str()); cancel->shortcut(FL_Escape);
-    int action = 0;
-    insert->callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 1; }, &action);
-    cancel->callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 2; }, &action);
-    dialog.callback([](Fl_Widget*, void* p) { *static_cast<int*>(p) = 2; }, &action);
-    dialog.end(); dialog.set_modal(); presentation.apply(dialog, dark); dialog.show();
-    auto number = [](const char* text) -> std::optional<std::size_t> {
-        const std::string_view value(text);
-        std::size_t result = 0;
-        const auto parsed = std::from_chars(value.data(), value.data() + value.size(), result);
-        if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size() || !result || result > 16) return {};
-        return result;
-    };
-    for (;;) {
-        while (!action) Fl::wait(.05);
-        if (action == 2) return {};
-        const auto r = number(rows->value()), c = number(columns->value());
-        if (r && c) return std::pair{*r, *c};
-        fl_alert("%s", presentation.tr("Enter 1 to 16 rows and columns.").c_str()); action = 0;
-    }
-}
 #endif
 
 // Stop callbacks while their borrowed widgets/controllers still exist.
@@ -354,7 +322,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
 #ifdef TYPELIOR_PAGED_PREVIEW
     auto& insert_page = ribbon_->add_page("&Insert");
     auto& tables = insert_page.add_group("Tables", 156);
-    button(tables, "Table...", table_insert, 0, 0, 138, 60, typelior::icons::table);
+    auto* table_action=action_button("Table",table_picker,typelior::icons::table,28,true);
+    create_table_picker(*table_action,tables);
     auto& view_page = ribbon_->add_page("&View");
     auto& zoom = view_page.add_group("Zoom", 216);
     button(zoom, "Zoom in", zoom_in, 0, 0, 96, 28);
@@ -363,7 +332,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& workspace = view_page.add_group("Workspace", 228);
     button(workspace, "New window", new_shared_window, 0, 0, 210, 28);
     button(workspace, "Dark workspace", toggle_dark, 0, 33, 210, 28)->type(FL_TOGGLE_BUTTON);
-    table_page_ = &ribbon_->add_page("Table &tools");
+    table_page_ = &ribbon_->add_page("Table &layout");
     // Match the reference hierarchy with small table actions, a deletion menu,
     // one prominent insertion action and three stacked merge/split rows.
     auto table_button=[&](const char* label,Command command,const char* svg,int size=16,bool large=false) {
@@ -430,10 +399,26 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     sizing_more.add_control(*table_button("Equal rows",distribute_rows,typelior::icons::layout_distribute_rows));
     sizing_more.add_control(*table_button("Fit contents",fit_contents,typelior::icons::layout_automatic_width));
     sizing_more.add_control(*table_button("Cell properties...",cell_properties,typelior::icons::layout_properties));
-    auto& design=table_page_->add_group("Table design"); design.collapse_priority(40);
+    table_design_page_=&ribbon_->add_page("Table &design");
+    auto& design=table_design_page_->add_group("Borders and headers"); design.collapse_priority(40);
     auto& design_controls=design.add_column(150);
     design_controls.add_control(*table_button("Borders and shading...",table_appearance,typelior::icons::table_appearance));
     design_controls.add_control(*table_button("Header rows...",header_rows_settings,typelior::icons::repeat_header));
+    auto& table_styles=table_design_page_->add_group("Table style");
+    auto& style_controls=table_styles.add_column(160);
+    table_style_choice_=new Fl_Css_Widget<Fl_Choice>(presentation_.stylesheet(),0,0,160,20);
+    table_style_choice_->tooltip("Table style");
+    for(const auto* name:{"Grid","Plain","Blue","Gray","Green"}) table_style_choice_->add(name);
+    table_style_choice_->callback([](Fl_Widget*,void* p) { static_cast<Application*>(p)->execute(table_style_set); },this);
+    command_buttons_.push_back({table_style_choice_,table_style_set}); style_controls.add_control(*table_style_choice_);
+    auto& flags=table_design_page_->add_group("Table style options");
+    fltk_ribbon::Column* flag_column=nullptr; int flag_index=0;
+    for(auto [caption,command]:{std::pair{"Header row",table_style_header},{"Total row",table_style_total},{"Banded rows",table_style_rows},{"First column",table_style_first},{"Last column",table_style_last},{"Banded columns",table_style_columns}}) {
+        if(flag_index++%3==0) flag_column=&flags.add_column(160);
+        auto* field=new Fl_Css_Widget<Fl_Check_Button>(presentation_.stylesheet(),0,0,160,20); field->css_classes({"ribbon"}); field->copy_label(caption);
+        field->callback([](Fl_Widget* widget,void* context) { auto& app=*static_cast<Application*>(context); for(auto [control,action]:app.command_buttons_) if(control==widget) { app.execute(action); return; } },this);
+        command_buttons_.push_back({field,command}); flag_column->add_control(*field);
+    }
     auto& cell_alignment=table_page_->add_group("Alignment");
     cell_alignment.collapse_priority(25);
     auto& cell_align_buttons=cell_alignment.add_column(104);
@@ -474,7 +459,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
             if(widget->h()<=32) widget->label_image_spacing(4);
         }
     }
-    ribbon_->available(*table_page_, false);
+    ribbon_->available(*table_page_, false); ribbon_->available(*table_design_page_,false);
 #endif
     menu->add("&View/Collapse &ribbon", FL_CTRL + FL_F + 1, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(toggle_ribbon); }, this);
     menu->add("&View/Focus ribbon", FL_F + 6, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->execute(focus_ribbon); }, this);
@@ -555,6 +540,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     labels(labels, window_);
     retranslate(); theme(false);
     layout_chrome();
+    status();
     if (!smoke || !recovery_override.empty()) {
         recovery_ = std::make_unique<typelior::RecoveryStore>(recovery_path, document_, recovery_sequence);
         Fl::add_timeout(.25, poll, this);
@@ -634,6 +620,7 @@ void Application::retranslate() {
     if (paste_menu_) paste_menu_->replace(0, presentation_.tr("Paste plain text").c_str());
 #ifdef TYPELIOR_PAGED_PREVIEW
     left_->pending_label(presentation_.tr("Laying out document..."));
+    if(table_size_menu_) table_size_menu_->more_caption(presentation_.tr("Insert table..."));
     for (auto& extra : extra_windows_) extra.view->pending_label(presentation_.tr("Laying out document..."));
 #endif
     if (style_pane_) style_pane_->retranslate();
@@ -1053,6 +1040,11 @@ void Application::paragraph_dialog() {
 // Host action shared by the dialog and smoke path. The widget owns caret reveal;
 // the engine owns the atomic table split/insert, cell styles and history.
 void Application::insert_table(std::size_t rows, std::size_t columns) {
+    if(!active_->editable()) throw std::logic_error("View is read-only");
+    if(active_->table_selection()) throw std::invalid_argument("Place the cursor in a cell or paragraph before inserting a table");
+    auto candidate=std::make_shared<Document>(document_->checkpoint()); TextEditor preview(candidate);
+    preview.select(active_->selection()); preview.insert_table(rows,columns);
+    (void)session_->preview(candidate->snapshot());
     active_->insert_table(rows, columns); active_->focus_editor();
 }
 
@@ -1176,6 +1168,7 @@ void Application::status() {
 #ifdef TYPELIOR_PAGED_PREVIEW
     in_table = find_story(*state, paragraph_story(*state, selected)).kind == StoryKind::table_cell;
     if (table_page_) ribbon_->available(*table_page_, in_table);
+    if(table_design_page_) ribbon_->available(*table_design_page_,in_table);
     if(in_table) {
         const auto& owner=find_story(*state,paragraph_story(*state,selected));
         const auto& table=find_table(*state,owner.owner); const auto range=active_->table_selection();
@@ -1186,6 +1179,18 @@ void Application::status() {
     if(const auto grid=active_->table_selection()) {
         selected_cells=0; const auto spans=table_cell_extents(find_table(*state,grid->table));
         for(const auto& a:spans) if(a.row>=grid->row && a.row<grid->row+grid->rows && a.column>=grid->column && a.column<grid->column+grid->columns) ++selected_cells;
+    }
+    // These indices are captured only after the complete menubar is built.
+    // Preserve native submenu/divider flags while updating scope and availability.
+    const auto selected_grid=active_->table_selection();
+    for(const auto& [index,id]:menu_ids_) {
+        bool controlled=false,enabled=in_table && active_->editable();
+        if(id=="Delete &row") { menu_->replace(index,(presentation_.tr("Delete selected &rows")+" ("+std::to_string(selected_grid ? selected_grid->rows : 1)+")").c_str()); controlled=true; }
+        if(id=="Delete &column") { menu_->replace(index,(presentation_.tr("Delete selected &columns")+" ("+std::to_string(selected_grid ? selected_grid->columns : 1)+")").c_str()); controlled=true; }
+        if(id=="&Delete table") { menu_->replace(index,presentation_.tr("&Delete table and contents").c_str()); controlled=true; }
+        if(id=="Insert row &above" || id=="Insert row &below" || id=="Insert column &left" || id=="Insert column &right") controlled=true;
+        if(id=="&Table...") { const auto range=active_->selection(); controlled=true; enabled=active_->editable() && !selected_grid && range.first.position.paragraph==range.last.position.paragraph && range.first.position.byte_offset==range.last.position.byte_offset; }
+        if(controlled) menu_->mode(index,(menu_->menu()[index].flags&~FL_MENU_INACTIVE)|(enabled ? 0 : FL_MENU_INACTIVE));
     }
 #endif
     for (const auto& [widget, command] : command_buttons_) {
@@ -1198,6 +1203,17 @@ void Application::status() {
         if(command==table_split) enabled=can_split_table;
         if(command==tables_join) enabled=can_join_tables;
 #ifdef TYPELIOR_PAGED_PREVIEW
+        if(command>=table_style_set && command<=table_style_columns) {
+            enabled=in_table && active_->editable();
+            if(in_table) {
+                const auto& owner=find_story(*state,paragraph_story(*state,selected)); const auto& props=find_table(*state,owner.owner).properties;
+                if(command==table_style_set) table_style_choice_->value(static_cast<int>(props.style));
+                else {
+                    const bool value=command==table_style_header ? props.header_row : command==table_style_total ? props.total_row : command==table_style_first ? props.first_column : command==table_style_last ? props.last_column : command==table_style_rows ? props.banded_rows : props.banded_columns;
+                    static_cast<Fl_Button*>(widget)->value(value);
+                }
+            }
+        }
         if(command==cell_top || command==cell_middle || command==cell_bottom) {
             enabled=in_table && active_->editable();
             const auto value=active_->editor().cell_vertical_alignment();
@@ -1205,6 +1221,7 @@ void Application::status() {
             static_cast<Fl_Button*>(widget)->value(in_table && value==wanted);
         }
         if(command==automatic_columns || command==distribute_columns || command==table_properties || command==row_height_settings || command==header_rows_settings || command==cell_properties || command==table_appearance || command==fit_contents || command==fit_window || command==fixed_columns || command==distribute_rows) enabled=in_table && active_->editable();
+        if(command==table_remove || command==row_remove || command==column_remove || command==row_above || command==row_below || command==column_left || command==column_right || command==cells_merge || command==cells_split) enabled=enabled && active_->editable();
 #endif
         if(command==automatic_columns) if(auto* split=dynamic_cast<fltk_ribbon::SplitButton*>(widget->parent())) {
             if(enabled) split->menu().activate(); else split->menu().deactivate();
@@ -1216,10 +1233,10 @@ void Application::status() {
             enabled=enabled && active_->editable();
 #endif
         }
-        if (command == table_insert) {
+        if (command == table_insert || command == table_picker) {
 #ifdef TYPELIOR_PAGED_PREVIEW
             const auto range = active_->selection();
-            enabled = !active_->table_selection() && range.first.position.paragraph == range.last.position.paragraph && range.first.position.byte_offset == range.last.position.byte_offset;
+            enabled = active_->editable() && !active_->table_selection() && range.first.position.paragraph == range.last.position.paragraph && range.first.position.byte_offset == range.last.position.byte_offset;
 #endif
         }
         if (command == toggle_dark) static_cast<Fl_Button*>(widget)->value(dark_);
@@ -1229,6 +1246,10 @@ void Application::status() {
     // Arrow controls are independent of their primary action: joining may be
     // available on row one even though splitting at that row is invalid.
     if(table_delete_menu_) {
+        const auto scope=active_->table_selection();
+        table_delete_menu_->replace(0,(presentation_.tr("Delete selected rows")+" ("+std::to_string(scope ? scope->rows : 1)+")").c_str());
+        table_delete_menu_->replace(1,(presentation_.tr("Delete selected columns")+" ("+std::to_string(scope ? scope->columns : 1)+")").c_str());
+        table_delete_menu_->replace(2,presentation_.tr("Delete table and contents").c_str());
         if(in_table && active_->editable()) table_delete_menu_->activate(); else table_delete_menu_->deactivate();
     }
     if(table_join_menu_) {
@@ -1270,6 +1291,23 @@ void Application::execute(Command command) {
             return;
         }
 #ifdef TYPELIOR_PAGED_PREVIEW
+        if(command>=table_style_set && command<=table_style_columns) {
+            if(!active_->editable()) return;
+            const auto state=document_->snapshot(); const auto& owner=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
+            if(owner.kind!=StoryKind::table_cell) return;
+            const auto id=owner.owner; auto props=find_table(*state,id).properties;
+            switch(command) {
+            case table_style_set: props.style=static_cast<TableStyle>(table_style_choice_->value()); break;
+            case table_style_header: props.header_row=!props.header_row; break;
+            case table_style_total: props.total_row=!props.total_row; break;
+            case table_style_first: props.first_column=!props.first_column; break;
+            case table_style_last: props.last_column=!props.last_column; break;
+            case table_style_rows: props.banded_rows=!props.banded_rows; break;
+            case table_style_columns: props.banded_columns=!props.banded_columns; break;
+            default: break;
+            }
+            document_->edit(state->revision,"Table style",[&](Edit& edit) { edit.set_table_properties(id,props); }); active_->focus_editor(); return;
+        }
         if(command==table_select_menu || command==table_delete_menu) {
             if(command==table_delete_menu && !active_->editable()) return;
             auto* menu=command==table_select_menu ? table_select_menu_ : table_delete_menu_;
@@ -1281,8 +1319,10 @@ void Application::execute(Command command) {
         if (command == fit_width) { active_->fit_width(); active_->focus_editor(); return; }
         if (command == new_shared_window) { new_window(); return; }
         if (command == toggle_dark) { theme(!dark_); status(); return; }
-        if (command == table_insert) {
-            if (const auto dimensions = table_dimensions(presentation_, dark_)) insert_table(dimensions->first, dimensions->second);
+        if (command == table_insert || command == table_picker) {
+            if(!active_->editable()) return;
+            if(command==table_picker) { open_table_picker(); return; }
+            table_dimensions_dialog();
             return;
         }
         if (command == table_remove) { active_->remove_table(); active_->focus_editor(); return; }

@@ -27,6 +27,13 @@ int main() {
     d->edit("Independent header table",[&](Edit& e) { const auto other=e.insert_table(body_story,find_story(e.state(),body_story).blocks.size(),1,2); e.set_table_header_rows(other,1); });
     require(!table_join_candidate(*d->snapshot(),id),"Join would silently demote an independent lower header");
     d->undo(); d->edit("Clear prefix",[&](Edit& e) { e.set_table_header_rows(id,0); }); require(!find_table(*d->snapshot(),id).header_rows,"Header clear failed"); d->undo(); require(find_table(*d->snapshot(),id).header_rows==2,"Header Undo failed");
+    auto props=find_table(*d->snapshot(),id).properties; props.keep_together=true;
+    d->edit("Keep table",[&](Edit& e) { e.set_table_properties(id,props); }); const auto kept=d->snapshot();
+    d->edit("Same keep rule",[&](Edit& e) { e.set_table_properties(id,props); }); require(d->snapshot()==kept,"Equal keep rule authored history");
+    d->edit("Split kept table",[&](Edit& e) { lower=e.split_table(id,3); });
+    require(find_table(*d->snapshot(),id).properties.keep_together && find_table(*d->snapshot(),lower).properties.keep_together,"Split lost keep-together rule");
+    d->edit("Join kept table",[&](Edit& e) { e.join_tables(id); }); require(find_table(*d->snapshot(),id).properties.keep_together,"Join lost keep-together rule");
+    d->undo(); d->undo(); d->undo(); require(!find_table(*d->snapshot(),id).properties.keep_together,"Keep-together Undo failed");
     std::cout<<"PASS header prefix, no-op/rollback, bands, merge/refine, split/join and history\n"; return 0;
  } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
 }

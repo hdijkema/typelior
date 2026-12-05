@@ -284,7 +284,7 @@ int Application::run_smoke(const char* capture) {
         enter_stage("ribbon geometry");
         const auto ribbon_snapshot = document_->snapshot();
         const int expanded_top = left_->y();
-        if (ribbon_->available(*table_page_)) throw std::runtime_error("Table context is shown outside a cell");
+        if (ribbon_->available(*table_page_) || ribbon_->available(*table_design_page_)) throw std::runtime_error("Table context is shown outside a cell");
         execute(toggle_ribbon); execute(focus_ribbon);
         if (!ribbon_->collapsed() || left_->y() >= expanded_top || Fl::focus() != &ribbon_->tabs())
             throw std::runtime_error("Ribbon collapse/focus did not reach the actual workspace");
@@ -835,6 +835,7 @@ int Application::run_smoke(const char* capture) {
         execute(indent_more);
         if (find_paragraph(*document_->snapshot(), 1).style.layout.left_indent != 180) throw std::runtime_error("Home indent did not apply");
         execute(undo); wait_layout();
+        enter_stage("table insertion controls"); test_table_insertion(capture);
         enter_stage("table editing");
         const auto end = find_paragraph(*document_->snapshot(), 1).text.size();
         left_->select({{{1, end}}, {{1, end}}}); insert_table(2, 2);
@@ -850,7 +851,7 @@ int Application::run_smoke(const char* capture) {
             throw std::runtime_error("App table insertion/cell editing did not reach canonical geometry");
         test_table_resizing(capture); wait_layout();
         test_table_selection(capture); wait_layout();
-        if (!ribbon_->available(*table_page_)) throw std::runtime_error("Cell selection did not expose table tools");
+        if (!ribbon_->available(*table_page_) || !ribbon_->available(*table_design_page_)) throw std::runtime_error("Cell selection did not expose table tools");
         auto* home_page = ribbon_->selected();
         ribbon_->select(*table_page_);
         const auto original_cell = active_->selected_paragraph();
@@ -925,7 +926,7 @@ int Application::run_smoke(const char* capture) {
         table_delete_menu_->value(2); table_delete_menu_->menu()[2].do_callback(table_delete_menu_);
         wait_layout();
         if (!document_->snapshot()->tables.empty()) throw std::runtime_error("App table removal did not commit");
-        if (ribbon_->available(*table_page_) || ribbon_->selected() == table_page_) throw std::runtime_error("Table deletion left a stale context tab");
+        if (ribbon_->available(*table_page_) || ribbon_->available(*table_design_page_) || ribbon_->selected() == table_page_ || ribbon_->selected()==table_design_page_) throw std::runtime_error("Table deletion left a stale context tab");
         execute(undo);
         const auto undo_caret = active_->selected_paragraph();
         wait_layout();

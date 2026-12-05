@@ -529,7 +529,25 @@ int main(int argc, char** argv) {
                 require(header_rejected,"Malformed header prefix accepted");
             }
         }
-        std::cout << "PASS full graph/v1-v18 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto kept=std::make_shared<Document>(); TextEditor view(kept); const auto id=view.insert_table(3,2); const auto prior=encode_checkpoint(kept->checkpoint());
+            kept->edit("Keep table",[&](Edit& edit) { auto p=find_table(edit.state(),id).properties; p.keep_together=true; edit.set_table_properties(id,p); });
+            const auto payload=encode_checkpoint(kept->checkpoint()); require(payload[version_offset]==19 && encode_checkpoint(decode_checkpoint(payload))==payload,"v19 keep rule roundtrip failed");
+            const auto file=directory/"keep-table.sqlite"; RecoveryStore store(file,kept); store.flush();
+            require(find_table(*read_recovery(file)->checkpoint.state,id).properties.keep_together,"Recovery lost keep rule");
+            kept->undo(); store.flush(); require(!find_table(*read_recovery(file)->checkpoint.state,id).properties.keep_together,"Keep rule Undo did not reopen");
+            require(encode_checkpoint(decode_checkpoint(prior))==prior,"Default keep rule changed older bytes");
+            for(int malformed=0;malformed<4;++malformed) {
+                auto bytes=payload;
+                if(malformed==0) bytes.pop_back();
+                if(malformed==1) { std::fill(bytes.end()-8,bytes.end(),static_cast<unsigned char>(0)); bytes[bytes.size()-8]=2; }
+                if(malformed==2) std::fill(bytes.end()-16,bytes.end()-8,static_cast<unsigned char>(0));
+                if(malformed==3) std::fill(bytes.end()-24,bytes.end()-16,static_cast<unsigned char>(0));
+                bool rejected=false; try { (void)decode_checkpoint(bytes); } catch(const std::invalid_argument&) { rejected=true; }
+                require(rejected,"Malformed keep rule accepted");
+            }
+        }
+        std::cout << "PASS full graph/v1-v19 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

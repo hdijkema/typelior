@@ -377,3 +377,15 @@ context/reveal and auto-fit consume canonical quarter-turn geometry. Nested tabl
 retain independent direction. Private drafts, Cancel, readonly and one Undo remain.
 This closes the native text-orientation item; professional row flow and broader
 physical/DPI/Word qualification are still open in TABLE-EDITING-PLAN.md.
+
+
+## Table flow and command delivery (2026-12-05)
+
+Table properties offers keep-together-if-possible; repeat count remains on Row.
+Insert/Table opens a shared 10x8 rectangle picker with exact 1..64 counts behind
+its further action (available width is preflighted). Table layout and Table design
+are distinct contextual pages. Design exposes current presets/appearance flags;
+context and deletion menus retain native CSS spacing, SVGs, shortcuts and selected
+counts. Defaults/recovery compatibility remain engine-owned and host-persisted.
+See TABLE-EDITING-PLAN.md and QUALITY.md for precise evidence and remaining row
+fragment, full input/DPI, floating toolbar, live-preview and accessibility limits.

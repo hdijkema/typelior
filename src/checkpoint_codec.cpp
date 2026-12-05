@@ -125,7 +125,8 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool repeating_headers=std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) { return table.header_rows!=0; });
+    const bool keep_tables=std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) { return table.properties.keep_together; });
+    const bool repeating_headers=keep_tables || std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) { return table.header_rows!=0; });
     for(const auto& table:s.tables) validate_table_headers(table);
     const bool cell_direction=repeating_headers || std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.text_direction!=CellTextDirection::horizontal; });
     for(const auto& story:s.stories) {
@@ -163,7 +164,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -355,6 +356,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(s.tables.size());
         for(const auto& table:s.tables) { e.number(table.id); e.number(table.header_rows); }
     }
+    if(keep_tables) {
+        e.number(s.tables.size());
+        for(const auto& table:s.tables) { e.number(table.id); e.number(table.properties.keep_together); }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -366,7 +371,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 18) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 19) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -675,6 +680,15 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number(); auto at=std::find_if(s->tables.begin(),s->tables.end(),[&](const auto& table) { return table.id==id; });
             if(at==s->tables.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate header row table");
             at->header_rows=d.kind(64);
+        }
+    }
+    if(version>=19) {
+        if(d.count()!=s->tables.size()) throw std::invalid_argument("Incomplete keep-together table set");
+        std::unordered_set<ObjectId> seen;
+        for(std::size_t n=0;n<s->tables.size();++n) {
+            const auto id=d.number(); auto at=std::find_if(s->tables.begin(),s->tables.end(),[&](const auto& table) { return table.id==id; });
+            if(at==s->tables.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate keep-together table");
+            at->properties.keep_together=d.flag();
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");
