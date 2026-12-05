@@ -1,0 +1,9 @@
+# table_headers.cpp design
+
+Three-page two-row header fixture verifies source uniqueness, occurrence flags, styling/edges, hits/selection, orphan and impossible-fit guards, and emits PDF/PPM evidence.
+
+The host owns regression evidence; this change adds no external dependency. See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for ownership, limits and qualification.
+
+Additional fixtures cover merged/rotated/nested repeated headers, all-header table
+placement and keep-with-next introductions near page boundaries. The test restores
+the simple fixture before checking explicit impossible-fit rejection.

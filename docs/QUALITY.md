@@ -846,3 +846,38 @@ are checked beside exact historical v1-v16 profiles. No user documents/recovery/
 clipboard 1 or existing Word session participates. This is native quarter-turn text,
 not full OOXML/East Asian vertical shaping, production DPI/physical-input qualification
 or new Word/DOCX parity evidence. Broader row flow gates remain in the table plan.
+
+## Repeated header qualification (2026-12-05)
+
+SDK 0.16 / writer 0.1.10. Full source and independently installed application
+suites passed **33/33 each** (`build/Release/header-tests.log` and
+`build/installed-font-tab/header-tests.log`). The later keep-with-next reservation
+and ordinary-caret lookup changes were rebuilt in source/installed consumers and
+qualified with focused application smoke tests in both configurations and the
+native viewport suite. Final focused logs use `header-qualified-*`.
+
+Final layout/PDF suite passed **25/25** (`build/layout/header-flow-tests.log`),
+viewport/edit/repaint/PDF **5/5** (`build/viewport/header-qualified-tests.log`),
+and installed standalone core **1/1**. The new native case performs six edits/Undo
+cycles from a continuation header in two real shared views; source text changes
+once, all page copies update and scroll stays on the clicked occurrence. Readonly
+rejects mutation. Header and height ribbon actions open the Row page; Cancel is
+a no-op and accepted count/other properties undo together.
+
+Headless cases cover prefix bounds and merged boundaries, insertion/deletion,
+refinement, split/join/history, all-header placement, orphan/impossible-fit guards,
+keep-with-next introductions, rotated/merged/nested contents, source IDs, inverse
+hits, selection and nonduplicated continuation borders. pypdf and Poppler/Pillow
+independently confirm identical searchable two-row headers on three pages and
+exactly one copy of each data row. PDF/direct raster strips and native Row/shared
+view captures were inspected. Artifacts: `build/layout/table-headers`,
+`build/viewport/table-headers`, `build/header-captures`.
+
+Conditional v18 encoding/reopening/Undo and malformed header count/ID/truncation
+checks pass alongside exact historical default profiles; SQLite schema is unchanged.
+The existing 1024-cell/four-page probe recorded a 53.34 ms median layout and
+35.83 ms for its 24 model edits on this shared Windows machine. This is measured
+fixture evidence, not a sustained editing latency or general performance guarantee.
+No live Word comparison, user documents/recovery, native clipboard 1 or physical
+input/DPI qualification was performed. Split-row/floating/professional-flow gates
+remain open; text-to-table remains planned, not implemented.

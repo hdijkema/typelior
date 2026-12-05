@@ -260,6 +260,12 @@
       "license": "MIT",
       "path": "resources/icons/layout_distribute_rows.svg",
       "sha256": "a19bb4a06d85c9d6a022854488e03e1f88a822831afda9014707c5292fbc9a57"
+    },
+    "repeat_header": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/repeat_header.svg",
+      "sha256": "30f82897b8f2fd07b5fdb1579ad91046ac6cf19832ac8937f5607ab93ff0e0ae"
     }
   }
 }

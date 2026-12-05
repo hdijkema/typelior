@@ -512,7 +512,24 @@ int main(int argc, char** argv) {
                 require(direction_rejected,"Malformed direction tail accepted");
             }
         }
-        std::cout << "PASS full graph/v1-v17 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto headers=std::make_shared<Document>(); TextEditor view(headers); const auto id=view.insert_table(4,2); const auto prior=encode_checkpoint(headers->checkpoint());
+            headers->edit("Header source",[&](Edit& edit) { edit.set_table_header_rows(id,2); });
+            const auto payload=encode_checkpoint(headers->checkpoint()); require(payload[version_offset]==18 && encode_checkpoint(decode_checkpoint(payload))==payload,"v18 header roundtrip failed");
+            const auto file=directory/"repeated-headers.sqlite"; RecoveryStore store(file,headers); store.flush();
+            require(find_table(*read_recovery(file)->checkpoint.state,id).header_rows==2,"Recovery lost header prefix");
+            headers->undo(); store.flush(); require(!find_table(*read_recovery(file)->checkpoint.state,id).header_rows,"Header Undo did not reopen");
+            require(encode_checkpoint(decode_checkpoint(prior))==prior,"Default header count changed older byte profiles");
+            for(int malformed=0;malformed<3;++malformed) {
+                auto header_bytes=payload;
+                if(malformed==0) header_bytes.pop_back();
+                if(malformed==1) { std::fill(header_bytes.end()-8,header_bytes.end(),static_cast<unsigned char>(0)); header_bytes[header_bytes.size()-8]=5; }
+                if(malformed==2) std::fill(header_bytes.end()-16,header_bytes.end()-8,static_cast<unsigned char>(0));
+                bool header_rejected=false; try { (void)decode_checkpoint(header_bytes); } catch(const std::invalid_argument&) { header_rejected=true; }
+                require(header_rejected,"Malformed header prefix accepted");
+            }
+        }
+        std::cout << "PASS full graph/v1-v18 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

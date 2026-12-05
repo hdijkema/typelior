@@ -92,3 +92,9 @@ quarter-turn frame. Projection drives ink, hit/selection/caret, navigation and P
 nested tables keep independent direction. Host Cell properties uses private drafts
 and conditional v17 complete ID records. See engine CELL-TEXT-DIRECTION.md for
 exact/auto measurement, inheritance, clipping and current qualification limits.
+
+## Repeated header increment (2026-12-05)
+
+Header count uses existing OptionalNumber on the private Row draft. Validate integral prefix, preflight layout and commit it alongside other draft values as one revision-checked edit.
+
+See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.

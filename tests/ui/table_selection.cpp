@@ -172,6 +172,7 @@ void Application::test_table_selection(const char* capture) {
         auto* rule=dynamic_cast<Fl_Choice*>(control(*modal,"Row height")); require(rule,"Row height rule missing"); rule->value(1); rule->do_callback();
         auto* height=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Height (cm)")); require(height,"Row height field missing"); height->value(1.5); height->do_callback();
         require(height->input().active_r() && Fl::get_color(height->input().textcolor())==Fl::get_color(modal->labelcolor()),"Enabled row height input retained disabled theme paint");
+        auto* headers=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Repeat the first N rows on following pages. Zero disables repetition.")); require(headers,"Header count field missing"); headers->value(1);
         auto* middle=dynamic_cast<Fl_Button*>(control(*modal,"Middle")); require(middle,"Cell vertical alignment control missing"); middle->value(1); middle->do_callback();
 #ifdef TYPELIOR_TEST_CAPTURE
         if(p.capture) for(int i=0;i<modal->children();++i) if(auto* tabs=dynamic_cast<Fl_Tabs*>(modal->child(i)))
@@ -189,9 +190,11 @@ void Application::test_table_selection(const char* capture) {
     require(edited.column_widths.size()==2 && std::abs(edited.column_widths[0]+edited.column_widths[1]-std::llround(10*1440./2.54))<=1,"Preferred physical table width did not match the dialog");
     require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,static_cast<Twips>(std::llround(1.5*1440./2.54))},"Row Properties OK lost height");
     require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::center,"Cell property OK did not author vertical alignment");
+    require(find_table(*document_->snapshot(),id).header_rows==1,"Row property OK lost repeating headers");
     document_->undo(); wait(); require(find_table(*document_->snapshot(),id).properties==table.properties && find_table(*document_->snapshot(),id).column_widths==table.column_widths,"Table Properties did not undo as one command");
     require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::top,"Cell properties did not share the dialog Undo");
     require(find_table(*document_->snapshot(),id).row_heights.empty(),"Row properties did not share dialog Undo");
+    require(!find_table(*document_->snapshot(),id).header_rows,"Header count did not share property Undo");
     const auto cancel_state=document_->snapshot(); probe.accept=false; probe.capture=nullptr;
     Fl::add_timeout(.02,properties_action,&probe); execute(table_properties); Fl::remove_timeout(properties_action,&probe);
     require(document_->snapshot()==cancel_state,"Table Properties Cancel edited the document");
@@ -348,6 +351,10 @@ void Application::test_table_selection(const char* capture) {
     for(auto& [button,command]:command_buttons_) if(command==row_height_settings) button->do_callback();
     Fl::remove_timeout(HeightDialog::cancel,&height_probe);
     require(height_probe.seen && document_->snapshot()==before_dialog,"Row ribbon page or Cancel failed");
+    height_probe.seen=false; Fl::add_timeout(.02,HeightDialog::cancel,&height_probe);
+    for(auto& [button,command]:command_buttons_) if(command==header_rows_settings) button->do_callback();
+    Fl::remove_timeout(HeightDialog::cancel,&height_probe);
+    require(height_probe.seen && document_->snapshot()==before_dialog,"Header ribbon page or Cancel failed");
     document_->edit("Mixed row draft fixture",[&](Edit& edit) {
         edit.set_table_row_height(id,0,{RowHeightRule::minimum,720}); edit.set_table_row_height(id,1,{RowHeightRule::exact,900});
     }); wait(); active_->select_cells(id,table.cells[0],table.cells[2]);

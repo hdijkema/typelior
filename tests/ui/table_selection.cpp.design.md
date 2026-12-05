@@ -83,3 +83,12 @@ draft/Undo/Cancel/readonly, use up/down along text and left/right across centere
 multiline columns, and optionally capture the dialog and native document. Across
 movement retains physical inline position, so it need not land on the first byte
 of a differently centered target line. All text is synthetic.
+
+## Repeated header increment (2026-12-05)
+
+Native private Row draft changes header count, verifies one Undo restores it, while existing Cancel/read-only/stale guards remain.
+
+See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+
+Both the row-height and header-count ribbon SVG actions must open the Row page;
+Cancel preserves the exact snapshot for either entrypoint.

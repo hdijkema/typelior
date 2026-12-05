@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-shaping-tests LANGUAGES CXX)
-find_package(turjan-docengine 0.15.0 CONFIG REQUIRED COMPONENTS shaping)
+find_package(turjan-docengine 0.16.0 CONFIG REQUIRED COMPONENTS shaping)
 set(TYPELIOR_SHAPING_FONT "" CACHE FILEPATH "Explicit pinned font file")
 set(TYPELIOR_SHAPING_FONT_SHA256 "" CACHE STRING "Exact font SHA256")
 if(NOT EXISTS "${TYPELIOR_SHAPING_FONT}" OR TYPELIOR_SHAPING_FONT_SHA256 STREQUAL "")

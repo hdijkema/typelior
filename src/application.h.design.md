@@ -71,3 +71,9 @@ Add distribution, content/window/fixed-width and cell-margin host commands. Exis
 ## Table appearance extension
 
 Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.
+
+## Repeated header increment (2026-12-05)
+
+Header rows command routes to the Row properties draft; source state remains engine owned.
+
+See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.

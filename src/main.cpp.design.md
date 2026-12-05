@@ -152,3 +152,9 @@ quarter-turn frame. Projection drives ink, hit/selection/caret, navigation and P
 nested tables keep independent direction. Host Cell properties uses private drafts
 and conditional v17 complete ID records. See engine CELL-TEXT-DIRECTION.md for
 exact/auto measurement, inheritance, clipping and current qualification limits.
+
+## Repeated header increment (2026-12-05)
+
+Header rows ribbon action uses a shared themed SVGButton and existing Row dialog command routing/read-only checks.
+
+See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.

@@ -243,3 +243,26 @@ The 64 MiB encoder bound is checked after the final extension. Old default profi
 retain exact bytes; old readers reject v17. SQLite schema/worker ownership remains.
 Tests cover isolated reopen/Undo, truncation, invalid enum, duplicate IDs and count
 mismatch; previous v1-v16 compatibility remains in the same suite.
+
+## Repeated table headers (2026-12-05)
+
+Row properties now offers Header rows (zero disables repetition), also reachable
+from the table ribbon/context size controls. It edits a private Table draft,
+validates merged-boundary compatibility, preflights canonical layout and commits
+one expected-revision edit. Cancel/error leaves source/history unchanged.
+The engine owns prefix membership and pagination; writer owns caret occurrence;
+Typelior owns controls, translations and conditional v18 persistence. See engine
+TABLE-HEADERS.md and writer ADR-078. No new reusable widget or dependency is added.
+The icon is original MIT SVG and shares existing theme/DPI/disabled treatment.
+
+Full row splitting, floating tables and broad physical-input/DPI qualification
+remain open. Text-to-table conversion is not yet implemented.
+
+### Conditional payload v18
+
+Any nonzero header prefix selects v18 and complete v17 scaffolding, followed by
+the full table set as `(ObjectId, header_rows)` records. Decode requires the exact
+count, known unique table IDs, bounded row counts and a fully validated graph;
+merged owners crossing the header boundary reject. The final 64 MiB bound includes
+the extension. Defaults retain older exact encoding; older readers reject v18.
+Isolated SQLite reopen/Undo, truncation, invalid counts and unknown IDs are tested.

@@ -41,3 +41,9 @@ Add one original MIT row-height icon and exact hash. Existing pinned Fluent and 
 ## Sizing/appearance qualification
 
 The sizing/appearance increment adds two original MIT icons, table_appearance and layout_distribute_rows. The total is 55 hash-pinned SVG assets (36 Fluent and 19 original).
+
+## Repeated header increment (2026-12-05)
+
+Adds hash-checked original MIT repeat_header.svg. Offline registry now contains 56 drawings: 36 Fluent and 20 originals.
+
+See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.

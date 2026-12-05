@@ -431,7 +431,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     sizing_more.add_control(*table_button("Fit contents",fit_contents,typelior::icons::layout_automatic_width));
     sizing_more.add_control(*table_button("Cell properties...",cell_properties,typelior::icons::layout_properties));
     auto& design=table_page_->add_group("Table design"); design.collapse_priority(40);
-    design.add_column(150).add_control(*table_button("Borders and shading...",table_appearance,typelior::icons::table_appearance));
+    auto& design_controls=design.add_column(150);
+    design_controls.add_control(*table_button("Borders and shading...",table_appearance,typelior::icons::table_appearance));
+    design_controls.add_control(*table_button("Header rows...",header_rows_settings,typelior::icons::repeat_header));
     auto& cell_alignment=table_page_->add_group("Alignment");
     cell_alignment.collapse_priority(25);
     auto& cell_align_buttons=cell_alignment.add_column(104);
@@ -458,6 +460,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         case automatic_columns: tip="Restore automatic column widths"; break;
         case table_properties: tip="Table properties"; break;
         case row_height_settings: tip="Set automatic, minimum or exact row height"; break;
+        case header_rows_settings: tip="Repeat leading table rows on continuation pages"; break;
         case distribute_rows: tip="Make selected rows as tall as the tallest row"; break;
         case fit_contents: tip="Fit columns to their text and nested contents"; break;
         case cell_properties: tip="Set cell margins, alignment and text direction"; break;
@@ -1201,7 +1204,7 @@ void Application::status() {
             const auto wanted=command==cell_top ? CellVerticalAlignment::top : command==cell_middle ? CellVerticalAlignment::center : CellVerticalAlignment::bottom;
             static_cast<Fl_Button*>(widget)->value(in_table && value==wanted);
         }
-        if(command==automatic_columns || command==distribute_columns || command==table_properties || command==row_height_settings || command==cell_properties || command==table_appearance || command==fit_contents || command==fit_window || command==fixed_columns || command==distribute_rows) enabled=in_table && active_->editable();
+        if(command==automatic_columns || command==distribute_columns || command==table_properties || command==row_height_settings || command==header_rows_settings || command==cell_properties || command==table_appearance || command==fit_contents || command==fit_window || command==fixed_columns || command==distribute_rows) enabled=in_table && active_->editable();
 #endif
         if(command==automatic_columns) if(auto* split=dynamic_cast<fltk_ribbon::SplitButton*>(widget->parent())) {
             if(enabled) split->menu().activate(); else split->menu().deactivate();
@@ -1313,7 +1316,7 @@ void Application::execute(Command command) {
             if(!active_->table_selection()) active_->select_table(TableSelectionKind::cells);
             active_->insert_text(""); active_->focus_editor(); return;
         }
-        if(command==table_properties || command==row_height_settings || command==cell_properties) { table_properties_dialog(command==row_height_settings ? 1 : command==cell_properties ? 2 : 0); return; }
+        if(command==table_properties || command==row_height_settings || command==header_rows_settings || command==cell_properties) { table_properties_dialog(command==row_height_settings || command==header_rows_settings ? 1 : command==cell_properties ? 2 : 0); return; }
         if(command==table_appearance) { table_appearance_dialog(); return; }
         if(command==fit_contents || command==fit_window) { active_->auto_fit_table(command==fit_contents); active_->focus_editor(); return; }
         if(command==distribute_rows) { active_->distribute_rows(); active_->focus_editor(); return; }

@@ -16,7 +16,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
 | C | Complete table/row/column/cell properties | **Sizing/margins increment delivered.** Row/corner resize, vertical alignment, row/column distribution, percent widths, RTL grid order and content/window fitting. Horizontal/90/270 cell text is delivered; remaining row/cell and flow options are open. |
 | D | Borders, fill and table styles | **Initial native profile delivered.** Shared-edge borders, thickness/style/color, cell fill/patterns, five presets, header/total/first/last/banded flags and matching screen/PDF output. Native private-draft dialog and shared ribbon SVG. |
-| E | Pagination and flow | Repeating header rows, rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
+| E | Pagination and flow | Repeating leading header rows delivered; rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
 
 ### B.1 Completed: merged-cell foundation (2026-12-04)
@@ -113,6 +113,8 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
 - [x] Native release-only commit, Escape, readonly, automatic reset and stale-revision
   checks at multiple zooms; independent unequal/nested screen/PDF border proof.
 - [x] Add precise numeric table/column width and distribution controls.
+- [x] Repeat contiguous leading header rows on continuation pages, retaining one
+  editable source, stable caret occurrence, appearance and recovery/history.
 - [ ] Complete remaining row/cell properties and professional flow behavior.
 - [ ] Extend nested separator interaction, full DPI/physical-input, sustained
   multi-view and large-table performance qualification.
@@ -127,7 +129,7 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
   grid coverage and content distribution instead of merely drawing extra borders.
 - [x] Split a table at a row and join compatible adjacent tables, preserving stable
   references, widths/current properties and a clear intervening-paragraph/history
-  contract. Header behavior remains milestone E.
+  contract. Leading header membership is now preserved; additional flow remains milestone E.
 - [x] Insert next to selected edges and delete multiple selected rectangular bands in one edit.
 - [x] Extend band commands consistently to merged/spanning cells.
 - [x] Logical row heights: automatic, minimum and exact, with retained/clipped overflow.
@@ -241,7 +243,7 @@ The original broad professional-flow gates above remain open.
 
 ### 3.1 Layout and files
 
-- [ ] Repeat one or more leading header rows on following pages, preserving one
+- [x] Repeat one or more leading header rows on following pages, preserving one
   editable source and unambiguous caret/hit semantics for repeated visual content.
 - [ ] Split rows across pages and combine paragraph flow rules
   with cell/row constraints. Current outer rows stay intact; oversized rows reject.
@@ -385,3 +387,46 @@ caret context, zero-height import rejection, stable structural inheritance and
 independent direct/PDF clipping. Native Row/Cell pages and localized table ribbons
 have owned-window captures. Remaining manual row/whole-table drag, margins,
 direction and width modes stay unchecked.
+
+## Repeated table headers (2026-12-05)
+
+Row properties now offers Header rows (zero disables repetition), also reachable
+from the table ribbon/context size controls. It edits a private Table draft,
+validates merged-boundary compatibility, preflights canonical layout and commits
+one expected-revision edit. Cancel/error leaves source/history unchanged.
+The engine owns prefix membership and pagination; writer owns caret occurrence;
+Typelior owns controls, translations and conditional v18 persistence. See engine
+TABLE-HEADERS.md and writer ADR-078. No new reusable widget or dependency is added.
+The icon is original MIT SVG and shares existing theme/DPI/disabled treatment.
+
+Full row splitting, floating tables and broad physical-input/DPI qualification
+remain open. Text-to-table conversion is not yet implemented.
+
+### Planned text-to-table conversion
+
+- [ ] Convert selected paragraphs/text to a table with tabs, commas or a custom
+  separator; preview the inferred rows/columns before acceptance. Preserve UTF-8,
+  formatting, references and one-step history, including malformed/uneven input.
+- [ ] Expose the operation in Insert/Table controls and selection context menus,
+  with Cancel, readonly, recovery and installed-consumer qualification.
+
+Status on 2026-12-05: no conversion engine command or UI is implemented yet.
+
+### Next 1.2 flow increments
+
+- [ ] Define and implement split-row fragments and cell paragraph flow constraints,
+  including oversized rows and merged/nested restrictions, with one source story.
+- [ ] Extend the private Row/Cell pages only for implemented constraints; qualify
+  accept/Cancel, mixed values, readonly, stale revision, persistence and history.
+- [ ] Continue the separate physical input/DPI/nested/multi-view/performance gate.
+
+Repeating leading headers is a completed increment, not completion of these gates.
+
+### Repeated header delivery evidence
+
+Source/installed host 33/33 each, layout/PDF 25/25, native viewport 5/5 and installed
+core 1/1. Focused source/installed smoke plus viewport checks qualify the final
+lookahead/caret adjustments. See [QUALITY.md](QUALITY.md#repeated-header-qualification-2026-12-05)
+for test paths, exact scope and limits. New tests include complex header contents,
+one editable source on three pages, six native edit/Undo cycles and independent
+searchable PDF/raster checks. This checks only the specific header item above.

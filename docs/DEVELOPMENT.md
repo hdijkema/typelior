@@ -783,3 +783,17 @@ Table sizing/appearance: native property controls collect private drafts, sessio
 ## Cell text orientation (2026-12-05)
 
 Cell properties collects optional direction alongside width/row/alignment/margin drafts. A private canonical layout validates before one revision-checked edit. Existing renderer/writer helpers own all rotated geometry. Recovery v17 stores complete unique cell-ID/direction records; default legacy payloads remain exact.
+
+## Repeated table headers (2026-12-05)
+
+Row properties now offers Header rows (zero disables repetition), also reachable
+from the table ribbon/context size controls. It edits a private Table draft,
+validates merged-boundary compatibility, preflights canonical layout and commits
+one expected-revision edit. Cancel/error leaves source/history unchanged.
+The engine owns prefix membership and pagination; writer owns caret occurrence;
+Typelior owns controls, translations and conditional v18 persistence. See engine
+TABLE-HEADERS.md and writer ADR-078. No new reusable widget or dependency is added.
+The icon is original MIT SVG and shares existing theme/DPI/disabled treatment.
+
+Full row splitting, floating tables and broad physical-input/DPI qualification
+remain open. Text-to-table conversion is not yet implemented.

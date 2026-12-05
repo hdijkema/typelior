@@ -54,3 +54,9 @@ at configuration. Standard theme tokens and SvgButton scaling are reused.
 `table_appearance.svg` identifies borders/fill, and `layout_distribute_rows.svg`
 identifies vertical distribution. Both are original MIT paths, with exact manifest
 hashes and the existing shared theme/DPI/disabled SvgButton treatment.
+
+## Repeated header action
+
+Original MIT `repeat_header.svg` shows blue leading rows on two pages. It adds no
+Office artwork or runtime dependency. The offline set now has 56 assets: 36 pinned
+Fluent sources and 20 original drawings, all hash validated.

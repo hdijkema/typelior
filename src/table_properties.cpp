@@ -61,7 +61,9 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     auto* height=number(170,154,"Height (cm)"); height->precision(3); height->step(.05);
     auto* row_scope=new Fl_Check_Button(24,199,480,24); row_scope->copy_label(text.tr("Apply to selected rows").c_str()); row_scope->value(selected && selected->rows>1);
     if(!selected || selected->rows==1) row_scope->hide();
-    auto* height_note=new Fl_Box(24,246,468,68); height_note->copy_label(text.tr("Exact height clips overflow; all cell content is retained.").c_str()); height_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    auto* headers=number(170,245,"Header rows"); headers->range(0,static_cast<double>(draft.rows)); headers->precision(0); headers->step(1); headers->value(static_cast<double>(draft.header_rows));
+    headers->copy_tooltip(text.tr("Repeat the first N rows on following pages. Zero disables repetition.").c_str());
+    auto* height_note=new Fl_Box(24,288,468,78); height_note->copy_label(text.tr("Exact height retains and clips overflow. Header rows always start at the top of the table.").c_str()); height_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
     rows->end();
     auto* columns=new Fl_Group(14,36,512,354); columns->copy_label(text.tr("Column").c_str());
     auto* column=choice(170,62,190,"Column",text);
@@ -172,6 +174,9 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         if(height_rule->value()!=0 && (!height->value() || *height->value()<=0 || *height->value()*cm<.5)) throw std::invalid_argument("Enter a valid row height");
         direction=text_direction->value() ? std::optional<CellTextDirection>(static_cast<CellTextDirection>(text_direction->value()-1)) : std::nullopt;
         auto candidate=draft; candidate.row_heights=heights; validate_table_heights(candidate);
+        const auto header_count=headers->value();
+        if(!header_count || *header_count<0 || *header_count>draft.rows || std::floor(*header_count)!=*header_count) throw std::invalid_argument("Enter a valid header row count");
+        candidate.header_rows=static_cast<std::size_t>(*header_count); validate_table_headers(candidate);
         candidate.column_widths=automatic->value() ? std::vector<Twips>{} : widths_changed || draft.column_widths.empty() ? widths : draft.column_widths;
         candidate.properties.relative_width=automatic->value() || !units->value() ? 0 : static_cast<Twips>(std::llround(total->value().value_or(0)*100));
         candidate.properties.right_to_left=rtl->value()!=0;
@@ -184,6 +189,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         Document validation(checkpoint);
         validation.edit("Table properties",[&](Edit& edit) {
             edit.set_table_column_widths(candidate.id,candidate.column_widths); edit.set_table_properties(candidate.id,candidate.properties);
+            edit.set_table_header_rows(candidate.id,candidate.header_rows);
             for(std::size_t r=0;r<candidate.rows;++r) edit.set_table_row_height(candidate.id,r,candidate.row_heights[r]);
             if(vertical) for(auto cell:targets) edit.set_cell_vertical_alignment(cell,*vertical);
             if(direction) for(auto cell:targets) edit.set_cell_text_direction(cell,*direction);
@@ -217,9 +223,9 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
             count=0; const auto& g=*context.selection;
             for(const auto& a:table_cell_extents(find_table(*context.state,context.table))) if(a.row>=g.row && a.row<g.row+g.rows && a.column>=g.column && a.column<g.column+g.columns) ++count;
         }
-        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Distribute rows",distribute_rows},{"Fit contents",fit_contents},{"Fit window",fit_window},{"Fixed columns",fixed_columns},{"Cell properties...",cell_properties},{"Borders and shading...",table_appearance},{"Row height...",row_height_settings},{"Table properties...",table_properties}})
+        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Distribute rows",distribute_rows},{"Fit contents",fit_contents},{"Fit window",fit_window},{"Fixed columns",fixed_columns},{"Cell properties...",cell_properties},{"Borders and shading...",table_appearance},{"Row height...",row_height_settings},{"Header rows...",header_rows_settings},{"Table properties...",table_properties}})
         {
-            const auto group=command==distribute_columns || command==distribute_rows || command==row_height_settings ? "Size" : command==fit_contents || command==fit_window || command==fixed_columns ? "AutoFit" : "";
+            const auto group=command==distribute_columns || command==distribute_rows || command==row_height_settings || command==header_rows_settings ? "Size" : command==fit_contents || command==fit_window || command==fixed_columns ? "AutoFit" : "";
             item((std::string_view(group).empty() ? std::string{} : presentation_.tr(group)+"/")+presentation_.tr(name),command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
         }
         const auto& table=find_table(*context.state,context.table);
@@ -266,6 +272,7 @@ void Application::table_properties_dialog(int initial_page) {
         if(!properties(draft,measured,selected,targets,vertical,direction,margins,presentation_,dark_,document_->checkpoint(),initial_page)) return;
         auto apply=[&](Edit& edit) {
             edit.set_table_column_widths(draft.id,draft.column_widths); edit.set_table_properties(draft.id,draft.properties);
+            edit.set_table_header_rows(draft.id,draft.header_rows);
             for(std::size_t r=0;r<draft.rows;++r) edit.set_table_row_height(draft.id,r,table_row_height(draft,r));
             if(vertical) for(auto target:targets) edit.set_cell_vertical_alignment(target,*vertical);
             if(direction) for(auto target:targets) edit.set_cell_text_direction(target,*direction);
