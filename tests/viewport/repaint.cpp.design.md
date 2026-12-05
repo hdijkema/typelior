@@ -102,3 +102,17 @@ cleared capture motivated this test correction, not a production paint change.
 ## Sizing/appearance qualification
 
 The table campaign compares partial/full paint after insertion, fill/pattern/border edits, a border-only update with unchanged LayoutCell boxes, Undo and readonly handle visibility. It caught the previously untracked 6-pixel corner handle; that handle now participates in transient overlay damage.
+
+
+## Cell text orientation (SDK 0.15 / writer 0.1.9)
+
+Direct cell paragraph flows retain horizontal glyph/cluster shaping and a canonical
+quarter-turn frame. Projection drives ink, hit/selection/caret, navigation and PDF;
+nested tables keep independent direction. Host Cell properties uses private drafts
+and conditional v17 complete ID records. See engine CELL-TEXT-DIRECTION.md for
+exact/auto measurement, inheritance, clipping and current qualification limits.
+
+
+Rotation cases compare actual partial/full pixels for both directions and exact
+row clipping. A native rotated selection also checks real themed paper and glyph
+colors before returning to the original caret.

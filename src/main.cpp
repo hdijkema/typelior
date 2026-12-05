@@ -429,7 +429,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& sizing_more=sizing.add_column(150);
     sizing_more.add_control(*table_button("Equal rows",distribute_rows,typelior::icons::layout_distribute_rows));
     sizing_more.add_control(*table_button("Fit contents",fit_contents,typelior::icons::layout_automatic_width));
-    sizing_more.add_control(*table_button("Cell margins...",cell_properties,typelior::icons::layout_properties));
+    sizing_more.add_control(*table_button("Cell properties...",cell_properties,typelior::icons::layout_properties));
     auto& design=table_page_->add_group("Table design"); design.collapse_priority(40);
     design.add_column(150).add_control(*table_button("Borders and shading...",table_appearance,typelior::icons::table_appearance));
     auto& cell_alignment=table_page_->add_group("Alignment");
@@ -460,7 +460,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         case row_height_settings: tip="Set automatic, minimum or exact row height"; break;
         case distribute_rows: tip="Make selected rows as tall as the tallest row"; break;
         case fit_contents: tip="Fit columns to their text and nested contents"; break;
-        case cell_properties: tip="Set cell margins and vertical alignment"; break;
+        case cell_properties: tip="Set cell margins, alignment and text direction"; break;
         case cell_top: tip="Align cell contents at the top"; break;
         case cell_middle: tip="Align cell contents in the middle"; break;
         case cell_bottom: tip="Align cell contents at the bottom"; break;

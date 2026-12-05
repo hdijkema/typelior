@@ -231,3 +231,15 @@ records reject. Default-only documents retain their previous byte profiles.
 SQLite schema, worker/checkpoint ownership and atomic reopen/history behavior stay
 unchanged. Old readers explicitly reject new payload versions. Tests use isolated
 geometry/appearance databases and verify exact encoding, reopen and Undo.
+
+
+## Cell text direction, conditional payload v17
+
+A non-horizontal cell direction selects v17 and complete v16 scaffolding. Append
+all cell stories as `(StoryId, direction)` records, where horizontal=0, clockwise=1
+and counterclockwise=2. Require the exact complete set, known unique cell IDs and
+valid enums before full graph import. Non-cell stories cannot carry direction.
+The 64 MiB encoder bound is checked after the final extension. Old default profiles
+retain exact bytes; old readers reject v17. SQLite schema/worker ownership remains.
+Tests cover isolated reopen/Undo, truncation, invalid enum, duplicate IDs and count
+mismatch; previous v1-v16 compatibility remains in the same suite.

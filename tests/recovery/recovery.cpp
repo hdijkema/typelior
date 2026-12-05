@@ -493,7 +493,26 @@ int main(int argc, char** argv) {
             auto bad_style=bytes; bad_style.pop_back(); bool style_rejected=false; try { (void)decode_checkpoint(bad_style); } catch(const std::invalid_argument&) { style_rejected=true; }
             require(style_rejected,"Truncated style accepted");
         }
-        std::cout << "PASS full graph/v1-v16 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto direction=std::make_shared<Document>(); TextEditor view(direction); const auto id=view.insert_table(1,2); const auto cells=find_table(*direction->snapshot(),id).cells;
+            const auto prior=encode_checkpoint(direction->checkpoint());
+            direction->edit("Rotated cells",[&](Edit& edit) { edit.set_cell_text_direction(cells[0],CellTextDirection::clockwise); edit.set_cell_text_direction(cells[1],CellTextDirection::counterclockwise); });
+            const auto bytes=encode_checkpoint(direction->checkpoint()); require(bytes[version_offset]==17 && encode_checkpoint(decode_checkpoint(bytes))==bytes,"v17 direction roundtrip failed");
+            const auto file=directory/"cell-direction.sqlite"; RecoveryStore store(file,direction); store.flush();
+            require(find_story(*read_recovery(file)->checkpoint.state,cells[1]).text_direction==CellTextDirection::counterclockwise,"SQLite lost cell text direction");
+            direction->undo(); store.flush(); require(encode_checkpoint(read_recovery(file)->checkpoint)==encode_checkpoint(direction->checkpoint()),"Persisted direction Undo failed");
+            require(encode_checkpoint(decode_checkpoint(prior))==prior,"Direction defaults changed older bytes");
+            for(int malformed=0;malformed<4;++malformed) {
+                auto direction_bytes=bytes;
+                if(malformed==0) direction_bytes.pop_back();
+                if(malformed==1) { std::fill(direction_bytes.end()-8,direction_bytes.end(),static_cast<unsigned char>(0)); direction_bytes[direction_bytes.size()-8]=3; }
+                if(malformed==2) std::copy(direction_bytes.end()-32,direction_bytes.end()-24,direction_bytes.end()-16);
+                if(malformed==3) std::fill(direction_bytes.end()-40,direction_bytes.end()-32,static_cast<unsigned char>(0));
+                bool direction_rejected=false; try { (void)decode_checkpoint(direction_bytes); } catch(const std::invalid_argument&) { direction_rejected=true; }
+                require(direction_rejected,"Malformed direction tail accepted");
+            }
+        }
+        std::cout << "PASS full graph/v1-v17 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

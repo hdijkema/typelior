@@ -125,7 +125,11 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool table_appearance=std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) {
+    const bool cell_direction=std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.text_direction!=CellTextDirection::horizontal; });
+    for(const auto& story:s.stories) {
+        if(static_cast<unsigned>(story.text_direction)>2 || (story.kind!=StoryKind::table_cell && story.text_direction!=CellTextDirection::horizontal)) throw std::invalid_argument("Invalid cell text direction");
+    }
+    const bool table_appearance=cell_direction || std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) {
         const auto& p=table.properties;
         return !table.borders.empty() || p.style!=TableStyle::grid || p.header_row || p.total_row || p.first_column || p.last_column || p.banded_rows || p.banded_columns;
     }) || std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.shading!=CellShading{}; });
@@ -157,7 +161,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -341,6 +345,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(std::count_if(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.kind==StoryKind::table_cell; }));
         for(const auto& story:s.stories) if(story.kind==StoryKind::table_cell) { e.number(story.id); e.number(story.shading.background); e.number(story.shading.foreground); e.number(static_cast<unsigned>(story.shading.pattern)); }
     }
+    if(cell_direction) {
+        e.number(std::count_if(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.kind==StoryKind::table_cell; }));
+        for(const auto& story:s.stories) if(story.kind==StoryKind::table_cell) { e.number(story.id); e.number(static_cast<unsigned>(story.text_direction)); }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -352,7 +360,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 16) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 17) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -642,6 +650,16 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate shading cell");
             const auto background=static_cast<std::uint32_t>(d.kind(automatic_color)),foreground=static_cast<std::uint32_t>(d.kind(automatic_color));
             at->shading={background,foreground,static_cast<ShadingPattern>(d.kind(9))};
+        }
+    }
+    if(version>=17) {
+        const auto count=std::count_if(s->stories.begin(),s->stories.end(),[](const auto& story) { return story.kind==StoryKind::table_cell; });
+        if(d.count()!=static_cast<std::size_t>(count)) throw std::invalid_argument("Incomplete cell text direction set");
+        std::unordered_set<StoryId> seen;
+        for(std::ptrdiff_t n=0;n<count;++n) {
+            const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
+            if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate text direction cell");
+            at->text_direction=static_cast<CellTextDirection>(d.kind(2));
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

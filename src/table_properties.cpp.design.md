@@ -83,3 +83,12 @@ When native row controls change enabled state, reapply their existing shared sty
 ## Table sections 1.2/1.3: sizing and cell geometry
 
 Private table draft supports cm/percent preferred width and RTL order; Cell page has four independently optional margin fields. Empty/mixed sides preserve each selected owner. Canonical preflight and one revision-checked commit combine width/row/table/cell changes; no new widget or application CSS.
+
+
+## Cell text orientation (SDK 0.15 / writer 0.1.9)
+
+Direct cell paragraph flows retain horizontal glyph/cluster shaping and a canonical
+quarter-turn frame. Projection drives ink, hit/selection/caret, navigation and PDF;
+nested tables keep independent direction. Host Cell properties uses private drafts
+and conditional v17 complete ID records. See engine CELL-TEXT-DIRECTION.md for
+exact/auto measurement, inheritance, clipping and current qualification limits.

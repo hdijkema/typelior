@@ -367,3 +367,13 @@ This increment does not complete the entire table roadmap: vertical cell text,
 repeated headers/split rows/floating flow and full physical table-input/DPI/Word
 qualification remain open in TABLE-EDITING-PLAN.md. RTL grid order is distinct from
 cell text orientation. The preview is an illustrative canonical 3x3 sample.
+
+
+## Cell text orientation (2026-12-05)
+
+Cell properties now offers Horizontal / Rotate 90 / Rotate 270 and Keep existing
+for mixed selections. Screen/PDF, caret/selection/hit, physical arrow navigation,
+context/reveal and auto-fit consume canonical quarter-turn geometry. Nested tables
+retain independent direction. Private drafts, Cancel, readonly and one Undo remain.
+This closes the native text-orientation item; professional row flow and broader
+physical/DPI/Word qualification are still open in TABLE-EDITING-PLAN.md.

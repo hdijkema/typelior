@@ -48,6 +48,18 @@ int main() {
     });
     require(find_table(*d->snapshot(),id).borders.size()==2,"RTL left border scope incorrect");
     for(const auto& edge:find_table(*d->snapshot(),id).borders) require(!edge.horizontal && edge.column==2,"RTL border side did not follow visual left");
+    d->edit("Vertical owner",[&](Edit& edit) { edit.set_cell_text_direction(t.cells[0],CellTextDirection::clockwise); });
+    const auto rotated=d->snapshot();
+    d->edit("Same direction",[&](Edit& edit) { edit.set_cell_text_direction(t.cells[0],CellTextDirection::clockwise); });
+    require(d->snapshot()==rotated,"Same cell direction authored a revision");
+    d->edit("Direction inheritance",[&](Edit& edit) { edit.split_table_cell(id,t.cells[0],1,2); });
+    require(find_story(*d->snapshot(),find_table(*d->snapshot(),id).cells[1]).text_direction==CellTextDirection::clockwise,"Refined cell did not inherit orientation");
+    d->undo(); d->undo(); require(find_story(*d->snapshot(),t.cells[0]).text_direction==CellTextDirection::horizontal,"Direction Undo failed");
+    for(auto invalid:{CellTextDirection(3),CellTextDirection(-1)}) {
+        const auto before=d->snapshot(); bool rejected=false;
+        try { d->edit("Invalid direction",[&](Edit& edit) { edit.set_cell_text_direction(t.cells[0],invalid); }); } catch(const std::invalid_argument&) { rejected=true; }
+        require(rejected && d->snapshot()==before,"Invalid direction escaped rollback");
+    }
     std::cout<<"PASS shared borders, presets, shading, merge/refine/bands/split/join and rollback\n";
     return 0;
  } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

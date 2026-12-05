@@ -136,3 +136,12 @@ Require SDK 0.14 for logical row geometry/advanced sizing proof.
 ## Sizing/appearance qualification
 
 A dedicated bounded 1024-cell performance target records real timing CSV under an explicit artifact directory; timeout 60 seconds. The layout/PDF suite now has 21 tests.
+
+
+## Cell text orientation (SDK 0.15 / writer 0.1.9)
+
+Direct cell paragraph flows retain horizontal glyph/cluster shaping and a canonical
+quarter-turn frame. Projection drives ink, hit/selection/caret, navigation and PDF;
+nested tables keep independent direction. Host Cell properties uses private drafts
+and conditional v17 complete ID records. See engine CELL-TEXT-DIRECTION.md for
+exact/auto measurement, inheritance, clipping and current qualification limits.

@@ -104,3 +104,12 @@ Require SDK 0.13 and writer 0.1.7 for coherent clip geometry and native paint/in
 ## Table sections 1.2/1.3: sizing and cell geometry
 
 Require SDK 0.14/writer 0.1.8 for current geometry and input/paint regression.
+
+
+## Cell text orientation (SDK 0.15 / writer 0.1.9)
+
+Direct cell paragraph flows retain horizontal glyph/cluster shaping and a canonical
+quarter-turn frame. Projection drives ink, hit/selection/caret, navigation and PDF;
+nested tables keep independent direction. Host Cell properties uses private drafts
+and conditional v17 complete ID records. See engine CELL-TEXT-DIRECTION.md for
+exact/auto measurement, inheritance, clipping and current qualification limits.

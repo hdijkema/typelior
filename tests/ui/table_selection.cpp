@@ -396,6 +396,55 @@ void Application::test_table_selection(const char* capture) {
     require(document_->snapshot()==appearance.before,"Appearance Cancel authored changes");
     active_->editable(false); execute(table_appearance); execute(automatic_columns); execute(fixed_columns);
     require(document_->snapshot()==appearance.before && !Fl::modal(),"Readonly table appearance/width command changed content or opened modal"); active_->editable(true);
+    active_->select_cells(id,table.cells[0],table.cells[0]);
+    struct DirectionDraft {
+        Application* app; Snapshot before; bool accept; const char* capture; int direction=2;
+        static void choose(void* data) {
+            auto& probe=*static_cast<DirectionDraft*>(data); auto* modal=Fl::modal(); require(modal,"Cell direction modal missing");
+            auto* field=dynamic_cast<Fl_Choice*>(control(*modal,"Text direction")); require(field,"Cell direction choice missing"); field->value(probe.direction);
+            require(probe.app->document_->snapshot()==probe.before,"Direction draft authored before acceptance");
+#ifdef TYPELIOR_TEST_CAPTURE
+            if(probe.capture) {
+                modal->redraw(); Fl::check(); Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal,0,0,modal->w(),modal->h()));
+                require(image && !fl_write_png((std::string(probe.capture)+".cell-direction.png").c_str(),image.get()),"Cannot capture cell direction");
+            }
+#endif
+            auto* close=control(*modal,probe.accept ? "OK" : "Cancel"); require(close,"Direction decision missing"); close->do_callback();
+        }
+    } direction_probe{this,document_->snapshot(),true,capture};
+    Fl::add_timeout(.02,DirectionDraft::choose,&direction_probe); execute(cell_properties); Fl::remove_timeout(DirectionDraft::choose,&direction_probe); wait();
+    require(find_story(*document_->snapshot(),table.cells[0]).text_direction==CellTextDirection::clockwise,"Cell direction OK lost value");
+    const auto paragraph=find_story(*document_->snapshot(),table.cells[0]).blocks.front().id;
+    active_->select({{{paragraph,0}},{{paragraph,0}}}); active_->focus_editor();
+    const auto direction_key=Fl::e_keysym; Fl::e_keysym=FL_Down; canvas->handle(FL_KEYDOWN); Fl::e_keysym=direction_key;
+    require(active_->selection().last.position.byte_offset==1,"Down arrow did not advance clockwise cell text");
+#ifdef TYPELIOR_TEST_CAPTURE
+    if(capture) {
+        window_.redraw(); Fl::check(); Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
+        require(image && !fl_write_png((std::string(capture)+".cell-direction-document.png").c_str(),image.get()),"Cannot capture native rotated cell text");
+    }
+#endif
+    auto cross_line=[&](int key) {
+        document_->edit("Direction multiline fixture",[&](Edit& edit) { edit.insert({paragraph,0},"First\n"); }); wait();
+        active_->select({{{paragraph,0}},{{paragraph,0}}}); active_->focus_editor();
+        const auto old_key=Fl::e_keysym; Fl::e_keysym=key; canvas->handle(FL_KEYDOWN); Fl::e_keysym=old_key;
+        require(active_->selection().last.position.paragraph==paragraph && active_->selection().last.position.byte_offset>=6,"Across-axis arrow missed the next rotated line");
+        document_->undo(); wait();
+    };
+    cross_line(FL_Left);
+    document_->undo(); wait(); require(find_story(*document_->snapshot(),table.cells[0]).text_direction==CellTextDirection::horizontal,"Cell direction did not Undo atomically");
+    active_->select_cells(id,table.cells[0],table.cells[0]); direction_probe.before=document_->snapshot(); direction_probe.direction=3; direction_probe.capture=nullptr;
+    Fl::add_timeout(.02,DirectionDraft::choose,&direction_probe); execute(cell_properties); Fl::remove_timeout(DirectionDraft::choose,&direction_probe); wait();
+    require(find_story(*document_->snapshot(),table.cells[0]).text_direction==CellTextDirection::counterclockwise,"Counterclockwise direction OK lost value");
+    active_->select({{{paragraph,0}},{{paragraph,0}}}); active_->focus_editor();
+    Fl::e_keysym=FL_Up; canvas->handle(FL_KEYDOWN); Fl::e_keysym=direction_key;
+    require(active_->selection().last.position.byte_offset==1,"Up arrow did not advance counterclockwise text"); cross_line(FL_Right);
+    document_->undo(); wait(); require(find_story(*document_->snapshot(),table.cells[0]).text_direction==CellTextDirection::horizontal,"Counterclockwise Undo lost original direction");
+    active_->select_cells(id,table.cells[0],table.cells[0]); direction_probe.before=document_->snapshot(); direction_probe.accept=false;
+    Fl::add_timeout(.02,DirectionDraft::choose,&direction_probe); execute(cell_properties); Fl::remove_timeout(DirectionDraft::choose,&direction_probe);
+    require(document_->snapshot()==direction_probe.before,"Direction Cancel authored a value");
+    active_->editable(false); execute(cell_properties);
+    require(document_->snapshot()==direction_probe.before && !Fl::modal(),"Readonly direction opened a dialog or changed data"); active_->editable(true);
     active_->select(old);
 #endif
 }

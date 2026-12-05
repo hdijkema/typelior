@@ -823,3 +823,26 @@ was used. Current new-property/zoom/native-window tests are not full physical/DP
 qualification or new Word/DOCX parity evidence. Cell text orientation and the broad
 professional-flow gates remain open in TABLE-EDITING-PLAN.md. Five preset header
 flags affect appearance; repeating-page headers are separate future behavior.
+
+
+## Cell text orientation qualification (2026-12-05)
+
+SDK 0.15 / writer 0.1.9: source and independently installed application suites
+**32/32** each, layout/PDF **23/23**, viewport/edit/repaint/PDF **4/4**, standalone
+installed core consumer **1/1**. Logs/artifacts use `cell-direction-*`; optional
+native captures are in `build/cell-direction-captures`.
+
+Both quarter-turn directions retain searchable PDF text, independent nested grids,
+logical UTF-8 positions and one-step history. Tests cover inverse hit/caret/selection,
+exact row/side clipping, physical-axis fitting, themed selected pixels, partial/full
+repaint, private modal drafts and both along/across native arrow directions.
+Centered multiline text exposed a glyph-only hit band and alignment-inflated natural
+advance. Input now considers the full inline band, and measurement ignores alignment
+placement. Across-axis movement retains the preferred physical inline coordinate;
+it need not land on the first byte of a differently centered target column.
+
+Conditional v17 reopening/Undo and malformed enum/count/duplicate-ID/truncated tails
+are checked beside exact historical v1-v16 profiles. No user documents/recovery/
+clipboard 1 or existing Word session participates. This is native quarter-turn text,
+not full OOXML/East Asian vertical shaping, production DPI/physical-input qualification
+or new Word/DOCX parity evidence. Broader row flow gates remain in the table plan.

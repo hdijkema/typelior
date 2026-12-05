@@ -266,6 +266,15 @@ int main(int argc, char** argv) {
         ready(*session); view->refresh(); require(view->layout()->pages[0].cells==old_cells,"Border-only test changed cell layout"); compare_full(window);
         document->undo(); ready(*session); view->refresh(); compare_full(window);
         document->undo(); ready(*session); view->refresh(); compare_full(window);
+        document->edit("Clockwise cell text",[&](Edit& edit) { edit.set_cell_text_direction(cell_story,CellTextDirection::clockwise); });
+        ready(*session); view->refresh(); compare_full(window);
+        const auto oriented_caret=view->selection(); view->select_all(); compare_full(window);
+        check_selection(*view,window,std::string(argv[2])+"-rotated-selection.png"); view->select(oriented_caret); compare_full(window);
+        document->edit("Counterclockwise cell text",[&](Edit& edit) { edit.set_cell_text_direction(cell_story,CellTextDirection::counterclockwise); });
+        ready(*session); view->refresh(); compare_full(window);
+        document->edit("Clipped rotated row",[&](Edit& edit) { edit.set_table_row_height(table_id,0,{RowHeightRule::exact,500}); });
+        ready(*session); view->refresh(); compare_full(window);
+        for(int count=0;count<3;++count) { document->undo(); ready(*session); view->refresh(); compare_full(window); }
         view->editable(false); compare_full(window); view->editable(true); compare_full(window);
         view->insert_table_row(true);
         ready(*session); view->refresh(); compare_full(window);

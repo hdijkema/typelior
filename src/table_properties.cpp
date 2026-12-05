@@ -31,7 +31,7 @@ void apply_margins(Edit& edit,const std::vector<StoryId>& targets,const MarginsD
     }
 }
 // Rendered widths seed a private draft; the empty authored vector retains auto.
-bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,MarginsDraft& margin_draft,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint,int initial_page) {
+bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,std::optional<CellTextDirection>& direction,MarginsDraft& margin_draft,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint,int initial_page) {
     using namespace typelior::property_ui;
     Dialog form(540,455,"Table properties",text);
     auto* tabs=new Fl_Tabs(12,12,516,380);
@@ -86,7 +86,10 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         choose_vertical[i]=[&,i] { vertical=static_cast<CellVerticalAlignment>(i); for(int n=0;n<3;++n) cell_buttons[n]->value(n==i); };
         on_change(*button,choose_vertical[i]);
     }
-    if(!vertical) { auto* note=new Fl_Box(24,180,468,40); note->copy_label(text.tr("Mixed alignment; choose a value to apply").c_str()); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP); }
+    if(!vertical) heading->copy_tooltip(text.tr("Mixed alignment; choose a value to apply").c_str());
+    auto* text_direction=choice(170,178,320,"Text direction",text);
+    for(auto label:{"Keep existing","Horizontal","Rotate 90 degrees","Rotate 270 degrees"}) option(*text_direction,text.tr(label));
+    text_direction->value(direction ? static_cast<int>(*direction)+1 : 0);
     auto* margins_caption=new Fl_Box(24,214,468,22); margins_caption->copy_label(text.tr("Cell margins").c_str()); margins_caption->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
     fltk_utils::OptionalNumber* margin_fields[4]{};
     const char* captions[]{"Top (cm)","Right (cm)","Bottom (cm)","Left (cm)"};
@@ -167,6 +170,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     load(); form.show(text,dark);
     while(form.accepted()) try {
         if(height_rule->value()!=0 && (!height->value() || *height->value()<=0 || *height->value()*cm<.5)) throw std::invalid_argument("Enter a valid row height");
+        direction=text_direction->value() ? std::optional<CellTextDirection>(static_cast<CellTextDirection>(text_direction->value()-1)) : std::nullopt;
         auto candidate=draft; candidate.row_heights=heights; validate_table_heights(candidate);
         candidate.column_widths=automatic->value() ? std::vector<Twips>{} : widths_changed || draft.column_widths.empty() ? widths : draft.column_widths;
         candidate.properties.relative_width=automatic->value() || !units->value() ? 0 : static_cast<Twips>(std::llround(total->value().value_or(0)*100));
@@ -182,6 +186,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
             edit.set_table_column_widths(candidate.id,candidate.column_widths); edit.set_table_properties(candidate.id,candidate.properties);
             for(std::size_t r=0;r<candidate.rows;++r) edit.set_table_row_height(candidate.id,r,candidate.row_heights[r]);
             if(vertical) for(auto cell:targets) edit.set_cell_vertical_alignment(cell,*vertical);
+            if(direction) for(auto cell:targets) edit.set_cell_text_direction(cell,*direction);
             apply_margins(edit,targets,margin_draft);
         });
         (void)layout_document(validation.snapshot(),typelior::font_catalog().bindings());
@@ -212,7 +217,7 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
             count=0; const auto& g=*context.selection;
             for(const auto& a:table_cell_extents(find_table(*context.state,context.table))) if(a.row>=g.row && a.row<g.row+g.rows && a.column>=g.column && a.column<g.column+g.columns) ++count;
         }
-        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Distribute rows",distribute_rows},{"Fit contents",fit_contents},{"Fit window",fit_window},{"Fixed columns",fixed_columns},{"Cell margins...",cell_properties},{"Borders and shading...",table_appearance},{"Row height...",row_height_settings},{"Table properties...",table_properties}})
+        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Distribute rows",distribute_rows},{"Fit contents",fit_contents},{"Fit window",fit_window},{"Fixed columns",fixed_columns},{"Cell properties...",cell_properties},{"Borders and shading...",table_appearance},{"Row height...",row_height_settings},{"Table properties...",table_properties}})
         {
             const auto group=command==distribute_columns || command==distribute_rows || command==row_height_settings ? "Size" : command==fit_contents || command==fit_window || command==fixed_columns ? "AutoFit" : "";
             item((std::string_view(group).empty() ? std::string{} : presentation_.tr(group)+"/")+presentation_.tr(name),command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
@@ -248,6 +253,8 @@ void Application::table_properties_dialog(int initial_page) {
         for(std::size_t c=0;c<draft.columns;++c) measured[c]=static_cast<Twips>(std::llround(resolved[c]));
         auto targets=active_->editor().selected_cell_stories(); if(targets.empty()) targets.push_back(cell.id);
         auto vertical=active_->editor().cell_vertical_alignment();
+        std::optional<CellTextDirection> direction=find_story(*state,targets.front()).text_direction;
+        for(auto target:targets) if(direction && find_story(*state,target).text_direction!=*direction) direction.reset();
         const auto first_margins=find_story(*state,targets.front()).margins;
         MarginsDraft margins{first_margins.top,first_margins.right,first_margins.bottom,first_margins.left};
         for(auto target:targets) {
@@ -256,11 +263,12 @@ void Application::table_properties_dialog(int initial_page) {
         }
         auto selected=active_->table_selection();
         if(!selected) { const auto a=table_cell_address(draft,cell.id).value(); selected=TableCellRange{draft.id,a.row,a.column,a.rows,a.columns,TableSelectionKind::cells}; }
-        if(!properties(draft,measured,selected,targets,vertical,margins,presentation_,dark_,document_->checkpoint(),initial_page)) return;
+        if(!properties(draft,measured,selected,targets,vertical,direction,margins,presentation_,dark_,document_->checkpoint(),initial_page)) return;
         auto apply=[&](Edit& edit) {
             edit.set_table_column_widths(draft.id,draft.column_widths); edit.set_table_properties(draft.id,draft.properties);
             for(std::size_t r=0;r<draft.rows;++r) edit.set_table_row_height(draft.id,r,table_row_height(draft,r));
             if(vertical) for(auto target:targets) edit.set_cell_vertical_alignment(target,*vertical);
+            if(direction) for(auto target:targets) edit.set_cell_text_direction(target,*direction);
             apply_margins(edit,targets,margins);
         };
         document_->edit(state->revision,"Table properties",apply); active_->focus_editor(); status();

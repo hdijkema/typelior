@@ -136,3 +136,9 @@ percent widths, cell margins, shared styled borders, fills/patterns and presets.
 See [the table plan](docs/TABLE-EDITING-PLAN.md) for delivered items and explicit
 remaining text-orientation, professional-flow and qualification gates. The model,
 widget and native private-draft controls share one canonical geometry/history path.
+
+
+SDK 0.15 / writer 0.1.9 additionally provides horizontal/90/270 cell text through
+Cell properties, with projected selection/caret/input, correct physical auto-fit,
+searchable PDF and conditional v17 recovery. The table plan keeps remaining
+professional-flow and full physical/DPI/Word qualification gates explicit.

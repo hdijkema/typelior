@@ -14,7 +14,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | --- | --- | --- |
 | A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
-| C | Complete table/row/column/cell properties | **Sizing/margins increment delivered.** Row/corner resize, vertical alignment, row/column distribution, percent widths, RTL grid order and content/window fitting. Text orientation and remaining row/cell options are open. |
+| C | Complete table/row/column/cell properties | **Sizing/margins increment delivered.** Row/corner resize, vertical alignment, row/column distribution, percent widths, RTL grid order and content/window fitting. Horizontal/90/270 cell text is delivered; remaining row/cell and flow options are open. |
 | D | Borders, fill and table styles | **Initial native profile delivered.** Shared-edge borders, thickness/style/color, cell fill/patterns, five presets, header/total/first/last/banded flags and matching screen/PDF output. Native private-draft dialog and shared ribbon SVG. |
 | E | Pagination and flow | Repeating header rows, rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
@@ -70,7 +70,7 @@ physical input/DPI/platform/performance and general DOCX/Word parity remain open
 
 C is in progress: vertical cell alignment is delivered first at the user's request.
 Row height, row/corner resizing, percent width, margins, RTL grid order and native
-border/shading/preset controls are now delivered. Text orientation, additional
+border/shading/preset controls are now delivered, followed by horizontal/90/270 cell text. Additional
 row/cell options and professional pagination remain open.
 
 ### Reference and release gate for every milestone
@@ -135,10 +135,11 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
   content/window sizing, and equal row/column distribution.
 - [x] Preferred physical widths, in-flow alignment/indent and table/column scope.
 - [x] Parent-relative percent widths and RTL logical grid order.
-- [ ] Remaining row/cell properties, including cell text orientation.
+- [ ] Remaining row/cell properties and professional flow options.
 - [x] Cell vertical alignment (top/middle/bottom), independently of paragraph formatting.
 - [x] Independent top/right/bottom/left cell margins, including mixed selections.
-- [ ] Text direction/orientation and remaining cell properties.
+- [x] Horizontal/90/270 direct cell text, with independent nested direction,
+  projected hit/selection/caret, physical arrow navigation and searchable PDF.
 - [x] Per-edge border style/thickness/color, outside/inside edges and deterministic
   shared-edge resolution in both screen and PDF output.
 - [x] Cell background color and patterned shading (foreground/background), theme
@@ -180,12 +181,37 @@ each, layout/PDF **21/21**, viewport/edit/repaint/PDF **4/4**, standalone instal
 core consumer **1/1**. See QUALITY.md for artifact paths and limits.
 
 **Sections 1.2 and 1.3 are not fully complete.** The broad professional-flow gate
-and text orientation remain open. RTL grid order is not vertical text. Exact rows
-retain/clip overflow; repeating headers and split-row/floating flow remain milestone
+remains open. RTL grid order is separate from the quarter-turn text delivered
+below. Exact rows retain/clip overflow; repeating headers and split-row/floating flow remain milestone
 E. Current automated zoom/native-window and existing style-pane DPI tests are not
 full physical table-input/DPI qualification. No fresh live Word comparison was run
 against these new properties; existing reference fixtures do not establish parity.
 These limits stay here rather than moving the original completion gates away.
+
+### Cell text direction delivered (2026-12-05)
+
+SDK 0.15 / writer 0.1.9 adds horizontal, clockwise and counterclockwise direct cell
+paragraph flow. Cell properties retains a private optional direction; untouched
+mixed values and Cancel preserve individual owners, OK is one Undo, readonly
+returns before opening. New/refined cells inherit; merge retains its surviving
+owner. Nested table grids keep independent direction.
+
+One quarter-turn frame drives renderer ink/highlight/decorations, hit/caret/selection,
+reveal/context/IME and native arrow movement. Auto-fit measures the physical across
+axis. Alignment positions ink without changing intrinsic size; centered blank inline
+space remains part of its text column for input. These cases exposed and fixed an
+alignment-dependent height and across-column hit issue during installed testing.
+Conditional v17 stores complete unique cell-ID directions and rejects malformed
+sets, preserving previous default byte profiles and the existing SQLite schema.
+
+Final qualification: source/installed host **32/32** each, layout/PDF **23/23**,
+viewport/edit/repaint/PDF **4/4**, standalone installed core **1/1**. Native tests
+cover both directions, along/across arrows, private draft/Cancel/Undo/readonly,
+actual themed selection pixels and partial/full repaint after rotation/clipping.
+Independent PDF/raster checks confirm three searchable labels and their ink axes.
+This native quarter-turn profile does not claim upright East Asian vertical shaping,
+all OOXML textDirection modes, a new Word baseline or full physical/DPI qualification.
+The original broad professional-flow gates above remain open.
 
 ## 2. Usable table tools
 

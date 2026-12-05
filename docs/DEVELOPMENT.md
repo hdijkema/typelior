@@ -778,3 +778,8 @@ translated controls and conditional v14 recovery. See
 ## Table sizing and appearance (2026-12-04)
 
 Table sizing/appearance: native property controls collect private drafts, session preview validates canonical geometry, and revision-checked edits publish once. Shared engine styles/rendering implement fills and borders. Appearance preview uses a synthetic 3x3 sample and existing Fl_Box; there is no new app-owned widget implementation.
+
+
+## Cell text orientation (2026-12-05)
+
+Cell properties collects optional direction alongside width/row/alignment/margin drafts. A private canonical layout validates before one revision-checked edit. Existing renderer/writer helpers own all rotated geometry. Recovery v17 stores complete unique cell-ID/direction records; default legacy payloads remain exact.

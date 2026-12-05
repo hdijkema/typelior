@@ -394,3 +394,8 @@ translated controls and conditional v14 recovery. See
 ## Table sizing and appearance (2026-12-04)
 
 `src/table_appearance.cpp` composes border/shading/preset controls, a canonical sample preview and one atomic accept transaction. `table_properties.cpp` owns physical/relative sizing, rows, vertical alignment and margins; writer owns direct gestures. See engine TABLE-APPEARANCE.md and TABLE-WIDTHS.md for model contracts.
+
+
+## Cell text orientation (2026-12-05)
+
+The cell-direction workflow runs Cell properties -> private Document checkpoint/edit -> canonical layout preflight -> expected-revision edit -> shared LayoutSession -> projected renderer/writer geometry. Untouched mixed values and Cancel preserve each owner; nested tables keep separate direction.
