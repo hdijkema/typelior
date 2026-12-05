@@ -28,6 +28,11 @@ int main() {
     reject(*d,[&](Edit& e) { e.set_table_row_height(id,0,{RowHeightRule::automatic,1}); });
     reject(*d,[&](Edit& e) { e.set_table_row_height(id,0,{static_cast<RowHeightRule>(8),100}); });
     reject(*d,[&](Edit& e) { e.set_table_row_height(id,3,{RowHeightRule::exact,100}); });
+    d->edit("Allow continuation",[&](Edit& e) { auto h=table_row_height(find_table(e.state(),id),1); h.allow_split=true; e.set_table_row_height(id,1,h); });
+    const auto split_state=d->snapshot();
+    d->edit("Same continuation",[&](Edit& e) { e.set_table_row_height(id,1,table_row_height(find_table(e.state(),id),1)); });
+    require(d->snapshot()==split_state,"Row split no-op authored history");
+    d->undo(); require(!table_row_height(find_table(*d->snapshot(),id),1).allow_split,"Split permission Undo failed"); d->redo();
     const auto old=find_table(*d->snapshot(),id).row_heights;
     d->edit("New row",[&](Edit& e) { e.insert_table_row(id,1); });
     require(table_row_height(find_table(*d->snapshot(),id),1)==old[1],"Inserted row did not inherit neighbor height");

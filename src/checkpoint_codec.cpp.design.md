@@ -145,3 +145,14 @@ See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for con
 ## Table flow and insertion increment (2026-12-05)
 
 Conditional v19 extends complete v18 with full unique table-ID/keep booleans. False defaults retain historical exact bytes; decode validates counts, IDs, bool and canonical graph.
+
+## Simple row continuation increment (2026-12-05)
+
+v20 appends complete unique table-ID/row-count/split booleans after the complete v19 scaffold. False defaults retain old byte profiles. Decode rejects missing/duplicate/unknown sets, bad counts/booleans and trailing bytes, then validates the complete imported graph. No SQLite schema changes.
+
+See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.
+
+Decode also preserves an absent default row-height vector in independent tables
+when a different table requires v20. The complete boolean set is validated first;
+only a nondefault flag or existing vector needs row storage. A two-table recovery
+fixture verifies exact byte roundtrips for this mixed profile.

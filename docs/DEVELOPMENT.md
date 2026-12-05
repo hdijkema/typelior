@@ -841,3 +841,16 @@ No application-specific ribbon CSS or custom menu painter is introduced.
 
 Floating formatting toolbar and a live draft table preview remain open; the shared
 style selector is currently a native choice, not a Word-style preview gallery.
+
+## Row continuation increment (2026-12-05)
+
+The Row checkbox edits TableRowHeight.allow_split in the private Table draft;
+canonical layout preflight runs before publication. Engine owns measured lines,
+per-cell cursors, header reservation and derived fragments; writer consumes them
+for existing input/paint and suppresses unsafe fragment height drags. Recovery
+v20 appends full row split sets, preserving old bytes when false. SDK/writer
+versions are 0.18.0/0.1.12. See engine TABLE-ROW-CONTINUATIONS.md and writer ADR 082.
+
+Only simple top-aligned horizontal outer rows are supported initially. Exact,
+nested, vertical-span, rotated/aligned and keep-with-next flow remain intact or
+fail on oversize. Full Word parity and physical input/DPI stress stay open.

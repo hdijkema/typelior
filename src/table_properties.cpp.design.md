@@ -127,3 +127,9 @@ style selector is currently a native choice, not a Word-style preview gallery.
 
 Parent submenu rows also get appropriate SVGs, keeping the caption column
 aligned. Cut/Copy/Paste retain native Ctrl+X/C/V display and dispatch metadata.
+
+## Simple row continuation increment (2026-12-05)
+
+The Row page owns the translated split checkbox and private complete row-height draft. Its callback changes only split permission in the explicit row scope; height changes preserve individual split flags. Accept runs full private layout preflight before one expected-revision edit. Cancel/error remains inert; exact or unsupported flow remains intact.
+
+See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.

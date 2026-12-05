@@ -269,3 +269,10 @@ See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for con
 ## Table flow and insertion increment (2026-12-05)
 
 Link new table insertion module/native fixture, SDK 0.17, writer 0.1.11 and utils 0.2.0.
+
+## Row continuation build contract
+
+Require rebuilt SDK 0.18.0 / writer 0.1.12 wherever these installed components are
+consumed. Layout adds synthetic row-fragment and independent PDF/raster fixtures;
+viewport adds a serial two-view native input test. Existing fixture ownership and
+optional dependency separation remain unchanged.

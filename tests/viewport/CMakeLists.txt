@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-viewport-tests LANGUAGES CXX)
-find_package(turjan-docengine 0.17.0 CONFIG REQUIRED COMPONENTS renderer)
-find_package(fltk-writer 0.1.11 CONFIG REQUIRED COMPONENTS paged-view)
+find_package(turjan-docengine 0.18.0 CONFIG REQUIRED COMPONENTS renderer)
+find_package(fltk-writer 0.1.12 CONFIG REQUIRED COMPONENTS paged-view)
 find_package(FLTK 1.4.5 CONFIG REQUIRED)
 add_executable(typelior-viewport-tests viewport.cpp)
 target_link_libraries(typelior-viewport-tests PRIVATE fltk-writer::paged-view turjan::renderer fltk::images)
@@ -43,3 +43,12 @@ endif()
 add_test(NAME typelior-repeated-header-ui COMMAND typelior-repeated-header-ui
     "${CMAKE_CURRENT_SOURCE_DIR}/../../resources/fonts/LiberationSerif-Regular.ttf" "${CMAKE_CURRENT_BINARY_DIR}/table-headers")
 set_tests_properties(typelior-repeated-header-ui PROPERTIES TIMEOUT 40 RUN_SERIAL TRUE)
+
+add_executable(typelior-row-fragment-ui row_fragments.cpp)
+target_link_libraries(typelior-row-fragment-ui PRIVATE fltk-writer::paged-view turjan::renderer fltk::images)
+if(MSVC)
+    target_compile_options(typelior-row-fragment-ui PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME typelior-row-fragment-ui COMMAND typelior-row-fragment-ui
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../resources/fonts/LiberationSerif-Regular.ttf" "${CMAKE_CURRENT_BINARY_DIR}/row-fragments")
+set_tests_properties(typelior-row-fragment-ui PROPERTIES TIMEOUT 40 RUN_SERIAL TRUE)

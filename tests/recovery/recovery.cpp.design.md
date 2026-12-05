@@ -169,3 +169,9 @@ See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for con
 ## Table flow and insertion increment (2026-12-05)
 
 v19 exact codec/reopen/Undo and malformed count/ID/bool/truncation remain isolated from user storage.
+
+## Simple row continuation increment (2026-12-05)
+
+Adds conditional v20 byte-stable roundtrip, isolated RecoveryStore reopen/Undo and malformed/truncated/unknown/count/boolean rejection. Earlier fixture profiles remain checked.
+
+See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.

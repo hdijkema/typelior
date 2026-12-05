@@ -66,7 +66,9 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     if(!selected || selected->rows==1) row_scope->hide();
     auto* headers=number(170,245,"Header rows"); headers->range(0,static_cast<double>(draft.rows)); headers->precision(0); headers->step(1); headers->value(static_cast<double>(draft.header_rows));
     headers->copy_tooltip(text.tr("Repeat the first N rows on following pages. Zero disables repetition.").c_str());
-    auto* height_note=new Fl_Box(24,288,468,78); height_note->copy_label(text.tr("Exact height retains and clips overflow. Header rows always start at the top of the table.").c_str()); height_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    auto* split=new Fl_Check_Button(24,281,480,24); split->copy_label(text.tr("Allow row to split across pages").c_str());
+    split->copy_tooltip(text.tr("Continuation currently supports top-aligned horizontal paragraphs. Exact, nested and vertically merged rows stay intact.").c_str());
+    auto* height_note=new Fl_Box(24,314,468,68); height_note->copy_label(text.tr("Exact height retains and clips overflow. Header rows always start at the top of the table.").c_str()); height_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
     rows->end();
     auto* columns=new Fl_Group(14,36,512,354); columns->copy_label(text.tr("Column").c_str());
     auto* column=choice(170,62,190,"Column",text);
@@ -119,7 +121,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     };
     auto load_height=[&] {
         const auto value=heights.at(static_cast<std::size_t>(row->value()));
-        height_rule->value(static_cast<int>(value.rule)); height->value(value.value/cm);
+        height_rule->value(static_cast<int>(value.rule)); height->value(value.value/cm); split->value(value.allow_split);
         if(value.rule==RowHeightRule::automatic) height->deactivate(); else height->activate();
         text.stylesheet().apply(*height);
     };
@@ -129,7 +131,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         const TableRowHeight candidate{rule,rule==RowHeightRule::automatic ? 0 : static_cast<Twips>(std::llround(*value*cm))};
         const auto begin=row_scope->value() && selected ? selected->row : static_cast<std::size_t>(row->value());
         const auto count=row_scope->value() && selected ? selected->rows : 1;
-        for(auto r=begin;r<begin+count;++r) heights[r]=candidate;
+        for(auto r=begin;r<begin+count;++r) { const auto split=heights[r].allow_split; heights[r]=candidate; heights[r].allow_split=split; }
     };
     std::function<void()> change_rule=[&] {
         if(height_rule->value()==0) height->deactivate();
@@ -138,6 +140,12 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     };
     std::function<void()> change_row=[&] { row_scope->value(0); load_height(); };
     on_change(*height,change_height); on_change(*height_rule,change_rule); on_change(*row,change_row); on_change(*row_scope,change_height);
+    std::function<void()> change_split=[&] {
+        const auto begin=row_scope->value() && selected ? selected->row : static_cast<std::size_t>(row->value());
+        const auto count=row_scope->value() && selected ? selected->rows : 1;
+        for(auto r=begin;r<begin+count;++r) heights[r].allow_split=split->value()!=0;
+    };
+    on_change(*split,change_split);
     load_height();
     std::function<void()> width_change=[&] {
         const auto value=width->value(); if(!value) return;

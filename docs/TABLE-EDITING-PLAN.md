@@ -442,7 +442,7 @@ The broad original checkboxes stay open. Their concrete remainder is:
 
 | Section | Delivered increment | Still needed before full completion |
 | --- | --- | --- |
-| 1.2 | Widths, separators, row/corner size, repeat headers, keep fitting table | Split-row fragments and cell/row flow constraints; broader nested physical input/performance qualification |
+| 1.2 | Widths, separators, row/corner size, repeat headers, keep fitting table, simple row continuations | General recursive row continuation and remaining cell/row flow constraints; broader nested physical input/performance qualification |
 | 1.3 | Spans, selections, merge/split/join, appearance, direction/margins, whole-table keep | Full keyboard range extension across nested cells, professional row/cell flow and full physical multi-window/DPI campaign |
 | 2.1 | Grid and exact insertion, explicit delete scope, two contextual pages, preset/flag controls, native SVG context menus and shared colors | Floating formatting toolbar; live visual Row/Cell draft preview; remaining working constraints/units; complete accessible properties/output |
 | 2.2 | Four-scale light/dark size-picker native tests plus existing style-pane tests | Real OS-delivered drag/key events across nested/merged cells, focus/window transitions, narrow layouts and accessibility/contrast across the full app |
@@ -464,3 +464,28 @@ working native/recovery/history evidence. Source/installed host 33/33 each,
 layout/PDF 25/25, viewport 5/5; utils 6/6 and installed 3/3; toolbar 2/2 in both
 modes; CSS 3/3 plus installed 1/1. See [QUALITY.md](QUALITY.md) for precise final
 run paths, visual inspection, compatibility, and remaining input/flow limits.
+
+## Row pagination priority: first bounded profile (2026-12-05)
+
+Prioritize row pagination before further keyboard range selection, as requested.
+
+- [x] Define opt-in split permission, exact/minimum behavior and immutable per-cell
+  continuation geometry, shared header/lookahead reservation and safe source sizing.
+- [x] Implement whole-line continuation for top-aligned horizontal direct paragraphs,
+  unequal font sizes, horizontal merges, repeated headers and short-cell caret hits.
+- [x] Wire private Row properties, Dutch labels, history and conditional v20 recovery.
+- [x] Qualify the new source/installed/native/PDF tests and record actual results.
+- [ ] Extend recursive nested/vertical-span flow, center/bottom/rotated content and
+  cell keep-with-next chains; qualify against independent Word fixtures.
+
+The first profile keeps exact/header and unsupported bands intact and rejects
+oversized unsupported flow explicitly. Broad 1.2/1.3/2.1/2.2 gates remain open.
+See engine TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for precise semantics.
+
+Qualification for the bounded row profile: source host **33/33**, installed host
+**33/33**, layout/PDF **27/27** with final accented/soft-wrap fixture **2/2**,
+native viewport **6/6** with final UTF-8-guarded continuation fixture **1/1**,
+and installed standalone core **1/1**. The 1,031-line source continues over 130
+pages without losing lines; its one-run timing is not a performance guarantee.
+See QUALITY.md for paths, visual inspection and remaining qualification limits.
+These checks complete the simple profile above, not the broad 1.2/1.3 gates.

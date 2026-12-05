@@ -94,3 +94,9 @@ Dutch captions/errors cover keep-together, insertion limits, dimensions, stale s
 ## Final table menu consistency
 
 Private insertion preflight errors for column/cell width and unsupported cell page breaks have user-facing Dutch explanations.
+
+## Simple row continuation increment (2026-12-05)
+
+Adds Dutch row-continuation labels, scope explanation and concrete no-fit errors. Translation lookup remains GUI-only; engine errors and persisted model stay locale-independent.
+
+See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.

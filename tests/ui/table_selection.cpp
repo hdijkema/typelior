@@ -175,6 +175,7 @@ void Application::test_table_selection(const char* capture) {
         auto* rule=dynamic_cast<Fl_Choice*>(control(*modal,"Row height")); require(rule,"Row height rule missing"); rule->value(1); rule->do_callback();
         auto* height=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Height (cm)")); require(height,"Row height field missing"); height->value(1.5); height->do_callback();
         require(height->input().active_r() && Fl::get_color(height->input().textcolor())==Fl::get_color(modal->labelcolor()),"Enabled row height input retained disabled theme paint");
+        auto* split=dynamic_cast<Fl_Check_Button*>(control(*modal,"Allow row to split across pages")); require(split,"Row split checkbox missing"); split->value(1); split->do_callback();
         auto* headers=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Repeat the first N rows on following pages. Zero disables repetition.")); require(headers,"Header count field missing"); headers->value(1);
         auto* keep=dynamic_cast<Fl_Check_Button*>(control(*modal,"Move the whole table to the next page if it fits there. Larger tables may span pages.")); require(keep,"Keep table checkbox missing"); keep->value(1);
         auto* middle=dynamic_cast<Fl_Button*>(control(*modal,"Middle")); require(middle,"Cell vertical alignment control missing"); middle->value(1); middle->do_callback();
@@ -192,7 +193,7 @@ void Application::test_table_selection(const char* capture) {
     require(find_table(*document_->snapshot(),id).properties.title=="Accessible table" && find_table(*document_->snapshot(),id).properties.alignment==TableAlignment::right,"Table Properties OK did not author metadata/alignment");
     const auto edited=find_table(*document_->snapshot(),id);
     require(edited.column_widths.size()==2 && std::abs(edited.column_widths[0]+edited.column_widths[1]-std::llround(10*1440./2.54))<=1,"Preferred physical table width did not match the dialog");
-    require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,static_cast<Twips>(std::llround(1.5*1440./2.54))},"Row Properties OK lost height");
+    require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,static_cast<Twips>(std::llround(1.5*1440./2.54)),true},"Row Properties OK lost height");
     require(active_->editor().cell_vertical_alignment()==CellVerticalAlignment::center,"Cell property OK did not author vertical alignment");
     require(find_table(*document_->snapshot(),id).header_rows==1,"Row property OK lost repeating headers");
     require(find_table(*document_->snapshot(),id).properties.keep_together,"Table property OK lost keep-together rule");

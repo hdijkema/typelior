@@ -547,7 +547,30 @@ int main(int argc, char** argv) {
                 require(rejected,"Malformed keep rule accepted");
             }
         }
-        std::cout << "PASS full graph/v1-v19 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto rows=std::make_shared<Document>(); TextEditor view(rows); const auto id=view.insert_table(2,2);
+            rows->edit("Independent default table",[&](Edit& e) { e.insert_table(body_story,find_story(e.state(),body_story).blocks.size(),2,1); });
+            const auto prior=encode_checkpoint(rows->checkpoint());
+            rows->edit("Split permission",[&](Edit& e) { e.set_table_row_height(id,1,{RowHeightRule::automatic,0,true}); });
+            const auto payload=encode_checkpoint(rows->checkpoint());
+            require(payload[version_offset]==20 && encode_checkpoint(decode_checkpoint(payload))==payload,"v20 row split permission failed roundtrip");
+            const auto file=directory/"split-row.sqlite"; RecoveryStore store(file,rows); store.flush();
+            require(table_row_height(find_table(*read_recovery(file)->checkpoint.state,id),1).allow_split,"Row split permission was not recovered");
+            rows->undo(); store.flush(); const auto row_checkpoint=read_recovery(file)->checkpoint;
+            require(!table_row_height(find_table(*row_checkpoint.state,id),1).allow_split && row_checkpoint.state->revision==rows->snapshot()->revision,"Row split Undo did not recover its current source revision");
+            require(encode_checkpoint(row_checkpoint)[version_offset]==prior[version_offset],"Undo retained an unnecessary v20 profile");
+            require(encode_checkpoint(decode_checkpoint(prior))==prior,"Default row split profile changed historical bytes");
+            for(int malformed=0;malformed<4;++malformed) {
+                auto bytes=payload;
+                if(malformed==0) bytes.pop_back();
+                if(malformed==1) { std::fill(bytes.end()-8,bytes.end(),static_cast<unsigned char>(0)); bytes[bytes.size()-8]=2; }
+                if(malformed==2) std::fill(bytes.end()-24,bytes.end()-16,static_cast<unsigned char>(0));
+                if(malformed==3) std::fill(bytes.end()-32,bytes.end()-24,static_cast<unsigned char>(0));
+                bool row_rejected=false; try { (void)decode_checkpoint(bytes); } catch(const std::invalid_argument&) { row_rejected=true; }
+                require(row_rejected,"Malformed split permission set was accepted");
+            }
+        }
+        std::cout << "PASS full graph/v1-v20 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

@@ -925,3 +925,57 @@ full nested keyboard range extension, floating toolbar, live Row/Cell draft prev
 additional units and complete accessibility are not delivered by this increment.
 Text-to-table conversion remains planned, not implemented. No user recovery,
 patient data, keys, clipboard 1 or existing Word session was accessed.
+
+## Simple row continuation qualification (2026-12-05)
+
+Versions: engine SDK 0.18.0, writer 0.1.12. Utils, toolbar, ribbon and CSS are
+unchanged by this increment. Builds use the existing Windows VS2022 configurations
+and explicit installed prefixes. No new dependency or network fetch is introduced.
+
+| Qualification | Result | Evidence under Typelior build/ |
+| --- | --- | --- |
+| Source application/model/recovery | 33/33 | Release/row-fragments-final-tests.log |
+| Installed application/model/recovery | 33/33 | installed-font-tab/row-fragments-tests.log |
+| Layout/PDF/bidi/regressions | 27/27 | layout/row-fragments-tests.log |
+| Final UTF-8/soft-wrap continuation + independent PDF | 2/2 | layout/row-fragments-final-tests.log |
+| Native viewport/repaint/edit/header/fragment | 6/6 | viewport/row-fragments-tests.log |
+| Final UTF-8-guarded two-view fragment case | 1/1 | viewport/row-fragments-final-tests.log |
+
+Installed standalone core: **1/1** at engine
+build/consumer-full-core/row-fragments-tests.log. Source/installed builds and writer
+paged install were rebuilt for the changed public structures/ABI.
+
+The synthetic layout fixture requires actual UTF-8 bytes for the accented character
+before measuring. Independent pypdf extraction verifies all 31 source lines once,
+short-cell text once, repeated headers and final tail text. Poppler/direct raster
+checks bound ink to the page body. The owned PDF page and two-view screenshot
+were visually inspected; no replacement question mark is accepted by the final
+fixtures. A soft-wrapped, multi-page paragraph additionally checks contiguous
+source byte coverage and progress when keep-lines cannot fit a fresh page.
+
+The 1,031-line case spans 130 pages and recorded **553.51 ms** in one shared Windows
+run. This qualifies bounded progress/conservation, not a latency or memory SLA.
+Paragraph break bounds are cached once so testing each break does not rescan the
+entire source paragraph. This is not a long-duration large-document campaign.
+
+Native tests create two owned FLTK views, inject event fields, click a continuation
+and run six insert/Undo cycles against one canonical paragraph, then reject a
+readonly edit. They preserve byte offsets, source line counts and the visual page.
+These are not real OS pointer/key, display-transition or accessibility tests.
+
+The Row property acceptance/Cancel/readonly workflow authors permission together
+with height, scope and other table values. Conditional v20 recovery tests include
+mixed tables (one default, one with continuation), exact byte roundtrips,
+malformed/truncated/count/ID/bool rejection, isolated reopen and Undo. Undo publishes
+a new revision: assertions compare recovered source revision/properties/profile,
+not the entire pre-Undo byte sequence. Older fixture bytes/schema remain unchanged.
+
+Supported splitting is deliberately limited to top-aligned horizontal direct
+paragraphs, automatic/minimum height and horizontal merges. Exact/header/nested/
+vertical-span/rotated/center-bottom/keep-next bands stay intact or reject oversize.
+Recursive pagination, professional keep-next flow, floating tables, live draft
+preview and the broad physical multi-window/DPI campaign remain open. No new live
+Word/DOCX reference was taken. Existing offline Word baselines remain regressions.
+No patient data, user recovery, native clipboard or existing Word session was used.
+
+Validated engine commit: 2086737; writer commit: fa5103a. Both are pushed to main.

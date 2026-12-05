@@ -126,3 +126,9 @@ actual Design page. This avoids leaking test chrome state into later narrow test
 ## Final table menu consistency
 
 Assert root menubar and ribbon deletion both expose selected row/column counts.
+
+## Simple row continuation increment (2026-12-05)
+
+The existing native private-property acceptance/Cancel/readonly test sets split permission and verifies it alongside height in one history edit. This does not claim nested row splitting.
+
+See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.

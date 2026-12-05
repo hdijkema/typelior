@@ -736,3 +736,23 @@ full nested keyboard range extension, floating toolbar, live Row/Cell draft prev
 additional units and complete accessibility are not delivered by this increment.
 Text-to-table conversion remains planned, not implemented. No user recovery,
 patient data, keys, clipboard 1 or existing Word session was accessed.
+
+## Simple row continuation checkpoint (2026-12-05)
+
+Row pagination takes priority over further keyboard range selection. Engine SDK
+0.18.0 / writer 0.1.12 introduce opt-in per-row permission and independent whole-line
+cell cursors. Typelior adds Row properties and conditional v20 persistence. Source
+IDs/UTF-8 offsets remain shared by paint, input, selection, history and PDF.
+
+This first profile supports top-aligned horizontal direct paragraphs, automatic/
+minimum height, different fonts, short/blank cells, horizontal merges and repeated
+headers. It guards exact/vertical-span/nested/rotated/center-bottom/keep-next flow
+instead of approximating unsupported constraints. Full recursive pagination,
+physical input/DPI qualification and the other broad gates remain open.
+See TABLE-EDITING-PLAN.md, engine TABLE-ROW-CONTINUATIONS.md and writer ADR 082.
+Actual validation results are recorded in QUALITY.md after test completion.
+
+Qualification completed for this bounded profile: source/installed host 33/33
+each, layout/PDF 27/27 plus final accented/soft-wrap checks 2/2, viewport 6/6 plus
+final native fixture 1/1, installed core 1/1. See QUALITY.md. All broad recursive
+flow/physical-input gates remain open.
