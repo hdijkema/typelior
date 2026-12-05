@@ -61,6 +61,45 @@ int main(int argc,char** argv) {
     const auto span=layout_document(d.snapshot(),fonts);
     const auto row0=std::find_if(span.pages[0].cells.begin(),span.pages[0].cells.end(),[&](const auto& c) { return c.table==id && c.row==0 && c.column==1; });
     require(row0!=span.pages[0].cells.end() && row0->height==300,"Span deficit enlarged an exact row");
+    Document sizing; ObjectId sizing_id=0;
+    sizing.edit("Percent and margins",[&](Edit& edit) {
+        edit.set_page({7200,7200,480,480,480,480}); sizing_id=edit.insert_table(body_story,1,1,2);
+        const auto owners=find_table(edit.state(),sizing_id).cells;
+        edit.insert({find_story(edit.state(),owners[0]).blocks.front().id,0},"Short");
+        edit.insert({find_story(edit.state(),owners[1]).blocks.front().id,0},"A longer column needs more width");
+        edit.set_cell_margins(owners[0],{300,120,180,240});
+        auto props=find_table(edit.state(),sizing_id).properties; props.relative_width=5000; props.right_to_left=true; edit.set_table_properties(sizing_id,props);
+    });
+    const auto sized=layout_document(sizing.snapshot(),fonts); const auto& grid=sized.pages[0].cells;
+    require(grid.size()==2 && std::abs(grid[0].width+grid[1].width-3120)<.01 && grid[0].left>grid[1].left,"Percent/RTL column geometry incorrect");
+    const auto first_line=std::find_if(sized.pages[0].lines.begin(),sized.pages[0].lines.end(),[&](const auto& line) { return line.story==grid[0].story; });
+    require(first_line!=sized.pages[0].lines.end() && first_line->left==grid[0].left+240 && first_line->top==grid[0].top+300,"Cell margins did not reach line geometry");
+    const auto widths=table_content_widths(*sizing.snapshot(),sizing_id,6240,fonts);
+    require(widths.size()==2 && widths[1]>widths[0] && widths[0]>360,"Intrinsic fit did not use text/padding");
+    const auto resolved=table_row_heights(sized,sizing_id); require(resolved.size()==1 && resolved[0]==grid[0].height,"Logical row query missed resolved geometry");
+    const auto span_heights=table_row_heights(span,id); require(span_heights.size()==2 && span_heights[0]==300,"Logical row query lost a span-covered row");
+    sizing.edit("Grow parent",[&](Edit& edit) { edit.set_page({10000,7200,480,480,480,480}); });
+    const auto grown_width=layout_document(sizing.snapshot(),fonts);
+    require(std::abs(grown_width.pages[0].cells[0].width+grown_width.pages[0].cells[1].width-4520)<.01,"Percent width did not follow parent resize");
+    Document appearance; ObjectId styled_id=0;
+    appearance.edit("Shared border and fill fixture",[&](Edit& edit) {
+        edit.set_page({7200,7200,480,480,480,480}); styled_id=edit.insert_table(body_story,0,2,2);
+        auto props=find_table(edit.state(),styled_id).properties; props.style=TableStyle::blue; props.header_row=true; props.banded_rows=true; edit.set_table_properties(styled_id,props);
+        for(std::size_t row=0;row<2;++row) edit.set_table_row_height(styled_id,row,{RowHeightRule::exact,1440});
+        const auto owners=find_table(edit.state(),styled_id).cells;
+        edit.set_cell_shading(owners[0],{0xffeecc,0x336699,ShadingPattern::percent_25});
+        edit.format_table_borders(styled_id,{0,0,2,2},BorderScope::outside,CellBorder{BorderLine::double_line,20,0x336699});
+    });
+    const auto styled_layout=layout_document(appearance.snapshot(),fonts);
+    require(styled_layout.pages[0].borders.size()==12,"Shared edges were drawn twice");
+    require(styled_layout.pages[0].cells[0].shading.background==0xffeecc && styled_layout.pages[0].cells[1].shading.background==0xd9e8fb && styled_layout.pages[0].cells[2].shading.background==0xeef5fc,"Cell override/table preset resolution changed");
+    renderer.write_pdf(styled_layout,dir/"table-appearance.pdf");
+    const auto styled_rgb=renderer.rasterize(styled_layout,0,0,0,480,480,96./1440);
+    std::ofstream paint(dir/"table-appearance.ppm",std::ios::binary); paint<<"P6\n480 480\n255\n"; paint.write(reinterpret_cast<const char*>(styled_rgb.rgb.data()),static_cast<std::streamsize>(styled_rgb.rgb.size()));
+    appearance.edit("Merge hides internal shared edges",[&](Edit& edit) { edit.merge_table_cells(styled_id,{0,0,2,2}); });
+    const auto merged_layout=layout_document(appearance.snapshot(),fonts);
+    require(merged_layout.pages[0].borders.size()==8 && merged_layout.pages[0].cells.size()==1,"Merged cell painted hidden inner borders");
+    appearance.undo(); require(layout_document(appearance.snapshot(),fonts).pages[0].borders==styled_layout.pages[0].borders,"Appearance geometry changed across Undo");
     std::cout<<"PASS automatic/minimum/exact heights, nested clipping, input/ink and history\n";
     return 0;
  } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

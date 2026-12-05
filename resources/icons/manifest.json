@@ -248,6 +248,18 @@
       "license": "MIT",
       "path": "resources/icons/row_height.svg",
       "sha256": "b9e28419f53ac91f0a96cd22eb1296d8c45f76376d09bcbe35eb321650b58770"
+    },
+    "table_appearance": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/table_appearance.svg",
+      "sha256": "f9431182526191e26ebfa72df30235a9b8f4d65f6b1cc5e98fb8a8affe32815d"
+    },
+    "layout_distribute_rows": {
+      "origin": "Typelior original",
+      "license": "MIT",
+      "path": "resources/icons/layout_distribute_rows.svg",
+      "sha256": "a19bb4a06d85c9d6a022854488e03e1f88a822831afda9014707c5292fbc9a57"
     }
   }
 }

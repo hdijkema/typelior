@@ -14,8 +14,8 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | --- | --- | --- |
 | A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
-| C | Complete table/row/column/cell properties | **In progress: vertical alignment and row height delivered.** Row/whole-table resize, vertical alignment, margins, direction, width modes and automatic fitting. Finish native property pages with private drafts and one Undo. |
-| D | Borders, fill and table styles | Shared-edge resolution, thickness/style/color, cell fill/patterns, header/first/last/banded style options and matching screen/PDF output. Contextual design/layout ribbon with shared SVG controls. |
+| C | Complete table/row/column/cell properties | **Sizing/margins increment delivered.** Row/corner resize, vertical alignment, row/column distribution, percent widths, RTL grid order and content/window fitting. Text orientation and remaining row/cell options are open. |
+| D | Borders, fill and table styles | **Initial native profile delivered.** Shared-edge borders, thickness/style/color, cell fill/patterns, five presets, header/total/first/last/banded flags and matching screen/PDF output. Native private-draft dialog and shared ribbon SVG. |
 | E | Pagination and flow | Repeating header rows, rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
 
@@ -69,8 +69,9 @@ normalization; vertical clean-boundary splits are covered by engine tests. Full
 physical input/DPI/platform/performance and general DOCX/Word parity remain open.
 
 C is in progress: vertical cell alignment is delivered first at the user's request.
-Next: row height (automatic/minimum/exact), margins, direction and remaining
-row/cell properties, with persisted values and shared screen/PDF geometry.
+Row height, row/corner resizing, percent width, margins, RTL grid order and native
+border/shading/preset controls are now delivered. Text orientation, additional
+row/cell options and professional pagination remain open.
 
 ### Reference and release gate for every milestone
 
@@ -130,19 +131,61 @@ payloads explicitly. Keep common CSS/icons/widgets in reusable FLTK libraries.
 - [x] Insert next to selected edges and delete multiple selected rectangular bands in one edit.
 - [x] Extend band commands consistently to merged/spanning cells.
 - [x] Logical row heights: automatic, minimum and exact, with retained/clipped overflow.
-- [ ] Drag-resize rows and the whole table; remaining width rules, automatic
+- [x] Drag-resize rows and the whole table; remaining width rules, automatic
   content/window sizing, and equal row/column distribution.
 - [x] Preferred physical widths, in-flow alignment/indent and table/column scope.
-- [ ] Relative width units, layout direction and remaining row/cell properties.
+- [x] Parent-relative percent widths and RTL logical grid order.
+- [ ] Remaining row/cell properties, including cell text orientation.
 - [x] Cell vertical alignment (top/middle/bottom), independently of paragraph formatting.
-- [ ] Independent margins/padding, text direction and remaining cell properties.
-- [ ] Per-edge border style/thickness/color, outside/inside edges and deterministic
+- [x] Independent top/right/bottom/left cell margins, including mixed selections.
+- [ ] Text direction/orientation and remaining cell properties.
+- [x] Per-edge border style/thickness/color, outside/inside edges and deterministic
   shared-edge resolution in both screen and PDF output.
-- [ ] Cell background color and patterned shading (foreground/background), theme
+- [x] Cell background color and patterned shading (foreground/background), theme
   handling and useful table style presets with explicit overrides.
 - [x] Headless nested/independent selection and native row/column/corner gutters,
   keyboard context, menu Cancel and private property-draft/history checks.
 - [ ] Full nested physical drag/keyboard selection, DPI and multi-window stress campaign.
+
+### 1.2/1.3 sizing and appearance increment (2026-12-04)
+
+Implemented in SDK 0.14 / writer 0.1.8: logical row and corner guide/release edits,
+content/window/fixed sizing, equal rows/columns, percent parent widths, physical
+margins, RTL grid order, shared border segments and cell shading/presets. A numeric
+centimetre column edit explicitly changes width back to physical units. Cancel,
+readonly and stale guards preserve history; accepted property edits are one Undo.
+Recovery conditionally extends complete v14 with v15 geometry and v16 appearance,
+while old default profiles retain exact bytes. Both screen and PDF share geometry.
+
+Borders support all/outside/inside/one-side/horizontal/vertical scopes and
+none/solid/dotted/dashed/double lines with independent color/width. Visual left/right
+scope respects RTL. Merge hides internal segments without losing perimeter pieces;
+split/refinement/bands/table split/join retain defined shared ownership. Fill/pattern
+is independent of paragraphs. Grid/plain/blue/gray/green presets and appearance
+flags remain separate from future repeating-page headers. Explicit fill/borders win.
+The native dialog uses the shared color chooser and an illustrative canonical 3x3
+preview; actual selected/nested geometry is validated privately before acceptance.
+
+Qualification includes body/nested column separators at .75/1/1.5 zoom, row/corner
+release-only edits, Escape/Undo, distribution/fitting, real modal draft/Cancel/Undo/
+readonly workflows, border-only tile invalidation and native partial/full pixel
+comparison. The bounded 64x16-cell campaign retains two independent editor selections
+through 24 row/border/fill edits and Undo/Redo, runs three full layouts and records
+CSV. One observed run: 1024 cells / 4 pages, median layout 115.1 ms, 24 edits 61.9 ms,
+800x600 RGB tile 18.1 ms / 1,440,000 bytes. These local measurements do not establish
+an unrestricted document-size or platform performance guarantee.
+
+Final sizing/appearance qualification: source and installed application **32/32**
+each, layout/PDF **21/21**, viewport/edit/repaint/PDF **4/4**, standalone installed
+core consumer **1/1**. See QUALITY.md for artifact paths and limits.
+
+**Sections 1.2 and 1.3 are not fully complete.** The broad professional-flow gate
+and text orientation remain open. RTL grid order is not vertical text. Exact rows
+retain/clip overflow; repeating headers and split-row/floating flow remain milestone
+E. Current automated zoom/native-window and existing style-pane DPI tests are not
+full physical table-input/DPI qualification. No fresh live Word comparison was run
+against these new properties; existing reference fixtures do not establish parity.
+These limits stay here rather than moving the original completion gates away.
 
 ## 2. Usable table tools
 

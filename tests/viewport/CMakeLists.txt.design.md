@@ -100,3 +100,7 @@ Require coherent SDK 0.12 headers/archives after the Story ABI change; existing 
 ## Row heights (2026-12-04)
 
 Require SDK 0.13 and writer 0.1.7 for coherent clip geometry and native paint/input regression.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Require SDK 0.14/writer 0.1.8 for current geometry and input/paint regression.

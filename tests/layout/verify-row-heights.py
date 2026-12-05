@@ -20,3 +20,14 @@ for file in ("row-heights.ppm", "row-heights.png"):
     image = Image.open(directory / file).convert("RGB")
     assert image.crop(region).getextrema() == ((255, 255),) * 3, (file, region)
 print("PASS independent PDF and direct raster: no nested text/border leak below exact row")
+
+subprocess.run(["pdftoppm", "-r", "96", "-png", "-singlefile", str(directory / "table-appearance.pdf"), str(directory / "table-appearance")], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+for file in ("table-appearance.ppm", "table-appearance.png"):
+    image = Image.open(directory / file).convert("RGB")
+    # Interior samples avoid glyphs/borders. Native style remains independent of UI theme.
+    assert image.getpixel((300, 65)) == (217, 232, 251), (file, image.getpixel((300, 65)))
+    assert image.getpixel((100, 170)) == (238, 245, 252), (file, image.getpixel((100, 170)))
+    colors = image.crop((45, 45, 180, 110)).getcolors(20000)
+    palette = {color for _, color in colors}
+    assert (255, 238, 204) in palette and (51, 102, 153) in palette, file
+print("PASS independent PDF/direct raster: preset fill, explicit fill and patterned foreground")

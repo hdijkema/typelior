@@ -62,3 +62,12 @@ Add top/middle/bottom host commands. The canonical editor owns cell scope and fo
 ## Row heights (2026-12-04)
 
 Add row-height settings and a Row-page entry flag on the existing table property workflow. Application owns native presentation; engine owns authored values/geometry.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Add distribution, content/window/fixed-width and cell-margin host commands. Existing table dialog can open its Table, Row or Cell page.
+
+
+## Table appearance extension
+
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.

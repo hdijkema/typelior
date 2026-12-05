@@ -215,3 +215,19 @@ for every stored row. Count is zero or exactly the table row count. Require uniq
 known table IDs, valid rule/value pairs and full graph validation. Canonical
 automatic rows retain earlier profiles byte-for-byte; old readers reject v14.
 SQLite schema and background immutable-checkpoint publication are unchanged.
+
+
+## Geometry and appearance, conditional payloads v15/v16
+
+Any parent-relative percentage, RTL grid order or nondefault cell margin selects
+v15 after complete v14 scaffolding. Complete unique table records store percentage
+and RTL; complete unique cell-story records store top/right/bottom/left margins.
+Native sparse border overrides, presets/style flags or cell shading select v16,
+including v15. Complete table records store preset, six flags and sparse edge
+segments; complete cell records store background/foreground/pattern. Owner sets,
+counts, enum/color/dimension bounds and full graph validity are checked. Truncated
+records reject. Default-only documents retain their previous byte profiles.
+
+SQLite schema, worker/checkpoint ownership and atomic reopen/history behavior stay
+unchanged. Old readers explicitly reject new payload versions. Tests use isolated
+geometry/appearance databases and verify exact encoding, reopen and Undo.

@@ -134,3 +134,12 @@ The contextual Alignment group exposes translated Top/Middle/Bottom SVG toggles.
 ## Row heights (2026-12-04)
 
 Add a translated row-height action to Cell size, reusing native SVG controls. It opens the existing private table dialog directly on Row and disables mutation outside cells/read-only.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Expose native AutoFit menu, equal-row and cell-property actions using shared ribbon/SVG controls. Host dispatches reusable writer commands and resolves current physical fixed/distributed widths; readonly/current geometry gate editing.
+
+
+## Table appearance extension
+
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.

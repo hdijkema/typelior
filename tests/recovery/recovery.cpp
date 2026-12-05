@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
             const std::vector<unsigned char> previous{std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
             require(!previous.empty() && encode_checkpoint(recovered->checkpoint) == previous,
                     "Engine extraction changed checkpoint bytes or lost authored fields");
-            std::cout << "PASS pre-extraction SQLite checkpoint preserves exact canonical payload\n";
+        std::cout << "PASS pre-extraction SQLite checkpoint preserves exact canonical payload\n";
             return 0;
         }
         require(argc == 2, "Supply isolated artifact directory");
@@ -462,7 +462,38 @@ int main(int argc, char** argv) {
             try { (void)decode_checkpoint(broken_rows); } catch(const std::invalid_argument&) { row_rejected=true; }
             require(row_rejected,"Exact row with zero height accepted");
         }
-        std::cout << "PASS full graph/v1-v14 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto geometry=std::make_shared<Document>(); TextEditor view(geometry); const auto id=view.insert_table(2,2);
+            const auto prior=encode_checkpoint(geometry->checkpoint()); const auto geometry_cell=find_table(*geometry->snapshot(),id).cells[0];
+            geometry->edit("Advanced geometry",[&](Edit& edit) {
+                auto props=find_table(edit.state(),id).properties; props.relative_width=6500; props.right_to_left=true;
+                edit.set_table_properties(id,props); edit.set_cell_margins(geometry_cell,{240,120,360,0});
+            });
+            const auto bytes=encode_checkpoint(geometry->checkpoint()); require(bytes[version_offset]==15,"Advanced geometry did not select v15");
+            require(encode_checkpoint(decode_checkpoint(bytes))==bytes,"v15 geometry roundtrip failed");
+            const auto store_path=directory/"advanced-table.sqlite"; RecoveryStore store(store_path,geometry); store.flush();
+            const auto geometry_reopened=read_recovery(store_path)->checkpoint;
+            require(find_table(*geometry_reopened.state,id).properties.relative_width==6500 && find_table(*geometry_reopened.state,id).properties.right_to_left && find_story(*geometry_reopened.state,geometry_cell).margins==CellMargins{240,120,360,0},"SQLite lost percent/RTL/margins");
+            geometry->undo(); store.flush(); require(encode_checkpoint(decode_checkpoint(prior))==prior,"Geometry defaults changed older bytes");
+            auto invalid_geometry=bytes; invalid_geometry.pop_back(); bool geometry_rejected=false;
+            try { (void)decode_checkpoint(invalid_geometry); } catch(const std::invalid_argument&) { geometry_rejected=true; }
+            require(geometry_rejected,"Truncated margin data accepted");
+        }
+            {
+            auto styled=std::make_shared<Document>(); TextEditor view(styled); const auto id=view.insert_table(2,2); const auto first_cell=find_table(*styled->snapshot(),id).cells[0];
+            styled->edit("Appearance",[&](Edit& edit) {
+                auto props=find_table(edit.state(),id).properties; props.style=TableStyle::green; props.header_row=true; props.banded_rows=true; edit.set_table_properties(id,props);
+                edit.format_table_borders(id,{0,0,2,2},BorderScope::outside,CellBorder{BorderLine::double_line,20,0x336699}); edit.set_cell_shading(first_cell,{0xffeecc,0x6699aa,ShadingPattern::percent_25});
+            });
+            const auto bytes=encode_checkpoint(styled->checkpoint()); require(bytes[version_offset]==16 && encode_checkpoint(decode_checkpoint(bytes))==bytes,"v16 appearance roundtrip failed");
+            const auto styled_path=directory/"styled-table.sqlite"; RecoveryStore store(styled_path,styled); store.flush();
+            const auto styled_open=read_recovery(styled_path)->checkpoint;
+            require(find_table(*styled_open.state,id).borders==find_table(*styled->snapshot(),id).borders && find_story(*styled_open.state,first_cell).shading==CellShading{0xffeecc,0x6699aa,ShadingPattern::percent_25},"SQLite lost shared borders or shading");
+            styled->undo(); store.flush(); require(find_table(*read_recovery(styled_path)->checkpoint.state,id).borders.empty(),"Persisted style Undo retained borders");
+            auto bad_style=bytes; bad_style.pop_back(); bool style_rejected=false; try { (void)decode_checkpoint(bad_style); } catch(const std::invalid_argument&) { style_rejected=true; }
+            require(style_rejected,"Truncated style accepted");
+        }
+        std::cout << "PASS full graph/v1-v16 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

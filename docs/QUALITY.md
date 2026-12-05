@@ -796,3 +796,30 @@ layout/PDF **20/20**, viewport/edit/repaint/PDF **4/4**, and installed standalon
 core SDK consumer **1/1**. The final native smoke also asserts enabled input
 colors after changing Auto to Minimum and passes mixed-row draft/scope workflows.
 Owned captures are in `build/row-height-captures`; all inputs are synthetic.
+
+
+## Table sizing/appearance qualification (2026-12-05)
+
+SDK 0.14 / writer 0.1.8: source and independently installed application suites
+**32/32** each, layout/PDF **21/21**, viewport/edit/repaint/PDF **4/4**, and installed
+standalone core consumer **1/1**. Artifacts/logs use the `table-completion-*` prefix.
+The 1024-cell/four-page scale fixture observed median full layout 115.1 ms, 24 shared
+editor/history property edits 61.9 ms and 800x600 RGB tile 18.1 ms / 1,440,000 bytes.
+This is one local bounded measurement, not a platform/document-size guarantee.
+
+New native cases exercise row/corner and nested separator release-only gestures,
+Escape/Undo, distribution/content/window fitting, private appearance preview/OK/
+Cancel/readonly, and cell/preset/border persistence. Shared grid segments paint once;
+independent Poppler/Pillow checks verify fills and patterns in PDF and direct raster.
+Partial/full pixel checks include a border-only update with unchanged cell boxes.
+They caught an untracked corner handle; its old/new rectangles now participate in
+transient overlay damage. A command-routing regression was also fixed before the
+passing full run. The system-font campaign now needs 38.5 seconds in isolation;
+its former 30-second timeout was raised to a bounded 60 seconds. Source application
+smoke remains bounded to 45 seconds. Tests require a Windows display and run serially.
+
+No patient data, user recovery store, native clipboard 1 or existing Word session
+was used. Current new-property/zoom/native-window tests are not full physical/DPI
+qualification or new Word/DOCX parity evidence. Cell text orientation and the broad
+professional-flow gates remain open in TABLE-EDITING-PLAN.md. Five preset header
+flags affect appearance; repeating-page headers are separate future behavior.

@@ -17,11 +17,21 @@
 #include <cmath>
 #include <limits>
 #include <tuple>
+#include <array>
 using namespace turjan;
 namespace {
 constexpr double cm=1440./2.54;
+using MarginsDraft=std::array<std::optional<Twips>,4>;
+// Preserve mixed sides unless explicitly supplied; never recurse into nested cells.
+void apply_margins(Edit& edit,const std::vector<StoryId>& targets,const MarginsDraft& draft) {
+    for(auto cell:targets) {
+        auto value=find_story(edit.state(),cell).margins; Twips* sides[]{&value.top,&value.right,&value.bottom,&value.left};
+        for(std::size_t n=0;n<4;++n) if(draft[n]) *sides[n]=*draft[n];
+        edit.set_cell_margins(cell,value);
+    }
+}
 // Rendered widths seed a private draft; the empty authored vector retains auto.
-bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint,bool row_page) {
+bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,MarginsDraft& margin_draft,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint,int initial_page) {
     using namespace typelior::property_ui;
     Dialog form(540,455,"Table properties",text);
     auto* tabs=new Fl_Tabs(12,12,516,380);
@@ -31,12 +41,15 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         auto* field=new fltk_utils::OptionalNumber(x,y,120,24); field->copy_label(text.tr(caption).c_str()); field->copy_tooltip(text.tr(caption).c_str());
         field->range(0,10000); field->precision(2); field->step(.1); return field;
     };
-    auto widths=draft.column_widths.empty() ? measured : draft.column_widths;
+    auto widths=draft.column_widths.empty() || draft.properties.relative_width ? measured : draft.column_widths;
+    bool widths_changed=false;
     auto* total=number(170,105,"Preferred width (cm)");
+    auto* units=choice(310,105,182,"",text); option(*units,text.tr("Centimetres")); option(*units,"%"); units->value(draft.properties.relative_width ? 1 : 0);
     auto* alignment=choice(170,155,190,"Alignment",text);
     for(auto label:{"Left","Center","Right"}) option(*alignment,text.tr(label));
     alignment->value(static_cast<int>(draft.properties.alignment));
     auto* indent=number(170,205,"Left indent (cm)"); indent->value(draft.properties.left_indent/cm);
+    auto* rtl=new Fl_Check_Button(24,260,480,24); rtl->copy_label(text.tr("Right-to-left table").c_str()); rtl->value(draft.properties.right_to_left);
     table->end();
     auto heights=draft.row_heights; heights.resize(draft.rows);
     auto* rows=new Fl_Group(14,36,512,354); rows->copy_label(text.tr("Row").c_str());
@@ -74,16 +87,26 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         on_change(*button,choose_vertical[i]);
     }
     if(!vertical) { auto* note=new Fl_Box(24,180,468,40); note->copy_label(text.tr("Mixed alignment; choose a value to apply").c_str()); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP); }
+    auto* margins_caption=new Fl_Box(24,214,468,22); margins_caption->copy_label(text.tr("Cell margins").c_str()); margins_caption->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    fltk_utils::OptionalNumber* margin_fields[4]{};
+    const char* captions[]{"Top (cm)","Right (cm)","Bottom (cm)","Left (cm)"};
+    for(std::size_t n=0;n<4;++n) {
+        auto* field=number(n%2 ? 370 : 130,n<2 ? 252 : 296,captions[n]); field->range(0,254); field->precision(3); field->step(.05);
+        field->value(margin_draft[n] ? std::optional<double>(*margin_draft[n]/cm) : std::nullopt); margin_fields[n]=field;
+    }
+    auto* mixed_note=new Fl_Box(24,340,468,26); mixed_note->copy_label(text.tr("Empty margins keep each cell's existing value.").c_str()); mixed_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
     cells->end();
     auto* alt=new Fl_Group(14,36,512,354); alt->copy_label(text.tr("Alternative text").c_str());
     auto* title=input(24,83,468,"Title",text); title->align(FL_ALIGN_TOP_LEFT); title->value(draft.properties.title.c_str());
     auto* description=new Fl_Multiline_Input(24,145,468,170); description->copy_label(text.tr("Description").c_str()); description->align(FL_ALIGN_TOP_LEFT); description->value(draft.properties.description.c_str());
-    alt->end(); tabs->end(); tabs->value(row_page ? rows : table);
+    alt->end(); tabs->end(); tabs->value(initial_page==1 ? rows : initial_page==2 ? cells : table);
     auto load=[&] {
         std::int64_t sum=0; for(auto v:widths) sum+=v;
-        total->value(sum/cm); width->value(widths.at(static_cast<std::size_t>(column->value()))/cm);
-        if(automatic->value()) { total->deactivate(); width->deactivate(); distribute->deactivate(); }
-        else { total->activate(); width->activate(); distribute->activate(); }
+        total->copy_label(text.tr(units->value() ? "Preferred width (%)" : "Preferred width (cm)").c_str());
+        total->range(0,units->value() ? 100 : 10000);
+        total->value(units->value() ? (draft.properties.relative_width ? draft.properties.relative_width/100. : 100.) : sum/cm); width->value(widths.at(static_cast<std::size_t>(column->value()))/cm);
+        if(automatic->value()) { total->deactivate(); width->deactivate(); distribute->deactivate(); units->deactivate(); }
+        else { total->activate(); width->activate(); distribute->activate(); units->activate(); }
         if(alignment->value()==0) indent->activate(); else indent->deactivate();
     };
     auto load_height=[&] {
@@ -110,13 +133,19 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     load_height();
     std::function<void()> width_change=[&] {
         const auto value=width->value(); if(!value) return;
-        const auto v=std::llround(*value*cm); if(v<=216 || v>INT32_MAX) return;
+        const auto v=std::llround(*value*cm); if(v<=0 || v>INT32_MAX) return;
+        widths_changed=true;
+        // A numeric centimetre column edit chooses physical width explicitly.
+        units->value(0); draft.properties.relative_width=0;
+        total->copy_label(text.tr("Preferred width (cm)").c_str()); total->range(0,10000);
         if(all->value() && selected) for(auto c=selected->column;c<selected->column+selected->columns;++c) widths[c]=static_cast<Twips>(v);
         else widths.at(static_cast<std::size_t>(column->value()))=static_cast<Twips>(v);
-        std::int64_t sum=0; for(auto n:widths) sum+=n; total->value(sum/cm);
+        std::int64_t sum=0; for(auto n:widths) sum+=n; if(!units->value()) total->value(sum/cm);
     };
     std::function<void()> column_change=[&] { all->value(0); load(); };
     std::function<void()> total_change=[&] {
+        if(units->value()) { const auto value=total->value(); if(value && *value>0) draft.properties.relative_width=static_cast<Twips>(std::llround(*value*100)); return; }
+        widths_changed=true;
         const auto value=total->value(); if(!value || *value<=0) return;
         double sum=0; for(auto n:widths) sum+=n;
         double cumulative=0; Twips previous=0;
@@ -125,19 +154,25 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         width->value(widths.at(static_cast<std::size_t>(column->value()))/cm);
     };
     std::function<void()> equal=[&] {
+        widths_changed=true;
         const auto begin=all->value() && selected ? selected->column : 0, count=all->value() && selected ? selected->columns : draft.columns;
         std::int64_t sum=0; for(auto c=begin;c<begin+count;++c) sum+=widths[c];
         for(auto c=begin;c<begin+count;++c) widths[c]=static_cast<Twips>(sum/count+(c-begin<sum%count ? 1 : 0)); load();
     };
     std::function<void()> refresh=load;
     on_change(*width,width_change); on_change(*total,total_change); on_change(*column,column_change);
+    std::function<void()> unit_change=[&] { if(units->value()) draft.properties.relative_width=10000; else { draft.properties.relative_width=0; widths_changed=true; } load(); text.stylesheet().apply(*total); };
+    on_change(*units,unit_change);
     on_change(*automatic,refresh); on_change(*alignment,refresh); on_change(*distribute,equal);
     load(); form.show(text,dark);
     while(form.accepted()) try {
         if(height_rule->value()!=0 && (!height->value() || *height->value()<=0 || *height->value()*cm<.5)) throw std::invalid_argument("Enter a valid row height");
         auto candidate=draft; candidate.row_heights=heights; validate_table_heights(candidate);
-        candidate.column_widths=automatic->value() ? std::vector<Twips>{} : widths;
-        if(!automatic->value() && (!width->value() || !total->value() || *width->value()*cm<=216 || *total->value()*cm<217*draft.columns)) throw std::invalid_argument("Enter valid table dimensions");
+        candidate.column_widths=automatic->value() ? std::vector<Twips>{} : widths_changed || draft.column_widths.empty() ? widths : draft.column_widths;
+        candidate.properties.relative_width=automatic->value() || !units->value() ? 0 : static_cast<Twips>(std::llround(total->value().value_or(0)*100));
+        candidate.properties.right_to_left=rtl->value()!=0;
+        for(std::size_t n=0;n<4;++n) { const auto value=margin_fields[n]->value(); margin_draft[n]=value ? std::optional<Twips>(static_cast<Twips>(std::llround(*value*cm))) : std::nullopt; }
+        if(!automatic->value() && (!width->value() || !total->value() || *width->value()<=0 || *total->value()<=0)) throw std::invalid_argument("Enter valid table dimensions");
         const auto value=indent->value(); if(!value) throw std::invalid_argument("Enter a valid table indent");
         candidate.properties.alignment=static_cast<TableAlignment>(alignment->value()); candidate.properties.left_indent=static_cast<Twips>(std::llround(*value*cm));
         candidate.properties.title=title->value(); candidate.properties.description=description->value();
@@ -147,6 +182,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
             edit.set_table_column_widths(candidate.id,candidate.column_widths); edit.set_table_properties(candidate.id,candidate.properties);
             for(std::size_t r=0;r<candidate.rows;++r) edit.set_table_row_height(candidate.id,r,candidate.row_heights[r]);
             if(vertical) for(auto cell:targets) edit.set_cell_vertical_alignment(cell,*vertical);
+            apply_margins(edit,targets,margin_draft);
         });
         (void)layout_document(validation.snapshot(),typelior::font_catalog().bindings());
         draft=std::move(candidate); return true;
@@ -176,8 +212,11 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
             count=0; const auto& g=*context.selection;
             for(const auto& a:table_cell_extents(find_table(*context.state,context.table))) if(a.row>=g.row && a.row<g.row+g.rows && a.column>=g.column && a.column<g.column+g.columns) ++count;
         }
-        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Row height...",row_height_settings},{"Table properties...",table_properties}})
-            item(presentation_.tr(name),command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
+        for(auto [name,command]:{std::pair{"Delete row",row_remove},{"Delete column",column_remove},{"Delete table",table_remove},{"Clear cell contents",clear_cells},{"Merge cells",cells_merge},{"Split cells...",cells_split},{"Distribute columns",distribute_columns},{"Distribute rows",distribute_rows},{"Fit contents",fit_contents},{"Fit window",fit_window},{"Fixed columns",fixed_columns},{"Cell margins...",cell_properties},{"Borders and shading...",table_appearance},{"Row height...",row_height_settings},{"Table properties...",table_properties}})
+        {
+            const auto group=command==distribute_columns || command==distribute_rows || command==row_height_settings ? "Size" : command==fit_contents || command==fit_window || command==fixed_columns ? "AutoFit" : "";
+            item((std::string_view(group).empty() ? std::string{} : presentation_.tr(group)+"/")+presentation_.tr(name),command,source.editable() && (command!=cells_merge || count>1) && (command!=cells_split || count==1));
+        }
         const auto& table=find_table(*context.state,context.table);
         const auto row=context.selection ? context.selection->row : table_cell_address(table,context.cell).value().row;
         item(presentation_.tr("Split table"),table_split,source.editable() && table_split_allowed(table,row));
@@ -196,7 +235,7 @@ void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& vie
     });
 }
 // Private modal draft, canonical preflight and revision-checked one-command OK.
-void Application::table_properties_dialog(bool row_page) {
+void Application::table_properties_dialog(int initial_page) {
     try {
         if(!active_->editable()) return;
         const auto state=document_->snapshot(); const auto layout=active_->layout();
@@ -209,13 +248,20 @@ void Application::table_properties_dialog(bool row_page) {
         for(std::size_t c=0;c<draft.columns;++c) measured[c]=static_cast<Twips>(std::llround(resolved[c]));
         auto targets=active_->editor().selected_cell_stories(); if(targets.empty()) targets.push_back(cell.id);
         auto vertical=active_->editor().cell_vertical_alignment();
+        const auto first_margins=find_story(*state,targets.front()).margins;
+        MarginsDraft margins{first_margins.top,first_margins.right,first_margins.bottom,first_margins.left};
+        for(auto target:targets) {
+            const auto m=find_story(*state,target).margins; const Twips sides[]{m.top,m.right,m.bottom,m.left};
+            for(std::size_t n=0;n<4;++n) if(margins[n] && *margins[n]!=sides[n]) margins[n].reset();
+        }
         auto selected=active_->table_selection();
         if(!selected) { const auto a=table_cell_address(draft,cell.id).value(); selected=TableCellRange{draft.id,a.row,a.column,a.rows,a.columns,TableSelectionKind::cells}; }
-        if(!properties(draft,measured,selected,targets,vertical,presentation_,dark_,document_->checkpoint(),row_page)) return;
+        if(!properties(draft,measured,selected,targets,vertical,margins,presentation_,dark_,document_->checkpoint(),initial_page)) return;
         auto apply=[&](Edit& edit) {
             edit.set_table_column_widths(draft.id,draft.column_widths); edit.set_table_properties(draft.id,draft.properties);
             for(std::size_t r=0;r<draft.rows;++r) edit.set_table_row_height(draft.id,r,table_row_height(draft,r));
             if(vertical) for(auto target:targets) edit.set_cell_vertical_alignment(target,*vertical);
+            apply_margins(edit,targets,margins);
         };
         document_->edit(state->revision,"Table properties",apply); active_->focus_editor(); status();
     } catch(const std::exception& error) { report_error(error); }

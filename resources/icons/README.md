@@ -48,5 +48,9 @@ and SvgButton scaling. The offline set now has 52 assets (36 pinned Fluent and
 ## Row height action
 
 Original MIT `row_height.svg` depicts a row grid and vertical size arrow. The
-offline set now has 53 assets (36 pinned Fluent, 17 original), each hash validated
+offline set now has 55 assets (36 pinned Fluent, 19 original), each hash validated
 at configuration. Standard theme tokens and SvgButton scaling are reused.
+
+`table_appearance.svg` identifies borders/fill, and `layout_distribute_rows.svg`
+identifies vertical distribution. Both are original MIT paths, with exact manifest
+hashes and the existing shared theme/DPI/disabled SvgButton treatment.

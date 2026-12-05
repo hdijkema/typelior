@@ -82,3 +82,7 @@ Require SDK 0.12 for Story alignment in conditional v13 checkpoints and SQLite r
 ## Row heights (2026-12-04)
 
 Require SDK 0.13 for the public Table layout and v14 row metadata.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Require SDK 0.14 for v15 model fields.

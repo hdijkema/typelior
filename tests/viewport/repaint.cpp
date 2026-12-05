@@ -254,6 +254,19 @@ int main(int argc, char** argv) {
         require(!view->layout()->pages[0].cells.empty(), "Inserted table has no visible grid");
         view->insert_text("Cell\nSecond");
         ready(*session); view->refresh(); compare_full(window);
+        const auto cell_story=paragraph_story(*document->snapshot(),view->selected_paragraph());
+        const auto table_id=find_story(*document->snapshot(),cell_story).owner;
+        document->edit("Table fill and borders",[&](Edit& edit) {
+            edit.set_cell_shading(cell_story,{0xffeecc,0x336699,ShadingPattern::cross});
+            edit.format_table_borders(table_id,{0,0,2,2},BorderScope::outside,CellBorder{BorderLine::double_line,40,0x336699});
+        });
+        ready(*session); view->refresh(); compare_full(window);
+        const auto old_cells=view->layout()->pages[0].cells;
+        document->edit("Border paint only",[&](Edit& edit) { edit.format_table_borders(table_id,{0,0,2,2},BorderScope::outside,CellBorder{BorderLine::dashed,20,0xc00000}); });
+        ready(*session); view->refresh(); require(view->layout()->pages[0].cells==old_cells,"Border-only test changed cell layout"); compare_full(window);
+        document->undo(); ready(*session); view->refresh(); compare_full(window);
+        document->undo(); ready(*session); view->refresh(); compare_full(window);
+        view->editable(false); compare_full(window); view->editable(true); compare_full(window);
         view->insert_table_row(true);
         ready(*session); view->refresh(); compare_full(window);
         document->undo();

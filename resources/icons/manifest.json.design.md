@@ -36,3 +36,8 @@ Three original MIT cell_align_* SVGs extend the existing offline validated sourc
 ## Row heights (2026-12-04)
 
 Add one original MIT row-height icon and exact hash. Existing pinned Fluent and original SVG bytes remain unchanged.
+
+
+## Sizing/appearance qualification
+
+The sizing/appearance increment adds two original MIT icons, table_appearance and layout_distribute_rows. The total is 55 hash-pinned SVG assets (36 Fluent and 19 original).

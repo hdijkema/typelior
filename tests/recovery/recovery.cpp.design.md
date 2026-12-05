@@ -141,3 +141,12 @@ Synthetic isolated v13 codec/SQLite reopening checks retain center/bottom, persi
 ## Row heights (2026-12-04)
 
 Synthetic isolated conditional v14 codec and SQLite reopening preserve row rules/values and Undo. Earlier profiles roundtrip unchanged; truncation and zero exact heights reject.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Synthetic v15 codec and isolated SQLite reopening verify margins/percent/RTL and prior-byte preservation, including truncation rejection.
+
+
+## Table appearance extension
+
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.

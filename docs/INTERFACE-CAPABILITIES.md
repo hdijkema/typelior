@@ -352,3 +352,18 @@ See [decision and next steps](../../fltk-writer/docs/adr/059-shared-paragraph-di
 
 The application still distinguishes illustrative style preview from actual document
 geometry. See [current architecture](ARCHITECTURE.md) and the shared roadmap.
+
+
+## Table sizing/appearance increment (2026-12-04)
+
+Table tools provide row/corner guide resizing, row/column distribution, content/
+window/fixed sizing, numeric cm/percent table widths, RTL grid order and independent
+cell margins. Table design opens Borders and shading with scope/line/width/color,
+cell fill/pattern and five native presets/appearance flags. Reusable color chooser,
+optional numbers, CSS and original theme-aware SVGs supply the native controls.
+Private draft preview/Cancel and one revision-checked Undo on OK remain mandatory.
+
+This increment does not complete the entire table roadmap: vertical cell text,
+repeated headers/split rows/floating flow and full physical table-input/DPI/Word
+qualification remain open in TABLE-EDITING-PLAN.md. RTL grid order is distinct from
+cell text orientation. The preview is an illustrative canonical 3x3 sample.

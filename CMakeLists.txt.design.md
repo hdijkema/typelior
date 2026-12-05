@@ -241,3 +241,12 @@ Require writer 0.1.6 (engine 0.12) for the new canonical alignment ABI/API. Nati
 Require writer 0.1.7 for SDK 0.13 public layouts and row commands; local SVG embedding validates the expanded manifest.
 
 The expanded native smoke has a bounded 45-second timeout. The old 20-second limit expired during the sustained table/property campaign; an isolated full diagnostic completed successfully. Headless document workflow retains its existing bound.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Require writer 0.1.8 for coherent SDK 0.14 model/layout APIs.
+
+
+## Sizing/appearance qualification
+
+System-font UI runs the same expanded table campaign; its earlier 30-second limit expired during the nested stage. An isolated successful run took 38.5 seconds, so the bounded timeout is 60 seconds. This is separate from application smoke (45 seconds) and headless tests.

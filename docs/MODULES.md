@@ -389,3 +389,8 @@ Turjan owns logical height rules, structural inheritance, history and final clip
 geometry. Writer consumes those bounds for paint/input overlays; Typelior owns
 translated controls and conditional v14 recovery. See
 [ADR 074](../../fltk-writer/docs/adr/074-row-heights-and-clipped-cell-flow.md).
+
+
+## Table sizing and appearance (2026-12-04)
+
+`src/table_appearance.cpp` composes border/shading/preset controls, a canonical sample preview and one atomic accept transaction. `table_properties.cpp` owns physical/relative sizing, rows, vertical alignment and margins; writer owns direct gestures. See engine TABLE-APPEARANCE.md and TABLE-WIDTHS.md for model contracts.

@@ -121,7 +121,22 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         const auto& c=definition.character;
         typography |= bool(c.scale_percent || c.tracking || c.baseline_raise || c.kerning || c.kerning_minimum);
     }
-    const bool row_heights=std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) { return !table.row_heights.empty(); });
+    for(const auto& story:s.stories) {
+        validate_cell_margins(story.margins);
+        if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
+    }
+    const bool table_appearance=std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) {
+        const auto& p=table.properties;
+        return !table.borders.empty() || p.style!=TableStyle::grid || p.header_row || p.total_row || p.first_column || p.last_column || p.banded_rows || p.banded_columns;
+    }) || std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.shading!=CellShading{}; });
+    for(const auto& story:s.stories) {
+        validate_cell_shading(story.shading);
+        if(story.kind!=StoryKind::table_cell && story.shading!=CellShading{}) throw std::invalid_argument("Only table cells have shading");
+    }
+    for(const auto& table:s.tables) { validate_table_borders(table); validate_table_properties(table.properties); }
+    const bool table_geometry=table_appearance || std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) { return table.properties.relative_width || table.properties.right_to_left; }) ||
+        std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.margins!=CellMargins{}; });
+    const bool row_heights=table_geometry || std::any_of(s.tables.begin(),s.tables.end(),[](const auto& table) { return !table.row_heights.empty(); });
     for(const auto& table:s.tables) validate_table_heights(table);
     const bool cell_alignment=row_heights || std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.vertical_alignment!=CellVerticalAlignment::top; });
     if(cell_alignment) for(const auto& story:s.stories) {
@@ -142,7 +157,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -307,6 +322,25 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             for(const auto& height:table.row_heights) { e.number(static_cast<unsigned>(height.rule)); e.integer(height.value); }
         }
     }
+    if(table_geometry) {
+        e.number(s.tables.size());
+        for(const auto& table:s.tables) { e.number(table.id); e.integer(table.properties.relative_width); e.number(table.properties.right_to_left); }
+        e.number(std::count_if(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.kind==StoryKind::table_cell; }));
+        for(const auto& story:s.stories) if(story.kind==StoryKind::table_cell) {
+            e.number(story.id); for(auto value:{story.margins.top,story.margins.right,story.margins.bottom,story.margins.left}) e.integer(value);
+        }
+    }
+    if(table_appearance) {
+        e.number(s.tables.size());
+        for(const auto& table:s.tables) {
+            e.number(table.id); const auto& p=table.properties; e.number(static_cast<unsigned>(p.style));
+            for(bool flag:{p.header_row,p.total_row,p.first_column,p.last_column,p.banded_rows,p.banded_columns}) e.number(flag);
+            e.number(table.borders.size());
+            for(const auto& edge:table.borders) { e.number(edge.horizontal); e.number(edge.row); e.number(edge.column); e.number(static_cast<unsigned>(edge.style.line)); e.integer(edge.style.width); e.number(edge.style.color); }
+        }
+        e.number(std::count_if(s.stories.begin(),s.stories.end(),[](const auto& story) { return story.kind==StoryKind::table_cell; }));
+        for(const auto& story:s.stories) if(story.kind==StoryKind::table_cell) { e.number(story.id); e.number(story.shading.background); e.number(story.shading.foreground); e.number(static_cast<unsigned>(story.shading.pattern)); }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -318,7 +352,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 14) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 16) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -566,6 +600,48 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             if(at==s->tables.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate row height owner");
             const auto count=d.count(); if(count && count!=at->rows) throw std::invalid_argument("Incomplete row height set");
             for(std::size_t r=0;r<count;++r) { const auto rule=static_cast<RowHeightRule>(d.kind(2)); at->row_heights.push_back({rule,d.integer()}); }
+        }
+    }
+    if(version>=15) {
+        if(d.count()!=s->tables.size()) throw std::invalid_argument("Incomplete table geometry set");
+        std::unordered_set<ObjectId> seen;
+        for(std::size_t n=0;n<s->tables.size();++n) {
+            const auto id=d.number(); auto at=std::find_if(s->tables.begin(),s->tables.end(),[&](const auto& table) { return table.id==id; });
+            if(at==s->tables.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate table geometry owner");
+            at->properties.relative_width=d.integer(); at->properties.right_to_left=d.kind(1)!=0;
+        }
+        const auto count=std::count_if(s->stories.begin(),s->stories.end(),[](const auto& story) { return story.kind==StoryKind::table_cell; });
+        if(d.count()!=static_cast<std::size_t>(count)) throw std::invalid_argument("Incomplete cell margin set");
+        seen.clear();
+        for(std::ptrdiff_t n=0;n<count;++n) {
+            const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
+            if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate cell margin owner");
+            at->margins={d.integer(),d.integer(),d.integer(),d.integer()};
+        }
+    }
+    if(version>=16) {
+        if(d.count()!=s->tables.size()) throw std::invalid_argument("Incomplete table appearance set");
+        std::unordered_set<ObjectId> seen;
+        for(std::size_t n=0;n<s->tables.size();++n) {
+            const auto id=d.number(); auto at=std::find_if(s->tables.begin(),s->tables.end(),[&](const auto& table) { return table.id==id; });
+            if(at==s->tables.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate appearance table");
+            auto& p=at->properties; p.style=static_cast<TableStyle>(d.kind(4));
+            for(auto* flag:{&p.header_row,&p.total_row,&p.first_column,&p.last_column,&p.banded_rows,&p.banded_columns}) *flag=d.kind(1)!=0;
+            const auto count=d.count();
+            for(std::size_t e=0;e<count;++e) {
+                const bool horizontal=d.kind(1)!=0; const auto row=d.count(),column=d.count(); const auto line=static_cast<BorderLine>(d.kind(4));
+                const auto width=d.integer(); const auto color=static_cast<std::uint32_t>(d.kind(automatic_color));
+                at->borders.push_back({horizontal,row,column,{line,width,color}});
+            }
+        }
+        const auto count=std::count_if(s->stories.begin(),s->stories.end(),[](const auto& story) { return story.kind==StoryKind::table_cell; });
+        if(d.count()!=static_cast<std::size_t>(count)) throw std::invalid_argument("Incomplete cell shading set");
+        seen.clear();
+        for(std::ptrdiff_t n=0;n<count;++n) {
+            const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
+            if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate shading cell");
+            const auto background=static_cast<std::uint32_t>(d.kind(automatic_color)),foreground=static_cast<std::uint32_t>(d.kind(automatic_color));
+            at->shading={background,foreground,static_cast<ShadingPattern>(d.kind(9))};
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

@@ -773,3 +773,8 @@ Turjan owns logical height rules, structural inheritance, history and final clip
 geometry. Writer consumes those bounds for paint/input overlays; Typelior owns
 translated controls and conditional v14 recovery. See
 [ADR 074](../../fltk-writer/docs/adr/074-row-heights-and-clipped-cell-flow.md).
+
+
+## Table sizing and appearance (2026-12-04)
+
+Table sizing/appearance: native property controls collect private drafts, session preview validates canonical geometry, and revision-checked edits publish once. Shared engine styles/rendering implement fills and borders. Appearance preview uses a synthetic 3x3 sample and existing Fl_Box; there is no new app-owned widget implementation.

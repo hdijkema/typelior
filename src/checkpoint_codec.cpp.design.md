@@ -117,3 +117,12 @@ Non-top cell alignment selects conditional payload v13, appending one (cell Stor
 ## Row heights (2026-12-04)
 
 Nonempty authored row metadata selects conditional v14 and complete v13 scaffolding. Append all table IDs and optional complete per-row rule/value sets. Reject unknown/duplicate tables, count mismatch, invalid rules/values and truncated input before publication. Canonical automatic rows retain earlier byte profiles; SQLite schema and background snapshot ownership are unchanged.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Conditional v15 extends complete earlier scaffolds with unique complete table percent/RTL records and cell margin records. Canonical defaults retain old byte profiles. Decode rejects unknown/duplicate IDs, count mismatches, bad/truncated values and validates the whole graph. SQLite schema is unchanged.
+
+
+## Table appearance extension
+
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.

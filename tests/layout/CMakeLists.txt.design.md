@@ -127,3 +127,12 @@ Require SDK 0.12 for the expanded cell layout contract. Tests use synthetic docu
 ## Row heights (2026-12-04)
 
 SDK 0.13 row-height geometry and independent PDF proof are fixture-linked bounded CTests. Existing font hashes/Word baseline tests remain unchanged.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Require SDK 0.14 for logical row geometry/advanced sizing proof.
+
+
+## Sizing/appearance qualification
+
+A dedicated bounded 1024-cell performance target records real timing CSV under an explicit artifact directory; timeout 60 seconds. The layout/PDF suite now has 21 tests.

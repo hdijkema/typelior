@@ -2,6 +2,7 @@
 #include "../../src/application.h"
 #include <fltk_utils/optional_number.h>
 #include <fltk_ribbon/ribbon.h>
+#include <fltk_colorchooser/color_chooser.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Choice.H>
@@ -10,6 +11,7 @@
 #include <FL/Fl_PNG_Image.H>
 #include <FL/fl_draw.H>
 #include <chrono>
+#include <array>
 #include <cmath>
 #include <stdexcept>
 using namespace turjan;
@@ -356,6 +358,44 @@ void Application::test_table_selection(const char* capture) {
     require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,720},"Explicit selected-row scope did not apply current height");
     document_->undo(); document_->undo(); wait();
     require(find_table(*document_->snapshot(),id).row_heights.empty(),"Row draft campaign Undo retained metadata");
+    active_->select(old); execute(select_table_all);
+    // Draft controls use production callbacks and canonical preview, with no
+    // published edits until accepted. Palette state never touches OS clipboard.
+    struct Appearance {
+        Application* app; Snapshot before; bool accept; const char* capture;
+        static void choose(void* data) {
+            auto& probe=*static_cast<Appearance*>(data); auto* modal=Fl::modal(); require(modal,"Appearance modal missing");
+            auto choose=[&](const char* label,int value) {
+                auto* field=dynamic_cast<Fl_Choice*>(control(*modal,label)); require(field,"Appearance choice missing"); field->value(value); field->do_callback();
+            };
+            choose("Apply to",1); choose("Line style",5);
+            auto* width=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Border width (pt)")); require(width,"Border width missing"); width->value(1); width->do_callback();
+            for(const auto& item:std::array<std::pair<const char*,std::uint32_t>,3>{{{"Border color",0x336699},{"Cell fill",0xffeecc},{"Pattern color",0x6699aa}}}) {
+                auto* field=dynamic_cast<fltk_colorchooser::Button*>(control(*modal,item.first)); require(field,"Appearance palette missing"); field->selected_color(item.second); field->do_callback();
+            }
+            choose("Pattern",8); choose("Style",2);
+            require(probe.app->document_->snapshot()==probe.before,"Appearance draft published before OK");
+#ifdef TYPELIOR_TEST_CAPTURE
+            if(probe.capture) for(int i=0;i<modal->children();++i) if(auto* tabs=dynamic_cast<Fl_Tabs*>(modal->child(i)))
+                for(int page=0;page<tabs->children();++page) {
+                    tabs->value(tabs->child(page)); modal->redraw(); Fl::check(); Fl::flush();
+                    std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal,0,0,modal->w(),modal->h()));
+                    require(image && !fl_write_png((std::string(probe.capture)+".table-appearance-"+std::to_string(page)+".png").c_str(),image.get()),"Cannot capture table appearance");
+                }
+#endif
+            auto* finish=control(*modal,probe.accept ? "OK" : "Cancel"); require(finish,"Appearance decision missing"); finish->do_callback();
+        }
+    } appearance{this,document_->snapshot(),true,capture};
+    Fl::add_timeout(.02,Appearance::choose,&appearance); execute(table_appearance); Fl::remove_timeout(Appearance::choose,&appearance); wait();
+    const auto styled=document_->snapshot(); const auto& painted=find_table(*styled,id);
+    require(painted.borders.size()==8 && painted.properties.style==TableStyle::blue && painted.properties.header_row && painted.properties.banded_rows,"Appearance OK lost preset or edge scope");
+    for(auto owner:painted.cells) require(find_story(*styled,owner).shading==CellShading{0xffeecc,0x6699aa,ShadingPattern::percent_25},"Appearance OK lost selected-cell shading");
+    document_->undo(); wait(); require(find_table(*document_->snapshot(),id).borders.empty(),"Appearance did not undo atomically");
+    appearance.before=document_->snapshot(); appearance.accept=false; appearance.capture=nullptr;
+    Fl::add_timeout(.02,Appearance::choose,&appearance); execute(table_appearance); Fl::remove_timeout(Appearance::choose,&appearance);
+    require(document_->snapshot()==appearance.before,"Appearance Cancel authored changes");
+    active_->editable(false); execute(table_appearance); execute(automatic_columns); execute(fixed_columns);
+    require(document_->snapshot()==appearance.before && !Fl::modal(),"Readonly table appearance/width command changed content or opened modal"); active_->editable(true);
     active_->select(old);
 #endif
 }

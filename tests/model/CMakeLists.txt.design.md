@@ -139,3 +139,12 @@ Register the SDK 0.12 vertical cell alignment contract as a core-only CTest targ
 ## Row heights (2026-12-04)
 
 Register the bounded headless row height contract target against SDK 0.13; no GUI is introduced into model tests.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Require coherent SDK 0.14; existing model invariants remain regressions.
+
+
+## Table appearance extension
+
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.

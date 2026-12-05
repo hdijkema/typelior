@@ -417,9 +417,21 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& sizing=table_page_->add_group("Cell size");
     sizing.collapse_priority(30);
     auto& size_buttons=sizing.add_column(184);
-    size_buttons.add_control(*table_button("Automatic widths",automatic_columns,typelior::icons::layout_automatic_width));
+    auto* fit_menu=new fltk_ribbon::SplitButton(*table_button("Automatic widths",automatic_columns,typelior::icons::layout_automatic_width),*ribbon_menu(),false);
+    // Native menu callbacks borrow this Application for their widget lifetime.
+    auto& fit_choices=fit_menu->menu(); fit_choices.clear();
+    fit_choices.add("Fit contents",0,[](Fl_Widget*,void* context) { static_cast<Application*>(context)->execute(fit_contents); },this);
+    fit_choices.add("Fit window",0,[](Fl_Widget*,void* context) { static_cast<Application*>(context)->execute(fit_window); },this);
+    fit_choices.add("Fixed columns",0,[](Fl_Widget*,void* context) { static_cast<Application*>(context)->execute(fixed_columns); },this);
+    size_buttons.add_control(*fit_menu);
     size_buttons.add_control(*table_button("Equal columns",distribute_columns,typelior::icons::layout_distribute_columns));
     size_buttons.add_control(*table_button("Row height...",row_height_settings,typelior::icons::row_height));
+    auto& sizing_more=sizing.add_column(150);
+    sizing_more.add_control(*table_button("Equal rows",distribute_rows,typelior::icons::layout_distribute_rows));
+    sizing_more.add_control(*table_button("Fit contents",fit_contents,typelior::icons::layout_automatic_width));
+    sizing_more.add_control(*table_button("Cell margins...",cell_properties,typelior::icons::layout_properties));
+    auto& design=table_page_->add_group("Table design"); design.collapse_priority(40);
+    design.add_column(150).add_control(*table_button("Borders and shading...",table_appearance,typelior::icons::table_appearance));
     auto& cell_alignment=table_page_->add_group("Alignment");
     cell_alignment.collapse_priority(25);
     auto& cell_align_buttons=cell_alignment.add_column(104);
@@ -446,6 +458,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         case automatic_columns: tip="Restore automatic column widths"; break;
         case table_properties: tip="Table properties"; break;
         case row_height_settings: tip="Set automatic, minimum or exact row height"; break;
+        case distribute_rows: tip="Make selected rows as tall as the tallest row"; break;
+        case fit_contents: tip="Fit columns to their text and nested contents"; break;
+        case cell_properties: tip="Set cell margins and vertical alignment"; break;
         case cell_top: tip="Align cell contents at the top"; break;
         case cell_middle: tip="Align cell contents in the middle"; break;
         case cell_bottom: tip="Align cell contents at the bottom"; break;
@@ -1186,8 +1201,11 @@ void Application::status() {
             const auto wanted=command==cell_top ? CellVerticalAlignment::top : command==cell_middle ? CellVerticalAlignment::center : CellVerticalAlignment::bottom;
             static_cast<Fl_Button*>(widget)->value(in_table && value==wanted);
         }
-        if(command==table_properties || command==row_height_settings) enabled=in_table && active_->editable();
+        if(command==automatic_columns || command==distribute_columns || command==table_properties || command==row_height_settings || command==cell_properties || command==table_appearance || command==fit_contents || command==fit_window || command==fixed_columns || command==distribute_rows) enabled=in_table && active_->editable();
 #endif
+        if(command==automatic_columns) if(auto* split=dynamic_cast<fltk_ribbon::SplitButton*>(widget->parent())) {
+            if(enabled) split->menu().activate(); else split->menu().deactivate();
+        }
         if(command==table_select_menu) enabled=in_table;
         if(command==table_delete_menu) {
             enabled=in_table;
@@ -1295,12 +1313,16 @@ void Application::execute(Command command) {
             if(!active_->table_selection()) active_->select_table(TableSelectionKind::cells);
             active_->insert_text(""); active_->focus_editor(); return;
         }
-        if(command==table_properties || command==row_height_settings) { table_properties_dialog(command==row_height_settings); return; }
+        if(command==table_properties || command==row_height_settings || command==cell_properties) { table_properties_dialog(command==row_height_settings ? 1 : command==cell_properties ? 2 : 0); return; }
+        if(command==table_appearance) { table_appearance_dialog(); return; }
+        if(command==fit_contents || command==fit_window) { active_->auto_fit_table(command==fit_contents); active_->focus_editor(); return; }
+        if(command==distribute_rows) { active_->distribute_rows(); active_->focus_editor(); return; }
         if(command==select_cell || command==select_row || command==select_column || command==select_table_all) {
             active_->select_table(command==select_cell ? TableSelectionKind::cells : command==select_row ? TableSelectionKind::rows : command==select_column ? TableSelectionKind::columns : TableSelectionKind::table);
             active_->focus_editor(); return;
         }
-        if(command==distribute_columns) {
+        if(command==distribute_columns || command==fixed_columns) {
+            if(!active_->editable()) return;
             const auto geometry=active_->layout(); if(!geometry) return;
             const auto state=document_->snapshot(); const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
             const auto& table=find_table(*state,cell.owner); std::vector<Twips> widths(table.columns,0);
@@ -1308,15 +1330,21 @@ void Application::execute(Command command) {
             const auto resolved=table_column_widths(*state,table.id,extent);
             for(std::size_t c=0;c<table.columns;++c) widths[c]=static_cast<Twips>(std::llround(resolved[c]));
             const auto grid=active_->table_selection(); const auto begin=grid ? grid->column : 0, count=grid ? grid->columns : table.columns;
+            if(command==fixed_columns) {
+                auto props=table.properties; props.relative_width=0;
+                document_->edit("Fixed table width",[&](Edit& edit) { edit.set_table_properties(table.id,props); edit.set_table_column_widths(table.id,widths); }); active_->focus_editor(); return;
+            }
             std::int64_t total=0; for(auto c=begin;c<begin+count;++c) total+=widths[c];
             for(auto c=begin;c<begin+count;++c) widths[c]=static_cast<Twips>(total/count+(c-begin<total%count ? 1 : 0));
             active_->set_table_column_widths(table.id,widths); return;
         }
         if(command==automatic_columns) {
+            if(!active_->editable()) return;
             const auto state=document_->snapshot();
             const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
             if(cell.kind!=StoryKind::table_cell) throw std::invalid_argument("Place the caret inside a table");
-            active_->set_table_column_widths(cell.owner,{}); active_->focus_editor(); return;
+            const auto& table=find_table(*state,cell.owner); auto props=table.properties; props.relative_width=0;
+            document_->edit("Automatic table width",[&](Edit& edit) { edit.set_table_properties(table.id,props); edit.set_table_column_widths(table.id,{}); }); active_->focus_editor(); return;
         }
         if (command == row_remove) { active_->remove_table_row(); active_->focus_editor(); return; }
         if (command == column_remove) { active_->remove_table_column(); active_->focus_editor(); return; }

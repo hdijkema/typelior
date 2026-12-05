@@ -97,3 +97,8 @@ assertion. It also checks the actual cleared model color/highlight values. Failu
 captures retain diagnostics. Partial/full pixel equality, damage/cache and actual
 selection/theme tests remain unchanged. Eight isolated red fringes in an inspected
 cleared capture motivated this test correction, not a production paint change.
+
+
+## Sizing/appearance qualification
+
+The table campaign compares partial/full paint after insertion, fill/pattern/border edits, a border-only update with unchanged LayoutCell boxes, Undo and readonly handle visibility. It caught the previously untracked 6-pixel corner handle; that handle now participates in transient overlay damage.

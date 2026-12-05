@@ -62,3 +62,12 @@ Translate vertical alignment, Top/Middle/Bottom actions and tooltips, and the mi
 ## Row heights (2026-12-04)
 
 Translate Row height, centimetre input, selected-row scope, exact-overflow explanation, tooltip and validation. Existing Automatic/At least/Exactly translations are reused.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Translate AutoFit, equal rows, fixed/window/content sizing, RTL and individual margin controls. Existing shared native themes remain the only UI style authority.
+
+
+## Table appearance extension
+
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.

@@ -129,3 +129,10 @@ physical widths/distribution, in-flow alignment/indent and title/description.
 The engine is SDK 0.11; fltk-writer is 0.1.4. Rebuild static consumers.
 See [contracts, progress and remaining scope](docs/TABLE-EDITING-PLAN.md). Merge/split and spanning coverage are delivered in B.1. Table split/join, Row/Cell
 properties, headers, borders/shading, floating wrap and captions remain open.
+
+
+Table work uses SDK 0.14 and writer 0.1.8: row/corner resizing, auto fitting,
+percent widths, cell margins, shared styled borders, fills/patterns and presets.
+See [the table plan](docs/TABLE-EDITING-PLAN.md) for delivered items and explicit
+remaining text-orientation, professional-flow and qualification gates. The model,
+widget and native private-draft controls share one canonical geometry/history path.

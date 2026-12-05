@@ -74,3 +74,7 @@ Require coherent SDK 0.12 headers/archives after the Story ABI change; shaping b
 ## Row heights (2026-12-04)
 
 Require coherent SDK 0.13 after public value-layout changes; shaping itself is unchanged.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Require coherent SDK 0.14, with no shaping algorithm change.

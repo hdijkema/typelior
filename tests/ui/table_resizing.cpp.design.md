@@ -15,3 +15,12 @@ The real automatic-width host command is exercised after a drag, including Undo
 of the reset and the original gesture. Optional explicit captures flush/capture the
 actual dashed guide before release and the resulting unequal columns, without
 feeding input through a system mouse. Ordinary runs never invoke this fixture.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Drive real canvas row and corner paths at multiple zooms, release-only mutation, Escape/history and reusable distribution/content/window commands. These are native event contracts, not claimed physical-device/DPI qualification.
+
+
+The nested campaign inserts an isolated child grid, drags its internal separator
+at .75/1/1.5 zoom, and checks parent width isolation, release-only publication and
+one-step Undo. Stage logging separates guide/history/row/corner/fit failures.

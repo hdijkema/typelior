@@ -62,3 +62,8 @@ Exercise actual ribbon callbacks, native Cell property draft/OK/Cancel and singl
 Actual native Row property controls combine row/cell/table changes in one Undo; Cancel retains the snapshot. Exercise exact row geometry and readonly command rejection, and the actual ribbon entry opens Row. Existing selection/topology/shared-view campaigns continue.
 
 Native checks also cover a hidden-caret keyboard context staying in its exact row, mixed plain-OK preservation versus explicit scope application, and enabled numeric input paint after an automatic-to-minimum switch.
+
+
+## Table appearance extension
+
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.

@@ -79,3 +79,7 @@ Explicit selected-row scope changes apply the current private height to that sco
 plain OK without editing does not homogenize a mixed selection.
 
 When native row controls change enabled state, reapply their existing shared stylesheet to refresh ordinary child input colors. No application CSS or new widget is introduced.
+
+## Table sections 1.2/1.3: sizing and cell geometry
+
+Private table draft supports cm/percent preferred width and RTL order; Cell page has four independently optional margin fields. Empty/mixed sides preserve each selected owner. Canonical preflight and one revision-checked commit combine width/row/table/cell changes; no new widget or application CSS.
