@@ -583,11 +583,13 @@ int main(int argc, char** argv) {
                 for(std::size_t row=0;row<3;++row) e.set_table_row_height(child,row,{RowHeightRule::exact,500});
                 text=find_story(e.state(),find_table(e.state(),child).cells[2]).blocks.front().id; e.insert({text,0},"Nested source");
                 e.merge_table_cells(parent,{0,0,2,1}); e.set_table_row_height(parent,0,{RowHeightRule::automatic,0,true});
+                e.set_cell_vertical_alignment(find_table(e.state(),parent).cells.front(),CellVerticalAlignment::bottom);
             });
             const auto payload=encode_checkpoint(nested->checkpoint()); const auto file=directory/"nested-split-row.sqlite"; RecoveryStore store(file,nested); store.flush();
             const auto recovered=read_recovery(file)->checkpoint;
             require(payload[version_offset]==20 && encode_checkpoint(recovered)==payload,"Nested split recovery changed complete graph bytes");
             const auto& table=find_table(*recovered.state,child);
+            require(find_story(*recovered.state,find_table(*recovered.state,parent).cells.front()).vertical_alignment==CellVerticalAlignment::bottom,"Recovery lost continued cell bottom alignment");
             require(table_cell_extents(find_table(*recovered.state,parent)).front().rows==2 && table_row_height(find_table(*recovered.state,parent),0).allow_split,"Recovery lost connected spanning owner/permission");
             require(table.header_rows==1 && table.column_widths==std::vector<Twips>{1200,1800} && table_row_height(table,2).value==500 && find_paragraph(*recovered.state,text).text=="Nested source","Nested continuation properties/text were lost on reopen");
             nested->undo(); store.flush(); require(read_recovery(file)->checkpoint.state->tables.empty(),"Nested fixture Undo did not recover atomically");

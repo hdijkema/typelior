@@ -188,3 +188,16 @@ Observed Word normalization: after splitting, the upper two rows both contain
 keeps [1000,2000,3000] and explicit spans to preserve logical column identity.
 Physical first-row widths match. Word's join restores its three-column grid.
 The baseline records this distinction; it is not byte-identical DOCX parity.
+
+## Continued-cell alignment observation (2026-12-06)
+
+Four generated single-row/span center/bottom cases were captured by the existing
+bounded runner in Word 16.0.20625. No existing Word process was attached. Source
+inputs remained read-only; outputs are under build/word-cell-alignment-reference.
+Independent pypdf observations and reviewed row/span bottom rasters show one short
+marker on page zero, aligned inside that physical fragment. The reviewed metadata
+is baselines/word-cell-alignment-16.0.20625.json; generate-cell-alignment.py reproduces
+its source hashes. Layout verification uses this baseline offline, without Word.
+This is alignment-policy evidence. Requested font names, minimum row-height mapping
+and full pagination/row packing are separate compatibility work; do not infer exact
+Word geometry or font-byte identity from these four captures.

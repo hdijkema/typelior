@@ -23,3 +23,7 @@ Keep-next is now supported for direct cell flow. The prior unsupported terminal-
 ## Nested continuation increment (2026-12-06)
 
 A small nested table in a short sibling is now a supported regression; unsupported outer vertical spans and alignment remain guarded. Broader nested bands have their own nested_flow fixture.
+
+## Fragment alignment increment (2026-12-06)
+
+Center/bottom no longer belong to unsupported horizontal outer profiles. The remaining oversized unpermitted vertical-band case stays guarded; dedicated cell_alignment fixtures own alignment assertions.

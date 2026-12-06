@@ -871,3 +871,7 @@ SDK 0.18.2 extends engine-owned row continuation between intact child row bands.
 ## Connected span increment (2026-12-06)
 
 SDK 0.18.3 owns whole-logical-row span pagination. Writer 0.1.13 interprets flowed source_height markers safely and resolves continued separators using the logical row under the pointer. Host owns properties/recovery and synthetic tests. See engine TABLE-ROW-CONTINUATIONS.md and writer ADR 085.
+
+## Fragment alignment increment (2026-12-06)
+
+SDK 0.18.4 supports per-fragment center/bottom via normalized natural flow and shared place_cell emission. Word observation equipment and reviewed hashes are under tests/reference; native geometry/input and recovery remain host-owned. See writer ADR 086 and engine TABLE-ROW-CONTINUATIONS.md.

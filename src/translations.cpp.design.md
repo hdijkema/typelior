@@ -111,3 +111,7 @@ Text IO uses explicit UTF-8.
 ## Connected span increment (2026-12-06)
 
 Dutch Row continuation help describes all connected rows opting in, matching the updated English key.
+
+## Fragment alignment increment (2026-12-06)
+
+Dutch continuation help now describes vertical alignment per page fragment and retains connected-row/exact-row constraints.

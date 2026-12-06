@@ -92,12 +92,11 @@ int main(int argc,char** argv) {
         for(std::size_t row=0;row<6;++row) { e.set_table_row_height(child,row,{RowHeightRule::exact,500}); e.insert({find_story(e.state(),table_cell_at(find_table(e.state(),child),row,0)).blocks.front().id,0},"NestedSpan"+std::to_string(row)); }
     });
     std::cerr<<"span stage: nested\n"; renderer.write_pdf(layout_document(d.snapshot(),fonts),directory/"span-nested.pdf"); d.undo();
-    for(int mode=0;mode<4;++mode) {
+    for(int mode=0;mode<3;++mode) {
         d.edit("Guarded connected span",[&](Edit& e) {
             if(mode==0) e.set_table_row_height(id,3,{RowHeightRule::minimum,720,false});
             if(mode==1) e.set_table_row_height(id,3,{RowHeightRule::exact,720,true});
-            if(mode==2) e.set_cell_vertical_alignment(merged,CellVerticalAlignment::center);
-            if(mode==3) e.insert({find_story(e.state(),table_cell_at(find_table(e.state(),id),2,2)).blocks.front().id,0},lines("TooTall",30));
+            if(mode==2) e.insert({find_story(e.state(),table_cell_at(find_table(e.state(),id),2,2)).blocks.front().id,0},lines("TooTall",30));
         });
         const auto state=d.snapshot(); failed=false; try { (void)layout_document(state,fonts); } catch(const std::invalid_argument&) { failed=true; }
         require(failed && d.snapshot()==state,"Unsupported connected span silently clipped or mutated source"); d.undo();

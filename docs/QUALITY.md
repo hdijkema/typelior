@@ -1173,3 +1173,65 @@ The final installed host suite passed 33/33 in 115.25s. Source and installed ful
 application smoke/system-font cases remain inside their existing 90s aggregate
 budgets. Those durations cover many actions and do not claim a per-action SLA.
 Writer exact-edge follow-up 6b4c14b is pushed to main.
+
+## Continued-cell alignment qualification (2026-12-06)
+
+SDK 0.18.4 permits center/bottom horizontal outer cell continuations. CellFlow
+normalizes whole-cell measurement slack while preserving authored paragraph gaps.
+Single rows plan all prefixes before emission; place_cell uses the known physical
+frame and translates selected content/nested headers as one group. Connected spans
+reuse that path. Root frames, logical measurements and canonical text/IDs do not
+change. Exhausted cells retain aligned ink-free source-end carets. No ABI/model,
+new widget/dependency or checkpoint-version change is introduced; writer is 0.1.13.
+
+Four generated single-row/span center/bottom inputs were captured in a fresh bounded
+Word 16.0.20625 process, without attaching to user sessions. Document macros were
+disabled, sources opened read-only, no recent entries or printing, and fresh output
+copies were used. Independent pypdf observations put each short marker once on
+page zero: it is aligned within that physical cell occurrence, not globally moved
+to the middle/end of the logical cell's concatenated pages. Word-resaved XML text
+matches every input. Captured metadata/input/PDF hashes are reviewed in
+ tests/reference/baselines/word-cell-alignment-16.0.20625.json.
+
+The offline verifier regenerates exact input hashes and checks that observed policy
+against native marker occurrence, plus source text conservation and direct/Poppler
+ink envelopes. It does not launch Word in CTest. Exact font bytes, minimum-row
+height conversion, row packing and whole-document pagination are outside that
+comparison. Word/pywin32 remain optional reference equipment, not app dependencies.
+
+Native layout tests cover short and long aligned content, intact tall-page controls,
+authored before/after gaps, shifted nested frames/header occurrences, source hits,
+canonical text once and exact Undo geometry. Rotated outer flow remains guarded.
+The two-view native test clicks center/bottom ink positions, performs three UTF-8
+insert/Undo cycles per alignment, edits via blank continuation endpoint carets and
+checks readonly rejection. It owns one window containing two views, not two OS
+windows. Existing native repaint, headers, spans and separator tests also run.
+Isolated v20 recovery now verifies bottom alignment in its parent-span/nested graph.
+
+Visually inspected artifacts include native row-bottom/span-center Poppler images
+under build/layout/cell-alignment and the owned native capture
+build/viewport/cell-alignment/cell-alignment-views.png. The Word row/span bottom
+page-zero renders under build/word-cell-alignment-reference were also inspected.
+This is Windows synthetic/injected-input evidence, not full physical/DPI,
+sustained multi-window, accessibility or universal Word compatibility qualification.
+
+Completed alignment campaigns:
+
+| Campaign | Result | Log relative to repository |
+| --- | --- | --- |
+| Source host | 33/33 | build/Release/alignment-qualified-tests.log |
+| Installed host | 33/33 | build/installed-font-tab/alignment-qualified-tests.log |
+| Layout/PDF | 35/35 | build/layout/alignment-qualified-tests.log |
+| Final alignment/Word-observation/Undo subset | 2/2 | build/layout/alignment-final-reference-tests.log |
+| Installed native viewport | 9/9 | build/viewport/alignment-qualified-tests.log |
+| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/alignment-qualified-tests.log |
+
+Source host smoke/system-font variants took 49.77s/51.69s within their existing
+90s cumulative per-test budget. These contain many actions, not per-action latency
+guarantees. Engine commit 30572da and writer ADR commit 0484cd5 are pushed to main.
+
+The final focused subset also requires exact restored marker top/baseline after
+Undo, beyond restored frame equality. It passes 2/2 with the final reviewed Word
+text-preservation flags and regenerated hashes. Installed host passes 33/33 in
+94.83s, with aggregate smoke/system-font cases at 27.88s/29.19s. Both existing
+90s per-test caps remain unchanged. No unresolved failed test remains.

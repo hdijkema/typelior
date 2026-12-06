@@ -16,3 +16,7 @@ A separate one-column spanning fixture puts a fitting kept paragraph after an
 introduction and a header. It requires the complete paragraph on one later page
 and no original table/header cells stranded beside the introduction. This checks
 real first-prefix reservation rather than merely reserving an empty row frame.
+
+## Fragment alignment increment (2026-12-06)
+
+The unsupported-center case moves to positive dedicated alignment scenarios. Missing permission, exact connected rows and individually oversized rows remain guarded.

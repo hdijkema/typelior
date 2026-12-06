@@ -300,3 +300,7 @@ Installed paged hosts require SDK 0.18.2 for nested band continuation. Writer re
 ## Connected span increment (2026-12-06)
 
 Installed paged hosts require SDK 0.18.3 and writer 0.1.13 for connected span pages and safe width/height gestures.
+
+## Fragment alignment increment (2026-12-06)
+
+Installed paged hosts require SDK 0.18.4 for physical-fragment vertical alignment; writer stays 0.1.13.

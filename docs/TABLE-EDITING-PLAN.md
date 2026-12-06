@@ -542,7 +542,7 @@ source/installed UI checks after that translation repair are recorded in QUALITY
 - [x] Add source/PDF/native/recovery qualification scenarios.
 - [x] Qualify source/installed/native campaigns and record evidence in QUALITY.md.
 - [ ] Split an individually oversized logical row inside a connected span, recursively
-  split child bands, extend outer alignment/direction and physical/reference tests.
+  split child bands, extend rotated outer flow and physical/reference tests.
 
 This completes a bounded part of 1.2/1.3. All connected rows must opt in, use
 flexible height and have measured height that fits fresh; outer flows remain top-
@@ -554,3 +554,23 @@ final layout/PDF **33/33**, final installed viewport **8/8** and installed core
 **1/1**. The first-prefix/kept-paragraph and exact separator-bottom regressions
 are included. See QUALITY.md for final artifact/log paths and source-versus-final
 input-path qualification. Broad 1.2/1.3 and physical-input gates remain open.
+
+## Continued-cell vertical alignment (2026-12-06)
+
+- [x] Observe center/bottom behavior in four isolated synthetic Word row/span cases.
+- [x] Normalize measured alignment slack and align chosen content inside each
+  physical occurrence, including nested frames/headers and source-end carets.
+- [x] Reuse existing cell properties, named source ownership and recovery format.
+- [x] Qualify source/installed/native/PDF tests and record final evidence.
+- [ ] Continue oversized logical-row/child-band flow, rotated outer content and
+  full physical multi-window/DPI/reference qualification.
+
+The short marker remains one source occurrence on its original page, matching
+this Word observation. Exact fonts, minimum-row conversion and full page packing
+are not certified as Word-equivalent. SDK 0.18.4 has no ABI/model/checkpoint change;
+writer remains 0.1.13. Broad 1.2/1.3 and physical-input gates remain open.
+
+Alignment qualification: source and installed host **33/33** each, layout/PDF
+**35/35**, final alignment/Word-observation/Undo subset **2/2**, installed native
+viewport **9/9**, installed core **1/1**, and four newly captured Word reference
+cases. See QUALITY.md for artifact paths, observed scope and remaining limits.

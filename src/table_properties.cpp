@@ -67,7 +67,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     auto* headers=number(170,245,"Header rows"); headers->range(0,static_cast<double>(draft.rows)); headers->precision(0); headers->step(1); headers->value(static_cast<double>(draft.header_rows));
     headers->copy_tooltip(text.tr("Repeat the first N rows on following pages. Zero disables repetition.").c_str());
     auto* split=new Fl_Check_Button(24,281,480,24); split->copy_label(text.tr("Allow row to split across pages").c_str());
-    split->copy_tooltip(text.tr("Continuation supports top-aligned horizontal text and complete nested row groups. Every row connected by merged cells must allow splitting; exact rows stay intact.").c_str());
+    split->copy_tooltip(text.tr("Continuation supports horizontal text and complete nested row groups, with vertical alignment per page fragment. Every row connected by merged cells must allow splitting; exact rows stay intact.").c_str());
     auto* height_note=new Fl_Box(24,314,468,68); height_note->copy_label(text.tr("Exact height retains and clips overflow. Header rows always start at the top of the table.").c_str()); height_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
     rows->end();
     auto* columns=new Fl_Group(14,36,512,354); columns->copy_label(text.tr("Column").c_str());

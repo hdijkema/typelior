@@ -174,3 +174,7 @@ SDK 0.18.2 adds nested-flow layout and independent PDF/raster tests. A fixture d
 ## Connected span increment (2026-12-06)
 
 Adds span-flow layout plus fixture-dependent independent PDF/raster checks; SDK requirement is 0.18.3.
+
+## Fragment alignment increment (2026-12-06)
+
+Adds aligned-cell natural geometry and independent PDF/raster/Word-observation checks, with explicit fixture ordering and SDK 0.18.4.

@@ -81,10 +81,9 @@ int main(int argc,char** argv) {
     const auto exact=layout_document(d.snapshot(),fonts);
     require(exact.pages.size()==1 && !exact.issues.empty() && !exact.pages[0].rows[1].continues_after,"Exact row started splitting or discarded overflow"); d.undo();
     // Unsupported flow remains explicit and never publishes partial layout.
-    for(int mode=0;mode<2;++mode) {
+    {
         d.edit("Unsupported continuation",[&](Edit& e) {
-            if(mode==0) e.set_cell_vertical_alignment(owners[2],CellVerticalAlignment::center);
-            if(mode==1) e.merge_table_cells(id,{1,0,2,1});
+            e.merge_table_cells(id,{1,0,2,1});
         });
         const auto before=d.snapshot(); bool failed=false;
         try { (void)layout_document(before,fonts); } catch(const std::invalid_argument&) { failed=true; }

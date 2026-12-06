@@ -1,0 +1,73 @@
+{
+  "complete": true,
+  "word_version": "16.0",
+  "word_build": "16.0.20625",
+  "captured_utc": "2026-12-06T21:40:37.556089+00:00",
+  "scope": "Observed per-physical-fragment center/bottom alignment and source occurrence; no exact font/row-height/pagination equivalence claimed.",
+  "cases": [
+    {
+      "case": "alignment-row-bottom",
+      "pages": 4,
+      "markers": [
+        {
+          "page": 0,
+          "text": "MarkerRowBottom",
+          "x": 185.71,
+          "y": 33.264,
+          "font_size": 11.04
+        }
+      ],
+      "input_sha256": "08dd121e54d24fffa7b77ca41277e459e536ab6cc86139ab866c14dc046b18f1",
+      "pdf_sha256": "7ac10bf8e63ab6d12283f8ec2df8767d51a3a39b5f7281a16160f6c34605c401",
+      "resaved_text_preserved": true
+    },
+    {
+      "case": "alignment-row-center",
+      "pages": 4,
+      "markers": [
+        {
+          "page": 0,
+          "text": "MarkerRowCenter",
+          "x": 185.71,
+          "y": 105.91,
+          "font_size": 11.04
+        }
+      ],
+      "input_sha256": "9a8f0deddc0068f7f444f7f87d86b8a271e10bd4b5855866f2ba9bc58fe6c89f",
+      "pdf_sha256": "d5d9ac3d0740b8856fe1e0a0426ddc111149ef5b1dc99c6b528a7cbd56a669e5",
+      "resaved_text_preserved": true
+    },
+    {
+      "case": "alignment-span-bottom",
+      "pages": 3,
+      "markers": [
+        {
+          "page": 0,
+          "text": "MarkerSpanBottom",
+          "x": 20.64,
+          "y": 34.104,
+          "font_size": 11.04
+        }
+      ],
+      "input_sha256": "fa5a7e066a25a217d42af8590394e26e44117efcabe322a811f75cabcf2e2862",
+      "pdf_sha256": "725ca815d812fd108b36c1d55da2834e171c6d08229f24d89ff98e1173a4c343",
+      "resaved_text_preserved": true
+    },
+    {
+      "case": "alignment-span-center",
+      "pages": 3,
+      "markers": [
+        {
+          "page": 0,
+          "text": "MarkerSpanCenter",
+          "x": 20.64,
+          "y": 106.27,
+          "font_size": 11.04
+        }
+      ],
+      "input_sha256": "fc95a71950ee4671e61499c0952884f6f32edc372b5314d38481ff5e46eb900f",
+      "pdf_sha256": "7561a5d7bfa67f4a8bdc721ac97724304b71a27430cea6fb00e2e96594746d8f",
+      "resaved_text_preserved": true
+    }
+  ]
+}

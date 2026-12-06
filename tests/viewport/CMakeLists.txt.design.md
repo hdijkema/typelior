@@ -145,3 +145,7 @@ SDK 0.18.2 adds the serial native nested-flow test, linking installed writer/ren
 ## Connected span increment (2026-12-06)
 
 Adds serial installed span-flow native editing/resize checks, requiring writer 0.1.13 and SDK 0.18.3.
+
+## Fragment alignment increment (2026-12-06)
+
+Adds a serial installed aligned-cell input/shared-view test with explicit font/artifact paths; SDK is 0.18.4.

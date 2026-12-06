@@ -141,3 +141,7 @@ The Row split tooltip describes whole nested row-group support and retains the e
 ## Connected span increment (2026-12-06)
 
 Row split help now explains that every logical row connected by a merged owner must opt in. Exact rows remain intact; no property/widget was added.
+
+## Fragment alignment increment (2026-12-06)
+
+Row split help explains vertical alignment per physical fragment instead of limiting horizontal flow to top alignment. Existing Cell controls remain authoritative.

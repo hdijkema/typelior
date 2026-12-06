@@ -187,3 +187,7 @@ An isolated nested-split fixture combines outer allow_split, child headers, exac
 ## Connected span increment (2026-12-06)
 
 The isolated nested v20 fixture also merges its two parent rows and enables both permissions; reopen must retain canonical spans plus nested content/width/header/height fields. Atomic Undo remains checked.
+
+## Fragment alignment increment (2026-12-06)
+
+The isolated v20 parent-span/nested fixture now also stores bottom alignment and checks it after reopen. Existing format and atomic Undo are unchanged.
