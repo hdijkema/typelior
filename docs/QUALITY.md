@@ -1284,3 +1284,54 @@ build/layout/span-row-fragments/tall-page-1.png (96-dpi Poppler PDF render).
 No user docs/recovery/clipboard/Word sessions were used. This is Windows synthetic
 and injected-input qualification, not full physical DPI, sustained multiple OS
 windows, accessibility, new Word reference captures or universal DOCX parity.
+
+## Cell options and live margin defaults (2026-12-07)
+
+SDK 0.19.0 (engine 7bb77ee) adds CellOptions and live TableProperties.cell_margins;
+writer 0.1.14 (0657f29) compares derived inline outline scale for paint invalidation.
+All static source/installed consumers were rebuilt. Installed core discovery now
+requires 0.19.0, deliberately rejecting the previous model/layout minor ABI.
+
+Owned layout cases qualify ordinary wrapping, strict no-automatic-break lines,
+explicit LF, fitted inline extent/caret/source hits without changing font height,
+inherited versus explicit margins, independent nested defaults and exact Undo
+frames. Source remains canonical. Native fitting scales outlines/advances per
+explicit line; this is not independently observed Word character-spacing/autofit
+or general OOXML equivalence. See writer ADR 088 for primary reference links.
+
+Independent pypdf checks complete normalized wrapped/fitted UTF-8 text and the
+visible no-wrap prefix. Cairo may discard glyphs wholly outside a cell clip from
+PDF text; full hidden no-wrap text remains in the document, not promised in PDF
+extraction. The first PDF assertion incorrectly ignored wrapped whitespace and
+expected hidden no-wrap text; the corrected verifier reflects actual clip policy.
+
+Host native cases use production nested Cell options / Default cell margins
+callbacks, tri-state policy, explicit side masks, outer Cancel and one Undo. The
+final regression opts out before a later default-margin change and requires
+untouched explicit sides to retain their visible original values. Private refresh,
+preflight and final commit use that same ordering. Dutch chrome uses existing tr().
+Conditional v21 SQLite recovery checks exact complete payload reopening, option
+flags/default margins, malformed flag rejection and Undo reopening; old v1-v20
+profile cases remain green. No SQLite schema/background-publication change.
+
+| Campaign | Result | Log relative to repository |
+| --- | --- | --- |
+| Final source host | 33/33 | build/Release/cell-options-final-qualified-tests.log |
+| Final installed host | 33/33 | build/installed-font-tab/cell-options-final-qualified-tests.log |
+| Final layout/PDF | 40/40 | build/layout/cell-options-final-qualified-tests.log |
+| Installed native viewport | 9/9 | build/viewport/cell-options-qualified-tests.log |
+| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/cell-options-qualified-tests.log |
+| Owned UI capture | exit 0 | build/cell-options-ui/smoke-capture.log |
+
+GUI campaigns ran serially. Source/installed total test durations were 56.13s and
+63.36s; existing aggregate per-test 90s caps remain unchanged. The source UI capture
+was inspected at build/cell-options-ui/typelior.png.cell-options-parent.png; its
+layout is unchanged by the final ordering correction checked in both host suites.
+The 120-dpi Poppler render build/layout/cell-options/page-0.png was inspected for
+wrapped, clipped and condensed/expanded fitted text. New options use existing
+widgets/CSS; no user data, clipboard or live Word session was accessed.
+
+Remaining gates include independent row-specific cell grids, recursive oversized
+child bands, floating flow, exact Word fit/autofit reference equivalence, physical
+DPI/sustained multiple OS windows and full DOCX roundtrips. None is closed by
+these synthetic Windows or injected-input results.

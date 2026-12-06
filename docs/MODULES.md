@@ -462,3 +462,8 @@ Table properties use [table_cell_widths.cpp](../src/table_cell_widths.cpp.design
 for pure selected-span-to-shared-grid conversion. The modal remains private until
 canonical preflight and one revision-checked commit. SDK 0.18.5 owns tall logical
 row fragments; writer 0.1.13 consumes the existing geometry contract.
+
+Cell policy is canonical in Turjan++; layout derives inline fit geometry and the
+Cairo renderer consumes it. Table property subdialogs edit only private drafts.
+checkpoint_codec conditionally persists new semantics as v21; recovery still owns
+background SQLite publication. See writer ADR 088 and per-source designs.

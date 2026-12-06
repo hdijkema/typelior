@@ -851,10 +851,27 @@ cases. See QUALITY.md for artifact paths, observed scope and remaining limits.
 - [x] Add Previous/Next row/column navigation and cm/current-table-percent Cell width.
 - [x] Qualify private preflight, empty no-op, Cancel, single Undo and repeated-width loading.
 - [x] Record source/installed/native/PDF evidence and adjacent source designs.
-- [ ] Cell no-wrap/fit-text, table-default-margin inheritance and independent row-specific widths.
+- [x] Native cell wrap/fit and table-default-margin inheritance (2026-12-07).
+- [ ] Independent row-specific widths and exact Word fit/autofit reference equivalence.
 - [ ] Oversized atomic child-band recursion, rotated outer continuation and physical/DPI stress.
 
 Final source and installed host **33/33** each, layout/PDF **38/38**, installed
 viewport **9/9**, installed core **1/1**, plus an inspected owned UI capture run.
 See QUALITY.md for exact logs and limits. SDK is 0.18.5, writer API stays 0.1.13;
 no source-model or checkpoint change. Broad 1.2/1.3 remain open for the listed options.
+
+## Cell wrap/fit and table-default margins (2026-12-07)
+
+- [x] Add canonical CellOptions and live owning-table padding defaults.
+- [x] Resolve defaults in sizing, flow, continuation, validation and private controls.
+- [x] Preserve source/font height while deriving fitted inline geometry; retain LF.
+- [x] Add native mixed-state subdialogs, explicit side masks, outer Cancel/single Undo.
+- [x] Persist new distinctions conditionally in v21; retain older encodings where possible.
+- [x] Rebuild SDK 0.19.0 / writer 0.1.14 static consumers and record qualification.
+- [ ] Qualify exact Word spacing/autofit and complete DOCX mapping independently.
+
+Final source and installed host **33/33** each, layout/PDF **40/40**, installed
+native viewport **9/9** and installed core **1/1**. See QUALITY.md for artifact
+paths and clip/native-fit limits. The former no-wrap/fit/default-margin gaps are
+closed for this native profile; independent row-specific widths and broader
+professional flow / physical-input gates remain open.

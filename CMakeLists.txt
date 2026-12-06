@@ -10,10 +10,10 @@ set(TYPELIOR_WRITER_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../fltk-writer" CACHE PA
 if(TYPELIOR_USE_INSTALLED_WRITER)
     if(TYPELIOR_PAGED_PREVIEW)
         # Connected span continuation requires this engine patch and writer input fixes.
-        find_package(turjan-docengine 0.18.5 CONFIG REQUIRED COMPONENTS renderer)
-        find_package(fltk-writer 0.1.13 CONFIG REQUIRED COMPONENTS view paged-view)
+        find_package(turjan-docengine 0.19.0 CONFIG REQUIRED COMPONENTS renderer)
+        find_package(fltk-writer 0.1.14 CONFIG REQUIRED COMPONENTS view paged-view)
     else()
-        find_package(fltk-writer 0.1.13 CONFIG REQUIRED COMPONENTS view)
+        find_package(fltk-writer 0.1.14 CONFIG REQUIRED COMPONENTS view)
     endif()
 else()
     if(NOT EXISTS "${TYPELIOR_WRITER_SOURCE}/CMakeLists.txt")

@@ -882,3 +882,8 @@ the shared grid through table_cell_widths, with explicit overlap rejection.
 Geometry seeds use one ordinary row extent, excluding repeated headers. See
 TABLE-EDITING-PLAN.md and source designs for semantic limits. SDK minimum is
 0.18.5; static source and installed host/viewport consumers must rebuild.
+
+Cell options/default margins require SDK 0.19.0 and writer 0.1.14 static rebuilds.
+Tests belong to the host: cell_options layout/PDF, native nested option drafts and
+v21 recovery. No-wrap/fit use explicit LF segments; source font height/style stay
+unchanged. Exact Word spacing/autofit equivalence remains a separate reference gate.

@@ -226,6 +226,45 @@ void Application::test_table_selection(const char* capture) {
     const auto before_cell_cancel=document_->snapshot();
     Fl::add_timeout(.02,CellWidthProbe::choose,&cell_width_probe); execute(cell_properties); Fl::remove_timeout(CellWidthProbe::choose,&cell_width_probe);
     require(document_->snapshot()==before_cell_cancel,"Cell width Cancel published a draft");
+    struct OptionsProbe {
+        Application* app; Snapshot before; bool accept; const char* capture;
+        static void child_options(void*) {
+            auto* modal=Fl::modal(); require(modal && std::string_view(modal->label())=="Cell options","Cell options child modal missing");
+            for(const auto& item:std::array<std::pair<const char*,bool>,3>{{{"Wrap text",false},{"Fit text",true},{"Same margins as the whole table",false}}}) {
+                auto* field=dynamic_cast<Fl_Tristate_Check_Button*>(control(*modal,item.first)); require(field,"Cell option checkbox missing");
+                field->state(item.second ? Fl_Tristate_Check_Button::State::on : Fl_Tristate_Check_Button::State::off);
+            }
+            control(*modal,"OK")->do_callback();
+        }
+        static void child_defaults(void*) {
+            auto* modal=Fl::modal(); require(modal && std::string_view(modal->label())=="Default cell margins","Default margins child modal missing");
+            for(auto label:{"Top (cm)","Right (cm)","Bottom (cm)","Left (cm)"}) {
+                auto* field=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,label)); require(field,"Default margin input missing"); field->value(.3);
+            }
+            control(*modal,"OK")->do_callback();
+        }
+        static void choose(void* data) {
+            auto& p=*static_cast<OptionsProbe*>(data); auto* modal=Fl::modal(); require(modal,"Cell option outer modal missing");
+            Fl::add_timeout(.02,child_options); control(*modal,"Options...")->do_callback(); Fl::remove_timeout(child_options);
+            require(p.app->document_->snapshot()==p.before,"Child Cell options published before outer OK");
+            Fl::add_timeout(.02,child_defaults); control(*modal,"Default cell margins...")->do_callback(); Fl::remove_timeout(child_defaults);
+            auto* top=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Top (cm)")); require(top && top->active(),"Explicit cell margins did not activate"); top->value(.6); top->do_callback();
+#ifdef TYPELIOR_TEST_CAPTURE
+            if(p.capture) { modal->redraw(); Fl::check(); Fl::flush(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal,0,0,modal->w(),modal->h())); require(image && !fl_write_png((std::string(p.capture)+".cell-options-parent.png").c_str(),image.get()),"Cannot capture cell options parent"); }
+#endif
+            control(*modal,p.accept ? "OK" : "Cancel")->do_callback();
+        }
+    } options_probe{this,document_->snapshot(),true,capture};
+    const auto option_owner=paragraph_story(*document_->snapshot(),active_->selected_paragraph());
+    Fl::add_timeout(.02,OptionsProbe::choose,&options_probe); execute(cell_properties); Fl::remove_timeout(OptionsProbe::choose,&options_probe); wait();
+    const auto option_state=document_->snapshot();
+    require(find_story(*option_state,option_owner).cell_options==CellOptions{false,true,false},"Cell options did not reach canonical owner");
+    require(find_story(*option_state,option_owner).margins.right==find_story(*options_probe.before,option_owner).margins.right,"A later default-margin edit changed an already opted-out cell side");
+    require(find_story(*option_state,option_owner).margins.top==static_cast<Twips>(std::llround(.6*1440./2.54)) && find_table(*option_state,id).properties.cell_margins.top==static_cast<Twips>(std::llround(.3*1440./2.54)),"Explicit and default cell margins were confused");
+    document_->undo(); wait(); require(find_story(*document_->snapshot(),option_owner).cell_options==find_story(*options_probe.before,option_owner).cell_options && find_table(*document_->snapshot(),id).properties==find_table(*options_probe.before,id).properties,"Cell option/default margins did not share one Undo");
+    options_probe.before=document_->snapshot(); options_probe.accept=false;
+    Fl::add_timeout(.02,OptionsProbe::choose,&options_probe); execute(cell_properties); Fl::remove_timeout(OptionsProbe::choose,&options_probe);
+    require(document_->snapshot()==options_probe.before,"Outer Cancel published accepted child-option drafts");
     cell_width_probe.accept=true; cell_width_probe.clear=true;
     const auto before_cleared_width=document_->snapshot();
     Fl::add_timeout(.02,CellWidthProbe::choose,&cell_width_probe); execute(cell_properties); Fl::remove_timeout(CellWidthProbe::choose,&cell_width_probe);

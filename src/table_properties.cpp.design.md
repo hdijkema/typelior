@@ -64,3 +64,32 @@ Preferred-width unit selection explicitly starts at centimetres. Clearing a
 pending Cell request restores the prior automatic-width policy without a model
 edit. Enabled OptionalNumber fields reapply the existing shared stylesheet to
 refresh child input ink. No application CSS or new control class is introduced.
+
+## Cell options/default margins increment (2026-12-07)
+
+SDK is 0.19.0 and writer is 0.1.14; all static consumers rebuild. Cells support
+wrap/fit/inherit-margins policy, tables hold live default margins. Native Options
+and Default cell margins subdialogs edit private outer drafts; only outer OK
+performs full canonical validation/layout and one expected-revision edit.
+Tristate mixed preserves each original owner. Explicit side edits opt out of
+inheritance; clearing fields preserves existing values. Inherited margin fields
+refresh from the private table draft and are disabled until opting out.
+No new widget or application CSS is introduced. Dutch chrome uses existing tr().
+
+Conditional checkpoint v21 stores complete keyed default-margin/option records
+with duplicate/unknown/missing/flag validation. Old versions infer inheritance
+for default padding and explicit ownership for custom padding. v21 is selected
+only when new semantics cannot be represented in the prior profiles. Legacy
+v1-v20 byte regressions remain required. Source geometry/inline_scale is not stored.
+
+Host cases cover inherited/explicit/nested policy, source/hit/fit geometry, native
+nested-draft Cancel/single Undo and v21 SQLite reopen/malformed booleans. Native
+fitting/strict no-wrap are not exact Word spacing/autofit certification; see writer
+ADR 088 and QUALITY.md for exact evidence and remaining limits.
+
+Private margin refresh evaluates each original owner against the current draft
+inheritance/defaults and aggregates only common sides. An explicit opt-out is
+materialized before the table-default change in both preflight and final commit,
+so a later default edit cannot change sides already shown as explicit. Side edits
+then apply after new defaults, affecting only their requested sides. The native
+regression checks an untouched explicit side as well as edited/default top values.

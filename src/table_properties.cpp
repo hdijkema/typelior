@@ -25,16 +25,63 @@ using namespace turjan;
 namespace {
 constexpr double cm=1440./2.54;
 using MarginsDraft=std::array<std::optional<Twips>,4>;
+using CellDraft=std::array<std::optional<bool>,3>;
 // Preserve mixed sides unless explicitly supplied; never recurse into nested cells.
 void apply_margins(Edit& edit,const std::vector<StoryId>& targets,const MarginsDraft& draft) {
+    if(std::none_of(draft.begin(),draft.end(),[](const auto& v) { return v.has_value(); })) return;
     for(auto cell:targets) {
+        auto options=find_story(edit.state(),cell).cell_options; options.inherit_margins=false; edit.set_cell_options(cell,options);
         auto value=find_story(edit.state(),cell).margins; Twips* sides[]{&value.top,&value.right,&value.bottom,&value.left};
         for(std::size_t n=0;n<4;++n) if(draft[n]) *sides[n]=*draft[n];
         edit.set_cell_margins(cell,value);
     }
 }
+// Apply only explicit mixed-state choices; each nested owner stays independent.
+void apply_options(Edit& edit,const std::vector<StoryId>& targets,const CellDraft& draft) {
+    for(auto cell:targets) {
+        auto options=find_story(edit.state(),cell).cell_options;
+        bool* values[]{&options.wrap_text,&options.fit_text,&options.inherit_margins};
+        for(std::size_t n=0;n<3;++n) if(draft[n]) *values[n]=*draft[n];
+        edit.set_cell_options(cell,options);
+    }
+}
+// Standard modal controls edit only a private policy draft; Cancel preserves it.
+bool cell_options_dialog(CellDraft& draft,typelior::Presentation& text,bool dark) {
+    using namespace typelior::property_ui;
+    Dialog form(430,230,"Cell options",text);
+    const char* labels[]{"Wrap text","Fit text","Same margins as the whole table"};
+    Check* fields[3]{};
+    for(std::size_t n=0;n<3;++n) {
+        fields[n]=boolean(24,28+static_cast<int>(n)*38,382,labels[n],draft[n],text);
+        fields[n]->copy_tooltip(text.tr("Gray dash keeps each cell's existing option.").c_str());
+    }
+    auto* note=new Fl_Box(24,144,382,30); note->copy_label(text.tr("Gray dash keeps each cell's existing option.").c_str()); note->align(FL_ALIGN_INSIDE|FL_ALIGN_LEFT|FL_ALIGN_WRAP);
+    form.show(text,dark);
+    if(!form.accepted()) return false;
+    for(std::size_t n=0;n<3;++n) draft[n]=optional(*fields[n]);
+    return true;
+}
+// Table defaults remain private until the outer property transaction is accepted.
+bool default_margins_dialog(CellMargins& draft,typelior::Presentation& text,bool dark) {
+    using namespace typelior::property_ui;
+    Dialog form(420,260,"Default cell margins",text);
+    const char* labels[]{"Top (cm)","Right (cm)","Bottom (cm)","Left (cm)"};
+    const Twips values[]{draft.top,draft.right,draft.bottom,draft.left}; fltk_utils::OptionalNumber* fields[4]{};
+    for(std::size_t n=0;n<4;++n) {
+        auto* field=new fltk_utils::OptionalNumber(180,26+static_cast<int>(n)*40,170,24);
+        field->copy_label(text.tr(labels[n]).c_str()); field->copy_tooltip(text.tr(labels[n]).c_str());
+        field->range(0,254); field->precision(3); field->step(.05); field->value(values[n]/cm); fields[n]=field;
+    }
+    form.show(text,dark);
+    while(form.accepted()) try {
+        CellMargins candidate; Twips* sides[]{&candidate.top,&candidate.right,&candidate.bottom,&candidate.left};
+        for(std::size_t n=0;n<4;++n) { const auto v=fields[n]->value(); if(!v) throw std::invalid_argument("Enter valid default cell margins"); *sides[n]=static_cast<Twips>(std::llround(*v*cm)); }
+        validate_cell_margins(candidate); draft=candidate; return true;
+    } catch(const std::exception& error) { form.error(error,text); }
+    return false;
+}
 // Rendered widths seed a private draft; the empty authored vector retains auto.
-bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,std::optional<CellTextDirection>& direction,MarginsDraft& margin_draft,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint,int initial_page) {
+bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<TableCellRange> selected,const std::vector<StoryId>& targets,std::optional<CellVerticalAlignment>& vertical,std::optional<CellTextDirection>& direction,MarginsDraft& margin_draft,CellDraft& cell_draft,typelior::Presentation& text,bool dark,const DocumentCheckpoint& checkpoint,int initial_page) {
     using namespace typelior::property_ui;
     Dialog form(540,455,"Table properties",text);
     auto* tabs=new Fl_Tabs(12,12,516,380);
@@ -55,6 +102,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     auto* rtl=new Fl_Check_Button(24,260,480,24); rtl->copy_label(text.tr("Right-to-left table").c_str()); rtl->value(draft.properties.right_to_left);
     auto* keep=new Fl_Check_Button(24,298,480,24); keep->copy_label(text.tr("Keep table together if possible").c_str()); keep->value(draft.properties.keep_together);
     keep->copy_tooltip(text.tr("Move the whole table to the next page if it fits there. Larger tables may span pages.").c_str());
+    auto* default_margins=new Fl_Button(24,344,230,28); default_margins->copy_label(text.tr("Default cell margins...").c_str());
     table->end();
     auto heights=draft.row_heights; heights.resize(draft.rows); const auto original_heights=heights;
     auto* rows=new Fl_Group(14,36,512,354); rows->copy_label(text.tr("Row").c_str());
@@ -114,12 +162,43 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         auto* field=number(n%2 ? 370 : 130,n<2 ? 278 : 318,captions[n]); field->range(0,254); field->precision(3); field->step(.05);
         field->value(margin_draft[n] ? std::optional<double>(*margin_draft[n]/cm) : std::nullopt); margin_fields[n]=field;
     }
-    auto* mixed_note=new Fl_Box(24,354,468,26); mixed_note->copy_label(text.tr("Empty margins keep each cell's existing value.").c_str()); mixed_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    auto* mixed_note=new Fl_Box(24,354,352,26); mixed_note->copy_label(text.tr("Empty margins keep each cell's existing value.").c_str()); mixed_note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    auto* options_button=new Fl_Button(398,354,94,26); options_button->copy_label(text.tr("Options...").c_str());
     cells->end();
     auto* alt=new Fl_Group(14,36,512,354); alt->copy_label(text.tr("Alternative text").c_str());
     auto* title=input(24,83,468,"Title",text); title->align(FL_ALIGN_TOP_LEFT); title->value(draft.properties.title.c_str());
     auto* description=new Fl_Multiline_Input(24,145,468,170); description->copy_label(text.tr("Description").c_str()); description->align(FL_ALIGN_TOP_LEFT); description->value(draft.properties.description.c_str());
     alt->end(); tabs->end(); tabs->value(initial_page==1 ? rows : initial_page==2 ? cells : table);
+    std::array<std::function<void()>,4> margin_changes;
+    MarginsDraft edited_margins{};
+    for(std::size_t n=0;n<4;++n) {
+        margin_changes[n]=[&,n] { const auto value=margin_fields[n]->value(); edited_margins[n]=value ? std::optional<Twips>(static_cast<Twips>(std::llround(*value*cm))) : std::nullopt; };
+        on_change(*margin_fields[n],margin_changes[n]);
+    }
+    auto load_margins=[&] {
+        MarginsDraft common{}; bool first=true;
+        for(auto target:targets) {
+            const auto& original=find_story(*checkpoint.state,target);
+            const bool inherit=cell_draft[2].value_or(original.cell_options.inherit_margins);
+            const auto m=inherit ? draft.properties.cell_margins : cell_margins(find_table(*checkpoint.state,draft.id),original);
+            const Twips values[]{m.top,m.right,m.bottom,m.left};
+            for(std::size_t n=0;n<4;++n) {
+                const auto value=edited_margins[n].value_or(values[n]);
+                if(first) common[n]=value; else if(common[n] && *common[n]!=value) common[n].reset();
+            }
+            first=false;
+        }
+        for(std::size_t n=0;n<4;++n) {
+            auto* field=margin_fields[n];
+            field->value(common[n] ? std::optional<double>(*common[n]/cm) : std::nullopt);
+            if(cell_draft[2]==true) field->deactivate(); else field->activate();
+            text.stylesheet().apply(*field);
+        }
+    };
+    std::function<void()> options_change=[&] { if(cell_options_dialog(cell_draft,text,dark)) { if(cell_draft[2]==true) edited_margins={}; load_margins(); } };
+    std::function<void()> defaults_change=[&] { if(default_margins_dialog(draft.properties.cell_margins,text,dark)) load_margins(); };
+    on_change(*options_button,options_change); on_change(*default_margins,defaults_change);
+    load_margins();
     auto load_cell_width=[&] {
         std::optional<Twips> common;
         bool first=true;
@@ -278,7 +357,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         }
         candidate.properties.right_to_left=rtl->value()!=0;
         candidate.properties.keep_together=keep->value()!=0;
-        for(std::size_t n=0;n<4;++n) { const auto value=margin_fields[n]->value(); margin_draft[n]=value ? std::optional<Twips>(static_cast<Twips>(std::llround(*value*cm))) : std::nullopt; }
+        margin_draft=edited_margins;
         if(!automatic->value() && (!width->value() || !total->value() || *width->value()<=0 || *total->value()<=0)) throw std::invalid_argument("Enter valid table dimensions");
         const auto value=indent->value(); if(!value) throw std::invalid_argument("Enter a valid table indent");
         candidate.properties.alignment=static_cast<TableAlignment>(alignment->value()); candidate.properties.left_indent=static_cast<Twips>(std::llround(*value*cm));
@@ -286,6 +365,8 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         validate_table_widths(candidate); validate_table_properties(candidate.properties);
         Document validation(checkpoint);
         validation.edit("Table properties",[&](Edit& edit) {
+            // Materialize opt-outs against the values visible when the dialog opened.
+            apply_options(edit,targets,cell_draft);
             edit.set_table_column_widths(candidate.id,candidate.column_widths); edit.set_table_properties(candidate.id,candidate.properties);
             edit.set_table_header_rows(candidate.id,candidate.header_rows);
             for(std::size_t r=0;r<candidate.rows;++r) edit.set_table_row_height(candidate.id,r,candidate.row_heights[r]);
@@ -402,16 +483,23 @@ void Application::table_properties_dialog(int initial_page) {
         auto vertical=active_->editor().cell_vertical_alignment();
         std::optional<CellTextDirection> direction=find_story(*state,targets.front()).text_direction;
         for(auto target:targets) if(direction && find_story(*state,target).text_direction!=*direction) direction.reset();
-        const auto first_margins=find_story(*state,targets.front()).margins;
+        const auto first_options=find_story(*state,targets.front()).cell_options;
+        CellDraft options{first_options.wrap_text,first_options.fit_text,first_options.inherit_margins};
+        for(auto target:targets) {
+            const auto o=find_story(*state,target).cell_options; const bool values[]{o.wrap_text,o.fit_text,o.inherit_margins};
+            for(std::size_t n=0;n<3;++n) if(options[n] && *options[n]!=values[n]) options[n].reset();
+        }
+        const auto first_margins=cell_margins(draft,find_story(*state,targets.front()));
         MarginsDraft margins{first_margins.top,first_margins.right,first_margins.bottom,first_margins.left};
         for(auto target:targets) {
-            const auto m=find_story(*state,target).margins; const Twips sides[]{m.top,m.right,m.bottom,m.left};
+            const auto m=cell_margins(draft,find_story(*state,target)); const Twips sides[]{m.top,m.right,m.bottom,m.left};
             for(std::size_t n=0;n<4;++n) if(margins[n] && *margins[n]!=sides[n]) margins[n].reset();
         }
         auto selected=active_->table_selection();
         if(!selected) { const auto a=table_cell_address(draft,cell.id).value(); selected=TableCellRange{draft.id,a.row,a.column,a.rows,a.columns,TableSelectionKind::cells}; }
-        if(!properties(draft,measured,selected,targets,vertical,direction,margins,presentation_,dark_,document_->checkpoint(),initial_page)) return;
+        if(!properties(draft,measured,selected,targets,vertical,direction,margins,options,presentation_,dark_,document_->checkpoint(),initial_page)) return;
         auto apply=[&](Edit& edit) {
+            apply_options(edit,targets,options);
             edit.set_table_column_widths(draft.id,draft.column_widths); edit.set_table_properties(draft.id,draft.properties);
             edit.set_table_header_rows(draft.id,draft.header_rows);
             for(std::size_t r=0;r<draft.rows;++r) edit.set_table_row_height(draft.id,r,table_row_height(draft,r));

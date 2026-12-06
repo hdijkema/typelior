@@ -245,6 +245,14 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Cell percentages must leave room for every column","Celpercentages moeten ruimte laten voor iedere kolom"},
     {"Previous","Vorige"}, {"Next","Volgende"},
 
+    {"Cell options","Celopties"}, {"Wrap text","Tekst laten omlopen"}, {"Fit text","Tekst passend maken"},
+    {"Same margins as the whole table","Dezelfde marges als de hele tabel"},
+    {"Gray dash keeps each cell's existing option.","Een grijs streepje behoudt de bestaande instelling per cel."},
+    {"Default cell margins","Standaardcelmarges"}, {"Default cell margins...","Standaardcelmarges..."},
+    {"Enter valid default cell margins","Voer geldige standaardcelmarges in"},
+    {"Options require a table cell","Opties vereisen een tabelcel"},
+    {"Margins require a cell owned by this table","Marges vereisen een cel van deze tabel"},
+
 };
 }
 // Lookups occur only for GUI chrome. Unknown/error messages remain readable English.

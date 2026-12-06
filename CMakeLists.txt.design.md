@@ -308,3 +308,25 @@ Installed paged hosts require SDK 0.18.4 for physical-fragment vertical alignmen
 ## Tall-row and property increment (2026-12-06)
 
 Static host now compiles table_cell_widths.cpp and requires SDK 0.18.5 for tall logical span-row continuation. Writer API remains 0.1.13.
+
+## Cell options/default margins increment (2026-12-07)
+
+SDK is 0.19.0 and writer is 0.1.14; all static consumers rebuild. Cells support
+wrap/fit/inherit-margins policy, tables hold live default margins. Native Options
+and Default cell margins subdialogs edit private outer drafts; only outer OK
+performs full canonical validation/layout and one expected-revision edit.
+Tristate mixed preserves each original owner. Explicit side edits opt out of
+inheritance; clearing fields preserves existing values. Inherited margin fields
+refresh from the private table draft and are disabled until opting out.
+No new widget or application CSS is introduced. Dutch chrome uses existing tr().
+
+Conditional checkpoint v21 stores complete keyed default-margin/option records
+with duplicate/unknown/missing/flag validation. Old versions infer inheritance
+for default padding and explicit ownership for custom padding. v21 is selected
+only when new semantics cannot be represented in the prior profiles. Legacy
+v1-v20 byte regressions remain required. Source geometry/inline_scale is not stored.
+
+Host cases cover inherited/explicit/nested policy, source/hit/fit geometry, native
+nested-draft Cancel/single Undo and v21 SQLite reopen/malformed booleans. Native
+fitting/strict no-wrap are not exact Word spacing/autofit certification; see writer
+ADR 088 and QUALITY.md for exact evidence and remaining limits.

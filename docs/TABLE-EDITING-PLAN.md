@@ -4,10 +4,11 @@ Priority updated 2026-12-04: full professional table functionality, delivered in
 qualified increments. The earlier ribbon correction is complete. Checkboxes describe delivered behavior; unchecked items remain open.
 The existing canonical rectangular/nested table model is the starting point.
 
-Latest increment (2026-12-06): SDK 0.18.5 flows an individually tall logical row
-inside a connected span. Row mixed-state/navigation and shared-grid Cell preferred
-width are delivered. See the final 1.2/1.3/2.1 section for the current property
-matrix; dated SDK sections below retain their historical scope.
+Latest increment (2026-12-07): SDK 0.19.0 / writer 0.1.14 adds native cell
+wrap/fit, live table-default margins and conditional v21 persistence. Tall logical
+rows, mixed row scopes and shared-grid Cell width were delivered on 2026-12-06.
+See the final increment sections for current capability matrices; earlier dated
+SDK sections retain their historical scope.
 
 ## Execution order towards Word-level table workflows
 
@@ -19,7 +20,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | --- | --- | --- |
 | A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
-| C | Complete table/row/column/cell properties | **Row profile and shared-grid Cell width delivered.** Mixed selected-row rule/height/split, Previous/Next, sizing/margins/alignment/direction, RTL and percent grid widths. Cell no-wrap/fit-text, default-margin inheritance and independent row-specific widths remain open. |
+| C | Complete table/row/column/cell properties | **Row profile and shared-grid Cell width delivered.** Mixed selected-row rule/height/split, Previous/Next, sizing/margins/alignment/direction, RTL and percent grid widths. Native cell wrap/fit and default-margin inheritance are delivered; independent row-specific widths and exact Word fit/autofit reference equivalence remain open. |
 | D | Borders, fill and table styles | **Initial native profile delivered.** Shared-edge borders, thickness/style/color, cell fill/patterns, five presets, header/total/first/last/banded flags and matching screen/PDF output. Native private-draft dialog and shared ribbon SVG. |
 | E | Pagination and flow | Repeating leading header rows and whole-table keep delivered; rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
@@ -594,7 +595,7 @@ cases. See QUALITY.md for artifact paths, observed scope and remaining limits.
 - [x] Resolve property-dialog widths from one ordinary row extent, excluding all
   repeated-header and continuation occurrences.
 - [ ] Independent row-specific cell-width grids and persisted per-cell percent rules.
-- [ ] Cell no-wrap/fit-text and inheritance from table-default margins.
+- [x] Native cell wrap/fit and inheritance from table-default margins (SDK 0.19.0).
 - [ ] Split an oversized atomic nested child band recursively; rotated outer flow.
 - [ ] Floating tables, anchors/wrapping and full professional DOCX/Word roundtrip.
 - [ ] Full physical DPI, sustained multiple OS-window and measured large-table
@@ -612,3 +613,28 @@ Qualification for this increment: source and installed host **33/33** each,
 layout/PDF **38/38**, installed native viewport **9/9**, installed core **1/1**.
 The inspected Row/Cell screenshots and final log paths are recorded in QUALITY.md.
 Engine commit 1321690 and writer ADR commit e921b66 are pushed to main.
+
+
+## Cell options and live defaults (2026-12-07)
+
+- [x] Store cell wrap/fit/inherit-margins policy on the unique cell owner.
+- [x] Resolve live owning-table defaults consistently in sizing, flow and validation.
+- [x] Materialize visible padding on opt-out; keep nested table defaults independent.
+- [x] Expose Options and Default cell margins subdialogs with mixed-state preservation,
+  explicit side masks, private preflight, outer Cancel and one Undo.
+- [x] Derive fitted inline glyph/caret/cluster geometry without rewriting source/font height.
+- [x] Preserve explicit LF, use no automatic breaks for no-wrap/fit and clip no-wrap ink.
+- [x] Add conditional v21 persistence and retain v1-v20 byte profiles where representable.
+- [ ] Qualify exact Word character-spacing/autofit rules and general DOCX mapping.
+
+SDK is 0.19.0 and writer is 0.1.14 after public model/layout extensions; rebuild
+all static consumers. Native fitting scales outlines/advances per explicit source
+line. This is not a claim of exact Word tracking behavior. Full source stays in
+the document; PDF may omit hidden glyphs outside a no-wrap clip. Independent
+row-specific widths, recursive oversized child bands, floating flow and physical
+DPI/sustained multiple OS-window qualification remain separate open gates.
+
+Cell-option qualification: final source and installed host **33/33** each,
+layout/PDF **40/40**, installed viewport **9/9**, installed core **1/1**. Exact
+logs and inspected artifacts are recorded in QUALITY.md. Engine 7bb77ee and writer
+0657f29 are pushed to main; broad Word/DOCX and physical-input gates stay open.

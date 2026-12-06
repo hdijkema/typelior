@@ -594,7 +594,24 @@ int main(int argc, char** argv) {
             require(table.header_rows==1 && table.column_widths==std::vector<Twips>{1200,1800} && table_row_height(table,2).value==500 && find_paragraph(*recovered.state,text).text=="Nested source","Nested continuation properties/text were lost on reopen");
             nested->undo(); store.flush(); require(read_recovery(file)->checkpoint.state->tables.empty(),"Nested fixture Undo did not recover atomically");
         }
-        std::cout << "PASS full graph/v1-v20 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
+        {
+            auto options=std::make_shared<Document>(); ObjectId id=0; StoryId cell=0;
+            options->edit("Options recovery",[&](Edit& edit) {
+                id=edit.insert_table(body_story,0,1,2); cell=find_table(edit.state(),id).cells.front();
+                auto p=find_table(edit.state(),id).properties; p.cell_margins={240,120,360,0}; edit.set_table_properties(id,p);
+                edit.set_cell_options(cell,{false,true,true});
+            });
+            const auto payload=encode_checkpoint(options->checkpoint()); require(payload[version_offset]==21,"Cell options did not select v21");
+            const auto file=directory/"cell-options.sqlite"; RecoveryStore store(file,options); store.flush();
+            const auto recovered=read_recovery(file)->checkpoint;
+            require(encode_checkpoint(recovered)==payload && find_story(*recovered.state,cell).cell_options==CellOptions{false,true,true},"v21 options did not roundtrip exactly");
+            require(find_table(*recovered.state,id).properties.cell_margins==CellMargins{240,120,360,0},"v21 lost table-default margins");
+            auto damaged=payload; damaged.back()=2; bool rejected=false;
+            try { (void)decode_checkpoint(damaged); } catch(const std::invalid_argument&) { rejected=true; }
+            require(rejected,"Malformed cell option flag was accepted");
+            options->undo(); store.flush(); require(read_recovery(file)->checkpoint.state->tables.empty(),"Cell option history failed on reopen");
+        }
+        std::cout << "PASS full graph/v1-v21 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

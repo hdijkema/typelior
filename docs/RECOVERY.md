@@ -285,3 +285,13 @@ complete unique table-ID/boolean set to complete v18; false defaults retain exac
 older encodings and the SQLite schema is unchanged. Rebuild static SDK clients.
 Host tests exercise fitting/oversized tables, repeated headers, chained
 introductions, history/split/join, private drafts and isolated recovery.
+
+## Conditional v21: cell options and table-default margins
+
+A complete v20 prefix is followed by all keyed table-default margins and all keyed
+cell option triples (wrap, fit, inherit margins). Cardinality, duplicate IDs,
+ownership, flags and bounded margins are validated before publication. Unknown
+versions remain rejected. Legacy default padding infers inheritance; custom
+padding infers explicit ownership. A new explicit-default versus inherited-latent
+custom distinction requires v21. Other documents keep their previous exact bytes.
+The SQLite schema/publication/checksum/history path is unchanged.
