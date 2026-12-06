@@ -1235,3 +1235,52 @@ Undo, beyond restored frame equality. It passes 2/2 with the final reviewed Word
 text-preservation flags and regenerated hashes. Installed host passes 33/33 in
 94.83s, with aggregate smoke/system-font cases at 27.88s/29.19s. Both existing
 90s per-test caps remain unchanged. No unresolved failed test remains.
+
+## Tall span-row and row/cell property qualification (2026-12-06)
+
+SDK 0.18.5 / engine 1321690 adds physical pieces inside an individually tall
+logical row in a connected span, plus minimum-height tails larger than a page.
+Writer 0.1.13 API/ABI remains; integration ADR 087 is committed as e921b66.
+Public source graph/checkpoint v20 are unchanged. Static consumers were rebuilt.
+
+Owned layout cases cover 50/600 UTF-8 lines, exact canonical source conservation,
+logical height and closing flags, blank minimum tails, nested headers, source
+hits/selections and aligned Undo. Independent pypdf extraction finds every direct
+source line once and repeated headers on following pages. Native span_flow clicks
+a continued tall-row line, checks its byte offset, edits/Undo three times and
+observes publication in two views in one OS window.
+
+Host modal cases cover physical and current-table percent cell width, default cm
+units, clearing a request back to a source no-op, Cancel and one Undo; aggregate
+mixed row rule/height/split display, scope changes, restored Keep existing/mixed,
+explicit selected-row edits and Previous/Next navigation. A three-page minimum
+fixture proves repeated headers do not multiply the width loaded by properties.
+Widths operate on shared columns, not independent per-row grids or persisted
+per-cell percentage fields. No-wrap/fit-text, default-margin inheritance,
+recursive oversized child bands and rotated outer flow remain open.
+
+Final campaigns (GUI suites ran serially):
+
+| Campaign | Result | Log relative to repository |
+| --- | --- | --- |
+| Source host | 33/33 | build/Release/row-cell-final-qualified-tests.log |
+| Installed host | 33/33 | build/installed-font-tab/row-cell-final-qualified-tests.log |
+| Layout/PDF/model width conversion | 38/38 | build/layout/row-cell-qualified-tests.log |
+| Installed native viewport | 9/9 | build/viewport/row-cell-final-qualified-tests.log |
+| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/row-cell-qualified-tests.log |
+| Owned UI capture campaign | exit 0 | build/row-cell-ui/smoke-capture.log |
+
+Source/installed aggregate smoke and OS-font UI cases took 16.58/17.27 and
+16.75/16.76 seconds respectively, within unchanged 90s per-test caps. These are
+whole campaign durations, not an interactive latency SLA. The earlier discovery
+logs retain failures for control lookup/default units and a fixed scroll threshold;
+those are corrected in the final campaigns above. The native continuation remained
+at page one / about 265 logical pixels: the final test compares its clicked
+viewport, rather than incorrectly requiring more than 300 pixels.
+
+Visually inspected artifacts: build/row-cell-ui/typelior.png.table-properties-1.png
+and -3.png (actual Row/Cell controls), and
+build/layout/span-row-fragments/tall-page-1.png (96-dpi Poppler PDF render).
+No user docs/recovery/clipboard/Word sessions were used. This is Windows synthetic
+and injected-input qualification, not full physical DPI, sustained multiple OS
+windows, accessibility, new Word reference captures or universal DOCX parity.

@@ -842,3 +842,19 @@ Alignment qualification: source and installed host **33/33** each, layout/PDF
 **35/35**, final alignment/Word-observation/Undo subset **2/2**, installed native
 viewport **9/9**, installed core **1/1**, and four newly captured Word reference
 cases. See QUALITY.md for artifact paths, observed scope and remaining limits.
+
+## Tall span-row flow and row/cell property controls (2026-12-06)
+
+- [x] Continue inside a flexible logical row taller than the page within a connected span.
+- [x] Preserve source bytes, logical height and repeated headers, including blank minimum tails.
+- [x] Aggregate mixed row rule/height/split values without homogenizing scope changes.
+- [x] Add Previous/Next row/column navigation and cm/current-table-percent Cell width.
+- [x] Qualify private preflight, empty no-op, Cancel, single Undo and repeated-width loading.
+- [x] Record source/installed/native/PDF evidence and adjacent source designs.
+- [ ] Cell no-wrap/fit-text, table-default-margin inheritance and independent row-specific widths.
+- [ ] Oversized atomic child-band recursion, rotated outer continuation and physical/DPI stress.
+
+Final source and installed host **33/33** each, layout/PDF **38/38**, installed
+viewport **9/9**, installed core **1/1**, plus an inspected owned UI capture run.
+See QUALITY.md for exact logs and limits. SDK is 0.18.5, writer API stays 0.1.13;
+no source-model or checkpoint change. Broad 1.2/1.3 remain open for the listed options.

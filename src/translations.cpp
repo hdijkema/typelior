@@ -236,6 +236,15 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Structure","Structuur"}, {"Split table","Tabel splitsen"}, {"Join next table","Tabellen samenvoegen"},
     {"Split requires an interior row without crossing merged cells","Kies een rij na de eerste rij zonder doorkruisende samengevoegde cellen"},
     {"Join requires a compatible adjacent table and an empty unreferenced separator","Samenvoegen vereist een aansluitende tabel met dezelfde eigenschappen en een lege tussenalinea zonder verwijzingen"},
+    {"Preferred cell width","Voorkeursbreedte cel"}, {"Cell width units","Maateenheid celbreedte"},
+    {"A cell width adjusts its covered columns. Empty keeps existing widths.","Een celbreedte wijzigt de bijbehorende kolommen. Leeg behoudt bestaande breedtes."},
+    {"Gray dash keeps each row's existing split permission.","Een grijs streepje behoudt de bestaande splitsinstelling per rij."},
+    {"Enter a valid cell width","Voer een geldige celbreedte in"},
+    {"Cell is not owned by this table","De cel behoort niet tot deze tabel"},
+    {"Selected cells have overlapping column spans; use Column properties","Geselecteerde cellen overlappen in kolombereik; gebruik Kolomeigenschappen"},
+    {"Cell percentages must leave room for every column","Celpercentages moeten ruimte laten voor iedere kolom"},
+    {"Previous","Vorige"}, {"Next","Volgende"},
+
 };
 }
 // Lookups occur only for GUI chrome. Unknown/error messages remain readable English.

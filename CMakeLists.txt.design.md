@@ -304,3 +304,7 @@ Installed paged hosts require SDK 0.18.3 and writer 0.1.13 for connected span pa
 ## Fragment alignment increment (2026-12-06)
 
 Installed paged hosts require SDK 0.18.4 for physical-fragment vertical alignment; writer stays 0.1.13.
+
+## Tall-row and property increment (2026-12-06)
+
+Static host now compiles table_cell_widths.cpp and requires SDK 0.18.5 for tall logical span-row continuation. Writer API remains 0.1.13.

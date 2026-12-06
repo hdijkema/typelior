@@ -115,3 +115,7 @@ Dutch Row continuation help describes all connected rows opting in, matching the
 ## Fragment alignment increment (2026-12-06)
 
 Dutch continuation help now describes vertical alignment per page fragment and retains connected-row/exact-row constraints.
+
+## Tall-row and property increment (2026-12-06)
+
+Adds Dutch chrome/error labels for preferred cell width, mixed split permission, width ambiguity and previous/next navigation. Existing tr() fallback and locale behavior are unchanged.

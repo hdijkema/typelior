@@ -20,3 +20,7 @@ real first-prefix reservation rather than merely reserving an empty row frame.
 ## Fragment alignment increment (2026-12-06)
 
 The unsupported-center case moves to positive dedicated alignment scenarios. Missing permission, exact connected rows and individually oversized rows remain guarded.
+
+## Tall-row and property increment (2026-12-06)
+
+Individually tall connected rows are now supported by SDK 0.18.5 and covered in span_row_fragments. The remaining rejection campaign still guards missing split permission and exact rows.

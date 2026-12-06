@@ -457,3 +457,8 @@ No application-specific ribbon CSS or custom menu painter is introduced.
 
 Floating formatting toolbar and a live draft table preview remain open; the shared
 style selector is currently a native choice, not a Word-style preview gallery.
+
+Table properties use [table_cell_widths.cpp](../src/table_cell_widths.cpp.design.md)
+for pure selected-span-to-shared-grid conversion. The modal remains private until
+canonical preflight and one revision-checked commit. SDK 0.18.5 owns tall logical
+row fragments; writer 0.1.13 consumes the existing geometry contract.

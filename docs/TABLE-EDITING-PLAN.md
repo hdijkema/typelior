@@ -4,6 +4,11 @@ Priority updated 2026-12-04: full professional table functionality, delivered in
 qualified increments. The earlier ribbon correction is complete. Checkboxes describe delivered behavior; unchecked items remain open.
 The existing canonical rectangular/nested table model is the starting point.
 
+Latest increment (2026-12-06): SDK 0.18.5 flows an individually tall logical row
+inside a connected span. Row mixed-state/navigation and shared-grid Cell preferred
+width are delivered. See the final 1.2/1.3/2.1 section for the current property
+matrix; dated SDK sections below retain their historical scope.
+
 ## Execution order towards Word-level table workflows
 
 This is the delivery order, not a claim of existing Word parity. Each milestone
@@ -14,7 +19,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | --- | --- | --- |
 | A | Reliable basic editing | Delivered initial profile: nested tables, selections, insert/delete, column resize/distribution, first property pages, shared themes and context menus. Physical input/DPI qualification remains open. |
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
-| C | Complete table/row/column/cell properties | **Sizing/margins increment delivered.** Row/corner resize, vertical alignment, row/column distribution, percent widths, RTL grid order and content/window fitting. Horizontal/90/270 cell text is delivered; remaining row/cell and flow options are open. |
+| C | Complete table/row/column/cell properties | **Row profile and shared-grid Cell width delivered.** Mixed selected-row rule/height/split, Previous/Next, sizing/margins/alignment/direction, RTL and percent grid widths. Cell no-wrap/fit-text, default-margin inheritance and independent row-specific widths remain open. |
 | D | Borders, fill and table styles | **Initial native profile delivered.** Shared-edge borders, thickness/style/color, cell fill/patterns, five presets, header/total/first/last/banded flags and matching screen/PDF output. Native private-draft dialog and shared ribbon SVG. |
 | E | Pagination and flow | Repeating leading header rows and whole-table keep delivered; rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
@@ -541,8 +546,9 @@ source/installed UI checks after that translation repair are recorded in QUALITY
   dragging when the spanning owner's start row is on an earlier page.
 - [x] Add source/PDF/native/recovery qualification scenarios.
 - [x] Qualify source/installed/native campaigns and record evidence in QUALITY.md.
-- [ ] Split an individually oversized logical row inside a connected span, recursively
-  split child bands, extend rotated outer flow and physical/reference tests.
+- [x] Split an individually oversized logical row inside a connected span (SDK 0.18.5).
+- [ ] Recursively split oversized child bands, extend rotated outer flow and
+  physical/reference tests.
 
 This completes a bounded part of 1.2/1.3. All connected rows must opt in, use
 flexible height and have measured height that fits fresh; outer flows remain top-
@@ -574,3 +580,35 @@ Alignment qualification: source and installed host **33/33** each, layout/PDF
 **35/35**, final alignment/Word-observation/Undo subset **2/2**, installed native
 viewport **9/9**, installed core **1/1**, and four newly captured Word reference
 cases. See QUALITY.md for artifact paths, observed scope and remaining limits.
+
+## 1.2 / 1.3 / 2.1: tall logical rows and property completion (2026-12-06)
+
+- [x] Continue inside an individually tall auto/minimum logical row in a connected
+  vertical-span group; keep independent cell cursors and original logical height.
+- [x] Conserve a minimum row height larger than the page, including empty tails.
+- [x] Show mixed selected-row rules/heights/split permission truthfully; scope
+  changes alone preserve source, explicit property changes apply only that field.
+- [x] Add Previous/Next row and column property navigation with boundary limits.
+- [x] Add Cell preferred width in cm/current-table percent, spanning selected cells
+  through existing shared columns, private validation, Cancel and one Undo.
+- [x] Resolve property-dialog widths from one ordinary row extent, excluding all
+  repeated-header and continuation occurrences.
+- [ ] Independent row-specific cell-width grids and persisted per-cell percent rules.
+- [ ] Cell no-wrap/fit-text and inheritance from table-default margins.
+- [ ] Split an oversized atomic nested child band recursively; rotated outer flow.
+- [ ] Floating tables, anchors/wrapping and full professional DOCX/Word roundtrip.
+- [ ] Full physical DPI, sustained multiple OS-window and measured large-table
+  qualification. Two injected shared views do not close this gate.
+
+Row properties now expose the existing model's complete rule/height/header/split
+profile. Cell width edits use the shared grid; corresponding columns in other
+rows change too. Percent is evaluated against current table extent and preserves
+that extent, rather than storing a separate per-cell relative preference. Unequal
+overlapping selected spans reject and direct the user to Column properties.
+The broad remaining-property/professional-flow checkboxes above stay open until
+the explicitly listed options and production qualification are delivered.
+
+Qualification for this increment: source and installed host **33/33** each,
+layout/PDF **38/38**, installed native viewport **9/9**, installed core **1/1**.
+The inspected Row/Cell screenshots and final log paths are recorded in QUALITY.md.
+Engine commit 1321690 and writer ADR commit e921b66 are pushed to main.

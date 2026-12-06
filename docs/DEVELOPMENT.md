@@ -875,3 +875,10 @@ SDK 0.18.3 owns whole-logical-row span pagination. Writer 0.1.13 interprets flow
 ## Fragment alignment increment (2026-12-06)
 
 SDK 0.18.4 supports per-fragment center/bottom via normalized natural flow and shared place_cell emission. Word observation equipment and reviewed hashes are under tests/reference; native geometry/input and recovery remain host-owned. See writer ADR 086 and engine TABLE-ROW-CONTINUATIONS.md.
+
+Table/row/cell increment: selected rows load aggregate rule/height/split values;
+loading or changing scope never homogenizes source. Cell preferred width maps to
+the shared grid through table_cell_widths, with explicit overlap rejection.
+Geometry seeds use one ordinary row extent, excluding repeated headers. See
+TABLE-EDITING-PLAN.md and source designs for semantic limits. SDK minimum is
+0.18.5; static source and installed host/viewport consumers must rebuild.

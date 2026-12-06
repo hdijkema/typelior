@@ -178,3 +178,7 @@ Adds span-flow layout plus fixture-dependent independent PDF/raster checks; SDK 
 ## Fragment alignment increment (2026-12-06)
 
 Adds aligned-cell natural geometry and independent PDF/raster/Word-observation checks, with explicit fixture ordering and SDK 0.18.4.
+
+## Tall-row and property increment (2026-12-06)
+
+SDK 0.18.5 adds tall span-row source/geometry and fixture-dependent independent PDF tests, plus a model-only shared-grid cell width target. Explicit artifact/font paths and bounded timeouts remain.

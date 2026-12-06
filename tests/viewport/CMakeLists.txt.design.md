@@ -149,3 +149,7 @@ Adds serial installed span-flow native editing/resize checks, requiring writer 0
 ## Fragment alignment increment (2026-12-06)
 
 Adds a serial installed aligned-cell input/shared-view test with explicit font/artifact paths; SDK is 0.18.4.
+
+## Tall-row and property increment (2026-12-06)
+
+Installed native consumers require SDK 0.18.5, retaining writer 0.1.13 API. Existing serial span_flow test now also covers an individually tall row inside the spanning group.

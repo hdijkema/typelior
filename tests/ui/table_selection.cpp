@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "../../src/application.h"
 #include <fltk_utils/optional_number.h>
+#include <fltk_tristate_check_button.h>
 #include <fltk_ribbon/ribbon.h>
 #include <fltk_colorchooser/color_chooser.h>
 #include <FL/Fl.H>
@@ -21,7 +22,7 @@ void require(bool v,const char* m) { if(!v) throw std::runtime_error(m); }
 Fl_Widget* control(Fl_Group& group,const char* label) {
     for(int i=0;i<group.children();++i) {
         auto* child=group.child(i);
-        if((child->tooltip() && std::string_view(child->tooltip())==label) || (child->label() && std::string_view(child->label())==label && !child->as_group())) return child;
+        if((child->tooltip() && std::string_view(child->tooltip())==label) || (child->label() && std::string_view(child->label())==label && (!child->as_group() || dynamic_cast<fltk_utils::OptionalNumber*>(child)))) return child;
         if(auto* nested=child->as_group()) if(auto* found=control(*nested,label)) return found;
     }
     return nullptr;
@@ -175,7 +176,7 @@ void Application::test_table_selection(const char* capture) {
         auto* rule=dynamic_cast<Fl_Choice*>(control(*modal,"Row height")); require(rule,"Row height rule missing"); rule->value(1); rule->do_callback();
         auto* height=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Height (cm)")); require(height,"Row height field missing"); height->value(1.5); height->do_callback();
         require(height->input().active_r() && Fl::get_color(height->input().textcolor())==Fl::get_color(modal->labelcolor()),"Enabled row height input retained disabled theme paint");
-        auto* split=dynamic_cast<Fl_Check_Button*>(control(*modal,"Allow row to split across pages")); require(split,"Row split checkbox missing"); split->value(1); split->do_callback();
+        auto* split=dynamic_cast<Fl_Tristate_Check_Button*>(control(*modal,"Allow row to split across pages")); require(split,"Row split checkbox missing"); split->state(Fl_Tristate_Check_Button::State::on); split->do_callback();
         auto* headers=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Repeat the first N rows on following pages. Zero disables repetition.")); require(headers,"Header count field missing"); headers->value(1);
         auto* keep=dynamic_cast<Fl_Check_Button*>(control(*modal,"Move the whole table to the next page if it fits there. Larger tables may span pages.")); require(keep,"Keep table checkbox missing"); keep->value(1);
         auto* middle=dynamic_cast<Fl_Button*>(control(*modal,"Middle")); require(middle,"Cell vertical alignment control missing"); middle->value(1); middle->do_callback();
@@ -204,6 +205,57 @@ void Application::test_table_selection(const char* capture) {
     const auto cancel_state=document_->snapshot(); probe.accept=false; probe.capture=nullptr;
     Fl::add_timeout(.02,properties_action,&probe); execute(table_properties); Fl::remove_timeout(properties_action,&probe);
     require(document_->snapshot()==cancel_state,"Table Properties Cancel edited the document");
+    struct CellWidthProbe {
+        bool accept; double value; bool percent=false,clear=false;
+        static void choose(void* data) {
+            auto& probe=*static_cast<CellWidthProbe*>(data); auto* modal=Fl::modal(); require(modal,"Cell width modal missing");
+            auto* width=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Preferred cell width")); require(width,"Cell preferred width missing");
+            auto* units=dynamic_cast<Fl_Choice*>(control(*modal,"Cell width units")); require(units && units->value()==0,"Cell width must default to centimetres");
+            if(probe.percent) { units->value(1); units->do_callback(); }
+            width->value(probe.value); width->do_callback();
+            if(probe.clear) { width->value(std::nullopt); width->do_callback(); }
+            auto* finish=control(*modal,probe.accept ? "OK" : "Cancel"); require(finish,"Cell decision missing"); finish->do_callback();
+        }
+    } cell_width_probe{true,3.0};
+    const auto before_cell_width=document_->snapshot();
+    Fl::add_timeout(.02,CellWidthProbe::choose,&cell_width_probe); execute(cell_properties); Fl::remove_timeout(CellWidthProbe::choose,&cell_width_probe); wait();
+    const auto address=table_cell_address(find_table(*document_->snapshot(),id),paragraph_story(*document_->snapshot(),active_->selected_paragraph())).value();
+    require(std::abs(find_table(*document_->snapshot(),id).column_widths[address.column]-std::llround(3*1440./2.54))<=1,"Cell width did not change its shared grid column");
+    document_->undo(); wait(); require(find_table(*document_->snapshot(),id).column_widths==find_table(*before_cell_width,id).column_widths,"Cell width Undo lost original automatic widths");
+    cell_width_probe.accept=false;
+    const auto before_cell_cancel=document_->snapshot();
+    Fl::add_timeout(.02,CellWidthProbe::choose,&cell_width_probe); execute(cell_properties); Fl::remove_timeout(CellWidthProbe::choose,&cell_width_probe);
+    require(document_->snapshot()==before_cell_cancel,"Cell width Cancel published a draft");
+    cell_width_probe.accept=true; cell_width_probe.clear=true;
+    const auto before_cleared_width=document_->snapshot();
+    Fl::add_timeout(.02,CellWidthProbe::choose,&cell_width_probe); execute(cell_properties); Fl::remove_timeout(CellWidthProbe::choose,&cell_width_probe);
+    require(document_->snapshot()==before_cleared_width,"Clearing a cell width request changed the original automatic grid");
+    cell_width_probe.clear=false;
+    cell_width_probe.accept=true; cell_width_probe.value=40; cell_width_probe.percent=true;
+    const auto before_percent=document_->snapshot(); double table_extent=0;
+    for(const auto& row:active_->layout()->pages[0].rows) if(row.table==id) { table_extent=row.width; break; }
+    Fl::add_timeout(.02,CellWidthProbe::choose,&cell_width_probe); execute(cell_properties); Fl::remove_timeout(CellWidthProbe::choose,&cell_width_probe); wait();
+    const auto percent_widths=find_table(*document_->snapshot(),id).column_widths;
+    require(std::abs(percent_widths[address.column]-std::llround(table_extent*.4))<=1 && std::abs(percent_widths[0]+percent_widths[1]-table_extent)<=1,"Cell percent width failed to retain table extent");
+    document_->undo(); wait(); require(find_table(*document_->snapshot(),id).column_widths==find_table(*before_percent,id).column_widths,"Cell percent Undo changed source widths");
+    // Repeated headers/row parts are physical occurrences, never extra columns.
+    document_->edit("Property extent over repeated headers",[&](Edit& edit) {
+        edit.set_table_header_rows(id,1); edit.set_table_row_height(id,0,{RowHeightRule::exact,600});
+        edit.set_table_row_height(id,1,{RowHeightRule::minimum,30000,true});
+    }); wait(); require(active_->layout()->pages.size()>1,"Repeated property-width fixture did not span pages");
+    struct ExtentProbe {
+        double expected;
+        static void cancel(void* data) {
+            auto& probe=*static_cast<ExtentProbe*>(data); auto* modal=Fl::modal(); require(modal,"Repeated header properties missing");
+            auto* total=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Preferred width (cm)")); require(total && total->value(),"Repeated header total width missing");
+            require(std::abs(*total->value()*1440./2.54-probe.expected)<4,"Repeated headers multiplied the property table width");
+            auto* cancel=control(*modal,"Cancel"); require(cancel,"Extent Cancel missing"); cancel->do_callback();
+        }
+    } extent_probe{table_extent};
+    const auto extent_snapshot=document_->snapshot();
+    Fl::add_timeout(.02,ExtentProbe::cancel,&extent_probe); execute(table_properties); Fl::remove_timeout(ExtentProbe::cancel,&extent_probe);
+    require(document_->snapshot()==extent_snapshot,"Repeated header property Cancel changed source");
+    document_->undo(); wait();
     document_->edit("Pending geometry probe",[&](Edit& edit) { edit.insert({old.last.position.paragraph,0},"x"); });
     const auto pending=document_->snapshot(); require(!active_->layout(),"Geometry probe unexpectedly retained current layout");
     execute(distribute_columns); require(document_->snapshot()==pending,"Pending geometry distribution changed the document");
@@ -342,13 +394,37 @@ void Application::test_table_selection(const char* capture) {
     document_->undo(); wait();
     // Ribbon entry opens the actual Row page; Cancel remains a no-op.
     struct HeightDialog {
-        bool seen=false,accept=false,apply=false;
+        bool seen=false,accept=false,apply=false,mixed=false;
         static void cancel(void* data) {
             auto& probe=*static_cast<HeightDialog*>(data); auto* modal=Fl::modal(); require(modal,"Row height modal missing");
             for(int i=0;i<modal->children();++i) if(auto* tabs=dynamic_cast<Fl_Tabs*>(modal->child(i))) probe.seen=std::string_view(tabs->value()->label())=="Row";
+            auto* rule=dynamic_cast<Fl_Choice*>(control(*modal,"Row height"));
+            auto* height=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Height (cm)"));
+            auto* split=dynamic_cast<Fl_Tristate_Check_Button*>(control(*modal,"Allow row to split across pages"));
+            require(rule && height && split,"Row draft controls missing");
+            if(!probe.mixed) {
+                auto* row=dynamic_cast<Fl_Choice*>(control(*modal,"Row"));
+                auto* next=control(*modal,"Next"); auto* previous=control(*modal,"Previous");
+                require(row && next && previous,"Row navigation missing");
+                const auto before=row->value();
+                if(next->active_r()) { next->do_callback(); require(row->value()==before+1,"Next row did not navigate"); previous->do_callback(); require(row->value()==before,"Previous row did not restore index"); }
+            }
+            if(probe.mixed) require(rule->value()==3 && !height->value() && split->state()==Fl_Tristate_Check_Button::State::mixed,"Mixed row selection was displayed as one source row");
+            if(probe.mixed && !probe.apply) {
+                auto* scope=dynamic_cast<Fl_Check_Button*>(control(*modal,"Apply to selected rows")); require(scope,"Mixed row scope missing");
+                scope->value(0); scope->do_callback(); scope->value(1); scope->do_callback();
+                require(rule->value()==3 && !height->value(),"Changing scope homogenized a mixed row draft");
+                rule->value(1); rule->do_callback(); height->value(2); height->do_callback();
+                rule->value(3); rule->do_callback();
+                split->state(Fl_Tristate_Check_Button::State::on); split->do_callback();
+                split->state(Fl_Tristate_Check_Button::State::mixed); split->do_callback();
+            }
             if(probe.apply) {
                 auto* scope=dynamic_cast<Fl_Check_Button*>(control(*modal,"Apply to selected rows")); require(scope,"Selected-row scope missing");
                 scope->value(1); scope->do_callback();
+                // Scope alone preserves each row. An explicit value authors both.
+                rule->value(1); rule->do_callback(); height->value(1.27); height->do_callback();
+                split->state(Fl_Tristate_Check_Button::State::on); split->do_callback();
             }
             auto* close=control(*modal,probe.accept ? "OK" : "Cancel"); require(close,"Row dialog decision missing"); close->do_callback();
         }
@@ -364,13 +440,13 @@ void Application::test_table_selection(const char* capture) {
     require(height_probe.seen && document_->snapshot()==before_dialog,"Header ribbon page or Cancel failed");
     ribbon_->select(*table_page_);
     document_->edit("Mixed row draft fixture",[&](Edit& edit) {
-        edit.set_table_row_height(id,0,{RowHeightRule::minimum,720}); edit.set_table_row_height(id,1,{RowHeightRule::exact,900});
+        edit.set_table_row_height(id,0,{RowHeightRule::minimum,720}); edit.set_table_row_height(id,1,{RowHeightRule::exact,900,true});
     }); wait(); active_->select_cells(id,table.cells[0],table.cells[2]);
-    const auto mixed=document_->snapshot(); height_probe.accept=true;
+    const auto mixed=document_->snapshot(); height_probe.accept=true; height_probe.mixed=true;
     Fl::add_timeout(.02,HeightDialog::cancel,&height_probe); execute(row_height_settings); Fl::remove_timeout(HeightDialog::cancel,&height_probe);
     require(document_->snapshot()==mixed,"Plain Row OK homogenized mixed values");
     height_probe.apply=true; Fl::add_timeout(.02,HeightDialog::cancel,&height_probe); execute(row_height_settings); Fl::remove_timeout(HeightDialog::cancel,&height_probe); wait();
-    require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,720},"Explicit selected-row scope did not apply current height");
+    require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,720,true},"Explicit mixed row height/split edit did not apply to selection");
     document_->undo(); document_->undo(); wait();
     require(find_table(*document_->snapshot(),id).row_heights.empty(),"Row draft campaign Undo retained metadata");
     active_->select(old); execute(select_table_all);

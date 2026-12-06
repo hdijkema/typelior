@@ -103,6 +103,39 @@ int main(int argc,char** argv) {
         for(const auto& page:second->layout()->pages) for(const auto& item:page.lines) if(item.paragraph==header) require(item.last==std::string("XSpanHeader").size(),"Shared view retained stale child header");
         d->undo(); ready(*session); first->refresh(); second->refresh();
     }
+    // A single logical peer row now exceeds several pages inside the span.
+    // Click its continued ink, edit source once, and observe both views and Undo.
+    const auto tall=find_story(*d->snapshot(),table_cell_at(find_table(*d->snapshot(),id),2,1)).blocks.front().id;
+    d->edit("Tall row inside spanning group",[&](Edit& e) {
+        std::string text; for(int n=0;n<50;++n) { if(n) text+="\n"; text+="TallPeer"+std::to_string(n)+" caf\xc3\xa9"; }
+        e.insert({tall,0},text);
+    }); ready(*session); first->refresh(); second->refresh();
+    const auto tall_original=find_paragraph(*d->snapshot(),tall).text;
+    std::size_t tall_page=0; const LineBox* tall_line=nullptr;
+    for(std::size_t page=0;page<first->layout()->pages.size();++page) {
+        const auto& tall_geometry=first->layout()->pages[page];
+        bool continued=false; for(const auto& row:tall_geometry.rows) if(row.table==id && row.row==2 && row.continues_before) continued=true;
+        if(!continued) continue;
+        for(const auto& item:tall_geometry.lines) if(item.paragraph==tall && !item.runs.empty() && item.first>0) { tall_page=page; tall_line=&item; break; }
+        if(tall_line) break;
+    }
+    require(tall_line,"Tall logical row has no editable continuation");
+    const auto tall_offset=tall_line->first; const auto tall_point=line_point(*tall_line,tall_line->carets[0].x,tall_line->top+tall_line->height/2);
+    const auto before_scroll=first->page_rectangle(tall_page); first->scroll_to(0,first->scroll_y()+before_scroll.y-first->y()-20); Fl::check();
+    const auto tall_rect=first->page_rectangle(tall_page);
+    Fl::e_x=static_cast<int>(tall_rect.x+tall_point.x*first->zoom()/15.); Fl::e_y=static_cast<int>(tall_rect.y+tall_point.y*first->zoom()/15.);
+    Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1; canvas->handle(FL_PUSH); Fl::e_state=0; canvas->handle(FL_RELEASE);
+    require(first->selection().last.position.paragraph==tall && first->selection().last.position.byte_offset==tall_offset,"Tall row click did not resolve canonical bytes");
+    const auto tall_scroll=first->scroll_y();
+    for(int cycle=0;cycle<3;++cycle) {
+        first->insert_text("X"); ready(*session); first->refresh(); second->refresh(); Fl::check();
+        auto expected=tall_original; expected.insert(tall_offset,"X");
+        require(find_paragraph(*d->snapshot(),tall).text==expected && second->layout()->document==d->snapshot(),"Tall row edit lost source or second view publication");
+        require(std::abs(first->scroll_y()-tall_scroll)<20,"Tall row edit left its clicked continuation viewport");
+        d->undo(); ready(*session); first->refresh(); second->refresh();
+        require(find_paragraph(*d->snapshot(),tall).text==tall_original,"Tall row Undo lost canonical UTF-8");
+    }
+    std::cout<<"Tall row source page "<<tall_page<<", scroll retained at "<<tall_scroll<<" logical pixels\n";
     first->editable(false); const auto before=d->snapshot(); bool readonly=false;
     try { first->insert_text("readonly"); } catch(const std::logic_error&) { readonly=true; }
     require(readonly && d->snapshot()==before,"Readonly row fragment edited source");

@@ -132,3 +132,14 @@ Assert root menubar and ribbon deletion both expose selected row/column counts.
 The existing native private-property acceptance/Cancel/readonly test sets split permission and verifies it alongside height in one history edit. This does not claim nested row splitting.
 
 See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.
+
+## Tall-row and property increment (2026-12-06)
+
+The real modal campaign now asserts mixed rule/height/split display and plain OK preservation, explicit selected-row edits, tristate state setters and Cell preferred-width OK/Cancel/Undo. Uses only synthetic host state.
+
+Final cases also switch scope off/on without changing mixed source, restore
+edited values through Keep existing/mixed, clear a pending cell request back to
+a no-op, exercise default cm and explicit percent units, and inspect total width
+on a three-page minimum-height table with repeated headers. Control lookup treats
+OptionalNumber's parent group as the actual labelled control rather than skipping
+it merely because it owns child widgets.
