@@ -170,3 +170,7 @@ Require SDK 0.18.1 for cell-link behavior. Add a headless fixed-metric cell keep
 ## Nested continuation increment (2026-12-06)
 
 SDK 0.18.2 adds nested-flow layout and independent PDF/raster tests. A fixture dependency ensures artifacts are generated before verification.
+
+## Connected span increment (2026-12-06)
+
+Adds span-flow layout plus fixture-dependent independent PDF/raster checks; SDK requirement is 0.18.3.

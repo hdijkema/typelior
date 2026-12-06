@@ -137,3 +137,7 @@ See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and 
 ## Nested continuation increment (2026-12-06)
 
 The Row split tooltip describes whole nested row-group support and retains the exact/vertically merged outer row limits. No widget or property was added.
+
+## Connected span increment (2026-12-06)
+
+Row split help now explains that every logical row connected by a merged owner must opt in. Exact rows remain intact; no property/widget was added.

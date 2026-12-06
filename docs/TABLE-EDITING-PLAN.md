@@ -530,3 +530,27 @@ Nested-band qualification: source and installed host **33/33** each, layout/PDF
 **7/7**, installed standalone core **1/1**. The Row help is translated and a
 pre-existing accent typo in the oversized-line Dutch error is corrected. Final
 source/installed UI checks after that translation repair are recorded in QUALITY.md.
+
+## Connected vertical-span pages (2026-12-06)
+
+- [x] Continue connected outer spans between whole logical data rows, retaining
+  canonical owner cursors, repeated headers and intact child row units.
+- [x] Require permission for every connected row; preserve original measured heights
+  while allowing physical terminal-tail/final-flexible-row growth.
+- [x] Protect flowed row/corner handles and preserve complete widths during separator
+  dragging when the spanning owner's start row is on an earlier page.
+- [x] Add source/PDF/native/recovery qualification scenarios.
+- [x] Qualify source/installed/native campaigns and record evidence in QUALITY.md.
+- [ ] Split an individually oversized logical row inside a connected span, recursively
+  split child bands, extend outer alignment/direction and physical/reference tests.
+
+This completes a bounded part of 1.2/1.3. All connected rows must opt in, use
+flexible height and have measured height that fits fresh; outer flows remain top-
+aligned/horizontal. A failing fresh plan rejects explicitly without source edits.
+SDK is 0.18.3, writer is 0.1.13; public ABI/model/checkpoint v20 are unchanged.
+
+Connected-span qualification: source host **33/33**, final installed host **33/33**,
+final layout/PDF **33/33**, final installed viewport **8/8** and installed core
+**1/1**. The first-prefix/kept-paragraph and exact separator-bottom regressions
+are included. See QUALITY.md for final artifact/log paths and source-versus-final
+input-path qualification. Broad 1.2/1.3 and physical-input gates remain open.

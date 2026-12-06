@@ -141,3 +141,7 @@ consumers retain their compatible 0.18.0 minimum.
 ## Nested continuation increment (2026-12-06)
 
 SDK 0.18.2 adds the serial native nested-flow test, linking installed writer/renderer and using an explicit artifact/font path.
+
+## Connected span increment (2026-12-06)
+
+Adds serial installed span-flow native editing/resize checks, requiring writer 0.1.13 and SDK 0.18.3.

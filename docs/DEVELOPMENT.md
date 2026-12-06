@@ -867,3 +867,7 @@ span/rotated/center-bottom flow remains open.
 ## Nested continuation increment (2026-12-06)
 
 SDK 0.18.2 extends engine-owned row continuation between intact child row bands. Typelior owns synthetic nested layout/PDF/native/recovery qualification; writer paint/input paths and checkpoint v20 are unchanged. See TABLE-EDITING-PLAN.md and engine TABLE-ROW-CONTINUATIONS.md.
+
+## Connected span increment (2026-12-06)
+
+SDK 0.18.3 owns whole-logical-row span pagination. Writer 0.1.13 interprets flowed source_height markers safely and resolves continued separators using the logical row under the pointer. Host owns properties/recovery and synthetic tests. See engine TABLE-ROW-CONTINUATIONS.md and writer ADR 085.

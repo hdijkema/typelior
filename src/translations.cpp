@@ -223,7 +223,7 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Delete selected rows and their contents","Geselecteerde rijen met hun inhoud verwijderen"},
     {"Delete selected columns and their contents","Geselecteerde kolommen met hun inhoud verwijderen"},
     {"Allow row to split across pages","Rij splitsen over pagina’s toestaan"},
-    {"Continuation supports top-aligned horizontal text and complete nested row groups. Exact and vertically merged outer rows stay intact.","Voortzetting ondersteunt horizontale tekst die bovenaan is uitgelijnd en volledige geneste rijgroepen. Exacte en verticaal samengevoegde buitenste rijen blijven bijeen."},
+    {"Continuation supports top-aligned horizontal text and complete nested row groups. Every row connected by merged cells must allow splitting; exact rows stay intact.","Voortzetting ondersteunt horizontale tekst die bovenaan is uitgelijnd en volledige geneste rijgroepen. Alle rijen die door samengevoegde cellen zijn verbonden moeten splitsen toestaan; exacte rijen blijven bijeen."},
     {"This table row cannot split within the supported cell flow profile","Deze tabelrij kan met de huidige ondersteuning voor celinhoud niet worden gesplitst"},
     {"A table cell line and its margins do not fit on a page","Een regel met de celmarges past niet op één pagina"},
     {"Delete this table and its contents","Deze tabel met inhoud verwijderen"},

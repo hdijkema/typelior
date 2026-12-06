@@ -107,3 +107,7 @@ Dutch Row split help now includes complete nested row groups. Translation keys s
 
 The existing oversized-line error also restores its intended Dutch accented word.
 Text IO uses explicit UTF-8.
+
+## Connected span increment (2026-12-06)
+
+Dutch Row continuation help describes all connected rows opting in, matching the updated English key.

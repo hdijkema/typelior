@@ -296,3 +296,7 @@ and publication deadlines are retained.
 ## Nested continuation increment (2026-12-06)
 
 Installed paged hosts require SDK 0.18.2 for nested band continuation. Writer remains 0.1.12; rebuild static consumers.
+
+## Connected span increment (2026-12-06)
+
+Installed paged hosts require SDK 0.18.3 and writer 0.1.13 for connected span pages and safe width/height gestures.

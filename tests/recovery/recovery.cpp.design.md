@@ -183,3 +183,7 @@ The mixed-table v20 fixture also contains a cell keep-next paragraph and a succe
 ## Nested continuation increment (2026-12-06)
 
 An isolated nested-split fixture combines outer allow_split, child headers, exact child row heights, explicit widths and text. It checks full v20 byte identity after reopen and atomic Undo. Existing malformed/legacy fixtures remain unchanged.
+
+## Connected span increment (2026-12-06)
+
+The isolated nested v20 fixture also merges its two parent rows and enables both permissions; reopen must retain canonical spans plus nested content/width/header/height fields. Atomic Undo remains checked.

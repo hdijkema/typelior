@@ -1103,3 +1103,73 @@ translation-only; engine behavior is covered by the complete campaigns above.
 The additional complex-page-1.png Poppler render was also inspected: merged child
 borders, rotated paragraphs and the repeated child prefix remain inside the outer
 continuation frame.
+
+## Connected vertical-span qualification (2026-12-06)
+
+SDK 0.18.3 continues top-aligned horizontal outer spans between whole logical data
+rows. Every connected row must opt in and use flexible measured height that fits
+fresh. Source row measurements remain authoritative despite physical last-row
+fill/terminal growth. Writer 0.1.13 protects flowed row/corner handles and resolves
+column widths from the visible logical row under a continued spanning owner.
+The authored graph, public ABI and conditional v20 recovery remain unchanged.
+
+The synthetic layout fixture covers eight connected rows with staggered owners,
+per-row neighboring labels, source byte conservation, canonical row/rows flags,
+original row measurement against a tall-page control, blank-owner hits, selection,
+closed no-header continuation frames, and atomic nested rows/headers. Missing
+permission, exact rows, unsupported alignment and individually oversized logical
+rows reject without edits. Undo restores exact derived geometry.
+
+A separate one-column fixture checks real first-prefix reservation for a fitting
+kept paragraph after an introduction. Its introduction has explicit spacing so
+there is insufficient partial-page room regardless of the font's line metrics.
+The original header and paragraph must move together. Candidate pages may not
+silently consume zero units from an unfinished active owner. Nonfinal pages fill
+available space through their last flexible row, avoiding waste for nested units.
+
+Native tests use two owned views, six UTF-8 insert/Undo cycles, column dragging at
+.75/1/1.5 zoom, exact complete table-width conservation, a visible protected row
+edge, repeated header editing and readonly rejection. The separator's exact bottom
+edge is also checked at .75 zoom. An off-page owner-start row must never shrink
+the computed table extent. The v20 isolated recovery fixture combines parent
+vertical spans and both split permissions with nested headers, exact child heights,
+widths and text; reopen and atomic Undo retain exact checkpoint bytes.
+
+pypdf independently verifies main/peer/per-row/tail text once, repeated outer
+headers and nested data once. Poppler and direct Cairo output retain blank page
+margins. Owned artifacts build/layout/span-flow/pdf-page-1.png and
+build/viewport/span-flow/span-flow-views.png were visually inspected.
+
+The initial span planner left unused continuation space and rejected the nested
+fixture. Nonfinal last-row fill fixes that without changing source heights. The
+first kept-start test lacked enough introductory spacing to force a fresh page;
+that fixture now states the condition explicitly. Failed/diagnostic logs remain
+under the relevant build directories; no semantic assertion or deadline was removed.
+
+These are Windows tests with injected FLTK fields and explicit synthetic paths.
+They do not certify real OS/DPI transitions, sustained multi-window performance,
+live Word parity, floating placement, other outer alignments/directions or splitting
+an individually oversized logical row/child band inside a connected span.
+
+Current completed runs:
+
+| Campaign | Result | Log relative to repository |
+| --- | --- | --- |
+| Source host, including final prefix reservation | 33/33 | build/Release/span-final-tests.log |
+| Final installed host | 33/33 | build/installed-font-tab/span-final-tests.log |
+| Final layout/PDF | 33/33 | build/layout/span-final-tests.log |
+| Final installed native viewport, including exact frame edge | 8/8 | build/viewport/span-edge-tests.log |
+| Final installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/span-final-tests.log |
+
+The source host was rebuilt after the final exact-edge hit adjustment. That input
+path is qualified by the complete native viewport run above; the full installed
+host campaign uses that same final package. The two-view native fixture uses one
+owned window with two views, not two OS-level windows.
+
+Engine commits d8f3837/82c43a6 and writer initial commit 8706133 are pushed to main;
+the exact-edge follow-up and host qualification are committed with this delivery.
+
+The final installed host suite passed 33/33 in 115.25s. Source and installed full
+application smoke/system-font cases remain inside their existing 90s aggregate
+budgets. Those durations cover many actions and do not claim a per-action SLA.
+Writer exact-edge follow-up 6b4c14b is pushed to main.
