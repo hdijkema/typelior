@@ -863,3 +863,7 @@ and relaxes impossible links first. Shared header reservation prevents an orphan
 prefix. Writer uses the same source geometry; no widget/ABI/schema/recovery version
 changes. See writer ADR 083 and engine TABLE-ROW-CONTINUATIONS.md. Nested/vertical
 span/rotated/center-bottom flow remains open.
+
+## Nested continuation increment (2026-12-06)
+
+SDK 0.18.2 extends engine-owned row continuation between intact child row bands. Typelior owns synthetic nested layout/PDF/native/recovery qualification; writer paint/input paths and checkpoint v20 are unchanged. See TABLE-EDITING-PLAN.md and engine TABLE-ROW-CONTINUATIONS.md.

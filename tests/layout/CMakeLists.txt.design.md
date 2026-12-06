@@ -166,3 +166,7 @@ optional dependency separation remain unchanged.
 ## Cell paragraph links
 
 Require SDK 0.18.1 for cell-link behavior. Add a headless fixed-metric cell keep fixture and a dependent independent PDF extraction check; no new dependency is introduced.
+
+## Nested continuation increment (2026-12-06)
+
+SDK 0.18.2 adds nested-flow layout and independent PDF/raster tests. A fixture dependency ensures artifacts are generated before verification.

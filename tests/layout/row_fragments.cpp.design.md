@@ -19,3 +19,7 @@ conservation fixture.
 ## Cell paragraph links
 
 Keep-next is now supported for direct cell flow. The prior unsupported terminal-flag case becomes a positive inert-terminal regression; nested/span/alignment guards remain unchanged.
+
+## Nested continuation increment (2026-12-06)
+
+A small nested table in a short sibling is now a supported regression; unsupported outer vertical spans and alignment remain guarded. Broader nested bands have their own nested_flow fixture.

@@ -179,3 +179,7 @@ See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and 
 ## Cell paragraph links
 
 The mixed-table v20 fixture also contains a cell keep-next paragraph and a successor. Reopen asserts the authored cell link, with no format migration or extra row-level state.
+
+## Nested continuation increment (2026-12-06)
+
+An isolated nested-split fixture combines outer allow_split, child headers, exact child row heights, explicit widths and text. It checks full v20 byte identity after reopen and atomic Undo. Existing malformed/legacy fixtures remain unchanged.

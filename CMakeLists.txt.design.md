@@ -292,3 +292,7 @@ The bundled-font application smoke executes the same expanded dialog/table
 campaign; its earlier 45s cap was also exceeded with progressing checks. Both
 full variants now have the same 90s aggregate limit. Per-operation assertions
 and publication deadlines are retained.
+
+## Nested continuation increment (2026-12-06)
+
+Installed paged hosts require SDK 0.18.2 for nested band continuation. Writer remains 0.1.12; rebuild static consumers.

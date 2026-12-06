@@ -137,3 +137,7 @@ The installed paged host/viewport requires engine 0.18.1 explicitly because the
 new cell keep behavior is tested, while writer API/ABI compatibility stays at
 0.1.12. This rejects an older behavior package at configure time. Core-only
 consumers retain their compatible 0.18.0 minimum.
+
+## Nested continuation increment (2026-12-06)
+
+SDK 0.18.2 adds the serial native nested-flow test, linking installed writer/renderer and using an explicit artifact/font path.

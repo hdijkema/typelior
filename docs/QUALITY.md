@@ -1045,3 +1045,61 @@ failure/diagnostic logs are retained under the same build directories.
 
 Validated engine commit: ca02e27; writer documentation commit: 23e3006. Both are
 pushed to main.
+
+## Nested row-band qualification (2026-12-06)
+
+SDK 0.18.2 continues opted-in top-aligned horizontal outer rows between intact
+immediate-child row bands. Nested and outer header prefixes coexist; source
+paragraph/story/table IDs, UTF-8 bytes and logical child heights are conserved.
+Writer 0.1.12 reuses existing geometry/input paths. Checkpoint v20 is unchanged.
+
+| Campaign | Result | Log relative to repository |
+| --- | --- | --- |
+| Source host | 33/33 | build/Release/nested-qualified-tests.log |
+| Installed host | 33/33 | build/installed-font-tab/nested-qualified-tests.log |
+| Layout/PDF | 31/31 | build/layout/nested-qualified-tests.log |
+| Final nested sibling/output extension | 2/2 | build/layout/nested-final-tests.log |
+| Installed native viewport | 7/7 | build/viewport/nested-qualified-tests.log |
+| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/nested-qualified-tests.log |
+
+The native nested test checks six child-data insert/Undo cycles in two views,
+independent child column resizing at .75/1/1.5 zoom, repeated child-header editing
+on page three, source publication and readonly rejection. The synthetic events
+remain FLTK field injection, not physical mouse/DPI qualification.
+
+The headless fixture checks both header levels, data ink exactly once, parent
+blank-margin/short-sibling hits, innermost child hits, selection across repeated
+headers and logical child sizes. A shorter second child table exhausts before its
+peer and stops repeating headers. Atomic child vertical spans with rotated text
+retain inverse-hit frames. A fitting kept child moves whole. Oversized child bands,
+oversized child header prefixes and unsupported outer spans reject without edits.
+Isolated recovery combines outer split permission with nested headers, exact child
+heights, widths and text, verifying exact v20 bytes after reopen and atomic Undo.
+
+pypdf independently checks searchable text/header counts. Rotated exact paragraphs
+wrap identifiers; their canonical comparison removes layout whitespace. Poppler
+and direct Cairo output agree on nested header color and blank margins. The owned
+PDF page build/layout/nested-flow/pdf-page-1.png and native two-view capture
+build/viewport/nested-flow/nested-flow-views.png were visually inspected.
+
+An initial complex-hit assertion used an exact shared rotated-paragraph boundary;
+it now targets inside the first caret. Initial native resize setup subtracted an
+already-applied scroll position; the fixture now computes absolute scrolling from
+scroll_y plus the page rectangle. A header length assertion was corrected to the
+expected string's length. No production input assertion or deadline was removed.
+
+Outer vertical spans, other outer alignment/direction continuations, recursive
+splitting inside a child band, floating tables, live Word parity, real display/DPI
+transitions and sustained multi-window performance remain open. No user/clinical,
+clipboard, existing recovery or live Word state was touched.
+
+Engine commit d026611 and writer documentation commit ea0037e are pushed to main.
+
+After the Dutch accent repair, both hosts were rebuilt and the final application
+smoke, system-font UI and recovery subset passed **3/3** in each mode:
+build/Release/nested-final-ui-tests.log (35.39s) and
+build/installed-font-tab/nested-final-ui-tests.log (37.98s). This final change is
+translation-only; engine behavior is covered by the complete campaigns above.
+The additional complex-page-1.png Poppler render was also inspected: merged child
+borders, rotated paragraphs and the repeated child prefix remain inside the outer
+continuation frame.

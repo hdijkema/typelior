@@ -133,3 +133,7 @@ aligned. Cut/Copy/Paste retain native Ctrl+X/C/V display and dispatch metadata.
 The Row page owns the translated split checkbox and private complete row-height draft. Its callback changes only split permission in the explicit row scope; height changes preserve individual split flags. Accept runs full private layout preflight before one expected-revision edit. Cancel/error remains inert; exact or unsupported flow remains intact.
 
 See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.
+
+## Nested continuation increment (2026-12-06)
+
+The Row split tooltip describes whole nested row-group support and retains the exact/vertically merged outer row limits. No widget or property was added.

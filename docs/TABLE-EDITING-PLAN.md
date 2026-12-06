@@ -509,3 +509,24 @@ layout/PDF **29/29**, native viewport **6/6**, installed core **1/1**. The aggre
 system-font UI campaign also passed **three consecutive runs**. Its cumulative
 time budget and per-operation publication checks are documented in QUALITY.md;
 this is not completion of the physical-input/performance gate.
+
+## Nested row-band continuation (2026-12-06)
+
+- [x] Measure direct lines/intact immediate-child bands as source-local geometry units.
+- [x] Continue opted-in outer rows between child bands, repeat nested headers with
+  outer headers, preserve logical child sizing and parent/child hit ownership.
+- [x] Honor fitting child keep-together and paragraph links to a child start.
+- [x] Add source/PDF/native/recovery cases, including atomic child spans/rotated text.
+- [x] Qualify source/installed/native results and record them in QUALITY.md.
+- [ ] Split recursively inside child bands, continue outer vertical spans and other
+  outer alignment/direction profiles; complete physical-input/reference campaigns.
+
+This completes a bounded part of 1.2/1.3, not those broad gates. Every child band
+with its repeat prefix and parent margins must fit fresh after outer headers.
+Public ABI/model/recovery v20 remain unchanged; SDK behavior patch is 0.18.2.
+
+Nested-band qualification: source and installed host **33/33** each, layout/PDF
+**31/31** plus final independent-sibling nested cases **2/2**, native viewport
+**7/7**, installed standalone core **1/1**. The Row help is translated and a
+pre-existing accent typo in the oversized-line Dutch error is corrected. Final
+source/installed UI checks after that translation repair are recorded in QUALITY.md.

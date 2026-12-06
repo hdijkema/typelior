@@ -81,16 +81,17 @@ int main(int argc,char** argv) {
     const auto exact=layout_document(d.snapshot(),fonts);
     require(exact.pages.size()==1 && !exact.issues.empty() && !exact.pages[0].rows[1].continues_after,"Exact row started splitting or discarded overflow"); d.undo();
     // Unsupported flow remains explicit and never publishes partial layout.
-    for(int mode=0;mode<3;++mode) {
+    for(int mode=0;mode<2;++mode) {
         d.edit("Unsupported continuation",[&](Edit& e) {
             if(mode==0) e.set_cell_vertical_alignment(owners[2],CellVerticalAlignment::center);
-            if(mode==1) e.insert_table(owners[3],0,1,1);
-            if(mode==2) e.merge_table_cells(id,{1,0,2,1});
+            if(mode==1) e.merge_table_cells(id,{1,0,2,1});
         });
         const auto before=d.snapshot(); bool failed=false;
         try { (void)layout_document(before,fonts); } catch(const std::invalid_argument&) { failed=true; }
         require(failed && before==d.snapshot(),"Unsupported oversized row was silently split or mutated"); d.undo();
     }
+    d.edit("Intact small nested table",[&](Edit& e) { e.insert_table(owners[3],0,1,1); });
+    require(layout_document(d.snapshot(),fonts).pages.size()>=3,"A small nested row prevented outer continuation"); d.undo();
     d.edit("Terminal keep-next flag",[&](Edit& e) { auto style=find_paragraph(e.state(),paragraph).style; style.layout.keep_with_next=true; e.set_style(paragraph,style); });
     require(layout_document(d.snapshot(),fonts).pages.size()==out.pages.size(),"Terminal keep-next flag blocked row continuation"); d.undo();
     std::stop_source stop; stop.request_stop(); bool cancelled=false;

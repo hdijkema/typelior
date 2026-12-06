@@ -100,3 +100,10 @@ Private insertion preflight errors for column/cell width and unsupported cell pa
 Adds Dutch row-continuation labels, scope explanation and concrete no-fit errors. Translation lookup remains GUI-only; engine errors and persisted model stay locale-independent.
 
 See engine docs/TABLE-ROW-CONTINUATIONS.md and writer ADR 082 for contracts and limitations.
+
+## Nested continuation increment (2026-12-06)
+
+Dutch Row split help now includes complete nested row groups. Translation keys stay synchronized with table_properties.cpp.
+
+The existing oversized-line error also restores its intended Dutch accented word.
+Text IO uses explicit UTF-8.

@@ -574,6 +574,22 @@ int main(int argc, char** argv) {
                 require(row_rejected,"Malformed split permission set was accepted");
             }
         }
+        {
+            auto nested=std::make_shared<Document>(); ObjectId parent=0,child=0; ParagraphId text=0;
+            nested->edit("Nested split recovery",[&](Edit& e) {
+                parent=e.insert_table(body_story,1,2,1); const auto owner=find_table(e.state(),parent).cells[1];
+                e.set_table_row_height(parent,1,{RowHeightRule::automatic,0,true});
+                child=e.insert_table(owner,1,3,2); e.set_table_header_rows(child,1); e.set_table_column_widths(child,{1200,1800});
+                for(std::size_t row=0;row<3;++row) e.set_table_row_height(child,row,{RowHeightRule::exact,500});
+                text=find_story(e.state(),find_table(e.state(),child).cells[2]).blocks.front().id; e.insert({text,0},"Nested source");
+            });
+            const auto payload=encode_checkpoint(nested->checkpoint()); const auto file=directory/"nested-split-row.sqlite"; RecoveryStore store(file,nested); store.flush();
+            const auto recovered=read_recovery(file)->checkpoint;
+            require(payload[version_offset]==20 && encode_checkpoint(recovered)==payload,"Nested split recovery changed complete graph bytes");
+            const auto& table=find_table(*recovered.state,child);
+            require(table.header_rows==1 && table.column_widths==std::vector<Twips>{1200,1800} && table_row_height(table,2).value==500 && find_paragraph(*recovered.state,text).text=="Nested source","Nested continuation properties/text were lost on reopen");
+            nested->undo(); store.flush(); require(read_recovery(file)->checkpoint.state->tables.empty(),"Nested fixture Undo did not recover atomically");
+        }
         std::cout << "PASS full graph/v1-v20 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
