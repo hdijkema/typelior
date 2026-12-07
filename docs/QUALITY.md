@@ -1600,9 +1600,10 @@ chained character style. The character-style copy imports strictly and compares 
 the original, so the flattened formatting survives Word. For the table Word kept the
 percent width and fixed layout, but recalculated the grid from its own text width (total
 5545 instead of 5413 twips, +2.4%, about the 216 twips of cell padding), so `compare`
-reports a table width difference. That is Word's meaning of percent widths (relative to
-the text width plus cell-margin overhang) against the engine's (relative to the text
-width); it predates this increment and stays open in the table plan. Theme-color
+reports a table width difference. The initial explanation attributed this to Word's
+percentage basis. The later SDK 0.20.3 controlled probes below refine that finding:
+this is the default/legacy mode-12 behavior; modern mode 15 excludes that margin
+overhang. The numbers here remain evidence for that legacy capture. Theme-color
 normalization was not captured with Word.
 
 **Limits.** Windows/MSVC only. The Word check for the normalizations covers autofit and
@@ -1714,3 +1715,73 @@ width semantics, actual theme palette/tint/shade resolution, broader DOCX covera
 missing-font reporting, localized coverage notices and cancellable background I/O
 remain open. Native history checks invoke the actual application/model routes;
 they do not simulate physical keyboard shortcuts or native file-picker interaction.
+
+
+## Modern percentage-table measurement (SDK 0.20.3, 2026-12-07)
+
+**Finding and behavior.** The previous normalized-table capture used Word's
+implicit compatibility mode 12. Seven fresh synthetic controls distinguish its
+cell-margin overhang from modern mode 15. In a 10000-twip text extent, a 60% table
+without borders measured 6000 twips with zero margins, 6130 with 108-twip cell
+margins and 6480 with 300/500-twip margins in mode 12. Explicit mode 15 retained
+6000 with margins, including a 720-twip indent. Source hashes were preserved.
+The first attempt used intentionally minimal independently generated OPC inputs
+which the engine accepts but Word rejected as damaged; the controls were then
+converted to complete engine OPC packaging before the successful bounded capture
+(`build/percent-probe-canonical-capture/manifest.json`). No user Word was attached.
+
+The engine now shares private table_width_budget between native layout and DOCX
+export. Percent widths use the full containing text extent before indent; nested
+parents are cell content extents. Export writes an explicit mode-15 settings part,
+relationship and content type. Reader follows the settings relationship and reads
+only compatibilityMode. Legacy/default/unknown percentage tables are unsupported
+in strict import; approved partial import keeps that notice and uses modern
+semantics. The pinned tablePreferredWidth corpus case therefore needs explicit
+opt-in again, because autofit being informational does not prove legacy percent
+preservation. Pinned upstream source bytes/hashes were not changed.
+
+**New reference evidence.** Eleven synthetic snapshots produce actual engine DOCX
+and native PDFs, with exact native formula/Undo/resize assertions and a source-
+hashed retained Word baseline. Fresh Word 16.0.20625 opened these inputs read-only,
+saved copies and exported PDFs using the existing bounded owned-process runner:
+`build/layout/percent-widths-word/manifest.json`. All inputs stayed unchanged,
+all captures used mode 15 and one page. The baseline records source/saved/PDF
+hashes, grid widths and independently extracted Alpha/Beta origins. Offline
+verification checks native PDF positions and OPC widths, input hashes and exact
+retained deltas; it never starts Word.
+
+**Remaining measured difference.** Word's bordered grids remain 3-10 twips narrower
+than the native width in the top-level percentage cases, and 6.4 twips in the
+nested cases. The physical-width control keeps its exact grid width. Text-origin
+deltas are retained separately in the baseline. Three additional border controls
+(`build/percent-border-probe-word`) confirm that outer-border handling needs its
+own refinement. No fitted correction constant or relaxed equality claim was
+introduced. The retained-baseline test explicitly reports this limitation.
+
+Final Windows/MSVC qualification:
+
+| Campaign | Result | Retained evidence |
+| --- | --- | --- |
+| Full engine build/core contracts | 1/1 | engine `build/full/percent-core.log` |
+| Source headless DOCX suite, including 400 mutations and pinned corpus | 4/4, 48.49s | `build/docx-source/percent-tests.log` |
+| Installed headless DOCX suite | 4/4, 88.58s | `build/docx-io/percent-tests.log` |
+| Full installed layout/PDF/reference suite, including both new percent tests | 47/47, 90.72s | `build/layout/percent-tests-all.log` |
+| Fresh renderer/docx-free layout configure/build/tests | 2/2, 0.34s | `build/layout/percent-layout-only-config.log`, `percent-layout-only-tests.log` |
+| Complete source Typelior suite | 40/40, 80.64s | `build/Release/percent-tests.log` |
+| Installed Typelior build and focused DOCX native/workflow tests | 2/2, 1.18s | `build/installed-font-tab/percent-build.log`, `percent-tests.log` |
+
+A fresh two-case general Word open/save campaign also passed strict semantic
+reimport/compare with the updated installed CLI: docx-flow and docx-tables in
+`build/docx-io/word-modern/manifest.json`, both mode 15, with input/saved hashes
+verified by tests/docx/verify-word.py. The eleven width captures and these two
+cases are fresh Word runs, not reuse of the previous mode-12 packages. The older
+captures remain historical evidence at their original hashes. No tests were
+relaxed or skipped to get the complete source/layout suites green. The installed
+host campaign is focused, not a repeat of its entire 40-test suite.
+
+Windows only; this does not qualify exact border metrics, general settings,
+legacy table emulation, arbitrary DOCX fidelity, OS input or full pagination.
+The existing rotated-cell intermittent failure remains a separate open gate.
+Cached-build MSB8028 shared-intermediate-directory warnings remain; this was not
+a clean-machine qualification. The new percent-width target compiled without a
+new source warning.

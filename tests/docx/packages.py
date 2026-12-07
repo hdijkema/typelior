@@ -75,6 +75,7 @@ def qualify(executable, folder):
     qualify_character_styles(executable, folder)
     qualify_saved_grids(executable, folder)
     qualify_theme_fallbacks(executable, folder)
+    qualify_percentage_compatibility(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
 
 
@@ -169,6 +170,42 @@ def qualify_theme_fallbacks(executable, folder):
             run(executable, 'inspect', source, folder / (name + '-partial.docx'), 'lossy', code='UNSUPPORTED ' + code)
         source.write_bytes(package(body(f'x:{value}="ZZZZZZ" x:{theme}="accent1"')))
         run(executable, 'inspect', source, expected=1)
+
+
+def qualify_percentage_compatibility(executable, folder):
+    """Modern export is explicit; legacy percentage layout is never silent."""
+    with zipfile.ZipFile(folder / 'native/docx-tables.docx') as source:
+        seed = {n: source.read(n) for n in source.namelist()}
+    settings = ET.fromstring(seed['word/settings.xml'])
+    mode = settings.find(f'.//{{{W}}}compatSetting')
+    assert mode.get(f'{{{W}}}val') == '15'
+    document = ET.fromstring(seed['word/document.xml'])
+    width = document.find(f'.//{{{W}}}tblPr/{{{W}}}tblW')
+    width.set(f'{{{W}}}type', 'pct'); width.set(f'{{{W}}}w', '3000')
+    seed['word/document.xml'] = ET.tostring(document)
+    for value in ['15', '12', '14', '99', 'bad', None, 'duplicate']:
+        root = ET.fromstring(seed['word/settings.xml'])
+        compat = root.find(f'{{{W}}}compat')
+        node = compat.find(f'{{{W}}}compatSetting')
+        if value is None:
+            compat.remove(node)
+        elif value == 'duplicate':
+            compat.append(ET.fromstring(ET.tostring(node)))
+        else:
+            node.set(f'{{{W}}}val', value)
+        path = folder / ('percent-mode-' + str(value) + '.docx')
+        with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as out:
+            for name, data in seed.items():
+                out.writestr(name, ET.tostring(root) if name == 'word/settings.xml' else data)
+        if value == '15':
+            run(executable, 'inspect', path)
+        elif value in ['bad', 'duplicate']:
+            run(executable, 'inspect', path, expected=1)
+        else:
+            run(executable, 'inspect', path, expected=3, code='UNSUPPORTED table-percent-compatibility')
+            converted = folder / ('percent-mode-' + str(value) + '-converted.docx')
+            run(executable, 'inspect', path, converted, 'lossy', code='UNSUPPORTED table-percent-compatibility')
+            run(executable, 'inspect', converted)
 
 
 if __name__ == "__main__":

@@ -71,10 +71,11 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-07**. The current baseline is Turjan++ **0.20.2**, writer
-**0.1.15** and the Typelior development preview. **The first D2 DOCX preservation/file-safety increment is delivered. Next is
-percentage-width agreement, followed by the known native-input instability and
-remaining D2 usability.** A completed model, a working native command and a Word-compatible file are
+Updated **2026-12-07**. The current baseline is Turjan++ **0.20.3**, writer
+**0.1.15** and the Typelior development preview. **The first D2 preservation/file-safety
+increment and modern percentage-width basis are delivered. The retained Word
+comparison keeps the small outer-border differences open. Next is the known
+native-input instability, followed by remaining D2 usability.** A completed model, a working native command and a Word-compatible file are
 separate results.
 
 | Phase | Current scoped status | Delivered / remaining |
@@ -136,8 +137,8 @@ their open state does not erase the delivered increments.
 | Order | Coordinated increment | Owning detail / dependency | Completion gate |
 | --- | --- | --- | --- |
 | 1 - delivered (0.20.2) | Correct DOCX preservation and file safety | DOCX:D2 review gates: Undo/Open file association; saved autofit grids; theme-color fallback classification | Focused regressions for file destinations/history, exact saved grids and explicit RGB versus unresolved theme colors; no unsupported loss described as preserved |
-| 2 - next | Align percentage/physical table-width semantics with Word | DOCX:D2 + TABLE:1.2/C/F | One canonical measurement rule across native layout, DOCX and PDF; retained Word comparison and width/indent/margin cases |
-| 3 | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Reproduce and correct the cause, safe failure diagnostics and sustained focused runs; an occasional green full run does not close it |
+| 2 - modern basis delivered (0.20.3); border refinement open | Align percentage/physical table-width semantics with Word | DOCX:D2 + TABLE:1.2/C/F | Shared containing-text basis, explicit modern DOCX mode, eleven retained native/Word width/indent/margin/nesting cases; exact outer-border geometry and legacy emulation remain open |
+| 3 - next | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Reproduce and correct the cause, safe failure diagnostics and sustained focused runs; an occasional green full run does not close it |
 | 4 | Make the declared DOCX profile usable and observable | Remaining DOCX:D2 | Localized information/loss reports, missing-font notices, explicit settings coverage and cancellable background I/O in separately tested increments; grow the admitted corpus alongside them |
 | 5 | Add ordinary semantic text features | DOCX:D4 hyperlinks, then D5 lists, then D3 inline fields; main 4.2/6.1 | Each feature lands across model/history, layout/input, recovery and DOCX with scoped reference evidence; fields need actual inline layout before normal Open exposes them |
 | 6 | Add usable images, then shared floating placement | DOCX:D7 inline slice, then FLOAT:2-4 and its FLOAT:5/DOCX:D7 mappings | Owned resources already exist; deliver image layout before paste/import UI. Reuse shared placement for images, text frames and tables; do not require floating completion before inline images |
@@ -1854,11 +1855,23 @@ and [QUALITY](QUALITY.md) for the actual scope and evidence.
   above qualify the preservation claim for autofit grids and RGB fallbacks.
 - [ ] Readable report: map the ~60 report codes to localized one-line descriptions;
   show information notices after opening, not only omissions.
-- [ ] Percent table widths: Word measures them against the text width plus cell-margin
-  overhang (observed +2.4% in the first Word capture); align the engine and re-verify.
+- [x] Modern percentage-width basis (SDK 0.20.3): layout and DOCX share the full
+  containing text extent, before table indent and without cell margins. Export
+  explicitly writes compatibilityMode 15. Seven Word control probes show the
+  earlier +2.4% expansion belongs to default/legacy mode 12, not modern Word.
+  Eleven actual engine-DOCX/native-PDF captures cover alignment, indent, zero/wide
+  margins, fractional/full widths, nesting and a physical-width control. Parent
+  resize and Undo are also tested. Retained comparison names the remaining gaps.
+- [ ] Exact outer-border width/origin agreement and legacy percentage layout.
+  Current bordered Word grids differ by up to 10 twips (0.5 pt); exact per-case
+  text-origin deltas are retained. Legacy/default/unknown-mode percentage imports
+  now require an explicit unsupported decision; approved conversion uses modern
+  semantics. These gaps are not a completed full-Word table-width gate.
 - [ ] Missing fonts: report a family that is not installed and the substitute.
-- [ ] Settings that change layout (`w:settings` compatibility flags, default tab stop,
-  even/odd) read or reported explicitly.
+- [ ] Complete settings that change layout (`w:settings` compatibility flags,
+  default tab stop, even/odd) read or reported explicitly. SDK 0.20.3 reads only
+  compatibilityMode for percentage-table coverage and exports mode 15; it does
+  not imply full settings support.
 - [ ] Background import/export with progress and cancel (stop token, immutable
   snapshot), so large files never block the window.
 - [ ] The 30-document smoke manifest from the corpora plan, with a per-feature
@@ -4122,3 +4135,16 @@ SDK requirement (formerly 0.19.0); the widget API is unchanged. Rebuild consumer
 for the added Change notification flag. Remaining percentage-width semantics,
 rotated input stability, localization/reporting, settings, missing fonts and
 background I/O remain open; the whole D2 package is not complete.
+
+
+### Modern percentage-width basis delivered (2026-12-07)
+
+SDK 0.20.3 uses one private measurement budget across native layout and DOCX.
+The parent text extent is independent of indent and internal cell margins.
+Export explicitly selects mode 15. Legacy/default percentage semantics remain
+an explicit unsupported import decision, not a second canonical layout model.
+Eleven synthetic actual engine DOCX/native PDF inputs have fresh Word 16.0.20625
+captures and an offline source-hashed baseline. Small border-width/origin deltas
+remain explicit. No authored/checkpoint/widget-API format changes. See
+[ADR 095](../../fltk-writer/docs/adr/095-modern-percentage-table-profile.md) and
+[QUALITY](QUALITY.md) for evidence and remaining limits; broad TABLE/D2 gates stay open.

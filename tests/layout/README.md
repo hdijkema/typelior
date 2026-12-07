@@ -96,3 +96,5 @@ The original four-page body proof remains a separate regression.
 ## Nested-row qualification (2026-12-07)
 
 Nested oversized rows: `typelior-nested-row-fragments`, independent PDF and offline Word-baseline gates cover two/three levels, child/parent spans and a 600-line source-conservation case. Renderer-only targets stay inside CAIRO_ROOT. SDK minimum 0.19.2.
+
+The renderer integration profile now also requests docx from SDK 0.20.3. typelior-percent-widths produces eleven native PDF/DOCX cases; typelior-percent-width-word-baseline independently checks deterministic inputs and retained Word measurements, explicitly recording the remaining border gaps.

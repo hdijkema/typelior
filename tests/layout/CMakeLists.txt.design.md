@@ -215,3 +215,5 @@ the renderer passes paragraph/core-width cases. The full Cairo profile retains
 42 registered cases; the optional guard must not make headless discovery fail.
 
 SDK minimum is 0.19.2. Recursive nested-row layout/PDF/Word-observation checks are renderer-gated; the native nested-row campaign is serial and consumes installed writer 0.1.14. No new dependency or application ABI is introduced.
+
+SDK minimum is now 0.20.3. The Cairo integration profile also discovers docx for the percent-width producer; pure layout discovery remains renderer/docx-free. The native producer is a fixture prerequisite for the optional offline Word/PDF verifier.

@@ -72,3 +72,5 @@ native host additionally registers typelior-docx-native (`typelior --docx-smoke`
 in native-test builds): it uses the same smoke-only isolated state and qualifies
 filename/Save-As behavior on replacement Undo/Redo without depending on unrelated
 interaction stages. Normal startup does not enter this path.
+
+SDK 0.20.3 exports explicit compatibility mode 15 and qualifies legacy-percentage strict/partial reports. The legacy tablePreferredWidth corpus case requires explicit opt-in again; autofit remains information, but that does not make old percentage measurement equivalent.

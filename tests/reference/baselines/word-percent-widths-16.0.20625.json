@@ -1,0 +1,198 @@
+{
+  "captured_utc": "2026-12-07T18:43:30.675978+00:00",
+  "word_version": "16.0",
+  "word_build": "16.0.20625",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "active_printer": "Brother MFC-J4420DW Printer",
+  "complete": true,
+  "scope": "Modern mode 15, eleven synthetic percentage/physical probes. Shared basis and bounded retained outer-border differences; not general Word layout equivalence.",
+  "cases": [
+    {
+      "id": "percent-zero",
+      "input_sha256": "33ee97b04a43a32fe1a02b81faa9a7fa5de420d7ff452b4d9380b074b4d386ea",
+      "resaved_sha256": "a644a98bac99f275101dfc1862d75d82d1a26a643d1d155b6080d6e9ce7d25eb",
+      "pdf_sha256": "81baaf582658731e39bb770690100694d8bdcf57ecdd73ab008ce5c9602ada61",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        2398,
+        3596
+      ],
+      "word_alpha_left": 1010.4,
+      "word_beta_left": 3409.0,
+      "known_width_delta": -6,
+      "known_alpha_delta": 10.4,
+      "known_beta_delta": 9.0
+    },
+    {
+      "id": "percent-normal",
+      "input_sha256": "b0ef27d91ffe7217ceb58807333441750c5b65f8b40299ccfd717367d38e99bc",
+      "resaved_sha256": "99e00c6b3682f2d470a43526069267928e553b4a0afd1236c17d486d6dc99f2d",
+      "pdf_sha256": "3a03cd2d6165845742270651229f7e61bbd4f451eaeb933b532c699067d61af0",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        2398,
+        3596
+      ],
+      "word_alpha_left": 1114.08,
+      "word_beta_left": 3512.2,
+      "known_width_delta": -6,
+      "known_alpha_delta": 6.08,
+      "known_beta_delta": 4.2
+    },
+    {
+      "id": "percent-wide",
+      "input_sha256": "958e626f8ceab7775dd19e9a20ac72a5928208e4007580b82f7fceee0bf8be3f",
+      "resaved_sha256": "2ab1cb0302da770107792c02a4b8952ca194acdc2cb7448bccb21817957ba725",
+      "pdf_sha256": "ec62e09c09262bd704f9f2ac9dad94ed28c277b775c68c7a33973509b625f86e",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        2398,
+        3596
+      ],
+      "word_alpha_left": 1306.08,
+      "word_beta_left": 3704.2,
+      "known_width_delta": -6,
+      "known_alpha_delta": 6.08,
+      "known_beta_delta": 4.2
+    },
+    {
+      "id": "percent-indent",
+      "input_sha256": "884d4732d4cd8ab14ffd1d7c3fb20b4e0feaca9a9b4b2783cc59ab5c5c028b89",
+      "resaved_sha256": "c228bd43a5857d58b3aedbed65f380878ca540d8d085b7903a687fdb7de18b29",
+      "pdf_sha256": "5bbfa09ec72f059772f9035ac700bb4d19a83b8196f0d6c825cfc4788a36134c",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        2398,
+        3596
+      ],
+      "word_alpha_left": 1834.08,
+      "word_beta_left": 4232.2,
+      "known_width_delta": -6,
+      "known_alpha_delta": 6.08,
+      "known_beta_delta": 4.2
+    },
+    {
+      "id": "percent-center",
+      "input_sha256": "82b4525825ed56fc0a6e70ff8cf8d5bb515a29fe2b353e414ebf65d7f2cad6af",
+      "resaved_sha256": "b34f03eb35ac0123110c1eb9597c19cf7369121885420d5538b54931da77c647",
+      "pdf_sha256": "e68ad9b36e80b27e541f49b9cbbd8515ef7da1c87af9e799d21c10bc1657ab81",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        2398,
+        3596
+      ],
+      "word_alpha_left": 3110.8,
+      "word_beta_left": 5509.0,
+      "known_width_delta": -6,
+      "known_alpha_delta": 2.8,
+      "known_beta_delta": 1.0
+    },
+    {
+      "id": "percent-right",
+      "input_sha256": "696cf13404507369bffc32426b4cc3230f653c73071f8c2d5ae4e1dd036aa199",
+      "resaved_sha256": "2ebc48d29028ab41fee6595b30b16eb20a345d1f4614aa39e23e6cee4e2164e5",
+      "pdf_sha256": "7c29af690fa5cfe3b5c866125325d24c1ca56958c24d95f2e829e8893638b1ba",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        2398,
+        3596
+      ],
+      "word_alpha_left": 5110.6,
+      "word_beta_left": 7508.6,
+      "known_width_delta": -6,
+      "known_alpha_delta": 2.6,
+      "known_beta_delta": 0.6
+    },
+    {
+      "id": "percent-fraction",
+      "input_sha256": "e7f38d6704e67ed42e64c971254177c26a328beed60bda6a08f5defc8457b4af",
+      "resaved_sha256": "284a18a328c98c85ef74525855a92533eaa56bdc31ae37ff24bdaf04d4aa2bd4",
+      "pdf_sha256": "81fbcf9c4d1b7b321b4d7a7745dc6b543726b3121c4613fbeec7f9c8dc7e6567",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        1331,
+        1998
+      ],
+      "word_alpha_left": 1474.08,
+      "word_beta_left": 2803.6,
+      "known_width_delta": -3,
+      "known_alpha_delta": 6.08,
+      "known_beta_delta": 2.8
+    },
+    {
+      "id": "percent-full",
+      "input_sha256": "375fa95f673869e3a9a796136352e7ca25383b4c54bb10ea6edf2b7612adaddb",
+      "resaved_sha256": "084ba2b92c9a51c37f859035d83bcb30932761f300ea4237f2f33c165e3396ce",
+      "pdf_sha256": "c74fabc1ad7d28c8c9f2157f931efd5496f0c31feb727720ef85e166d02ebad6",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        3996,
+        5994
+      ],
+      "word_alpha_left": 1114.08,
+      "word_beta_left": 5110.6,
+      "known_width_delta": -10,
+      "known_alpha_delta": 6.08,
+      "known_beta_delta": 2.6
+    },
+    {
+      "id": "percent-nested",
+      "input_sha256": "c3d935bfd91e779955938fa4f90a3cbaf594cb13259699b419f16ccdb5cdfb3b",
+      "resaved_sha256": "aaf08b3e8e1c286a0c7dd7b06b35ae99aef438be021782ca76e6840093104dff",
+      "pdf_sha256": "53626d040810dea10249d8fa190da9210a2f0351c760ba4ca4670dd0992ea536",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        906,
+        1358
+      ],
+      "word_alpha_left": 1226.88,
+      "word_beta_left": 2131.6,
+      "known_width_delta": -6.4,
+      "known_alpha_delta": 10.88,
+      "known_beta_delta": 7.44
+    },
+    {
+      "id": "percent-nested-indent",
+      "input_sha256": "2022be0cfcb4a6969bb4d4562deff7e31859245ee8d919caaf6b48eafe64a3c5",
+      "resaved_sha256": "e9091788ddc449ab67dfa9b854c208bf9fd4eca547f540e987d94768a32d9015",
+      "pdf_sha256": "23211a092f772c432da44d42406364ba77c26e3f9cd2aeca673bed209173d687",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        906,
+        1358
+      ],
+      "word_alpha_left": 1466.88,
+      "word_beta_left": 2371.6,
+      "known_width_delta": -6.4,
+      "known_alpha_delta": 10.88,
+      "known_beta_delta": 7.44
+    },
+    {
+      "id": "physical-indent",
+      "input_sha256": "ad53c3f23affbda816627f4ce786157b4a551caaee92634a9447c9865f6fde40",
+      "resaved_sha256": "34cfe27b93cf7a355892d7ae58919eec7a40b21fc61f504401df3791600e2e25",
+      "pdf_sha256": "95a62b4aaab10346197c262d5c03bdc8baf6d8063eac657a1b2e105fa8270082",
+      "compatibility_mode": 15,
+      "pages": 1,
+      "grid_widths": [
+        2400,
+        3600
+      ],
+      "word_alpha_left": 1834.08,
+      "word_beta_left": 4234.6,
+      "known_width_delta": 0,
+      "known_alpha_delta": 6.08,
+      "known_beta_delta": 6.6
+    }
+  ]
+}

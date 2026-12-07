@@ -352,3 +352,5 @@ The application requires SDK 0.20.2 for Change::document_replaced. Rebuild sourc
 typelior-docx-native runs the dedicated isolated DOCX smoke stage serially. The broad application smoke remains registered with its unchanged assertions/time limit.
 
 Installed mode requires writer 0.1.15 with the corrected engine 0.20.2 package dependency; source mode reuses that same component tree.
+
+Installed host discovery requires SDK 0.20.3 for modern relative table widths and explicit compatibility output. Writer remains 0.1.15; its 0.20.2 minimum accepts this compatible patch.

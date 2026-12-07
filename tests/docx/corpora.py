@@ -20,13 +20,9 @@ def qualify(executable, cache, output):
         module.qualify(module.checked_bytes(cache, case), case)
         original = cache / case["filename"]
         converted = output / case["filename"]
-        required = {"table-floating": "floating-table", "table-cell-margin": "negative-table-indent"}.get(case["id"], "table-autofit")
-        # Autofit alone is an information notice now, so that fixture imports strictly.
-        strictly_supported = case["id"] == "tablePreferredWidth"
-        if strictly_supported:
-            run(executable, "inspect", original, expected=0, code="INFO table-autofit")
-        else:
-            run(executable, "inspect", original, expected=3, code=required)
+        required = {"table-floating": "floating-table", "table-cell-margin": "negative-table-indent"}.get(case["id"], "table-percent-compatibility")
+        # Autofit is informational; this fixture's legacy percentage basis is not.
+        run(executable, "inspect", original, expected=3, code=required)
         run(executable, "inspect", original, converted, "lossy", code=required)
         # A supported converted checkpoint must export and import without loss opt-in.
         run(executable, "inspect", converted, output / (case["id"] + "-second.docx"))

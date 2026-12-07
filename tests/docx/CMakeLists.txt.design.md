@@ -14,3 +14,5 @@ and Word-saved verification are manual commands, not CTest entries.
 ## D2 correctness increment
 
 Installed DOCX tests now require SDK 0.20.2. The independent package campaign includes retained narrow/equal/nested grids and explicit/missing/automatic/invalid theme fallback cases.
+
+SDK minimum is 0.20.3 for explicit modern compatibility output and legacy-percentage reports. Headless docx discovery still requires no renderer or FLTK.

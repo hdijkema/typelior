@@ -15,3 +15,5 @@ Arguments: executable, fixture cache and a private output folder. Missing or mod
 ## Relationships and qualification
 
 Uses `run` from packages.py and fixture rules from `tests/corpora`. A pass shows a documented limitation and converted-model roundtrip. It is not a compatibility score or Word-rendering claim.
+
+tablePreferredWidth now expects table-percent-compatibility refusal in strict mode: its legacy percentage semantics are not modern measurement. Autofit alone remains informational. Approved conversion writes mode 15 and the second import is strict. Pinned upstream bytes/hashes are unchanged.

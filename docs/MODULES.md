@@ -495,3 +495,13 @@ Floating placement reuses canonical AnchoredObject/FrameGeometry and a private v
 ## D2 preservation and file association (SDK 0.20.2)
 
 Replacement notifications survive Undo/Redo and grouped history. Typelior uses them to require Save As across Open history boundaries, while ordinary edits retain their file association. Save rejects a changed snapshot after modal approval before writing. DOCX conversion retains narrow/equal saved grids and distinguishes actual RGB fallbacks from unresolved theme colors. Canonical state and recovery versions are unchanged; rebuild consumers with the updated Change header. Qualification is recorded in Typelior QUALITY.md.
+
+
+## Modern percentage-width qualification (SDK 0.20.3)
+
+Native layout and DOCX share the containing-text basis and export selects mode
+15. Legacy percentage import is an explicit unsupported decision. The installed
+layout test profile produces actual engine DOCX/native PDFs and independently
+checks retained source-hashed Word measurements; it does not hide border deltas.
+See source designs, the shared ROADMAP and QUALITY. The host still owns file and
+loss decisions; no second model, checkpoint or widget geometry is added.
