@@ -1391,3 +1391,71 @@ Word document, recovery database or native clipboard was accessed.
 Engine behavior commit **5dd683a** and writer architecture/reference ADR commit
 **cf163a6** are pushed to main. No checkpoint model/version change was needed
 for SDK 0.19.1; static consumers were rebuilt.
+
+## Recursive nested tall rows (SDK 0.19.2, 2026-12-07)
+
+The existing row/span planner now recursively fragments oversized opted-in child
+bands after reserving enclosing effective margins and header prefixes. It retains
+canonical IDs, source UTF-8 bytes, logical heights and existing flat geometry.
+Actual remaining first-page capacity is forwarded to the child; the two-level
+regression rejects needless first-page postponement. No new public widget/model
+API, dependency or checkpoint version is introduced. Writer remains 0.1.14 and
+conditional persistence remains v21. All static consumers were rebuilt.
+
+New host coverage: two/three nesting levels, child and parent vertical spans,
+60/600-line source conservation, all-level native headers, ancestor/page bounds,
+innermost hits, selection, text edit/Undo and original geometry restoration.
+Exact/opt-out/oversized-header profiles reject without source mutation;
+cancellation aborts safely. Four searchable PDFs pass independent pypdf checks;
+direct and Poppler rasters have actual text and bounded ink. The inspected first
+page now contains child text rather than only preceding parent content.
+
+The native campaign edits a true continued child occurrence through two shared
+views, six insert/Undo cycles, child column drags at 75/100/150 percent without
+intermediate edits or parent width changes, repeated-header editing and readonly
+rejection. It uses test-process NativeEvents and observes deferred reveal timers.
+One owned OS window with injected events does not qualify physical DPI or
+sustained multiple OS-window behavior. Final screenshot inspected:
+`build/viewport/nested-row-fragments/nested-tall-views.png`.
+
+Two newly generated synthetic Word probes were opened only by the bounded owned
+Word 16.0.20625 runner (55-second campaign limit, no existing Word session).
+Input/resaved/PDF SHA256 identities and all 61 source lines were verified. The
+reviewed baseline is `tests/reference/baselines/word-nested-rows-16.0.20625.json`;
+raw owned capture is `build/nested-word-capture`. Offline verification regenerates
+and hashes inputs, checks native PDF text and explicitly records the difference:
+Word preserves source but does not repeat inner headers on every data page;
+native retains its all-level repeat policy. Word probes have 9/11 pages; native
+PDF profiles have 8/16/8/8 pages. Required trailing Word paragraphs, different
+header policy and metrics mean page/font/packing equality is not asserted.
+These fixture generators are not a production DOCX importer/exporter.
+
+| Final campaign | Result | Log relative to repository |
+| --- | --- | --- |
+| Source host | 33/33 | build/Release/nested-qualified-tests.log |
+| Installed host | 33/33 | build/installed-font-tab/nested-qualified-tests.log |
+| Full layout/PDF/reference | 45/45 | build/layout/nested-qualified-tests.log |
+| New nested-row focused subset | 3/3 | build/layout/nested-final-focused-tests.log |
+| Installed native viewport | 10/10 | build/viewport/nested-qualified-tests.log |
+| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/nested-qualified-tests.log |
+| Engine contracts | 1/1 | ../../turjan-docengine/build/full/nested-qualified-tests.log |
+| Renderer-free installed layout | 2/2 | build/layout-headless-only/nested-qualified-tests.log |
+
+GUI campaigns were serial, with unchanged existing per-test limits. Final source,
+installed, viewport and layout totals were 131.64s, 105.30s, 17.83s and 101.37s.
+An earlier final source campaign passed 32/33: the existing rotated across-axis
+navigation assertion reported source offset 1 rather than the next line. Retained
+log: `build/Release/nested-navigation-original-failure.log`. Failure-only geometry/
+key diagnostics were added without changing production behavior or assertions.
+The focused diagnostic run passed 1/1, then both full host campaigns passed 33/33.
+This does not establish the intermittent failure's cause or a production fix;
+keep it open alongside physical/stress qualification, rather than hiding it as a
+clean first-pass result. No timeout or correctness check was relaxed.
+
+The native planner remains conservative for deeper/late partial-page packing.
+Temporary retained natural child geometry adds memory and can be recomputed by
+lookahead; no general incremental cache or new large-document performance claim
+is made. Rotated/floating row flow, independent per-row grids, full DOCX exchange
+and complete professional Word equivalence remain open.
+
+Engine **f5d5505** and writer architecture ADR **b9333ef** are pushed to main.

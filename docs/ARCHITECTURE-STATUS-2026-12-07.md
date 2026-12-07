@@ -206,3 +206,14 @@ Current campaigns: source and installed host 33/33 each, layout/PDF/reference
 42/42, final viewport 9/9, installed core 1/1 and fresh renderer-free layout profile
 2/2. Final campaign logs, timing limits and inspected comparison artifacts are
 recorded in QUALITY.md.
+
+## Follow-up: recursive nested rows (SDK 0.19.2)
+
+The later same-day increment closes oversized opted-in nested-band fragmentation through the existing row/span planner, including child/parent vertical spans. Public model/widget/checkpoint contracts are unchanged. Natural nested units are retained privately; the same flat geometry still drives screen, hit testing and PDF. Conservative packing and native all-level header repetition differ from Word in the new source-hashed observations. See the table plan and QUALITY.md for final evidence. Rotated/floating flow, full DOCX exchange and production physical stress remain open.
+
+Final nested-row qualification: source and installed host **33/33** each,
+layout/PDF/reference **45/45**, installed native viewport **10/10**, installed
+core **1/1**, engine contracts **1/1**, renderer-free layout **2/2**. Engine
+f5d5505 and writer ADR b9333ef are pushed. QUALITY.md retains the earlier
+intermittent rotated-navigation failure, diagnostic run and final complete logs;
+it is not claimed as a resolved production defect.

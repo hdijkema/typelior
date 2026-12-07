@@ -472,3 +472,7 @@ Architecture snapshot and diagrams: [7 December 2026](ARCHITECTURE-STATUS-2026-1
 Word cell probes are separated into deterministic input generation, optional bounded
 capture, reviewed observation extraction, native model counterparts and an offline
 policy verifier. The latter is not a production DOCX adapter.
+
+## Nested tall-row increment (2026-12-07)
+
+SDK 0.19.2 reuses the row/span planner recursively; writer API 0.1.14 and checkpoint v21 are unchanged. Typelior owns `tests/layout/nested_row_fragments.cpp`, its independent PDF verifier, `tests/viewport/nested_row_fragments.cpp` and source-hashed Word observation equipment. Synthetic native tests use the process-local input boundary and observe deferred reveal timers. See TABLE-EDITING-PLAN.md and QUALITY.md for final campaigns and conservative packing/header-policy differences. Static source and installed consumers must rebuild.

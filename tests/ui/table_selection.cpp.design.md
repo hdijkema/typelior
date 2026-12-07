@@ -169,3 +169,7 @@ ADR 088 and QUALITY.md for exact evidence and remaining limits.
 The final ordering regression opts out, edits table defaults, then changes one
 explicit side. Untouched explicit sides must retain the pre-dialog visible values;
 Cancel and one Undo still preserve the complete original policy/default set.
+
+## Rotated navigation diagnostics (2026-12-07)
+
+The full nested-row qualification encountered an intermittent across-axis rotated-line assertion. Failure-only diagnostics retain the key/modifier state, source offset and each shaped line's physical rotation/bounds/visible clip. They do not retry an event, relax an assertion or change production behavior. The first instrumented focused run passed; that alone does not establish a cause or a production fix. See QUALITY.md for the retained original failure and final campaigns.

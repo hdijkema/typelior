@@ -1,0 +1,121 @@
+{
+  "word_version": "16.0",
+  "word_build": "16.0.20625",
+  "captured_utc": "2026-12-07T09:29:32.335855+00:00",
+  "scope": "Source conservation and nested header policy; not exact page/font parity.",
+  "cases": [
+    {
+      "id": "nested-tall",
+      "depth": 2,
+      "input_sha256": "c076ad7683a8a138c9e8e1f73c700f27c3a4789da73873e2ea01320789b2897f",
+      "resaved_sha256": "c51149f2b50e0f870d9474a55e3fea952d7e7366551e68aabb83d7a6671f4801",
+      "pdf_sha256": "4211a5131dd1675baabe964a2dccc5915733a6990ffcc9959702b89bd3cab3fe",
+      "pages": 9,
+      "source_lines_once": 61,
+      "headers_per_page": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "deep-tall",
+      "depth": 3,
+      "input_sha256": "a6d3550c9afa2308e98c4626e54493dc06c5e8f0305fd25440f67fe64d1a99a5",
+      "resaved_sha256": "24c58157cbdca94292d7321f57f0d1705b78e2971a8db1670b4f555f5e683f90",
+      "pdf_sha256": "e2531fe63c19fbeb95a6db05f8399ef7c9d0d245801a7cbf55e29790751817a0",
+      "pages": 11,
+      "source_lines_once": 61,
+      "headers_per_page": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}

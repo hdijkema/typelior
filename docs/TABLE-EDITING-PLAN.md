@@ -4,8 +4,9 @@ Priority updated 2026-12-04: full professional table functionality, delivered in
 qualified increments. The earlier ribbon correction is complete. Checkboxes describe delivered behavior; unchecked items remain open.
 The existing canonical rectangular/nested table model is the starting point.
 
-Latest increment (2026-12-07): SDK 0.19.0 / writer 0.1.14 adds native cell
-wrap/fit, live table-default margins and conditional v21 persistence. Tall logical
+Latest increment (2026-12-07): SDK 0.19.2 / writer 0.1.14 supports recursive
+oversized opted-in nested-row fragments. Cell wrap/fit, live table defaults and
+conditional v21 persistence were delivered earlier the same day. Tall logical
 rows, mixed row scopes and shared-grid Cell width were delivered on 2026-12-06.
 See the final increment sections for current capability matrices; earlier dated
 SDK sections retain their historical scope.
@@ -22,7 +23,7 @@ Undo/Redo and reference evidence. Detailed capability checkboxes follow below.
 | B | Merge and split | **B.1 and B.2 delivered.** Spans/coverage, cell merge/refinement, span-aware bands, table split/join and sustained model/native/nested campaigns. Next: C, row/cell properties. |
 | C | Complete table/row/column/cell properties | **Row profile and shared-grid Cell width delivered.** Mixed selected-row rule/height/split, Previous/Next, sizing/margins/alignment/direction, RTL and percent grid widths. Native cell wrap/fit and default-margin inheritance are delivered; independent row-specific widths and exact Word fit/autofit reference equivalence remain open. |
 | D | Borders, fill and table styles | **Initial native profile delivered.** Shared-edge borders, thickness/style/color, cell fill/patterns, five presets, header/total/first/last/banded flags and matching screen/PDF output. Native private-draft dialog and shared ribbon SVG. |
-| E | Pagination and flow | Repeating leading header rows and whole-table keep delivered; rows across pages, paragraph/table constraints, then floating tables with anchors/text wrap. Captions, sequence fields and cross-references. |
+| E | Pagination and flow | Root and recursive nested auto/minimum rows, connected spans, repeated headers, per-piece alignment and whole-table keep delivered. Rotated/floating flow, anchors/text wrap, captions and broader Word equivalence remain open. |
 | F | Interoperability and production qualification | DOCX roundtrips against Word, semantic PDF/accessibility, keyboard/selection/clipboard, multi-window history, malformed input, long documents and measured performance. Word comparisons begin in B and continue through all milestones. |
 
 ### B.1 Completed: merged-cell foundation (2026-12-04)
@@ -596,7 +597,8 @@ cases. See QUALITY.md for artifact paths, observed scope and remaining limits.
   repeated-header and continuation occurrences.
 - [ ] Independent row-specific cell-width grids and persisted per-cell percent rules.
 - [x] Native cell wrap/fit and inheritance from table-default margins (SDK 0.19.0).
-- [ ] Split an oversized atomic nested child band recursively; rotated outer flow.
+- [x] Split oversized opted-in nested child bands through the existing row/span planner.
+- [ ] Rotated outer flow.
 - [ ] Floating tables, anchors/wrapping and full professional DOCX/Word roundtrip.
 - [ ] Full physical DPI, sustained multiple OS-window and measured large-table
   qualification. Two injected shared views do not close this gate.
@@ -652,3 +654,32 @@ logs and inspected artifacts are recorded in QUALITY.md. Engine 7bb77ee and writ
 The native no-wrap option remains strict and differs from the observed fixed-width
 Word case. That mismatch is reported by the regression test and does not count as
 Word parity. See ARCHITECTURE-STATUS-2026-12-07.md and QUALITY.md for evidence.
+
+## Recursive nested-row fragmentation (2026-12-07)
+
+- [x] Reuse the same planner after reserving enclosing effective margins/headers.
+- [x] Preserve canonical UTF-8 bytes, IDs, logical heights and per-piece geometry.
+- [x] Cover two/three levels, connected child and parent spans, 60/600 source lines,
+  nested headers, innermost hits, selection and source edit/Undo.
+- [x] Check independent searchable PDF and bounded direct/Poppler raster ink.
+- [x] Edit continued child text/repeated headers through two shared native views;
+  resize the child columns at 75/100/150 percent with one Undo and no parent edit.
+- [x] Capture two isolated synthetic Word cases, hash inputs/resaved copies/PDFs
+  and retain an offline gate with explicit header-policy differences.
+- [ ] Global/Word-optimal packing, rotated/floating flow, independent row grids,
+  general DOCX roundtrip and physical DPI/sustained OS-window qualification.
+
+Every row in a split connected band opts in. Unsupported exact/header/rotated
+profiles reject without source mutation. The model/API/checkpoint do not change;
+SDK 0.19.2 is a behavior patch and requires static consumers to rebuild. Child
+fragments are prepared conservatively: partial pages can retain unused space.
+Word 16.0.20625 preserves all probe text but does not repeat nested headers on
+each data page. Native deliberately retains its all-level repeat policy.
+Broad 1.2/1.3 and physical 2.1 gates remain open. See QUALITY.md for final evidence.
+
+Final nested-row qualification: source and installed host **33/33** each,
+layout/PDF/reference **45/45**, installed native viewport **10/10**, installed
+core **1/1**, engine contracts **1/1**, renderer-free layout **2/2**. Engine
+f5d5505 and writer ADR b9333ef are pushed. QUALITY.md retains the earlier
+intermittent rotated-navigation failure, diagnostic run and final complete logs;
+it is not claimed as a resolved production defect.

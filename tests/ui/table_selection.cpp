@@ -15,6 +15,7 @@
 #include <chrono>
 #include <array>
 #include <cmath>
+#include <iostream>
 #include <stdexcept>
 using namespace turjan;
 namespace {
@@ -579,6 +580,14 @@ void Application::test_table_selection(const char* capture) {
         document_->edit("Direction multiline fixture",[&](Edit& edit) { edit.insert({paragraph,0},"First\n"); }); wait();
         active_->select({{{paragraph,0}},{{paragraph,0}}}); active_->focus_editor();
         const auto old_key=Fl::e_keysym; Fl::e_keysym=key; canvas->handle(FL_KEYDOWN); Fl::e_keysym=old_key;
+        if(active_->selection().last.position.paragraph!=paragraph || active_->selection().last.position.byte_offset<6) {
+            std::cerr<<"Rotated cross-line key="<<key<<" state="<<Fl::e_state<<" goal source="<<paragraph<<" actual="<<active_->selection().last.position.byte_offset<<"\n";
+            const auto geometry=active_->layout();
+            for(const auto& page:geometry->pages) for(const auto& line:page.lines) if(line.paragraph==paragraph) {
+                const auto bounds=line_bounds(line); const auto visible=visible_vertical_bounds(line);
+                std::cerr<<"line "<<line.first<<":"<<line.last<<" rotation="<<int(line.rotation.direction)<<" rect="<<bounds.x<<","<<bounds.y<<","<<bounds.width<<","<<bounds.height<<" clip="<<visible.top<<","<<visible.bottom<<"\n";
+            }
+        }
         require(active_->selection().last.position.paragraph==paragraph && active_->selection().last.position.byte_offset>=6,"Across-axis arrow missed the next rotated line");
         document_->undo(); wait();
     };

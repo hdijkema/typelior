@@ -893,3 +893,7 @@ separates implemented model/widget/host responsibilities, GUI/worker ownership,
 full flow versus local paint invalidation, DOCX gaps and Word observation scope.
 Eight new policy observations drive SDK 0.19.1 short-fit spacing. General noWrap
 width/autofit equivalence and host marking/custom painting APIs remain open.
+
+## Nested tall-row increment (2026-12-07)
+
+SDK 0.19.2 reuses the row/span planner recursively; writer API 0.1.14 and checkpoint v21 are unchanged. Typelior owns `tests/layout/nested_row_fragments.cpp`, its independent PDF verifier, `tests/viewport/nested_row_fragments.cpp` and source-hashed Word observation equipment. Synthetic native tests use the process-local input boundary and observe deferred reveal timers. See TABLE-EDITING-PLAN.md and QUALITY.md for final campaigns and conservative packing/header-policy differences. Static source and installed consumers must rebuild.

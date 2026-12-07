@@ -45,3 +45,7 @@ remove/undo. Repaint compares partial/full images after grid insertion, row grow
 selection, removal and history. Blink checks distinguish external whole-window
 exposure from required local child paints. Run native suites sequentially on a
 Windows display; mandatory tests never touch system clipboard or normal recovery.
+
+## Nested-row qualification (2026-12-07)
+
+The serial nested-row UI fixture consumes installed SDK 0.19.2/writer 0.1.14. It edits true continued child text/repeated headers through two shared views and drags child columns at three zoom scales using points inside the visible viewport. NativeEvents and timer settling bound synthetic input; physical multi-window/DPI stress remains open.

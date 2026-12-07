@@ -179,3 +179,5 @@ ADR 088 and QUALITY.md for exact evidence and remaining limits.
 ## Word policy / architecture report increment (2026-12-07)
 
 Installed viewport consumers use SDK 0.19.1 and unchanged writer 0.1.14 API. GUI qualification remains serial and Windows scoped.
+
+SDK minimum is 0.19.2. Recursive nested-row layout/PDF/Word-observation checks are renderer-gated; the native nested-row campaign is serial and consumes installed writer 0.1.14. No new dependency or application ABI is introduced.

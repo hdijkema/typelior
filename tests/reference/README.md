@@ -201,3 +201,7 @@ its source hashes. Layout verification uses this baseline offline, without Word.
 This is alignment-policy evidence. Requested font names, minimum row-height mapping
 and full pagination/row packing are separate compatibility work; do not infer exact
 Word geometry or font-byte identity from these four captures.
+
+## Nested-row qualification (2026-12-07)
+
+Nested tall-row probes use generate-nested-rows.py, the existing bounded run-word-capture.py and observe-nested-rows.py. Capture only owned synthetic documents; reject existing Word sessions. The reviewed word-nested-rows-16.0.20625.json baseline is source-hashed and checked offline by verify-nested-rows.py. Native repeats inner headers; Word in these probes does not. This explicit policy difference is not DOCX/font/packing parity.

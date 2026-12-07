@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-viewport-tests LANGUAGES CXX)
-find_package(turjan-docengine 0.19.1 CONFIG REQUIRED COMPONENTS renderer)
+find_package(turjan-docengine 0.19.2 CONFIG REQUIRED COMPONENTS renderer)
 find_package(fltk-writer 0.1.14 CONFIG REQUIRED COMPONENTS paged-view)
 find_package(FLTK 1.4.5 CONFIG REQUIRED)
 add_executable(typelior-viewport-tests viewport.cpp)
@@ -79,3 +79,12 @@ endif()
 add_test(NAME typelior-cell-alignment-ui COMMAND typelior-cell-alignment-ui
     "${CMAKE_CURRENT_SOURCE_DIR}/../../resources/fonts/LiberationSerif-Regular.ttf" "${CMAKE_CURRENT_BINARY_DIR}/cell-alignment")
 set_tests_properties(typelior-cell-alignment-ui PROPERTIES TIMEOUT 40 RUN_SERIAL TRUE)
+
+add_executable(typelior-nested-row-ui nested_row_fragments.cpp)
+target_link_libraries(typelior-nested-row-ui PRIVATE fltk-writer::paged-view turjan::renderer fltk::images)
+if(MSVC)
+    target_compile_options(typelior-nested-row-ui PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME typelior-nested-row-ui COMMAND typelior-nested-row-ui
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../resources/fonts/LiberationSerif-Regular.ttf" "${CMAKE_CURRENT_BINARY_DIR}/nested-row-fragments")
+set_tests_properties(typelior-nested-row-ui PROPERTIES TIMEOUT 40 RUN_SERIAL TRUE)

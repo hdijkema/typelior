@@ -92,3 +92,7 @@ independently render page-N.png with Poppler and check pypdf text/font embedding
 cell text bounds and thin grid visibility. The synthetic 12x2 fixture spans two
 pages; table row growth/undo and unsupported oversized/nested cases are explicit.
 The original four-page body proof remains a separate regression.
+
+## Nested-row qualification (2026-12-07)
+
+Nested oversized rows: `typelior-nested-row-fragments`, independent PDF and offline Word-baseline gates cover two/three levels, child/parent spans and a 600-line source-conservation case. Renderer-only targets stay inside CAIRO_ROOT. SDK minimum 0.19.2.

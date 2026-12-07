@@ -213,3 +213,5 @@ Renderer-dependent option/reference targets are gated by CAIRO_ROOT, like the
 older output fixtures. A fresh layout-only configure/build/test without requesting
 the renderer passes paragraph/core-width cases. The full Cairo profile retains
 42 registered cases; the optional guard must not make headless discovery fail.
+
+SDK minimum is 0.19.2. Recursive nested-row layout/PDF/Word-observation checks are renderer-gated; the native nested-row campaign is serial and consumes installed writer 0.1.14. No new dependency or application ABI is introduced.
