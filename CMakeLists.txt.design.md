@@ -264,7 +264,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 
 Requires writer 0.1.10 and SDK 0.16 for repeated header metadata and caret occurrence.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
 
 ## Table flow and insertion increment (2026-12-05)
 
@@ -344,3 +344,11 @@ SDK minimum is 0.19.3 for placement tests. TYPELIOR_TEST_EXTERNAL_DOCX is opt-in
 ## DOCX Open/Save (2026-12-07)
 
 The application now needs the engine's optional `turjan::docx` component and SDK 0.20.1 (`Edit::replace_document`, `DocxOptions::first_id`). Source mode sets `TURJAN_BUILD_DOCX` before adding the writer subproject, which adds the engine; installed mode requires the `docx` component next to `renderer`. The static library `typelior-docx-files` (src/docx_files.cpp) is linked by the application and by the headless workflow test; `src/docx_actions.cpp` and `tests/ui/docx_files.cpp` are part of the application target. The vendored pugixml and miniz are private to the engine and add no Typelior dependency.
+
+## D2 correctness increment
+
+The application requires SDK 0.20.2 for Change::document_replaced. Rebuild source/installed consumers; no recovery payload change is required.
+
+typelior-docx-native runs the dedicated isolated DOCX smoke stage serially. The broad application smoke remains registered with its unchanged assertions/time limit.
+
+Installed mode requires writer 0.1.15 with the corrected engine 0.20.2 package dependency; source mode reuses that same component tree.

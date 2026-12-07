@@ -6,6 +6,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <stdexcept>
 using namespace turjan;
 namespace {
@@ -42,6 +43,7 @@ void Application::test_docx_files() {
     };
     const auto accept = [](const std::vector<DocxIssue>&) { return true; };
 
+    wait_layout();
     const auto original = flatten(*document_->snapshot(), body_story);
     require(!save_item_ || !save_item_->active(), "Save was active without a DOCX path");
     require(store_docx(file, accept) && fs::exists(file) && docx_path_ == file, "Save as DOCX failed");
@@ -67,12 +69,28 @@ void Application::test_docx_files() {
     wait_layout();
     execute(undo);
     wait_layout();
+    require(docx_path_ == file && save_item_->active(), "Ordinary Undo forgot the file association");
     execute(undo);
     wait_layout();
     require(flatten(*document_->snapshot(), body_story) == edited, "Undo of Open did not restore the working document");
-    execute(redo);
+    require(docx_path_.empty() && !save_item_->active(), "Undo of Open retained an unsafe Save destination");
+    require(std::string_view(window_.label()).find("native.docx") == std::string_view::npos,
+            "Undo of Open retained the wrong filename in the title");
+    // Direct document commands also cover keyboard/widget Undo/Redo paths that
+    // bypass Application::execute; the observer must enforce the same policy.
+    document_->redo();
     wait_layout();
     require(flatten(*document_->snapshot(), body_story) == original, "Redo of Open lost the opened document");
+    require(docx_path_.empty() && !save_item_->active(), "Redo of Open silently reassociated a file");
+    const auto copy = folder / "restored-copy.docx";
+    require(store_docx(copy, accept) && docx_path_ == copy, "Save As did not associate the restored document");
+    const auto immutable_file = typelior::read_docx_file(file);
+    document_->undo();
+    wait_layout();
+    require(docx_path_.empty() && !save_item_->active(), "Direct Undo bypassed file safety after Save As");
+    require(typelior::read_docx_file(file) == immutable_file, "Undo/Redo changed the original file");
+    document_->redo();
+    wait_layout();
 
     // A declined decision leaves everything as it was; a corrupt file is rejected cleanly.
     const auto garbage = folder / "garbage.docx";
@@ -89,4 +107,28 @@ void Application::test_docx_files() {
     update_title();
     fs::remove_all(folder);
 }
+#ifdef TYPELIOR_TEST_CAPTURE
+// Run just the real DOCX workflow, independently of unrelated interaction stages.
+// The smoke constructor uses synthetic content, bundled fonts and no user settings.
+int Application::docx_test() {
+    try {
+        window_.show();
+        document_->edit("Synthetic DOCX workflow", [](Edit& edit) {
+            edit.insert({1, 0}, "Before the table");
+            const auto table = edit.insert_table(body_story, 1, 2, 2);
+            edit.set_table_column_widths(table, {2000, 3000});
+            const auto cell = find_table(edit.state(), table).cells.front();
+            edit.insert({find_story(edit.state(), cell).blocks.front().id, 0}, "Cell text");
+            edit.append_paragraph("After the table");
+        });
+        test_docx_files();
+        window_.hide();
+        return 0;
+    } catch (const std::exception& error) {
+        window_.hide();
+        std::cerr << "DOCX workflow: " << error.what() << '\n';
+        return 1;
+    }
+}
+#endif
 #endif

@@ -54,4 +54,4 @@ rather than silently losing properties. The SQLite schema/container is unchanged
 Conditional v10 retains physical table column widths through exact bounded codec
 records and canonical import validation; automatic-only states keep prior byte
 profiles. SQLite schema is unaffected and older readers reject v10 explicitly.
-See the implementation design and TABLE-EDITING-PLAN.md for scope.
+See the implementation design and [table chapter](../docs/ROADMAP.md#tables-table-editing-plan) for scope.

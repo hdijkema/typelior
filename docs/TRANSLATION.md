@@ -30,7 +30,7 @@ This catalog covers the current ribbon, menus, style controls and formatting dia
 Uncommon errors, native FLTK-owned alert captions and illustrative preview paragraphs
 can still be English. Shared document windows have a separate caption audit pending.
 Plural-aware formatting/external gettext tooling remain in the
-[formatting plan](FORMATTING-PLAN.md); these are not silently claimed as complete.
+[formatting plan](ROADMAP.md#formatting-formatting-dialogs-delivery-plan); these are not silently claimed as complete.
 
 style_caption(key,name) limits built-in style-name translation to the exact original
 preset key/name pair. Renamed or custom names bypass lookup, including names such as

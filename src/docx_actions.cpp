@@ -96,10 +96,6 @@ void Application::report_file_error(const char* headline, const std::exception& 
 // Load by path: fonts are prepared from the imported snapshot before it replaces the
 // document, so the first layout never meets a family without resources.
 bool Application::load_docx(const std::filesystem::path& path, const typelior::AcceptOmissions& accept) {
-#ifdef TYPELIOR_PAGED_PREVIEW
-    active_->editor().clear_typing_format();
-    active_->editor().break_group();
-#endif
     const auto issues = typelior::open_docx(*document_, path, accept, [this](const Snapshot& imported) {
 #ifdef TYPELIOR_PAGED_PREVIEW
         typelior::font_catalog().ensure_document(imported);
@@ -109,6 +105,10 @@ bool Application::load_docx(const std::filesystem::path& path, const typelior::A
 #endif
     });
     if (!issues) return false;
+#ifdef TYPELIOR_PAGED_PREVIEW
+    active_->editor().clear_typing_format();
+    active_->editor().break_group();
+#endif
     docx_path_ = path;
     docx_saved_revision_ = document_->snapshot()->revision;
     const auto omitted = unsupported_count(*issues);

@@ -5,7 +5,7 @@ Normal startup restores one local working document from
 empty paragraph. Native smoke tests bypass that location; test recovery mode takes
 an explicit isolated path. This store is **unencrypted SQLite**, separate from
 Anathrion/ZC4 data and keys. DOCX files are opened and saved explicitly through the
-File menu ([DOCX plan](DOCX-PLAN.md)); that workflow is separate from this store,
+File menu ([DOCX plan](ROADMAP.md#docx-docx-support-plan)); that workflow is separate from this store,
 which keeps the working document. See "DOCX files and recovery" below.
 
 ## Data and publication

@@ -1283,8 +1283,19 @@ void Application::status() {
 
 // Notifications run after ranges and document are published. Allocation failure
 // in the optional status text must not escape the engine's noexcept callback.
-void Application::changed(void* context, const Change&) noexcept {
-    try { static_cast<Application*>(context)->status(); }
+void Application::changed(void* context, const Change& change) noexcept {
+    try {
+        auto* application = static_cast<Application*>(context);
+        if (change.document_replaced) {
+            // Replacement Undo/Redo may restore another file's content. Require
+            // Save As; a successful Open associates its new path after publication.
+            application->docx_path_.clear();
+            application->docx_saved_revision_ = 0;
+            application->docx_note_.clear();
+            application->update_docx_menu();
+        }
+        application->status();
+    }
     catch (...) { /* The committed document remains usable without a status refresh. */ }
 }
 
@@ -1524,6 +1535,14 @@ int Application::run(const char* capture) {
 int main(int argc, char** argv) {
     try {
 #ifdef TYPELIOR_TEST_CAPTURE
+#ifdef TYPELIOR_PAGED_PREVIEW
+        if (argc == 2 && std::string_view(argv[1]) == "--docx-smoke") {
+            typelior::use_system_fonts(false);
+            FLTK_Css::use_flat_scheme();
+            Application application(true);
+            return application.docx_test();
+        }
+#endif
 #if defined(TYPELIOR_PAGED_PREVIEW) && defined(_WIN32)
         if (argc == 3 && std::string_view(argv[1]) == "--font-probe") return typelior::system_font_probe(utf8_path(argv[2]));
 #endif

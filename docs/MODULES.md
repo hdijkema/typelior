@@ -23,7 +23,7 @@ Opening and saving a DOCX file is one chain: File menu (main.cpp) -> `Applicatio
 or `save_docx_file` (docx_actions.cpp, chooser and confirmations) -> `load_docx` / `store_docx`
 -> `typelior::open_docx` / `save_docx` (docx_files.cpp) -> `turjan::import_docx` +
 `Edit::replace_document`, or `turjan::export_docx` + atomic file write. The plan and
-limits are in [DOCX-PLAN.md](DOCX-PLAN.md).
+limits are in [DOCX chapter](ROADMAP.md#docx-docx-support-plan).
 
 The existing module/history index follows.
 
@@ -69,7 +69,7 @@ synthetic layout contexts and the installed-core boundary.
 | [Rendering build](../poc/rendering/CMakeLists.txt) | Optional backend/proof dependencies | [design](../poc/rendering/CMakeLists.txt.design.md) |
 | [Cairo repair](../poc/rendering/cairo-win32-no-dwrite.patch) | Bounded external Windows build fix | [design](../poc/rendering/cairo-win32-no-dwrite.patch.design.md) |
 
-The [consolidated results](PHASE2-RESULTS.md) distinguish prototypes from production
+The [consolidated results](ROADMAP.md#stage2-phase-2-results-and-phase-3-entry-gate) distinguish prototypes from production
 APIs and record why graph topology must join canonical document history.
 
 
@@ -78,7 +78,7 @@ APIs and record why graph topology must join canonical document history.
 - [Installed shaping scenarios](../tests/shaping/runs.cpp),
   [design](../tests/shaping/runs.cpp.design.md),
   [CMake design](../tests/shaping/CMakeLists.txt.design.md).
-- [Phase 3 progress](PHASE3-PROGRESS.md): canonical model and run-adapter evidence,
+- [Phase 3 progress](ROADMAP.md#stage3-phase-3-progress-basic-layout-and-native-viewport-delivered): canonical model and run-adapter evidence,
   with explicit basic-profile limits and the next native viewport task.
 
 
@@ -315,7 +315,7 @@ See [current responsibilities and contracts](ARCHITECTURE.md) for SDK 0.7 line s
 
 ## Formatting and localization
 
-[Detailed formatting plan](FORMATTING-PLAN.md) tracks appearance separately from
+[Detailed formatting plan](ROADMAP.md#formatting-formatting-dialogs-delivery-plan) tracks appearance separately from
 engine-backed Word paragraph/typography behavior. [Translations](TRANSLATION.md)
 describes Presentation -> built-in catalog -> copied native chrome.
 [translations.h](../src/translations.h.design.md) owns the lookup contract;
@@ -343,7 +343,7 @@ profiles when not needed; SQLite schema is unchanged. Structural selection is
 transient. TSV is plain copied text, not structured rich-table paste. Metadata is
 retained but tagged-PDF/UIA export is still open. Row/Cell pages, spans/merge/split,
 headers, border/shading, floating wrap and captions remain in the
-[table plan](TABLE-EDITING-PLAN.md). See
+[table plan](ROADMAP.md#tables-table-editing-plan). See
 [ADR-067](../../fltk-writer/docs/adr/067-structural-table-selection.md).
 
 ## B.1 cell spans, merge and split
@@ -446,7 +446,7 @@ These synthetic native events are not physical mouse/keyboard qualification.
 
 Deletion menus name selected rows/columns and their count; deleting the table and
 its contents is separate from clearing selected cell contents. Readonly disables
-destructive ribbon controls. See TABLE-EDITING-PLAN.md for remaining professional
+destructive ribbon controls. See [table chapter](ROADMAP.md#tables-table-editing-plan) for remaining professional
 row/cell, full physical/DPI, floating toolbar and accessibility gates.
 
 ## Contextual table design and menu images
@@ -486,8 +486,12 @@ policy verifier. The latter is not a production DOCX adapter.
 
 ## Nested tall-row increment (2026-12-07)
 
-SDK 0.19.2 reuses the row/span planner recursively; writer API 0.1.14 and checkpoint v21 are unchanged. Typelior owns `tests/layout/nested_row_fragments.cpp`, its independent PDF verifier, `tests/viewport/nested_row_fragments.cpp` and source-hashed Word observation equipment. Synthetic native tests use the process-local input boundary and observe deferred reveal timers. See TABLE-EDITING-PLAN.md and QUALITY.md for final campaigns and conservative packing/header-policy differences. Static source and installed consumers must rebuild.
+SDK 0.19.2 reuses the row/span planner recursively; writer API 0.1.14 and checkpoint v21 are unchanged. Typelior owns `tests/layout/nested_row_fragments.cpp`, its independent PDF verifier, `tests/viewport/nested_row_fragments.cpp` and source-hashed Word observation equipment. Synthetic native tests use the process-local input boundary and observe deferred reveal timers. See [table chapter](ROADMAP.md#tables-table-editing-plan) and QUALITY.md for final campaigns and conservative packing/header-policy differences. Static source and installed consumers must rebuild.
 
 ## Placement/corpus increment (2026-12-07)
 
-Floating placement reuses canonical AnchoredObject/FrameGeometry and a private validated draft. The independent corpus package layer is owned by tests/corpora and does not call an engine importer. See FLOATING-OBJECTS-PLAN.md for pending flow/rendering/Word mapping boundaries.
+Floating placement reuses canonical AnchoredObject/FrameGeometry and a private validated draft. The independent corpus package layer is owned by tests/corpora and does not call an engine importer. See [floating-unit chapter](ROADMAP.md#floating-floating-units-shared-foundation-and-delivery-plan) for pending flow/rendering/Word mapping boundaries.
+
+## D2 preservation and file association (SDK 0.20.2)
+
+Replacement notifications survive Undo/Redo and grouped history. Typelior uses them to require Save As across Open history boundaries, while ordinary edits retain their file association. Save rejects a changed snapshot after modal approval before writing. DOCX conversion retains narrow/equal saved grids and distinguishes actual RGB fallbacks from unresolved theme colors. Canonical state and recovery versions are unchanged; rebuild consumers with the updated Change header. Qualification is recorded in Typelior QUALITY.md.

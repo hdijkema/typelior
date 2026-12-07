@@ -66,7 +66,7 @@ Native checks also cover a hidden-caret keyboard context staying in its exact ro
 
 ## Table appearance extension
 
-Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan).
 
 
 ## Cell text orientation (SDK 0.15 / writer 0.1.9)
@@ -88,7 +88,7 @@ of a differently centered target line. All text is synthetic.
 
 Native private Row draft changes header count, verifies one Undo restores it, while existing Cancel/read-only/stale guards remain.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
 
 Both the row-height and header-count ribbon SVG actions must open the Row page;
 Cancel preserves the exact snapshot for either entrypoint.

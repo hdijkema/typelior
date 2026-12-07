@@ -150,7 +150,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 
 Adds header layout plus independent PDF/raster checks with a fixture dependency; renderer/font/artifacts are explicit.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
 
 ## Table flow and insertion increment (2026-12-05)
 

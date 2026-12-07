@@ -46,4 +46,4 @@ The sizing/appearance increment adds two original MIT icons, table_appearance an
 
 Adds hash-checked original MIT repeat_header.svg. Offline registry now contains 56 drawings: 36 Fluent and 20 originals.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.

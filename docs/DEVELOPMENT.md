@@ -2,7 +2,7 @@
 
 Current: the initial 3.1 body profile and 3.2 native page viewport are delivered.
 Step 4.1 is now in progress: basic editing/recovery and the application shell are
-implemented, with platform/input qualification remaining. [Current evidence and limits](PHASE3-PROGRESS.md).
+implemented, with platform/input qualification remaining. [Current evidence and limits](ROADMAP.md#stage3-phase-3-progress-basic-layout-and-native-viewport-delivered).
 
 Typelior is the standalone word processor and application-level test host for
 Turjan++ and fltk-writer. Turjan++ owns the standalone engine; fltk-writer owns the
@@ -18,7 +18,7 @@ Typelior menu/command -> Document::edit -> immutable snapshot and shared history
 The default application has one central editable paginated view over a background
 layout session, native menus/toolbar, shared extra windows and automatic SQLite
 recovery. Whole-paragraph formatting and undo/redo use canonical commands. DOCX
-files open and save through the File menu (see [the DOCX plan](DOCX-PLAN.md));
+files open and save through the File menu (see [the DOCX plan](ROADMAP.md#docx-docx-support-plan));
 Scheme and AI services remain later work. The separate diagnostic preview remains selectable through
 TYPELIOR_PAGED_PREVIEW=OFF.
 
@@ -86,7 +86,7 @@ qualified dependencies through separate writer targets.
 Windows Release source and installed app suites pass **4/4** with the optional
 offline reference check enabled; standalone headless scenarios pass 1/1. Writer
 component/headless/installed checks pass as recorded in
-[PHASE2-RESULTS.md](PHASE2-RESULTS.md). The native preview screenshot was visually
+[phase 2 results](ROADMAP.md#stage2-phase-2-results-and-phase-3-entry-gate). The native preview screenshot was visually
 inspected but is not a production layout baseline.
 
 Phase 2's foundation/research gates are complete. The next gate at that milestone was ordered
@@ -103,13 +103,13 @@ Canonical structure now lives in core DocumentState/history, with new public-API
 scenarios in tests/model/structure.cpp. Source/installed suites now pass 5/5 and
 the standalone installed-core scenario project 2/2. The optional installed shaping
 adapter has its own [headless tests](../tests/shaping/README.md), passing 1/1.
-See [PHASE3-PROGRESS.md](PHASE3-PROGRESS.md) for architecture/data flow and remaining
+See [phase 3 delivery journal](ROADMAP.md#stage3-phase-3-progress-basic-layout-and-native-viewport-delivered) for architecture/data flow and remaining
 paragraph/line/page work. Earlier phase 2 evidence above is historical foundation
 qualification, not an assertion that phase 3 implementation has yet to start.
 
 The initial 3.1 profile is now delivered through optional fltk-writer::layout.
 Its [installed test project](../tests/layout/README.md) passes 5/5, including actual
-canonical bitmap/PDF output and upstream bidi conformance. [Current phase 3 results](PHASE3-PROGRESS.md)
+canonical bitmap/PDF output and upstream bidi conformance. [Current phase 3 results](ROADMAP.md#stage3-phase-3-progress-basic-layout-and-native-viewport-delivered)
 replace the intermediate remaining-layout note above. At that milestone the 3.2 page viewport was next; it is now delivered below;
 ordinary Typelior still uses diagnostic views and retains its existing dependencies.
 
@@ -172,7 +172,7 @@ prefixes (or their respective DIR settings), plus external library SDKs.
 Namespace/repository extraction changes no SQLite payload fields/version. An
 optional TYPELIOR_PREVIOUS_CHECKPOINT plus TYPELIOR_PREVIOUS_PAYLOAD regression
 reopens a synthetic pre-extraction file and compares exact re-encoded bytes.
-Do not point that test at real data. The shared roadmap remains in fltk-writer;
+Do not point that test at real data. The consolidated roadmap is [ROADMAP.md](ROADMAP.md);
 source/ABI consumers must rebuild. Step 4.1's platform qualification stays open.
 
 ## Theme roles and logical word navigation
@@ -204,7 +204,7 @@ v1 Table/story graph unchanged. Images and rich whole-table selection remain ope
 
 Qualification now includes tests/model/tables.cpp, tests/layout/tables.cpp with
 verify-tables.py, native editing/repaint scenarios, app smoke and isolated SQLite
-roundtrip. See [phase 4 evidence](PHASE4-PROGRESS.md) and the shared roadmap.
+roundtrip. See [phase 4 evidence](ROADMAP.md#stage4-phase-41-progress---initial-editor-and-typelior-application) and the shared roadmap.
 
 ## Image resource foundation
 
@@ -468,7 +468,7 @@ installed Typelior. Source mode compiles the corresponding local code; all disco
 stays offline. The shared Font property editor uses inheritance for definitions and
 keep-existing for direct selection. UI theme CSS, last-color preferences and authored
 document paint remain separate. See [capabilities](STYLE-CAPABILITIES.md) and
-[progress](PHASE4-PROGRESS.md).
+[progress](ROADMAP.md#stage4-phase-41-progress---initial-editor-and-typelior-application).
 
 ## Font dropdown composition
 
@@ -615,7 +615,7 @@ See [current responsibilities and contracts](ARCHITECTURE.md) for SDK 0.7 line s
 ## Localized formatting dialogs
 
 The application ships an en/nl catalog, owner-thread reload and a saved host language
-choice. See [translation](TRANSLATION.md), the [formatting plan](FORMATTING-PLAN.md)
+choice. See [translation](TRANSLATION.md), the [formatting plan](ROADMAP.md#formatting-formatting-dialogs-delivery-plan)
 and updated private property source designs. No document engine, payload or SQLite
 schema change is needed for this UI increment. Native CSS remains in fltk-css.
 
@@ -636,11 +636,11 @@ list-row image API. No new widget/library is introduced. Image ownership and
 invalidation are described beside application.h/main.cpp; the synthetic gallery
 regression lives under tests/ui. Table band removal is canonical engine work,
 with reusable paged-view entry points and host-only translated commands.
-The [table plan](TABLE-EDITING-PLAN.md) tracks widths/resizing and remaining work.
+The [table plan](ROADMAP.md#tables-table-editing-plan) tracks widths/resizing and remaining work.
 
 ## Full table implementation track
 
-Follow TABLE-EDITING-PLAN.md for scope/order and actual completion. Preferred widths
+Follow [table chapter](ROADMAP.md#tables-table-editing-plan) for scope/order and actual completion. Preferred widths
 are engine state; the reusable view owns hit/drag/cancel and revision-safe commit.
 The host adds automatic reset and persistence only. See SDK 0.9 TABLE-WIDTHS.md and
 ADR-066 for CMake rebuild/format boundaries and guide-only feedback limitations.
@@ -667,7 +667,7 @@ profiles when not needed; SQLite schema is unchanged. Structural selection is
 transient. TSV is plain copied text, not structured rich-table paste. Metadata is
 retained but tagged-PDF/UIA export is still open. Row/Cell pages, spans/merge/split,
 headers, border/shading, floating wrap and captions remain in the
-[table plan](TABLE-EDITING-PLAN.md). See
+[table plan](ROADMAP.md#tables-table-editing-plan). See
 [ADR-067](../../fltk-writer/docs/adr/067-structural-table-selection.md).
 
 ## Shared theme and popup correction (2026-12-04)
@@ -686,11 +686,11 @@ menus now anchor at the click; keyboard menus use the caret anchor, with native
 screen-edge fitting. The native fixture checks nonzero window origins, both input
 paths, light/dark styling and Dutch menu text. The missing column-distribution
 translation is supplied. Canonical geometry, history and SQLite payloads do not
-change. Full table functionality remains tracked in TABLE-EDITING-PLAN.md.
+change. Full table functionality remains tracked in [table chapter](ROADMAP.md#tables-table-editing-plan).
 
 ## Ordered table implementation and grid queries
 
-TABLE-EDITING-PLAN.md now orders six milestones and B.1 merge/split gates. Turjan
+[table chapter](ROADMAP.md#tables-table-editing-plan) now orders six milestones and B.1 merge/split gates. Turjan
 SDK 0.10.1 centralizes logical lookup for engine selection, band edits and layout;
 owned-story traversal remains distinct from grid addressing. No existing public
 value layout, UI command, checkpoint version or SQLite schema changes here.
@@ -820,7 +820,7 @@ These synthetic native events are not physical mouse/keyboard qualification.
 
 Deletion menus name selected rows/columns and their count; deleting the table and
 its contents is separate from clearing selected cell contents. Readonly disables
-destructive ribbon controls. See TABLE-EDITING-PLAN.md for remaining professional
+destructive ribbon controls. See [table chapter](ROADMAP.md#tables-table-editing-plan) for remaining professional
 row/cell, full physical/DPI, floating toolbar and accessibility gates.
 
 ## Contextual table design and menu images
@@ -867,7 +867,7 @@ span/rotated/center-bottom flow remains open.
 
 ## Nested continuation increment (2026-12-06)
 
-SDK 0.18.2 extends engine-owned row continuation between intact child row bands. Typelior owns synthetic nested layout/PDF/native/recovery qualification; writer paint/input paths and checkpoint v20 are unchanged. See TABLE-EDITING-PLAN.md and engine TABLE-ROW-CONTINUATIONS.md.
+SDK 0.18.2 extends engine-owned row continuation between intact child row bands. Typelior owns synthetic nested layout/PDF/native/recovery qualification; writer paint/input paths and checkpoint v20 are unchanged. See [table chapter](ROADMAP.md#tables-table-editing-plan) and engine TABLE-ROW-CONTINUATIONS.md.
 
 ## Connected span increment (2026-12-06)
 
@@ -881,7 +881,7 @@ Table/row/cell increment: selected rows load aggregate rule/height/split values;
 loading or changing scope never homogenizes source. Cell preferred width maps to
 the shared grid through table_cell_widths, with explicit overlap rejection.
 Geometry seeds use one ordinary row extent, excluding repeated headers. See
-TABLE-EDITING-PLAN.md and source designs for semantic limits. SDK minimum is
+[table chapter](ROADMAP.md#tables-table-editing-plan) and source designs for semantic limits. SDK minimum is
 0.18.5; static source and installed host/viewport consumers must rebuild.
 
 Cell options/default margins require SDK 0.19.0 and writer 0.1.14 static rebuilds.
@@ -897,8 +897,12 @@ width/autofit equivalence and host marking/custom painting APIs remain open.
 
 ## Nested tall-row increment (2026-12-07)
 
-SDK 0.19.2 reuses the row/span planner recursively; writer API 0.1.14 and checkpoint v21 are unchanged. Typelior owns `tests/layout/nested_row_fragments.cpp`, its independent PDF verifier, `tests/viewport/nested_row_fragments.cpp` and source-hashed Word observation equipment. Synthetic native tests use the process-local input boundary and observe deferred reveal timers. See TABLE-EDITING-PLAN.md and QUALITY.md for final campaigns and conservative packing/header-policy differences. Static source and installed consumers must rebuild.
+SDK 0.19.2 reuses the row/span planner recursively; writer API 0.1.14 and checkpoint v21 are unchanged. Typelior owns `tests/layout/nested_row_fragments.cpp`, its independent PDF verifier, `tests/viewport/nested_row_fragments.cpp` and source-hashed Word observation equipment. Synthetic native tests use the process-local input boundary and observe deferred reveal timers. See [table chapter](ROADMAP.md#tables-table-editing-plan) and QUALITY.md for final campaigns and conservative packing/header-policy differences. Static source and installed consumers must rebuild.
 
 ## Placement/corpus increment (2026-12-07)
 
 SDK 0.19.3 exposes set_object_placement; model/recovery/installed consumer targets qualify it. External corpus tests are optional, offline and use an explicit cache; see tests/corpora/README.md. No complete GUI/rendering qualification is inferred from this focused core increment.
+
+## D2 preservation and file association (SDK 0.20.2)
+
+Replacement notifications survive Undo/Redo and grouped history. Typelior uses them to require Save As across Open history boundaries, while ordinary edits retain their file association. Save rejects a changed snapshot after modal approval before writing. DOCX conversion retains narrow/equal saved grids and distinguishes actual RGB fallbacks from unresolved theme colors. Canonical state and recovery versions are unchanged; rebuild consumers with the updated Change header. Qualification is recorded in Typelior QUALITY.md.

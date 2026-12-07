@@ -1,7 +1,7 @@
 # Typelior
 
 Start with the [current architecture](docs/ARCHITECTURE.md),
-[roadmap](../fltk-writer/roadmap.md) and [qualification](docs/QUALITY.md).
+[roadmap](docs/ROADMAP.md#shared-progress-at-a-glance) and [qualification](docs/QUALITY.md).
 
 Typelior is a native word processor built on fltk-writer. Your typing companion for life.
 The current version is an early working application, with Word parity or better as
@@ -25,16 +25,16 @@ revision. See [recovery behavior and limits](docs/RECOVERY.md).
 Step 4.1 remains in progress: basic editing/recovery is implemented, while real
 Windows IME candidate UI, external clipboard and navigation refinements remain
 unqualified/open. DOCX files open and save through the File menu (strict, with an
-omission report; see [the DOCX plan](docs/DOCX-PLAN.md)); rich-object editing,
+omission report; see [the DOCX plan](docs/ROADMAP.md#docx-docx-support-plan)); rich-object editing,
 Scheme and AI providers are not implemented yet. Windows installed-family discovery, lazy exact-face loading and a searchable
 font chooser are implemented. The bundled fonts stabilize the reference profile;
 portable document-font packaging and full Word typography remain later work.
 
 - [Build, run and architecture](docs/DEVELOPMENT.md)
-- [Shared roadmap and checkboxes](../fltk-writer/roadmap.md)
+- [Shared roadmap and checkboxes](docs/ROADMAP.md#shared-progress-at-a-glance)
 - [Editing contract](../fltk-writer/docs/EDITING.md)
 - [Module map and per-source designs](docs/MODULES.md)
-- [Phase 3 qualification](docs/PHASE3-PROGRESS.md)
+- [Phase 3 qualification](docs/ROADMAP.md#stage3-phase-3-progress-basic-layout-and-native-viewport-delivered)
 - [Word comparison targets](docs/QUALITY.md)
 - [Optional reference corpus](tests/reference/README.md)
 
@@ -60,14 +60,14 @@ The Home ribbon now uses reusable native columns, split-menu actions, a gallery,
 SVG command icons and compact groups at narrower widths. Compact groups expose
 the same controls in a Close/Escape panel. See the
 [component API](../fltk-ribbon/API.md) and
-[implementation progress](docs/PHASE4-PROGRESS.md). Font enumeration, underline/
+[implementation progress](docs/ROADMAP.md#stage4-phase-41-progress---initial-editor-and-typelior-application). Font enumeration, underline/
 color/highlight and table-column resizing remain future work.
 
 Font family, size, bold and italic now format selected words/letters; at a caret
 they set future typing style. Paragraph alignment/indents and presets remain
 separate. Engine SDK 0.3 and all static consumers must match. Existing recovery
 files remain readable; direct spans use payload v3 and named definitions v4 inside SQLite.
-See [progress](docs/PHASE4-PROGRESS.md) and
+See [progress](docs/ROADMAP.md#stage4-phase-41-progress---initial-editor-and-typelior-application) and
 [architecture decision](../fltk-writer/docs/adr/042-selected-character-formatting.md).
 
 Use **Format / Styles...** or the Styles caption launcher to create, rename,
@@ -85,7 +85,7 @@ windows are planned; unsupported menu entries are disabled.
 
 The Windows paginated UI now offers installed font families in Home and style
 editors, with lazy exact-face acquisition and canonical style samples. See
-[font behavior/limits](docs/FONTS.md) and [current progress](docs/PHASE4-PROGRESS.md).
+[font behavior/limits](docs/FONTS.md) and [current progress](docs/ROADMAP.md#stage4-phase-41-progress---initial-editor-and-typelior-application).
 
 The Styles group's corner launcher opens a dockable/floating style list. Right-click
 a ribbon style or use a list-row arrow for Apply, Update, Modify, Rename, usage
@@ -118,7 +118,7 @@ See [decision and next steps](../fltk-writer/docs/adr/059-shared-paragraph-dialo
 
 See [current responsibilities and contracts](docs/ARCHITECTURE.md) for SDK 0.7 line spacing, private host dialog composition, optional native numeric controls, recovery compatibility and explicit remaining architecture/performance work.
 
-The formatting UI now has a [detailed sub-plan](docs/FORMATTING-PLAN.md). Ordinary
+The formatting UI now has a [detailed sub-plan](docs/ROADMAP.md#formatting-formatting-dialogs-delivery-plan). Ordinary
 startup defaults to Dutch; choose Beeld/Taal to switch to English. The language is
 remembered independently of the document. See [translation scope](docs/TRANSLATION.md).
 
@@ -128,13 +128,13 @@ Tracked cell/row/column/table selections, plain TSV copying, selected-content cl
 and selected-band operations now share canonical history. First properties cover
 physical widths/distribution, in-flow alignment/indent and title/description.
 The engine is SDK 0.11; fltk-writer is 0.1.4. Rebuild static consumers.
-See [contracts, progress and remaining scope](docs/TABLE-EDITING-PLAN.md). Merge/split and spanning coverage are delivered in B.1. Table split/join, Row/Cell
+See [contracts, progress and remaining scope](docs/ROADMAP.md#tables-table-editing-plan). Merge/split and spanning coverage are delivered in B.1. Table split/join, Row/Cell
 properties, headers, borders/shading, floating wrap and captions remain open.
 
 
 Table work uses SDK 0.14 and writer 0.1.8: row/corner resizing, auto fitting,
 percent widths, cell margins, shared styled borders, fills/patterns and presets.
-See [the table plan](docs/TABLE-EDITING-PLAN.md) for delivered items and explicit
+See [the table plan](docs/ROADMAP.md#tables-table-editing-plan) for delivered items and explicit
 remaining text-orientation, professional-flow and qualification gates. The model,
 widget and native private-draft controls share one canonical geometry/history path.
 

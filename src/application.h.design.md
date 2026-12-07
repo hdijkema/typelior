@@ -70,13 +70,13 @@ Add distribution, content/window/fixed-width and cell-margin host commands. Exis
 
 ## Table appearance extension
 
-Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and [table chapter](../docs/ROADMAP.md#tables-table-editing-plan).
 
 ## Repeated header increment (2026-12-05)
 
 Header rows command routes to the Row properties draft; source state remains engine owned.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
 
 ## Table flow and insertion increment (2026-12-05)
 
@@ -118,3 +118,9 @@ show an asterisk), `docx_note_` (status text), `docx_directory_` (last folder) a
 `save_item_`, a borrowed pointer into the menu array found after all items were added
 (item indices shift while submenus grow). The implementation is docx_actions.cpp; the
 declaration of `utf8_path` lives here and is defined in main.cpp.
+
+## D2 correctness increment
+
+The remembered DOCX path is valid only within the current document generation. A replacement notification clears it, including replacement Undo/Redo. It is not independently restored from application history or inferred from labels.
+
+docx_test is exposed only in native-test paged-view builds; it is a synthetic qualification entry point, not a document operation or public widget API.

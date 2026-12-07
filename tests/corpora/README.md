@@ -46,4 +46,4 @@ model. These are future import/preservation requirements, not implemented mappin
 Keep package-fixture success separate from engine compatibility. The manifest
 explicitly labels the engine DOCX I/O path not implemented. Future importer/
 exporter/roundtrip/Word-rendering stages require their own assertions and status.
-See ../../docs/DOCX-COMPATIBILITY-CORPORA.md and ../../docs/FLOATING-OBJECTS-PLAN.md.
+See ../../docs/DOCX-COMPATIBILITY-CORPORA.md and [floating-unit chapter](../../docs/ROADMAP.md#floating-floating-units-shared-foundation-and-delivery-plan).

@@ -92,7 +92,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 
 Uses SDK 0.16 package consistently with other current host consumers.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
 
 ## Table flow and insertion increment (2026-12-05)
 

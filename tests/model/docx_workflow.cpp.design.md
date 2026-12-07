@@ -15,3 +15,7 @@ Exit 0 on success, 1 with the failing message otherwise. The hand-written ZIP us
 ## Relationships and qualification
 
 Links typelior-docx-files and typelior-recovery; registered as `typelior-docx-workflow-model`. Engine-level replacement and identity rules are tested in turjan-docengine `tests/document.cpp`; real Word packages in `tests/docx`. Windows is the qualified platform.
+
+## D2 correctness increment
+
+An omission-approval callback edits the document during Save. The old snapshot must cause RevisionConflict before writing; the preexisting output bytes and callback's newer text are both retained.

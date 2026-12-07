@@ -142,7 +142,7 @@ Expose native AutoFit menu, equal-row and cell-property actions using shared rib
 
 ## Table appearance extension
 
-Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and [table chapter](../docs/ROADMAP.md#tables-table-editing-plan).
 
 
 ## Cell text orientation (SDK 0.15 / writer 0.1.9)
@@ -157,7 +157,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 
 Header rows ribbon action uses a shared themed SVGButton and existing Row dialog command routing/read-only checks.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
 
 ## Table flow and insertion increment (2026-12-05)
 
@@ -196,3 +196,9 @@ The complete menubar now shares row/column counts and read-only/context availabi
 ## DOCX menu items (2026-12-07)
 
 The File menu starts with *Open DOCX...* (Ctrl+O), *Save* (Ctrl+S, inactive until a DOCX path is known) and *Save as DOCX...* (Ctrl+Shift+S), then *Quit*. They call the actions in docx_actions.cpp. The *Save* item pointer is captured after all menu items exist. `status()` appends the DOCX note and refreshes the title; `retranslate()` rebuilds the title through `update_title`. The last chooser folder is read from preferences at startup. The smoke run calls `test_docx_files` after the style pane stage.
+
+## D2 correctness increment
+
+The document observer handles Change::document_replaced for every input route. It forgets the DOCX path/saved revision/note and disables direct Save before refreshing title/status. Successful Open associates its new file after publication. Undo or Redo across Open therefore requires Save As; ordinary history navigation keeps the association. Widget/keyboard commands that bypass Application::execute use the same observer.
+
+Native-test builds offer --docx-smoke before ordinary argument handling. It constructs Application(true), bundled fonts and synthetic content and runs only the DOCX workflow. Normal startup does not enter this test path.

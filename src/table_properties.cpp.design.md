@@ -58,7 +58,7 @@ tests cover merged spans, percentages, rounding, deduplication and rejected over
 Layout/PDF/native flow tests cover the underlying geometry; no new Word parity
 is implied. Independent row-specific cell grids, no-wrap/fit-text, inheritance
 from table-default margins, floating placement and full DOCX mapping remain open.
-See docs/TABLE-EDITING-PLAN.md for the capability matrix and current evidence.
+See [table chapter](../docs/ROADMAP.md#tables-table-editing-plan) for the capability matrix and current evidence.
 
 Preferred-width unit selection explicitly starts at centimetres. Clearing a
 pending Cell request restores the prior automatic-width policy without a model

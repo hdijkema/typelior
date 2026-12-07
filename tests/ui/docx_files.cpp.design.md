@@ -15,3 +15,9 @@ Throws `runtime_error` on the first violated expectation so the smoke run fails 
 ## Relationships and qualification
 
 Called from tests/ui/application_smoke.cpp after the style pane stage. It covers the interaction of file actions with the shared layout session, views, history and fonts; headless contracts are in tests/model/docx_workflow.cpp. Windows only.
+
+## D2 correctness increment
+
+Native regression now distinguishes ordinary Undo from Undo of Open, verifies the filename and direct Save state, exercises direct Document Undo/Redo outside Application::execute, reassociates through Save As, and checks that original file bytes remain intact. Those direct calls also cover the observer route used by widget keyboard history.
+
+The dedicated docx_test entry creates a synthetic unequal-width table, waits for current layout and runs the same DOCX/history assertions independently of the wider smoke campaign. CTest registers typelior-docx-native with a 45-second bound and serial native execution. This does not bypass the wider smoke test or change its timeout.

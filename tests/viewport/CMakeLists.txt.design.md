@@ -118,7 +118,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 
 Adds serial native repeated-header two-view regression using explicit font/capture directory; installed writer 0.1.10/SDK 0.16 required.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
 
 ## Table flow and insertion increment (2026-12-05)
 

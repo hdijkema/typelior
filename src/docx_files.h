@@ -54,7 +54,8 @@ std::optional<std::vector<turjan::DocxIssue>> open_docx(turjan::Document& docume
 // post: The document is unchanged. The destination changes only when a complete
 //       package was written (write_file_atomically).
 // result: nullopt when the user declined the omissions, otherwise the coverage
-//         report. Throws runtime_error when the file cannot be written.
+//         report. Throws runtime_error when the file cannot be written, or
+//         RevisionConflict if modal approval changed the exported document.
 // internals: One immutable snapshot is exported strictly; DocxUnsupported asks
 //            accept and, if approved, exports the same snapshot with omissions.
 std::optional<std::vector<turjan::DocxIssue>> save_docx(const turjan::Document& document,

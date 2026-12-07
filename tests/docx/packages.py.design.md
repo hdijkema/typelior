@@ -15,3 +15,7 @@ Arguments: executable and a private output folder. Assertion or subprocess misma
 ## Relationships and qualification
 
 Complements contracts.cpp and mutations.py. These are profile-boundary checks, not XSD validation or full Word compatibility.
+
+## D2 correctness increment
+
+qualify_saved_grids checks original OOXML widths after two engine conversions for one/equal/nested autofit grids and narrow fixed grids. qualify_theme_fallbacks checks ink, underline, border, cell fill/pattern and run fill: real RGB is informational and retained; automatic/missing fallback rejects strictly and remains an unsupported notice after explicit partial import; malformed RGB still rejects. This is independent XML/semantic checking, not a Word/pixel-fidelity claim.

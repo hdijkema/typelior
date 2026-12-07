@@ -10,3 +10,7 @@ names a pre-fetched cache, the pinned external fixtures. Python 3.10 is required
 The mutation test has a 240-second limit because it starts several hundred
 processes; the others are bounded at 30-40 seconds. Optional Word reference capture
 and Word-saved verification are manual commands, not CTest entries.
+
+## D2 correctness increment
+
+Installed DOCX tests now require SDK 0.20.2. The independent package campaign includes retained narrow/equal/nested grids and explicit/missing/automatic/invalid theme fallback cases.

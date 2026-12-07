@@ -149,7 +149,7 @@ Synthetic v15 codec and isolated SQLite reopening verify margins/percent/RTL and
 
 ## Table appearance extension
 
-Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and TABLE-EDITING-PLAN.md.
+Table appearance uses the existing engine border/shading/preset model, native private-draft controls and conditional v16 persistence. Tests cover model transformations, native draft acceptance/cancellation, readonly, isolated reopening and shared PDF/raster paint. See docs/RECOVERY.md and [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan).
 
 
 ## Cell text orientation (SDK 0.15 / writer 0.1.9)
@@ -164,7 +164,7 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 
 v18 isolated SQLite reopening, Undo, exact roundtrip and malformed header tail/count/ID checks complement unchanged default historical profiles.
 
-See engine docs/TABLE-HEADERS.md and Typelior docs/TABLE-EDITING-PLAN.md for contracts, qualification and open flow limits.
+See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
 
 ## Table flow and insertion increment (2026-12-05)
 

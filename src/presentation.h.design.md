@@ -9,7 +9,7 @@ a callback restores the selected built-in language. All operations are GUI-threa
 Application copies results into windows, controls, tooltips and menus. A language
 change never rewrites authored text, canonical styles, font resources or geometry.
 Unknown messages remain readable English; full gettext/plural tooling is not bundled.
-See [translation behavior](../docs/TRANSLATION.md) and [plan](../docs/FORMATTING-PLAN.md).
+See [translation behavior](../docs/TRANSLATION.md) and [plan](../docs/ROADMAP.md#formatting-formatting-dialogs-delivery-plan).
 
 apply parses shared embedded Office/dark CSS, applies shared native palette and ordinary
 widgets, and redraws chrome. The borrowed stylesheet outlives CSS-aware native

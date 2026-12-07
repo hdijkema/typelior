@@ -48,6 +48,9 @@ class Application {
 public:
     explicit Application(bool smoke, std::filesystem::path recovery_override = {});
     int recovery_test();
+#if defined(TYPELIOR_TEST_CAPTURE) && defined(TYPELIOR_PAGED_PREVIEW)
+    int docx_test(); // Isolated native DOCX/history qualification, no user state.
+#endif
     ~Application();
     int run(const char* capture=nullptr);
 private:

@@ -92,6 +92,9 @@ std::optional<std::vector<turjan::DocxIssue>> save_docx(const turjan::Document& 
         options.allow_unsupported = true;
         exported = turjan::export_docx(snapshot, options);
     }
+    // A modal approval can run host callbacks. Never write an old snapshot and
+    // let the caller mark a newer document revision as saved.
+    if (document.snapshot() != snapshot) throw turjan::RevisionConflict();
     write_file_atomically(path, exported.bytes);
     return std::move(exported.issues);
 }

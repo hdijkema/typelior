@@ -174,6 +174,18 @@ void unsupported_policy(const fs::path& folder) {
     require(!refused && !fs::exists(target), "A declined save wrote a file");
     const auto forced = save_docx(unsupported, target, [](const auto&) { return true; });
     require(forced && fs::exists(target), "An approved save did not write the file");
+
+    // Approval may run nested host callbacks. A stale snapshot must never replace
+    // the destination or be reported by the host as the current saved revision.
+    const auto saved_bytes = read_text(target);
+    rejects<RevisionConflict>([&] {
+        save_docx(unsupported, target, [&](const auto&) {
+            unsupported.edit("Typing during approval", [](Edit& edit) { edit.insert({1, 0}, "Newer text"); });
+            return true;
+        });
+    }, "Save accepted a changed document after modal approval");
+    require(read_text(target) == saved_bytes, "Stale save replaced the existing destination");
+    require(body_text(unsupported) == "Newer text|", "Save conflict lost the newer edit");
 }
 
 void failures_leave_things_intact(const fs::path& folder) {

@@ -39,11 +39,11 @@ targets need defined datasets/machines and a captured Word comparison before cla
 of being faster, smaller, more robust or typographically superior can be made.
 
 Current scoped phase 2 evidence, build matrix and phase 3 entry gate are consolidated
-in [PHASE2-RESULTS.md](PHASE2-RESULTS.md). Reference captures remain distinct from
+in [phase 2 results](ROADMAP.md#stage2-phase-2-results-and-phase-3-entry-gate). Reference captures remain distinct from
 actual writer DOCX/layout equivalence.
 
 The initial step 3.1 body profile now has actual full line/page flow, hit/selection
-geometry and canonical bitmap/PDF proof; see [current progress](PHASE3-PROGRESS.md).
+geometry and canonical bitmap/PDF proof; see [current progress](ROADMAP.md#stage3-phase-3-progress-basic-layout-and-native-viewport-delivered).
 This establishes bounded native-engine evidence, not Word layout equality or an
 interactive paginated editor. Advanced object/review and performance gates stay open.
 
@@ -407,7 +407,7 @@ local documentation links were checked. No user preferences/recovery/clipboard,
 patient data or keys were read or changed.
 
 This delivery changes no engine schema/payload. A complete multi-DPI property
-dialog/accessibility/Word comparison remains open in FORMATTING-PLAN.md. Existing
+dialog/accessibility/Word comparison remains open in [formatting chapter](ROADMAP.md#formatting-formatting-dialogs-delivery-plan). Existing
 engine geometry and previous ASAN evidence remain separate; this cosmetic/catalog
 increment did not rerun ASAN or attempt a new Word capture.
 
@@ -440,7 +440,7 @@ Conditional payload v9 preserves explicit false and inherited/resolved flags,
 SQLite reopening, reversible authored state, truncation rejection and exact
 legacy-only v1-v8 byte profiles. Older apps reject new unsupported payloads.
 Full Word pagination/DOCX parity, table-row splitting, accessibility and large-book
-incremental/performance gates remain open; see FORMATTING-PLAN.md.
+incremental/performance gates remain open; see [formatting chapter](ROADMAP.md#formatting-formatting-dialogs-delivery-plan).
 
 ## Captured paragraph pagination against Word (2026-12-03)
 
@@ -488,7 +488,7 @@ physical-input qualification and large style/document performance remain open.
 Source test binary: build/Release/table-editing/typelior.exe. Installed-SDK binary:
 build/installed-font-tab/table-editing/typelior.exe. Table widths/dragging, rich
 selections, merged cells, row splitting and full Word/DOCX parity are not delivered
-by this increment; see TABLE-EDITING-PLAN.md. Windows-only evidence is recorded here.
+by this increment; see [table chapter](ROADMAP.md#tables-table-editing-plan). Windows-only evidence is recorded here.
 
 Installed-SDK Windows Release suite also passes 25/25 with fltk-writer 0.1.1 and
 Turjan SDK 0.8.1. Final source affected checks pass 5/5 plus the full synthetic
@@ -522,7 +522,7 @@ build/installed-font-tab/table-widths/typelior.exe (fltk-writer 0.1.2/SDK 0.9.0)
 Row/whole-table resizing, exact numeric properties/distribution, spans/merge/split,
 cell styling/borders/shading, repeating headers, split rows, floating wrap, captions,
 full DOCX/Word parity, large-table performance and physical-input/accessibility
-qualification remain open in TABLE-EDITING-PLAN.md. Zoom tests are not a full DPI
+qualification remain open in [table chapter](ROADMAP.md#tables-table-editing-plan). Zoom tests are not a full DPI
 matrix. Hover is limited to current-page cells; no latency target is claimed.
 
 An initial installed 200% style-pane comparison reported a difference. Its captured
@@ -699,7 +699,7 @@ build/table-topology-captures/proof.png.table-tools.png. The Structure actions f
 existing ribbon horizontal overflow remains when all table groups exceed width.
 Testable source binary: build/Release/table-spans/typelior.exe. Installed-package
 proof: build/installed-font-tab/table-spans/typelior.exe. Row/cell properties and
-later table milestones remain tracked in TABLE-EDITING-PLAN.md.
+later table milestones remain tracked in [table chapter](ROADMAP.md#tables-table-editing-plan).
 
 ## Compact table ribbon (2026-12-04)
 
@@ -821,7 +821,7 @@ smoke remains bounded to 45 seconds. Tests require a Windows display and run ser
 No patient data, user recovery store, native clipboard 1 or existing Word session
 was used. Current new-property/zoom/native-window tests are not full physical/DPI
 qualification or new Word/DOCX parity evidence. Cell text orientation and the broad
-professional-flow gates remain open in TABLE-EDITING-PLAN.md. Five preset header
+professional-flow gates remain open in [table chapter](ROADMAP.md#tables-table-editing-plan). Five preset header
 flags affect appearance; repeating-page headers are separate future behavior.
 
 
@@ -1495,7 +1495,7 @@ not claimed fixed by this model increment. The first standalone corpus invocatio
 omitted the multi-config Release argument and did not run; the corrected recorded
 campaign used -C Release and executed all four tests.
 
-See FLOATING-OBJECTS-PLAN.md, tests/corpora/README.md and writer ADR 092 for the
+See [floating-unit chapter](ROADMAP.md#floating-floating-units-shared-foundation-and-delivery-plan), tests/corpora/README.md and writer ADR 092 for the
 remaining physical flow, interaction and DOCX interoperability gates.
 
 ## Initial DOCX interchange qualification (SDK 0.20, 2026-12-07)
@@ -1544,7 +1544,7 @@ has no Open/Save As workflow in that increment; the workflow followed in SDK 0.2
 
 Turjan++ 0.20.1 adds `Edit::replace_document` and `DocxOptions::first_id`; Typelior
 gets *Open DOCX*, *Save* and *Save as DOCX* (File menu), a replacement confirmation, an
-omission dialog and atomic saving ([DOCX-PLAN.md](DOCX-PLAN.md)). The importer treats
+omission dialog and atomic saving ([DOCX chapter](ROADMAP.md#docx-docx-support-plan)). The importer treats
 three differences that keep the visible result as information instead of omissions:
 autofit tables (saved grid kept), theme-relative colors (explicit RGB used) and
 character styles (flattened). Fields, objects, lists, hyperlinks and the rest stay
@@ -1610,3 +1610,107 @@ character styles only (above); the earlier open/save check still covers the two 
 exports (their input hashes were unchanged). Import and export run on the GUI thread; the DOCX path is not
 remembered across sessions; very large files, network paths and fsync durability are
 unqualified.
+
+## Independent DOCX review (2026-12-07)
+
+Reviewed engine b7a5436 and host d6d3fb1. Re-ran the installed DOCX suite: 4/4,
+including the deterministic mutation campaign, in 38.40s
+(`build/docx-io/review-2026-12-07.log`). The current source-host
+`typelior-docx-workflow-model` also passed 1/1
+(`build/Release/review-docx-workflow.log`). These are focused checks; the earlier
+39/39 application campaign was not repeated for this review.
+
+Additional synthetic inputs in ignored `build/docx-review` expose two uncovered
+normalization cases: a 2000-twip, one-column autofit grid becomes 9026 twips after
+strict conversion, and theme ink with an automatic explicit value is accepted as
+information and exported as automatic ink. No Word/pixel comparison was run for
+these probes. Code review also found that undoing Open restores document content
+without restoring the previous `docx_path_`; Save still uses the newer path.
+The latter is a source-level workflow finding, not a newly executed native test.
+
+These are open correctness gates in DOCX-PLAN D2. Existing passing tests do not
+establish preservation for these cases. No production source was changed in this
+review; follow-up fixes need targeted regression tests before adding more features.
+
+
+## Planning consolidation (2026-12-07)
+
+[ROADMAP.md](ROADMAP.md) now contains the shared phases, table/formatting/floating/
+DOCX plans and phase 2/3/4 delivery journals. The old paths retain section aliases
+and links, without independent checklists. Current summaries distinguish initial
+DOCX support and recursive table fragmentation from the broader open gates.
+Historical measurements and their dates retain their original scope.
+
+This is a documentation change. Verified preservation of all 577 source checklist
+entries during consolidation, 201 migrated heading aliases, valid local file and
+consolidated-anchor links, and no remaining checkboxes in the eight legacy files.
+No code tests or new Word captures were run for the consolidation; the previous
+DOCX review evidence above remains unchanged. Migration/link-check artifacts are
+in ignored build/planning-consolidation-2026-12-07.
+
+
+## Superseded planning files removed (2026-12-07)
+
+After consolidation, the eight compatibility-only roadmap/feature/phase files
+were removed at the user's request. Links in guides, source designs and ADRs now
+point directly to the relevant ROADMAP.md chapter, including old section targets.
+The earlier compatibility-link description records the intermediate migration
+state; those files are no longer maintained. Architecture, API, source designs
+and qualification evidence remain independent documents. No production code was
+changed and no code test campaign was repeated for this documentation cleanup.
+
+
+## D2 preservation and file safety (SDK 0.20.2, 2026-12-07)
+
+Implemented the three review findings: replacement history invalidates the DOCX
+file association (Save As required), saved equal/narrow autofit grids are retained,
+and theme color notices require real RGB fallback. The replacement marker reuses
+the engine mutation log, including grouped Undo/Redo; it adds no authored value or
+checkpoint extension. Ordinary adjacent history retains its file association.
+Save also rejects a changed snapshot after modal approval before writing.
+
+A dedicated serial native DOCX smoke stage checks the filename, Save activation,
+Save As and direct Document Undo/Redo routes, in addition to the existing complete
+application smoke. It uses only bundled fonts and synthetic temporary files.
+
+Final Windows/MSVC 19.44 qualification, after the history marker refinement:
+
+| Campaign | Result | Retained evidence |
+| --- | --- | --- |
+| Full engine build and core contracts | 1/1 | engine `build/full/d2-core-final.log` |
+| Installed core consumer, replacement/Undo/Redo notification | 1/1 | engine `build/consumer-d2/d2-installed-core.log` |
+| Source DOCX suite: roundtrips, independent ZIP/XML, 400 mutations and pinned fixtures | 4/4, 62.75s | `build/docx-source/d2-final-tests.log` |
+| Installed SDK DOCX suite | 4/4, 53.76s | `build/docx-io/d2-final-tests.log` |
+| Complete source Typelior suite, including both native smoke stages | 40/40, 61.94s | `build/Release/d2-full-tests-final.log` |
+| Installed writer/engine Typelior build | Passed | `build/installed-font-tab/d2-final-build.log` |
+| Installed Typelior DOCX native and workflow-model tests | 2/2, 0.93s | `build/installed-font-tab/d2-focused-docx-tests.log` |
+
+The independent package cases assert exact saved narrow/equal grids through two
+conversions, including nested tables. Six theme-color locations cover explicit
+RGB, automatic/missing fallback, approved partial import and invalid hexadecimal
+values. The first run exposed an overly broad test assertion that inspected the
+first paragraph-mark highlight instead of the yellow run highlight; the assertion
+was corrected and the complete source/installed suites above passed afterward.
+The final suites use the existing mutation corpus without changing its count.
+
+Installed-host configuration exposed a stale writer package dependency on engine
+0.19.0, hidden by source mode. Writer 0.1.15 now requests engine 0.20.2 in both source
+configuration and its installed CMake package. The installed host was rebuilt
+against the refreshed engine and writer before the two focused tests. The writer
+widget API, authored model and checkpoint v21 are unchanged; consumers reading the
+new Change flag must rebuild against the current SDK. The full installed host
+suite was not repeated; only the two rebuilt DOCX targets were qualified there.
+
+Offline verification also passed for both retained Word 16.0.20625 open/save
+captures in `build/docx-io/word-third`: their original and saved package hashes
+remain unchanged. This reuses existing synthetic captures and checks strict
+semantic interchange, not a new Word session or a pixel/theme-color comparison.
+
+**Limits.** Windows only. The known intermittent rotated-cell navigation failure
+remains a separate open gate; this passing full run does not establish its cause
+or fix. Existing cached-build shared-intermediate-directory and recovery-test
+shadowing warnings remain; this was not a clean-machine qualification. Percentage
+width semantics, actual theme palette/tint/shade resolution, broader DOCX coverage,
+missing-font reporting, localized coverage notices and cancellable background I/O
+remain open. Native history checks invoke the actual application/model routes;
+they do not simulate physical keyboard shortcuts or native file-picker interaction.

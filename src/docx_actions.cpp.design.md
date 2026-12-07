@@ -15,3 +15,7 @@ Everything runs on the GUI thread, synchronously. Dialog decisions are `bool` re
 ## Relationships and qualification
 
 Called from the menu items created in main.cpp; uses property_dialog.h, presentation (translation), docx_files.h and the font catalog. tests/ui/docx_files.cpp drives `load_docx`/`store_docx` with real files in the native smoke; the native chooser and the modal dialogs are not automated. Windows is the qualified platform.
+
+## D2 correctness increment
+
+Successful Open resets typing format/group only after import acceptance and publication. Failed/declined Open no longer clears pending formatting pre-emptively. The document observer clears unsafe paths at replacement boundaries; Open/Save As associate the successful destination afterwards. Ordinary Save stays inactive when a replacement history boundary requires Save As.

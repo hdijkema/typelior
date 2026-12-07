@@ -107,13 +107,13 @@ There are still limits that matter for a Word-scale application:
   still need their canonical editing and persistence contracts.
 
 This is a sound component foundation, not a claim that the engine is already
-equivalent to Word. See the [roadmap](../../fltk-writer/roadmap.md),
+equivalent to Word. See the [roadmap](ROADMAP.md#shared-implementation-roadmap--three-levels),
 [qualification](QUALITY.md), [engine architecture](../../../turjan-docengine/docs/ARCHITECTURE.md)
 and [paragraph contract](../../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).
 
 ## Formatting UI follow-up
 
-The [formatting sub-plan](FORMATTING-PLAN.md) separates delivered compact native
+The [formatting sub-plan](ROADMAP.md#formatting-formatting-dialogs-delivery-plan) separates delivered compact native
 composition/Dutch chrome from pending pagination/OpenType/Word qualification.
 Language is host presentation state; the engine retains language-independent IDs
 and canonical authored data. See [translation flow](TRANSLATION.md).
@@ -139,7 +139,7 @@ Table menu/ribbon -> fltk-writer current-cell deletion -> Turjan TextEditor ->
 Edit band removal -> shared ownership closure/removal maps -> one immutable
 publication/history entry -> shared layout/cell boxes and view selection/reveal.
 The engine owns no menus or recovery. New commands use SDK 0.8.1/widget 0.1.1 and
-add no checkpoint fields. See [ordered table work](TABLE-EDITING-PLAN.md).
+add no checkpoint fields. See [ordered table work](ROADMAP.md#tables-table-editing-plan).
 
 ## Preferred table widths (2026-12-04)
 
@@ -150,7 +150,7 @@ revision-checked release. No shared document edits occur during drag. Turjan own
 preferred widths, nested minima and all text/cell/PDF geometry. Host codec v10
 conditionally stores widths; SQLite schema and exact old profiles remain intact.
 
-See the [complete table plan](TABLE-EDITING-PLAN.md) and
+See the [complete table plan](ROADMAP.md#tables-table-editing-plan) and
 [engine contract](../../../turjan-docengine/docs/TABLE-WIDTHS.md). Floating wrap,
 spans/merge/split, header pagination, border/shading and captions remain distinct
 canonical features to implement, not cosmetic ribbon placeholders.
@@ -177,7 +177,7 @@ profiles when not needed; SQLite schema is unchanged. Structural selection is
 transient. TSV is plain copied text, not structured rich-table paste. Metadata is
 retained but tagged-PDF/UIA export is still open. Row/Cell pages, spans/merge/split,
 headers, border/shading, floating wrap and captions remain in the
-[table plan](TABLE-EDITING-PLAN.md). See
+[table plan](ROADMAP.md#tables-table-editing-plan). See
 [ADR-067](../../fltk-writer/docs/adr/067-structural-table-selection.md).
 
 ## Shared theme and popup correction (2026-12-04)
@@ -196,11 +196,11 @@ menus now anchor at the click; keyboard menus use the caret anchor, with native
 screen-edge fitting. The native fixture checks nonzero window origins, both input
 paths, light/dark styling and Dutch menu text. The missing column-distribution
 translation is supplied. Canonical geometry, history and SQLite payloads do not
-change. Full table functionality remains tracked in TABLE-EDITING-PLAN.md.
+change. Full table functionality remains tracked in [table chapter](ROADMAP.md#tables-table-editing-plan).
 
 ## Ordered table implementation and grid queries
 
-TABLE-EDITING-PLAN.md now orders six milestones and B.1 merge/split gates. Turjan
+[table chapter](ROADMAP.md#tables-table-editing-plan) now orders six milestones and B.1 merge/split gates. Turjan
 SDK 0.10.1 centralizes logical lookup for engine selection, band edits and layout;
 owned-story traversal remains distinct from grid addressing. No existing public
 value layout, UI command, checkpoint version or SQLite schema changes here.

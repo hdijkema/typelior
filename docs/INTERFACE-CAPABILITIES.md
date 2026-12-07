@@ -365,7 +365,7 @@ Private draft preview/Cancel and one revision-checked Undo on OK remain mandator
 
 This increment does not complete the entire table roadmap: vertical cell text,
 repeated headers/split rows/floating flow and full physical table-input/DPI/Word
-qualification remain open in TABLE-EDITING-PLAN.md. RTL grid order is distinct from
+qualification remain open in [table chapter](ROADMAP.md#tables-table-editing-plan). RTL grid order is distinct from
 cell text orientation. The preview is an illustrative canonical 3x3 sample.
 
 
@@ -376,7 +376,7 @@ for mixed selections. Screen/PDF, caret/selection/hit, physical arrow navigation
 context/reveal and auto-fit consume canonical quarter-turn geometry. Nested tables
 retain independent direction. Private drafts, Cancel, readonly and one Undo remain.
 This closes the native text-orientation item; professional row flow and broader
-physical/DPI/Word qualification are still open in TABLE-EDITING-PLAN.md.
+physical/DPI/Word qualification are still open in [table chapter](ROADMAP.md#tables-table-editing-plan).
 
 
 ## Table flow and command delivery (2026-12-05)
@@ -387,5 +387,5 @@ its further action (available width is preflighted). Table layout and Table desi
 are distinct contextual pages. Design exposes current presets/appearance flags;
 context and deletion menus retain native CSS spacing, SVGs, shortcuts and selected
 counts. Defaults/recovery compatibility remain engine-owned and host-persisted.
-See TABLE-EDITING-PLAN.md and QUALITY.md for precise evidence and remaining row
+See [table chapter](ROADMAP.md#tables-table-editing-plan) and QUALITY.md for precise evidence and remaining row
 fragment, full input/DPI, floating toolbar, live-preview and accessibility limits.

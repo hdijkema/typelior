@@ -73,6 +73,8 @@ def qualify(executable, folder):
     # Explicit opt-in still reports omissions; strict remains the default.
     run(executable, "inspect", folder / "numbering.docx", folder / "lossy.docx", "lossy", code="unsupported-property")
     qualify_character_styles(executable, folder)
+    qualify_saved_grids(executable, folder)
+    qualify_theme_fallbacks(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
 
 
@@ -106,6 +108,67 @@ def qualify_character_styles(executable, folder):
     cyclic.write_bytes(build('<x:style x:type="character" x:styleId="A"><x:basedOn x:val="B"/></x:style>'
                              '<x:style x:type="character" x:styleId="B"><x:basedOn x:val="A"/></x:style>', style="A"))
     run(executable, "inspect", cyclic, expected=1)
+
+
+def qualify_saved_grids(executable, folder):
+    """Saved equal grids must not become full-parent automatic widths on import."""
+    def table(widths, fixed=False, nested=""):
+        grid = "".join(f'<x:gridCol x:w="{w}"/>' for w in widths)
+        properties = '<x:tblW x:type="auto" x:w="0"/>' + ('<x:tblLayout x:type="fixed"/>' if fixed else '')
+        cells = ''.join('<x:tc><x:p><x:r><x:t>Small cell</x:t></x:r></x:p>' + (nested if i == 0 else '') + '</x:tc>' for i in range(len(widths)))
+        return f'<x:tbl><x:tblPr>{properties}</x:tblPr><x:tblGrid>{grid}</x:tblGrid><x:tr>{cells}</x:tr></x:tbl>'
+
+    cases = [('one-autofit', table([2000]), ['2000']),
+             ('equal-autofit', table([1000, 1000]), ['1000', '1000']),
+             ('equal-fixed', table([1000, 1000], True), ['1000', '1000']),
+             ('nested-autofit', table([4000], True, table([2000])), ['4000', '2000'])]
+    for name, body, expected in cases:
+        source, converted = folder / (name + '.docx'), folder / (name + '-converted.docx')
+        source.write_bytes(package(body))
+        run(executable, 'inspect', source, converted)
+        again = folder / (name + '-second.docx')
+        run(executable, 'inspect', converted, again)
+        for path in [converted, again]:
+            with zipfile.ZipFile(path) as archive:
+                root = ET.fromstring(archive.read('word/document.xml'))
+            assert [n.get(f'{{{W}}}w') for n in root.findall(f'.//{{{W}}}gridCol')] == expected, name
+
+
+def qualify_theme_fallbacks(executable, folder):
+    """Only a real RGB fallback may be called informational preservation."""
+    def cell(properties):
+        return ('<x:tbl><x:tblPr><x:tblLayout x:type="fixed"/></x:tblPr><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid>'
+                '<x:tr><x:tc><x:tcPr>' + properties + '</x:tcPr><x:p/></x:tc></x:tr></x:tbl>')
+
+    def run_body(properties):
+        return '<x:p><x:r><x:rPr>' + properties + '</x:rPr><x:t>Theme text</x:t></x:r></x:p>'
+
+    cases = [
+        ('ink', 'val', 'themeColor', 'theme-color', lambda attrs: run_body('<x:color ' + attrs + '/>')),
+        ('underline', 'color', 'themeColor', 'theme-underline-color', lambda attrs: run_body('<x:u x:val="single" ' + attrs + '/>')),
+        ('border', 'color', 'themeColor', 'theme-border-color', lambda attrs: cell('<x:tcBorders><x:left x:val="single" ' + attrs + '/></x:tcBorders>')),
+        ('cell-fill', 'fill', 'themeFill', 'theme-shading', lambda attrs: cell('<x:shd x:val="clear" ' + attrs + '/>')),
+        ('cell-pattern', 'color', 'themeColor', 'theme-shading', lambda attrs: cell('<x:shd x:val="pct25" ' + attrs + '/>')),
+        ('run-fill', 'fill', 'themeFill', 'theme-shading', lambda attrs: run_body('<x:shd x:val="clear" ' + attrs + '/>')),
+    ]
+    for name, value, theme, code, body in cases:
+        rgb = 'FFFF00' if name == 'run-fill' else '2F5496'
+        source = folder / (name + '-rgb.docx')
+        converted = folder / (name + '-rgb-converted.docx')
+        source.write_bytes(package(body(f'x:{value}="{rgb}" x:{theme}="accent1"')))
+        run(executable, 'inspect', source, converted, code='INFO ' + code)
+        with zipfile.ZipFile(converted) as archive:
+            root = ET.fromstring(archive.read('word/document.xml'))
+        assert any(n.get(f'{{{W}}}{value}') == rgb for n in root.iter()) or (
+            name == 'run-fill' and any(n.get(f'{{{W}}}val') == 'yellow' for n in root.findall(f'.//{{{W}}}highlight'))), name
+        for fallback in ['auto', None]:
+            attrs = (f'x:{value}="{fallback}" ' if fallback else '') + f'x:{theme}="accent1"'
+            source = folder / (name + '-' + str(fallback) + '.docx')
+            source.write_bytes(package(body(attrs)))
+            run(executable, 'inspect', source, expected=3, code='UNSUPPORTED ' + code)
+            run(executable, 'inspect', source, folder / (name + '-partial.docx'), 'lossy', code='UNSUPPORTED ' + code)
+        source.write_bytes(package(body(f'x:{value}="ZZZZZZ" x:{theme}="accent1"')))
+        run(executable, 'inspect', source, expected=1)
 
 
 if __name__ == "__main__":

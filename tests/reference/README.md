@@ -6,7 +6,7 @@ independent verifier checks exact authored text/tabs/soft breaks in the resaved
 XML, PDF page counts and physical dimensions; all pass. All seven content previews
 were inspected. This is Word self-roundtrip/reference evidence. At the time of this capture
 our production DOCX importer, paginator and writer-to-Word roundtrip did not exist; the
-DOCX component exists now (see tests/docx and docs/DOCX-PLAN.md), a paginator comparison
+DOCX component exists now (see tests/docx and [DOCX chapter](../../docs/ROADMAP.md#docx-docx-support-plan)), a paginator comparison
 for arbitrary documents does not.
 
 The reviewed metadata baseline is
@@ -118,7 +118,7 @@ There is no need for a startup macro to run the now-working reference campaign.
 
 Structural table/float/note/text-box research has separately passed; see
 [the structure probe](../../poc/structure/README.md) and
-[phase 2 results](../../docs/PHASE2-RESULTS.md). Its graph is research evidence,
+[phase 2 results](../../docs/ROADMAP.md#stage2-phase-2-results-and-phase-3-entry-gate). Its graph is research evidence,
 not a writable application model or completed rich-document editor.
 
 ## Paragraph pagination reference (2026-12-03)

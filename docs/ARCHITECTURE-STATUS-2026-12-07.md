@@ -197,7 +197,7 @@ that today's engine is already Word-equivalent.
 - [Paged widget public API](../../fltk-writer/include/fltk_writer/paged_view.h),
   [host commands/lifecycle](../src/main.cpp), [property workflow](../src/table_properties.cpp.design.md).
 - [Recovery codec](../src/checkpoint_codec.cpp.design.md), [qualification](QUALITY.md),
-  [table plan](TABLE-EDITING-PLAN.md), [shared roadmap](../../fltk-writer/roadmap.md).
+  [table plan](ROADMAP.md#tables-table-editing-plan), [shared roadmap](ROADMAP.md#shared-implementation-roadmap--three-levels).
 - [New Word observations](../tests/reference/baselines/word-cell-options-16.0.20625.json),
   [offline verifier](../tests/reference/verify-cell-options.py),
   [native counterparts](../tests/layout/cell_options_reference.cpp).
@@ -220,4 +220,4 @@ it is not claimed as a resolved production defect.
 
 ## Follow-up: DOCX interchange (SDK 0.20)
 
-The later same-day increment adds the optional engine component for strict initial DOCX import/export with coverage reports (writer ADR 093), and Typelior then gained Open/Save As DOCX on top of it (docs/DOCX-PLAN.md). Section 5's statement that no production DOCX reader/writer exists now applies only to arbitrary-document fidelity: fields, numbering, hyperlinks, comments/revisions, headers/footers, images and floating objects are reported as unsupported, and the table/Word gates stand as written. Evidence and limits are in QUALITY.md.
+The later same-day increment adds the optional engine component for strict initial DOCX import/export with coverage reports (writer ADR 093), and Typelior then gained Open/Save As DOCX on top of it ([DOCX chapter](ROADMAP.md#docx-docx-support-plan)). Section 5's statement that no production DOCX reader/writer exists now applies only to arbitrary-document fidelity: fields, numbering, hyperlinks, comments/revisions, headers/footers, images and floating objects are reported as unsupported, and the table/Word gates stand as written. Evidence and limits are in QUALITY.md.

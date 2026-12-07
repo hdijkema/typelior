@@ -15,3 +15,7 @@ All functions run on the owner thread of the `Document` and are synchronous; the
 ## Relationships and qualification
 
 `src/main.cpp` (Application::load_docx/store_docx) and the file menu call these functions with an `AcceptOmissions` that shows the report dialog; tests pass a fixed policy. Engine contract: `Edit::replace_document` and `DocxOptions::first_id` (turjan-docengine docs/DOCX-PROFILE.md). Covered by tests/model/docx_workflow.cpp (headless) and the native application smoke test. Windows is the qualified platform; fsync durability, non-ASCII network paths and very large files are not qualified.
+
+## D2 correctness increment
+
+The Save contract includes RevisionConflict when an approval callback changes the document. That callback's edits remain intact; no output destination is changed by the rejected save.

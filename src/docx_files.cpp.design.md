@@ -15,3 +15,7 @@ The functions hold no state. The temporary file is removed on every failure path
 ## Relationships and qualification
 
 Uses turjan::docx only. tests/model/docx_workflow.cpp checks open/undo/redo, declined and failed opens, atomic save over an existing file, cleanup of the temporary file and omission reporting. Unqualified: other platforms, files on network shares, and files that another process holds open during the rename.
+
+## D2 correctness increment
+
+After any modal omission approval, save_docx verifies that its exported immutable snapshot is still current before touching the destination. A change during approval throws RevisionConflict: existing bytes remain intact and the caller cannot falsely mark the newer state saved.

@@ -64,3 +64,11 @@ proof of concept. Its file writes are for explicitly named test outputs; this
 is not Typelior's save workflow. The application's Open/Save As DOCX (coverage dialog,
 atomic destination handling) is src/docx_files.cpp and src/docx_actions.cpp, tested by
 `typelior-docx-workflow-model` and the native smoke.
+
+
+SDK 0.20.2 adds regressions for narrow/equal/nested saved grids and six theme-color
+locations with real RGB, automatic/missing fallback and malformed values. The
+native host additionally registers typelior-docx-native (`typelior --docx-smoke`
+in native-test builds): it uses the same smoke-only isolated state and qualifies
+filename/Save-As behavior on replacement Undo/Redo without depending on unrelated
+interaction stages. Normal startup does not enter this path.
