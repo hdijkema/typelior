@@ -72,10 +72,10 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 ## Progress at a glance
 
 Updated **2026-12-07**. The current baseline is Turjan++ **0.20.3**, writer
-**0.1.15** and the Typelior development preview. **The first D2 preservation/file-safety
-increment and modern percentage-width basis are delivered. The retained Word
-comparison keeps the small outer-border differences open. Next is the known
-native-input instability, followed by remaining D2 usability.** A completed model, a working native command and a Word-compatible file are
+**0.1.16** and the Typelior development preview. **The first D2 preservation/file-safety
+increment, modern percentage-width basis and the scoped rotated-navigation
+correction are delivered. The retained Word comparison keeps small outer-border
+differences open. Next is remaining D2 usability and readable coverage reports.** A completed model, a working native command and a Word-compatible file are
 separate results.
 
 | Phase | Current scoped status | Delivered / remaining |
@@ -138,8 +138,8 @@ their open state does not erase the delivered increments.
 | --- | --- | --- | --- |
 | 1 - delivered (0.20.2) | Correct DOCX preservation and file safety | DOCX:D2 review gates: Undo/Open file association; saved autofit grids; theme-color fallback classification | Focused regressions for file destinations/history, exact saved grids and explicit RGB versus unresolved theme colors; no unsupported loss described as preserved |
 | 2 - modern basis delivered (0.20.3); border refinement open | Align percentage/physical table-width semantics with Word | DOCX:D2 + TABLE:1.2/C/F | Shared containing-text basis, explicit modern DOCX mode, eleven retained native/Word width/indent/margin/nesting cases; exact outer-border geometry and legacy emulation remain open |
-| 3 - next | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Reproduce and correct the cause, safe failure diagnostics and sustained focused runs; an occasional green full run does not close it |
-| 4 | Make the declared DOCX profile usable and observable | Remaining DOCX:D2 | Localized information/loss reports, missing-font notices, explicit settings coverage and cancellable background I/O in separately tested increments; grow the admitted corpus alongside them |
+| 3 - delivered (writer 0.1.16) | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Controlled stale-text reproduction; complete synthetic key payloads; source-invariant null-safe smoke; explicit placement clears old physical goal; repeated installed two-window/zoom regression. Full physical-input/stress gates remain open |
+| 4 - next | Make the declared DOCX profile usable and observable | Remaining DOCX:D2 | Localized information/loss reports, missing-font notices, explicit settings coverage and cancellable background I/O in separately tested increments; grow the admitted corpus alongside them |
 | 5 | Add ordinary semantic text features | DOCX:D4 hyperlinks, then D5 lists, then D3 inline fields; main 4.2/6.1 | Each feature lands across model/history, layout/input, recovery and DOCX with scoped reference evidence; fields need actual inline layout before normal Open exposes them |
 | 6 | Add usable images, then shared floating placement | DOCX:D7 inline slice, then FLOAT:2-4 and its FLOAT:5/DOCX:D7 mappings | Owned resources already exist; deliver image layout before paste/import UI. Reuse shared placement for images, text frames and tables; do not require floating completion before inline images |
 | 7 | Extend document structure and typography | DOCX:D6/D8/D9/D10 + relevant FMT/TABLE packages; main 5/6 | Fields precede numbered headers/footers and captions. Each missing style/paragraph behavior is implemented once, then mapped to DOCX |
@@ -576,8 +576,9 @@ particular, nested row fragmentation, wrap/fit and repeated headers have advance
 beyond the earlier intact-row profile.
 
 Current cross-feature work: DOCX:D2 saved-grid and percent-width agreement use the
-same TABLE:1.2/C/F geometry. The known rotated-cell navigation failure belongs to
-TABLE:1.3/2.2 and main 4.1. Floating-table work follows FLOAT:2-5 and DOCX:D7;
+same TABLE:1.2/C/F geometry. The scoped rotated-navigation failure is corrected
+in writer 0.1.16 / the native test boundary; broader TABLE:1.3/2.2 and main 4.1
+physical/stress qualification remain open. Floating-table work follows FLOAT:2-5 and DOCX:D7;
 caption numbering depends on actual inline-field layout (DOCX:D3). Preserve these
 dependencies rather than implementing another geometry or numbering authority.
 
@@ -4148,3 +4149,22 @@ captures and an offline source-hashed baseline. Small border-width/origin deltas
 remain explicit. No authored/checkpoint/widget-API format changes. See
 [ADR 095](../../fltk-writer/docs/adr/095-modern-percentage-table-profile.md) and
 [QUALITY](QUALITY.md) for evidence and remaining limits; broad TABLE/D2 gates stay open.
+
+
+### Rotated navigation correction delivered (2026-12-07)
+
+- [x] Reproduce the old offset-1/null-layout failure with deliberately stale,
+  test-owned printable input: an incomplete simulated arrow authored a revision.
+- [x] Supply complete non-text events and restore all FLTK globals; require source
+  identity and null-safe failure diagnostics in the original smoke path.
+- [x] Correct the separate retained physical-goal defect on explicit selection,
+  including switching rotation direction, in writer 0.1.16.
+- [x] Qualify installed two-window rotation/reverse/Shift/zoom navigation with
+  controlled stale text/composition; 30 runs give 12000 cycles / 48000 keys.
+
+Source and installed campaign details are in [QUALITY](QUALITY.md). This closes
+the recorded synthetic rotated-navigation failure, not every physical keyboard,
+IME, monitor-DPI, rotated table-flow or large-document stress gate. SDK 0.20.3,
+authored state/checkpoint formats and public API shapes are unchanged. See
+[ADR 096](../../fltk-writer/docs/adr/096-explicit-placement-and-synthetic-navigation.md)
+for the two causes and why production compose/IME dispatch is unchanged.

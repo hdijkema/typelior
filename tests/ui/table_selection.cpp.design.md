@@ -173,3 +173,12 @@ Cancel and one Undo still preserve the complete original policy/default set.
 ## Rotated navigation diagnostics (2026-12-07)
 
 The full nested-row qualification encountered an intermittent across-axis rotated-line assertion. Failure-only diagnostics retain the key/modifier state, source offset and each shaped line's physical rotation/bounds/visible clip. They do not retry an event, relax an assertion or change production behavior. The first instrumented focused run passed; that alone does not establish a cause or a production fix. See QUALITY.md for the retained original failure and final campaigns.
+
+## Rotated smoke correction (writer 0.1.16)
+
+All orientation arrows now use complete NativeEvents::key payloads. Cross-line
+navigation additionally asserts identical source snapshot before checking the
+caret. The diagnostic checks for absent current geometry before printing lines;
+it cannot crash while reporting another failure. Original next-line assertions
+and time limits are unchanged. The separate installed viewport regression adds
+controlled stale-text/composition and repeated two-window/zoom cases.

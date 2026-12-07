@@ -916,3 +916,13 @@ layout test profile produces actual engine DOCX/native PDFs and independently
 checks retained source-hashed Word measurements; it does not hide border deltas.
 See source designs, the shared ROADMAP and QUALITY. The host still owns file and
 loss decisions; no second model, checkpoint or widget geometry is added.
+
+## Rotated navigation and native-test correction (writer 0.1.16)
+
+Explicit view selection clears its previous physical arrow-navigation goal.
+The host's synthetic non-text keys now carry an empty text payload/reset compose
+state and restore all FLTK globals; native Windows polling could otherwise leave
+printable bytes behind even when dispatch was suppressed. Normal application
+compose/key behavior and canonical state are unchanged. A source-invariant,
+installed two-window regression covers both rotations, reverse/Shift arrows and
+zoom. Source designs and Typelior ROADMAP/QUALITY retain scope and evidence.

@@ -49,3 +49,13 @@ Windows display; mandatory tests never touch system clipboard or normal recovery
 ## Nested-row qualification (2026-12-07)
 
 The serial nested-row UI fixture consumes installed SDK 0.19.2/writer 0.1.14. It edits true continued child text/repeated headers through two shared views and drags child columns at three zoom scales using points inside the visible viewport. NativeEvents and timer settling bound synthetic input; physical multi-window/DPI stress remains open.
+
+## Rotated navigation
+
+The current installed profile uses SDK 0.20.3 / writer 0.1.16. The serial
+`typelior-rotated-navigation` case runs 400 cycles across two real native windows,
+both quarter-turn directions and four zoom values. It deliberately supplies stale
+incoming text/composition state before complete non-text injection, verifies no
+source edits and checks API-placement goal reset. This does not claim physical
+keyboard/IME or per-monitor DPI coverage. Repeat with CTest --repeat until-fail:N;
+actual campaigns and the earlier failure are recorded in host QUALITY.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
 #include <FL/Fl.H>
+#include <FL/Fl_Widget.H>
 #include <stdexcept>
 
 namespace typelior_test {
@@ -24,6 +25,23 @@ public:
         boundary->synthetic_=true;
         try { const int result=Fl::handle(event,window); boundary->synthetic_=before; return result; }
         catch(...) { boundary->synthetic_=before; throw; }
+    }
+    // Inject a complete non-text key, even when native polling left event_text
+    // behind. FLTK's Windows compose() checks that payload before key bindings.
+    // Restore every changed global immediately, including exceptional handlers.
+    static int key(Fl_Widget& widget,int code,int modifiers=0) {
+        const int number=Fl::e_number,keysym=Fl::e_keysym,original=Fl::e_original_keysym;
+        const int state=Fl::e_state,length=Fl::e_length,composition=Fl::compose_state;
+        auto* text=Fl::e_text;
+        char empty[]="";
+        auto restore=[&] {
+            Fl::e_number=number; Fl::e_keysym=keysym; Fl::e_original_keysym=original;
+            Fl::e_state=state; Fl::e_length=length; Fl::e_text=text; Fl::compose_state=composition;
+        };
+        Fl::e_number=FL_KEYDOWN; Fl::e_keysym=code; Fl::e_original_keysym=code;
+        Fl::e_state=modifiers; Fl::e_text=empty; Fl::e_length=0; Fl::compose_state=0;
+        try { const int result=widget.handle(FL_KEYDOWN); restore(); return result; }
+        catch(...) { restore(); throw; }
     }
 private:
     inline static NativeEvents* owner_=nullptr;

@@ -18,3 +18,14 @@ still exercise real FLTK menus/widgets and native drawing, but do not claim
 physical keyboard/IME/OS-focus qualification from synthetic events. Tests remain
 sequential and captures need an available display. The app smoke and style-pane
 fixture use this helper; expected Escape/Cancel decisions are explicitly injected.
+
+## Complete non-text key injection
+
+Native polling can update FLTK's global payload before the dispatch boundary
+ignores desktop input. Changing e_keysym alone is therefore not a complete key:
+Windows compose() may treat the stale text as a printable edit. NativeEvents::key
+sets FL_KEYDOWN, key/original-key, modifiers, empty text/zero length and reset
+composition for exactly one widget handler. It restores every changed field on
+success or exception. It is test-process machinery, not a production input hook.
+The rotated fixture deliberately contaminates incoming text/composition to prove
+that arrows never author a source revision, then checks restoration.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "../../src/application.h"
+#include "native_events.h"
 #include <fltk_utils/optional_number.h>
 #include <fltk_tristate_check_button.h>
 #include <fltk_ribbon/ribbon.h>
@@ -568,7 +569,7 @@ void Application::test_table_selection(const char* capture) {
     require(find_story(*document_->snapshot(),table.cells[0]).text_direction==CellTextDirection::clockwise,"Cell direction OK lost value");
     const auto paragraph=find_story(*document_->snapshot(),table.cells[0]).blocks.front().id;
     active_->select({{{paragraph,0}},{{paragraph,0}}}); active_->focus_editor();
-    const auto direction_key=Fl::e_keysym; Fl::e_keysym=FL_Down; canvas->handle(FL_KEYDOWN); Fl::e_keysym=direction_key;
+    typelior_test::NativeEvents::key(*canvas,FL_Down);
     require(active_->selection().last.position.byte_offset==1,"Down arrow did not advance clockwise cell text");
 #ifdef TYPELIOR_TEST_CAPTURE
     if(capture) {
@@ -579,11 +580,14 @@ void Application::test_table_selection(const char* capture) {
     auto cross_line=[&](int key) {
         document_->edit("Direction multiline fixture",[&](Edit& edit) { edit.insert({paragraph,0},"First\n"); }); wait();
         active_->select({{{paragraph,0}},{{paragraph,0}}}); active_->focus_editor();
-        const auto old_key=Fl::e_keysym; Fl::e_keysym=key; canvas->handle(FL_KEYDOWN); Fl::e_keysym=old_key;
+        const auto source_before=document_->snapshot();
+        typelior_test::NativeEvents::key(*canvas,key);
+        require(document_->snapshot()==source_before,"Across-axis navigation authored source text");
         if(active_->selection().last.position.paragraph!=paragraph || active_->selection().last.position.byte_offset<6) {
             std::cerr<<"Rotated cross-line key="<<key<<" state="<<Fl::e_state<<" goal source="<<paragraph<<" actual="<<active_->selection().last.position.byte_offset<<"\n";
             const auto geometry=active_->layout();
-            for(const auto& page:geometry->pages) for(const auto& line:page.lines) if(line.paragraph==paragraph) {
+            if(!geometry) std::cerr<<"No current geometry; source revision="<<document_->snapshot()->revision<<'\n';
+            else for(const auto& page:geometry->pages) for(const auto& line:page.lines) if(line.paragraph==paragraph) {
                 const auto bounds=line_bounds(line); const auto visible=visible_vertical_bounds(line);
                 std::cerr<<"line "<<line.first<<":"<<line.last<<" rotation="<<int(line.rotation.direction)<<" rect="<<bounds.x<<","<<bounds.y<<","<<bounds.width<<","<<bounds.height<<" clip="<<visible.top<<","<<visible.bottom<<"\n";
             }
@@ -597,7 +601,7 @@ void Application::test_table_selection(const char* capture) {
     Fl::add_timeout(.02,DirectionDraft::choose,&direction_probe); execute(cell_properties); Fl::remove_timeout(DirectionDraft::choose,&direction_probe); wait();
     require(find_story(*document_->snapshot(),table.cells[0]).text_direction==CellTextDirection::counterclockwise,"Counterclockwise direction OK lost value");
     active_->select({{{paragraph,0}},{{paragraph,0}}}); active_->focus_editor();
-    Fl::e_keysym=FL_Up; canvas->handle(FL_KEYDOWN); Fl::e_keysym=direction_key;
+    typelior_test::NativeEvents::key(*canvas,FL_Up);
     require(active_->selection().last.position.byte_offset==1,"Up arrow did not advance counterclockwise text"); cross_line(FL_Right);
     document_->undo(); wait(); require(find_story(*document_->snapshot(),table.cells[0]).text_direction==CellTextDirection::horizontal,"Counterclockwise Undo lost original direction");
     active_->select_cells(id,table.cells[0],table.cells[0]); direction_probe.before=document_->snapshot(); direction_probe.accept=false;

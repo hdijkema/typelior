@@ -1785,3 +1785,58 @@ The existing rotated-cell intermittent failure remains a separate open gate.
 Cached-build MSB8028 shared-intermediate-directory warnings remain; this was not
 a clean-machine qualification. The new percent-width target compiled without a
 new source warning.
+
+
+## Rotated navigation and native-test input (writer 0.1.16, 2026-12-07)
+
+**Controlled reproduction.** The previous intermittent smoke failure also lost
+current geometry. The smoke changed only e_keysym when injecting orientation
+arrows. Windows FLTK compose() inspects e_text before bindings; native polling
+can update that global even when the fixture dispatcher ignores desktop input.
+An intentionally stale, test-owned printable payload reproduced the failure
+without timing dependence: revision 1 became 2 and the simulated arrow inserted
+text. This safely failed with a source-invariance diagnostic in
+`build/viewport/navigation-original-probe.log`. It explains the old offset-1 and
+null-layout combination; the prior failing diagnostic dereferenced that null.
+This was an invalid synthetic input event, not evidence that a valid physical
+arrow inserts text in production.
+
+NativeEvents::key now supplies FL_KEYDOWN, key/original-key, modifiers, empty text,
+zero length and reset composition, restoring every changed field on success or
+exception. The smoke's orientation arrows use it and assert identical source
+snapshot before checking position. Failure diagnostics now check current layout
+before reading geometry. Original next-line assertions and time limits remain.
+Production compose/IME dispatch is unchanged.
+
+**Separate widget defect.** With valid synthetic keys, the stronger counterclockwise
+reverse case selected offset 12 in the second line and returned to offset 5 in
+the first, despite explicit placement at offset 0. A previous physical navigation
+goal survived select(), including a rotation change. Writer 0.1.16 resets only
+that existing view-local goal on explicit selection. No authored value, history,
+layout geometry, checkpoint or public API shape changes; SDK remains 0.20.3.
+
+**Qualification.** The installed rotated-navigation fixture owns two real FLTK
+windows over one model/session. Each run performs 400 cycles / 1600 keys across
+both rotations, reverse arrows, Shift selection and zoom 75/100/125/150 percent.
+Before every key it deliberately contaminates incoming text/composition; it
+checks restoration, source identity and caret outcomes. Thirty consecutive runs
+passed (12000 cycles / 48000 keys) in 14.37s
+(`build/viewport/navigation-repeat-tests.log`). The complete installed viewport
+suite passes 11/11 in 14.83s (`build/viewport/navigation-all-tests.log`). Source
+Typelior passes 40/40 in 95.97s (`build/Release/navigation-all-tests.log`).
+
+The unchanged source application smoke also passed six consecutive repetitions
+in 151.37s (`build/Release/navigation-repeat-tests.log`), in addition to the one
+in the full 40-test run. The rebuilt installed host also passes 40/40 in 70.57s
+(`build/installed-font-tab/navigation-all-tests.log`) and two further smoke runs
+in 46.04s (`build/installed-font-tab/navigation-repeat-tests.log`). Together with
+the one smoke in each complete campaign, all ten full application smoke runs
+passed. GUI campaigns were serial; assertions and per-test limits were unchanged.
+The installed package was refreshed before viewport and installed-host builds;
+writer is 0.1.16 and engine remains 0.20.3. The controlled stale-payload test and
+the reverse-navigation regression establish the causes; repeated green runs are
+additional qualification, not their sole explanation. Other physical keyboard,
+IME, per-monitor DPI, rotated table flow and large-document stress gates remain
+open. Windows only; cached-build warnings do not establish clean-machine packaging.
+The preview executable is a separate build copy so viewing it does not lock the
+linker's output. Its existence is not an automated test against user recovery.

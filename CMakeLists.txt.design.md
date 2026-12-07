@@ -354,3 +354,5 @@ typelior-docx-native runs the dedicated isolated DOCX smoke stage serially. The 
 Installed mode requires writer 0.1.15 with the corrected engine 0.20.2 package dependency; source mode reuses that same component tree.
 
 Installed host discovery requires SDK 0.20.3 for modern relative table widths and explicit compatibility output. Writer remains 0.1.15; its 0.20.2 minimum accepts this compatible patch.
+
+Installed writer minimum is 0.1.16 for clearing the physical navigation goal on explicit selection; SDK remains 0.20.3. Test-only complete key injection changes no normal-startup event handling.
