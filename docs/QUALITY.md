@@ -1497,3 +1497,45 @@ campaign used -C Release and executed all four tests.
 
 See FLOATING-OBJECTS-PLAN.md, tests/corpora/README.md and writer ADR 092 for the
 remaining physical flow, interaction and DOCX interoperability gates.
+
+## Initial DOCX interchange qualification (SDK 0.20, 2026-12-07)
+
+Turjan++ 0.20 adds the optional `turjan::docx` component (writer ADR 093): bounded
+in-memory OPC/ZIP/XML import and export of a declared strict profile, with
+structured unsupported/normalization reports. Typelior `tests/docx` owns the
+executable qualification. All inputs are synthetic or the three pinned fixtures; no
+user document, recovery store, clipboard, network or font file is read.
+
+| Campaign | Result | Log relative to this repository |
+| --- | --- | --- |
+| Engine core contracts with DOCX target | 1/1 | ../../turjan-docengine/build/docx/docx-engine-tests.log |
+| Source engine: roundtrip, independent ZIP/XML, 400 mutations, three pinned fixtures | 4/4 | build/docx-source/docx-qualification.log |
+| Installed SDK consumer, same suite | 4/4 | build/docx-io/docx-qualification.log |
+| MSVC AddressSanitizer build: roundtrip, ZIP/XML, 400 mutations | 3/3 | build/docx-asan/docx-asan-tests.log |
+| MSVC AddressSanitizer, separate `mutations.py --count 1200` import/export run | 1200/1200 safe (596 accepted, 259 rejected, 345 unsupported reports) | build/docx-asan/docx-asan-mutations-1200.log |
+| Word 16.0.20625 open/save/PDF of two exported documents, then strict re-import | 2/2 | build/docx-source/word-capture/manifest.json |
+
+The roundtrip compares source order, effective character/paragraph properties, owner
+spans, table/row/cell properties and visible borders independent of IDs, plus
+deterministic bytes, source immutability, bookmarks/styles, unsupported rejection
+and cancellation. Hostile packages (non-ZIP, traversal, case-duplicate names, macro
+part, DOCTYPE) reject; numbering, drawings and floating tables report a specific
+code and need explicit opt-in. The mutation campaign changes numbers (overflow,
+negative, non-numeric), removes or duplicates nodes, flips bytes, truncates, swaps
+values and nests tables 200-5000 deep; 1200 mutations under ASAN, including export
+of accepted models, gave no crash, hang or memory-error report. The pinned
+fixtures still reject strictly (floating table, negative indent, autofit) and their
+explicitly converted models roundtrip.
+
+Word opened both exports read-only in a fresh bounded instance, saved DOCX copies and
+exported PDFs; input and output hashes are recorded and the strict importer reads
+Word's copies with equal semantics. No existing Word session was used.
+
+**Limits.** This establishes interchange of the declared profile on Windows/MSVC.
+It is not an arbitrary-document compatibility score, XSD validation, Word
+pagination or pixel equivalence, coverage-guided fuzzing or a security proof, and it
+says nothing about leaks, Linux or macOS. The first ASAN configuration accidentally
+dropped /EHsc, which breaks exception unwinding; it was discarded and the reported
+run used a rebuild with /EHsc. Fields, numbering, hyperlinks, comments/revisions,
+headers/footers, images and floating objects are reported, not converted. Typelior
+has no Open/Save As workflow yet; the DOCX I/O executable is test equipment.

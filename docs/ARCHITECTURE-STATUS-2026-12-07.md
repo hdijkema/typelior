@@ -217,3 +217,7 @@ core **1/1**, engine contracts **1/1**, renderer-free layout **2/2**. Engine
 f5d5505 and writer ADR b9333ef are pushed. QUALITY.md retains the earlier
 intermittent rotated-navigation failure, diagnostic run and final complete logs;
 it is not claimed as a resolved production defect.
+
+## Follow-up: DOCX interchange (SDK 0.20)
+
+The later same-day increment adds the optional engine component for strict initial DOCX import/export with coverage reports (writer ADR 093). Section 5's statement that no production DOCX reader/writer exists now applies only to Typelior: the application has no Open/Save As workflow, and fields, numbering, hyperlinks, comments/revisions, headers/footers, images and floating objects are reported as unsupported. Evidence and limits are in QUALITY.md.
