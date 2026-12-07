@@ -330,3 +330,7 @@ Host cases cover inherited/explicit/nested policy, source/hit/fit geometry, nati
 nested-draft Cancel/single Undo and v21 SQLite reopen/malformed booleans. Native
 fitting/strict no-wrap are not exact Word spacing/autofit certification; see writer
 ADR 088 and QUALITY.md for exact evidence and remaining limits.
+
+## Word policy / architecture report increment (2026-12-07)
+
+Installed paged hosts now require SDK 0.19.1 for observed short-fit expansion. Writer API remains 0.1.14.

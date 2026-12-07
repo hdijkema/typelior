@@ -887,3 +887,9 @@ Cell options/default margins require SDK 0.19.0 and writer 0.1.14 static rebuild
 Tests belong to the host: cell_options layout/PDF, native nested option drafts and
 v21 recovery. No-wrap/fit use explicit LF segments; source font height/style stay
 unchanged. Exact Word spacing/autofit equivalence remains a separate reference gate.
+
+The [7 December architecture/compatibility report](ARCHITECTURE-STATUS-2026-12-07.md)
+separates implemented model/widget/host responsibilities, GUI/worker ownership,
+full flow versus local paint invalidation, DOCX gaps and Word observation scope.
+Eight new policy observations drive SDK 0.19.1 short-fit spacing. General noWrap
+width/autofit equivalence and host marking/custom painting APIs remain open.

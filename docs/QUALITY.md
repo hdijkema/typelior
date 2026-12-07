@@ -18,12 +18,12 @@ import preservation/loss-reporting contracts. See the
 | Axis | Evidence required | Current state |
 | --- | --- | --- |
 | Editing correctness | Unicode/IME/selection/undo, multiple windows, interruption/recovery tests | Basic native editing/shared history/recovery and selected-character Home controls pass; real OS IME/clipboard and richer formatting remain open |
-| DOCX compatibility | Declared supported profiles, both-direction roundtrip, no silent loss | Six synthetic inputs; production reader/writer pending |
-| Layout fidelity | Word-version/font/settings-pinned lines/pages/object geometry | Six completed Word captures/observations; engine layout comparison pending |
+| DOCX compatibility | Declared supported profiles, both-direction roundtrip, no silent loss | Synthetic Word reference fixtures; production reader/writer and general roundtrip pending |
+| Layout fidelity | Word-version/font/settings-pinned lines/pages/object geometry | Selected offline Word baselines for paragraphs/tables/pagination/alignment/cell options; no global layout equivalence |
 | Typography | Explicit book rules, reproducible line breaking, hyphenation, justification and embedded-font PDF | Basic headless flow and canonical embedded-font PDF pass; book typography/hyphenation pending |
-| Rich documents | Interacting tables/floats/text boxes/stories/notes/fields | Editable nested tables, insertion and image-resource ownership pass; richer tables/image/frame/field layout remain open |
+| Rich documents | Interacting tables/floats/text boxes/stories/notes/fields | Nested/spanning table editing, sizing, properties, appearance and bounded pagination pass; full image/frame/field/floating layout remains open |
 | Review | Comments/replies, author-attributed tracked text/format changes, accept/reject roundtrip | Transient range attachment tested, not review metadata |
-| Performance | Documented hardware/fonts/data; warm p50/p95, startup, memory and incremental-vs-full correctness | No representative performance result yet |
+| Performance | Documented hardware/fonts/data; warm p50/p95, startup, memory and incremental-vs-full correctness | Bounded 1024-cell/four-page diagnostic measurements; representative long-document p95/memory qualification remains open |
 | Automation and AI | Scheme object API, safe grouped edits, optional host-selected AI providers, stale-result handling | Stale proposal contract tested; runtime/provider pending |
 | Maintainability | Source/design/API docs, reproducible independent builds, portable package checks | Installed core/view/shaping/layout checks pass; platform/release qualification pending |
 
@@ -1335,3 +1335,59 @@ Remaining gates include independent row-specific cell grids, recursive oversized
 child bands, floating flow, exact Word fit/autofit reference equivalence, physical
 DPI/sustained multiple OS windows and full DOCX roundtrips. None is closed by
 these synthetic Windows or injected-input results.
+
+## Architecture audit and Word cell-policy references (2026-12-07)
+
+The [interim report](ARCHITECTURE-STATUS-2026-12-07.md) includes implemented/planned
+component diagrams, owner/worker data flow, a source-backed capability matrix and
+explicit DOCX/embedding/performance gaps. Report links were checked against files;
+the architecture PNG/SVG and short-fit comparison PNG were inspected visually.
+
+Eight final deterministic synthetic cell-option inputs were captured in a fresh
+bounded Word 16.0.20625 process. Existing sessions were refused, macros disabled,
+inputs opened read-only and original hashes retained. Word-resaved table text was
+preserved in all eight. Results under build/word-cell-options-reference-final are
+summarized in tests/reference/baselines/word-cell-options-16.0.20625.json. The first
+exploratory folder is not the reviewed baseline: its generator still contained a
+duplicate body paragraph; the final generator removes it and fresh hashes/captures
+were used. CTest regenerates final input hashes and consumes reviewed observations
+without launching or requiring Word.
+
+Independent Poppler word boxes prove the short-fit spacing policy: sum of expanded
+individual natural glyph boxes matches the plain word width while their positions
+span a wider cell. SDK 0.19.1 now reuses visual shaping-cluster advances for that
+expansion, preserving outlines/font height. Compression, explicit LF, ordinary
+wrapping and relative margin overrides are checked alongside it. Fixed-width Word
+noWrap still wraps five lines, whereas native no-wrap remains one clipped line;
+the verifier explicitly records this difference. Exact font bytes, border metrics,
+rounding, single-cluster/tab expansion and general DOCX mapping are not certified.
+
+| Campaign | Result | Log relative to repository |
+| --- | --- | --- |
+| Source host | 33/33 | build/Release/word-options-qualified-tests.log |
+| Installed host | 33/33 | build/installed-font-tab/word-options-qualified-tests.log |
+| Full layout/PDF/reference | 42/42 | build/layout/word-options-qualified-tests.log |
+| Final option/reference subset after optional-target guard | 4/4 | build/layout/word-options-final-reference-tests.log |
+| Final installed viewport | 9/9 | build/viewport/word-options-final-qualified-tests.log |
+| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/word-options-qualified-tests.log |
+| Fresh layout-only profile, no renderer requested | 2/2 | build/layout-headless-only/tests.log |
+
+Source/installed total campaigns took 64.16s/79.71s with unchanged existing per-test
+caps. GUI campaigns ran serially. The renderer-only option targets are now gated
+by CAIRO_ROOT; the fresh headless configure/build validates the optional boundary.
+
+One initial viewport campaign failed the existing blank aligned-continuation scroll
+assertion. It did not reproduce in three diagnostic runs or three runs observing
+the deferred reveal timer. The final fixture pumps 45ms of event-loop time before
+scroll assertions, logs source/scroll values and reuses the process-local synthetic
+input boundary to exclude ambient desktop input. The final complete viewport suite
+passes 9/9. This hardening does not establish the original transient cause or prove
+a production bug fix; full physical/stress qualification remains open.
+
+Inspected comparison inputs are owned synthetic PDFs; their PNG crops use the same
+physical raster scale. The screenshot does not imply pixel/font identity. No user
+Word document, recovery database or native clipboard was accessed.
+
+Engine behavior commit **5dd683a** and writer architecture/reference ADR commit
+**cf163a6** are pushed to main. No checkpoint model/version change was needed
+for SDK 0.19.1; static consumers were rebuilt.

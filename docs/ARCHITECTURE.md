@@ -1,5 +1,7 @@
 # Current architecture
 
+Current source-backed assessment and diagrams: [7 December 2026 report](ARCHITECTURE-STATUS-2026-12-07.md). Earlier sections retain their dated scope.
+
 Status: 2026-12-03. Start here for the current responsibilities; the development
 guide and roadmap also retain earlier experiments and delivery history.
 

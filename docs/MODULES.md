@@ -467,3 +467,8 @@ Cell policy is canonical in Turjan++; layout derives inline fit geometry and the
 Cairo renderer consumes it. Table property subdialogs edit only private drafts.
 checkpoint_codec conditionally persists new semantics as v21; recovery still owns
 background SQLite publication. See writer ADR 088 and per-source designs.
+
+Architecture snapshot and diagrams: [7 December 2026](ARCHITECTURE-STATUS-2026-12-07.md).
+Word cell probes are separated into deterministic input generation, optional bounded
+capture, reviewed observation extraction, native model counterparts and an offline
+policy verifier. The latter is not a production DOCX adapter.

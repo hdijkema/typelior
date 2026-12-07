@@ -34,6 +34,7 @@ int main(int argc,char** argv) {
         if(line.story==fitted && !line.runs.empty()) {
             require(std::abs(line.width-1360)<.001,"Cell fit did not use resolved inner width");
             require(line.carets.back().x<=line.left+line.width+.001,"Fit caret escaped inline geometry");
+            if(line.first>0) require(line.runs.front().inline_scale==1,"Short fitted text stretched glyphs instead of spacing clusters");
             require(line.runs.front().inline_scale>0 && line.runs.front().shaped.size==220,"Fit changed font height or lost derived outline scale");
             const auto point=line_point(line,line.carets[1].x,line.top+line.height/2);
             require(hit_test(out,0,point.x,point.y).at.paragraph==fit_paragraph,"Fitted source hit another owner");

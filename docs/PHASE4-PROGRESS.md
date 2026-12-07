@@ -875,3 +875,18 @@ native viewport **9/9** and installed core **1/1**. See QUALITY.md for artifact
 paths and clip/native-fit limits. The former no-wrap/fit/default-margin gaps are
 closed for this native profile; independent row-specific widths and broader
 professional flow / physical-input gates remain open.
+
+## Source-backed architecture and Word policy report (2026-12-07)
+
+- [x] Add dated graphical component/document/edit-flow assessment and compatibility matrix.
+- [x] Capture eight final Word cell-option probes with source/hash preservation.
+- [x] Correct short-fit expansion through cluster spacing in SDK 0.19.1.
+- [x] Retain an offline regression that explicitly names the fixed-width noWrap gap.
+- [x] Keep renderer-only targets optional and qualify a fresh layout-only profile.
+- [ ] Complete general DOCX exchange, exact Word metrics/autofit, incremental book
+  pagination and public interactive embedding hooks.
+
+Source and installed host **33/33** each, layout/PDF/reference **42/42**, final
+viewport **9/9**, core **1/1**, renderer-free layout **2/2**. The report and QUALITY.md
+also retain an initially transient viewport assertion and the stronger test's
+limits; its original cause is not claimed to be proven.

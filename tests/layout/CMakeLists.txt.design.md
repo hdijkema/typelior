@@ -204,3 +204,12 @@ Host cases cover inherited/explicit/nested policy, source/hit/fit geometry, nati
 nested-draft Cancel/single Undo and v21 SQLite reopen/malformed booleans. Native
 fitting/strict no-wrap are not exact Word spacing/autofit certification; see writer
 ADR 088 and QUALITY.md for exact evidence and remaining limits.
+
+## Word policy / architecture report increment (2026-12-07)
+
+Adds native counterparts and fixture-ordered offline Word policy comparison. The latter runs without Word and explicitly records fixed-width noWrap as a known difference. SDK is 0.19.1.
+
+Renderer-dependent option/reference targets are gated by CAIRO_ROOT, like the
+older output fixtures. A fresh layout-only configure/build/test without requesting
+the renderer passes paragraph/core-width cases. The full Cairo profile retains
+42 registered cases; the optional guard must not make headless discovery fail.

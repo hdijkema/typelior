@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1060" viewBox="0 0 1440 1060"><rect width="100%" height="100%" fill="#f4f7fb"/><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#64748b"/></marker></defs>
+<text x="36" y="58" font-family="Segoe UI,Arial,sans-serif" font-size="34" font-weight="700" fill="#1f2937">Typelior architecture | 7 December 2026</text>
+<text x="36" y="98" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="400" fill="#475569">One document authority. One layout geometry. Reusable native UI.</text>
+<rect x="36" y="130" width="865" height="145" rx="12" fill="#eaf2ff" stroke="#93b4e8" stroke-width="2"/>
+<text x="56" y="167" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Typelior application</text>
+<text x="56" y="202" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Ribbon / dialogs / commands / translation / themes</text>
+<text x="56" y="231" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Font discovery, window policy and application lifecycle</text>
+<rect x="935" y="130" width="469" height="145" rx="12" fill="#eef8f3" stroke="#9bcdb1" stroke-width="2"/>
+<text x="955" y="167" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Host recovery</text>
+<text x="955" y="202" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Versioned checkpoint codec (v21)</text>
+<text x="955" y="231" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">SQLite worker + retained history</text>
+<rect x="36" y="327" width="655" height="148" rx="12" fill="#e8f4fd" stroke="#8dbbda" stroke-width="2"/>
+<text x="56" y="364" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">fltk-writer 0.1.14</text>
+<text x="56" y="399" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Native keyboard/mouse, local selection, scroll / zoom</text>
+<text x="56" y="428" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Visible raster tiles and caret / selection overlays</text>
+<rect x="725" y="327" width="679" height="148" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<text x="745" y="364" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Reusable FLTK components</text>
+<text x="745" y="399" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">FLTK + ribbon / dock / cell / CSS / toolbar</text>
+<text x="745" y="428" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Font chooser / color chooser / generic utilities</text>
+<polyline points="330,275 330,327" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="345" y="303" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#475569">UI composition</text>
+<polyline points="1065,327 1065,300 665,300 665,275" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<polyline points="363,475 363,545" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="378" y="509" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#475569">validated edits / snapshots</text>
+<rect x="36" y="545" width="1368" height="279" rx="12" fill="#ffffff" stroke="#8fa8bc" stroke-width="2"/>
+<text x="56" y="582" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Turjan++ document engine 0.19.1</text>
+<rect x="58" y="602" width="425" height="191" rx="12" fill="#eaf6ee" stroke="#9bcdb1" stroke-width="2"/>
+<text x="78" y="639" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Core / document model</text>
+<text x="78" y="674" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">UTF-8 + stable IDs + stories / cells</text>
+<text x="78" y="703" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Styles / edits / ranges / Undo / Redo</text>
+<text x="78" y="732" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Immutable revision snapshots</text>
+<rect x="517" y="602" width="425" height="191" rx="12" fill="#fff7e6" stroke="#dac180" stroke-width="2"/>
+<text x="537" y="639" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Shaping + layout</text>
+<text x="537" y="674" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Explicit font resources / glyphs</text>
+<text x="537" y="703" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Lines / pages / table fragments</text>
+<text x="537" y="732" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Worker: cancel and coalesce</text>
+<rect x="976" y="602" width="406" height="191" rx="12" fill="#eff0ff" stroke="#b0ade0" stroke-width="2"/>
+<text x="996" y="639" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Common renderer</text>
+<text x="996" y="674" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Cairo / FreeType</text>
+<text x="996" y="703" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Screen tiles + searchable PDF</text>
+<text x="996" y="732" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Consumes shared line/cell geometry</text>
+<polyline points="483,690 517,690" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<polyline points="942,690 976,690" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<polyline points="460,793 460,844 1422,844 1422,205 1404,205" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1196" y="301" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#475569">checkpoint snapshot</text>
+<rect x="36" y="898" width="655" height="123" rx="12" fill="#f1f3f5" stroke="#bbc1c9" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="56" y="935" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Planned integrations through core commands</text>
+<text x="56" y="970" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Scheme / AI / rich review / general DOCX codec</text>
+<text x="56" y="999" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">No Rust document engine or Scheme runtime linked</text>
+<rect x="725" y="898" width="679" height="123" rx="12" fill="#f1f3f5" stroke="#bbc1c9" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="745" y="935" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#1f2937">Independent reference equipment</text>
+<text x="745" y="970" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Word: synthetic read-only DOCX -&gt; PDF observations</text>
+<text x="745" y="999" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#1f2937">Optional test tool; never a runtime dependency</text>
+<text x="36" y="1049" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#475569">Gray boxes distinguish future integrations and optional reference equipment from the implemented runtime.</text>
+</svg>

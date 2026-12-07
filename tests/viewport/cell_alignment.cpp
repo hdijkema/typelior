@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <fltk_writer/paged_view.h>
+#include "../ui/native_events.h"
 #include <FL/Fl.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_PNG_Image.H>
@@ -33,9 +34,14 @@ int main(int argc,char** argv) {
         owner=find_table(e.state(),table).cells[1]; paragraph=find_story(e.state(),owner).blocks.front().id; e.insert({paragraph,0},"Aligned caf\xc3\xa9");
     });
     auto session=std::make_shared<LayoutSession>(d,std::vector<FontBinding>{{"Liberation Serif",false,false,{FontFace(bytes)}}}); ready(*session);
+    typelior_test::NativeEvents events;
     Fl_Double_Window window(940,320,"Aligned cell editing test"); auto* first=new Fl_Paged_Writer_View(10,10,450,300,session); auto* second=new Fl_Paged_Writer_View(480,10,450,300,session); window.end(); window.show(); first->zoom(.8); second->zoom(.8);
     const int old_x=Fl::e_x,old_y=Fl::e_y,old_key=Fl::e_keysym,old_state=Fl::e_state; auto* canvas=first->child(0);
-    auto refresh=[&] { ready(*session); first->refresh(); second->refresh(); Fl::check(); require(second->layout()->document==d->snapshot(),"Second aligned view retained stale source"); };
+    auto refresh=[&] { ready(*session); first->refresh(); second->refresh(); Fl::check();
+        // Observe the deferred caret-reveal timer before asserting scroll state.
+        const auto settled=std::chrono::steady_clock::now()+std::chrono::milliseconds(45);
+        while(std::chrono::steady_clock::now()<settled) Fl::wait(.005);
+        require(second->layout()->document==d->snapshot(),"Second aligned view retained stale source"); };
     auto click=[&](std::size_t page,bool blank) {
         const auto rect=first->page_rectangle(page); first->scroll_to(0,first->scroll_y()+rect.y-first->y()-20); Fl::check();
         const auto current=first->page_rectangle(page); const LineBox* line=nullptr;
@@ -56,7 +62,10 @@ int main(int argc,char** argv) {
             require(copies==1,"Aligned edit repeated source ink"); d->undo(); refresh();
         }
         click(1,true); const auto at=first->selection().last.position.byte_offset; require(at==original.size(),"Aligned blank continuation caret is not the source endpoint");
-        first->insert_text("Y"); refresh(); require(find_paragraph(*d->snapshot(),paragraph).text==original+"Y" && first->scroll_y()>150,"Blank aligned continuation lost endpoint/visual page"); d->undo(); refresh();
+        const auto blank_scroll=first->scroll_y();
+        first->insert_text("Y"); refresh();
+        std::cout<<"Blank alignment "<<static_cast<int>(align)<<": scroll "<<blank_scroll<<" -> "<<first->scroll_y()<<", endpoint "<<at<<", text size "<<find_paragraph(*d->snapshot(),paragraph).text.size()<<'\n';
+        require(find_paragraph(*d->snapshot(),paragraph).text==original+"Y" && first->scroll_y()>150,"Blank aligned continuation lost endpoint/visual page"); d->undo(); refresh();
     }
     first->editable(false); const auto state=d->snapshot(); bool readonly=false; try { first->insert_text("readonly"); } catch(const std::logic_error&) { readonly=true; } require(readonly && d->snapshot()==state,"Readonly aligned view edited source");
     const auto directory=std::filesystem::path(argv[2]); std::filesystem::create_directories(directory); Fl::flush();

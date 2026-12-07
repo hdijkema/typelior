@@ -638,3 +638,17 @@ Cell-option qualification: final source and installed host **33/33** each,
 layout/PDF **40/40**, installed viewport **9/9**, installed core **1/1**. Exact
 logs and inspected artifacts are recorded in QUALITY.md. Engine 7bb77ee and writer
 0657f29 are pushed to main; broad Word/DOCX and physical-input gates stay open.
+
+## Word policy reference and architecture review (2026-12-07)
+
+- [x] Capture eight hashed synthetic fixed-width cell probes with Word 16.0.20625.
+- [x] Verify source text in resaved owned copies and retain reviewed observations.
+- [x] Match observed multi-cluster short-fit expansion through spacing rather than glyph stretching (SDK 0.19.1).
+- [x] Add offline native/PDF policy comparison, independent of installed Word.
+- [x] Record current architecture and compatibility diagrams/status.
+- [ ] Complete fixed-width/automatic noWrap/autofit equivalence, exact fonts/metrics,
+  single-cluster/tab expansion and general DOCX mapping.
+
+The native no-wrap option remains strict and differs from the observed fixed-width
+Word case. That mismatch is reported by the regression test and does not count as
+Word parity. See ARCHITECTURE-STATUS-2026-12-07.md and QUALITY.md for evidence.
