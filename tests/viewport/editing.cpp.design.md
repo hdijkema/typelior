@@ -53,3 +53,8 @@ synthetic and clipboard tests remain confined to FLTK clipboard 0.
 ## Book character typography (2026-12-02)
 
 The existing two-window native input sequence now gives only the first caret scale/tracking/raise/kerning/threshold, types through the real key adapter and verifies stored character values. The other window retains local input state; undo restores exact preceding spans. Clipboard testing remains process-local.
+
+The cell clipboard portion explicitly invokes the editor's scoped select_all.
+Native Ctrl+A now means the complete main document and is qualified by the new
+document_selection native fixture. The remaining cell copy/paste/Tab assertions
+keep their original narrower purpose.

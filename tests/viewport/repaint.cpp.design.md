@@ -116,3 +116,10 @@ exact/auto measurement, inheritance, clipping and current qualification limits.
 Rotation cases compare actual partial/full pixels for both directions and exact
 row clipping. A native rotated selection also checks real themed paper and glyph
 colors before returning to the original caret.
+
+## Explicit scoped probes
+
+The rotated-cell and nested-table cleanup probes call editor().select_all
+explicitly to retain their cell-scoped purpose. Public widget Select All now means
+the main document. Mixed document selection has its own native regression;
+existing cell/pixel fixtures must not accidentally change what they qualify.

@@ -3,7 +3,9 @@
 This core-only scenario inserts a synthetic 2x2 body table through TextEditor,
 checks split text/caret placement and exact insertion undo/redo, then edits cell
 paragraphs through the same text commands as body paragraphs. Cell select-all and
-replacement stay within a story; nested insertion and cross-cell selection reject.
+replacement stay within a story. Individual LiveRange registrations still reject
+cross-cell endpoints; mixed editor ranges use separate collapsed anchors and are
+qualified by block_selection.cpp. Nested insertion is qualified separately below.
 
 Tab order/exits use stable row-major cell stories without layout. Removing a table
 maps cell carets to surviving body text; undo restores text/identities/other-view
@@ -31,3 +33,8 @@ parent byte caret; redo retains inner IDs. Inner typing and row insertion stay i
 the inner owner. First/last-cell Tab exits target the parent prefix/suffix, and
 inner delete/undo preserves the outer table. Sixteen levels are accepted by the
 headless editor; a seventeenth rejects without publishing state.
+
+The cross-cell guard now calls Document::track directly: that invariant is still
+required even though TextEditor can represent mixed structural scope without a
+cross-story registration. The following cell replacement fixture keeps its original
+scoped editor selection and assertions.

@@ -332,3 +332,8 @@ re-encoding and malformed outline tests are part of the model DOCX workflow.
 Approved partial DOCX Open clears the source save association, just like Undo/Redo
 of a whole-document replacement. Ordinary Save stays disabled until explicit
 Save As. No original DOCX path is persisted by the recovery codec.
+
+SDK 0.22 mixed selection introduces no payload version: selection scopes are
+view-local transient anchors. Ordered paragraph insertion and table replacement
+use existing document primitives/history, so recovered content remains encoded
+by the existing conditional profiles. The v22 outline payload remains unchanged.

@@ -941,3 +941,14 @@ Do not stage tests/testdocs or reports containing private names/content. No priv
 corpus is a required CI dependency. Commit only minimized, independently authored
 regressions for each discovered feature/failure. Ordinary application recovery and
 the user's running preview are excluded from test workflows.
+
+## Mixed selection qualification
+
+Build/test typelior-block-selection in the host model suite and
+ typelior-document-selection in tests/viewport (the latter requires a display).
+Engine 0.22/writer 0.3 must be installed/rebuilt consistently. Native suites run
+serially and use generated documents/fonts; they do not touch recovery, native
+clipboard or supplied private files. Whole-body Ctrl+A, table-paragraph-table
+mouse dragging, themed paint, readonly and replacement/Undo are distinct assertions.
+Use engine block_selection() in host formatting/status rather than reconstructing
+a text-only range that rejects tables.

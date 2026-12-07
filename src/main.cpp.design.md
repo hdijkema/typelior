@@ -202,3 +202,11 @@ The File menu starts with *Open DOCX...* (Ctrl+O), *Save* (Ctrl+S, inactive unti
 The document observer handles Change::document_replaced for every input route. It forgets the DOCX path/saved revision/note and disables direct Save before refreshing title/status. Successful Open associates its new file after publication. Undo or Redo across Open therefore requires Save As; ordinary history navigation keeps the association. Widget/keyboard commands that bypass Application::execute use the same observer.
 
 Native-test builds offer --docx-smoke before ordinary argument handling. It constructs Application(true), bundled fonts and synthetic content and runs only the DOCX workflow. Normal startup does not enter this test path.
+
+## Mixed formatting targets
+
+format_targets queries the engine's recursive paragraph targets for block or grid
+selections, avoiding the text-only paragraph-range helper across tables. Table
+context controls are unavailable for a mixed block selection; they must not treat
+the range's nested endpoint as the sole selected table. Character formatting still
+preflights the same range on a private candidate and commits once.

@@ -40,7 +40,9 @@ int main() {
         const auto before = document->snapshot();
         rejects([&] { editor.insert_table(1, 1); });
         const auto second_cell = find_story(*before, table.cells[1]).blocks[0].id;
-        rejects([&] { editor.select({{{first, 0}}, {{second_cell, 0}}}); });
+        // Mixed editor scope now uses two collapsed anchors. Individual tracked
+        // ranges must still reject endpoints in different cells/stories.
+        rejects([&] { (void)document->track({{{first, 0}}, {{second_cell, 0}}}); });
         require(document->snapshot() == before, "Rejected cross-cell command changed the document");
         editor.insert("cell"); require(find_story(*document->snapshot(), table.cells[0]).blocks.size() == 1, "Cell replacement left extra paragraphs");
         require(editor.move_cell(1) && editor.selection().last.position.paragraph == second_cell, "Tab order is not row-major");

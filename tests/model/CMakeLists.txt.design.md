@@ -186,3 +186,11 @@ The new floating-placement contract links only installed/source turjan::core and
 ## Outline consumer boundary
 
 Standalone model discovery requires engine 0.21.0 for the outline property exercised by DOCX workflow and checkpoint v22. Native/UI and optional render dependencies remain separately requested.
+
+## Mixed selection SDK boundary
+
+Engine 0.22 adds canonical mixed-block selection commands and ordered paragraph
+insertion. Writer 0.3 routes document selection/geometry to that authority. All
+static consumers rebuild together; recovery/DOCX wire formats are unchanged.
+The host adds core-only block-selection contracts and a serial native Ctrl+A/
+physical-drag regression without private document fixtures.

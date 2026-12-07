@@ -114,7 +114,9 @@ int main(int argc, char** argv) {
         const auto table = find_table(*document->snapshot(), table_id);
         key(*left, 'a', "alpha"); key(*left, FL_Tab);
         key(*left, 'b', "beta"); key(*left, FL_Enter); key(*left, 's', "second");
-        key(*left, 'a', {}, FL_CTRL);
+        // This clipboard fixture deliberately selects only the current cell.
+        // Native Ctrl+A now selects the main document and has its own regression.
+        left->editor().select_all();
         require(left->editor().selected_text() == "beta\nsecond", "Cell typing/select-all escaped the cell");
         const auto third = find_story(*document->snapshot(), table.cells[2]).blocks.front().id;
         right->editable(true); right->editor().select({{{third, 0}}, {{third, 0}}});

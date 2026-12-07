@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-viewport-tests LANGUAGES CXX)
-find_package(turjan-docengine 0.21.0 CONFIG REQUIRED COMPONENTS renderer)
-find_package(fltk-writer 0.2.0 CONFIG REQUIRED COMPONENTS paged-view)
+find_package(turjan-docengine 0.22.0 CONFIG REQUIRED COMPONENTS renderer)
+find_package(fltk-writer 0.3.0 CONFIG REQUIRED COMPONENTS paged-view)
 find_package(FLTK 1.4.5 CONFIG REQUIRED)
 add_executable(typelior-viewport-tests viewport.cpp)
 target_link_libraries(typelior-viewport-tests PRIVATE fltk-writer::paged-view turjan::renderer fltk::images)
@@ -96,3 +96,12 @@ endif()
 add_test(NAME typelior-nested-row-ui COMMAND typelior-nested-row-ui
     "${CMAKE_CURRENT_SOURCE_DIR}/../../resources/fonts/LiberationSerif-Regular.ttf" "${CMAKE_CURRENT_BINARY_DIR}/nested-row-fragments")
 set_tests_properties(typelior-nested-row-ui PROPERTIES TIMEOUT 40 RUN_SERIAL TRUE)
+
+add_executable(typelior-document-selection document_selection.cpp)
+target_link_libraries(typelior-document-selection PRIVATE fltk-writer::paged-view)
+if(MSVC)
+    target_compile_options(typelior-document-selection PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME typelior-document-selection COMMAND typelior-document-selection
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../resources/fonts/LiberationSerif-Regular.ttf")
+set_tests_properties(typelior-document-selection PROPERTIES TIMEOUT 40 RUN_SERIAL TRUE)

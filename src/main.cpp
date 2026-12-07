@@ -675,7 +675,7 @@ TextRange Application::format_range() const {
 // established half-open paragraph formatting policy.
 std::vector<ParagraphId> Application::format_targets() const {
 #ifdef TYPELIOR_PAGED_PREVIEW
-    if(active_->table_selection()) return active_->editor().selected_paragraphs();
+    if(active_->editor().block_selection() || active_->table_selection()) return active_->editor().selected_paragraphs();
 #endif
     return typelior::paragraph_targets(document_->snapshot(),format_range());
 }
@@ -1178,7 +1178,7 @@ void Application::status() {
 #endif
     bool in_table = false,can_split_table=false,can_join_tables=false; std::size_t selected_cells=1;
 #ifdef TYPELIOR_PAGED_PREVIEW
-    in_table = find_story(*state, paragraph_story(*state, selected)).kind == StoryKind::table_cell;
+    in_table = !active_->editor().block_selection() && find_story(*state, paragraph_story(*state, selected)).kind == StoryKind::table_cell;
     if (table_page_) ribbon_->available(*table_page_, in_table);
     if(table_design_page_) ribbon_->available(*table_design_page_,in_table);
     if(in_table) {

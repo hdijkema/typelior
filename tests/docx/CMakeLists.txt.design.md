@@ -20,3 +20,11 @@ SDK minimum is 0.20.3 for explicit modern compatibility output and legacy-percen
 ## SDK 0.21 package coverage
 
 Independent XML cases exercise outline levels 0/1/8/9, invalid -1/10 and legal negative fixed Word margins. Strict/approved-omission results distinguish unsupported policy from malformed values. Installed DOCX discovery now requires 0.21.0; mandatory tests do not read local private documents.
+
+## Mixed selection SDK boundary
+
+Engine 0.22 adds canonical mixed-block selection commands and ordered paragraph
+insertion. Writer 0.3 routes document selection/geometry to that authority. All
+static consumers rebuild together; recovery/DOCX wire formats are unchanged.
+The host adds core-only block-selection contracts and a serial native Ctrl+A/
+physical-drag regression without private document fixtures.

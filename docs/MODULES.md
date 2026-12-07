@@ -525,3 +525,11 @@ and writes a geometry fingerprint. [private_corpus.py](../tests/docx/private_cor
 uses explicit private input copies for two save/reopen cycles and adjacent Word
 PDF page counts. Supplied files stay local/read-only and outside release content.
 The source designs describe exit codes and unsupported-versus-failure policy.
+
+## Consistent document selection
+
+The host format_targets function asks TextEditor for selected paragraphs when
+mixed block scope is active. The table ribbon is not tied to a mixed range's last
+cell. fltk-writer sends native Ctrl+A/drag endpoints to the engine and consumes
+canonical BlockSelection boxes. New tests/model/block_selection.cpp and
+ tests/viewport/document_selection.cpp document both command and actual UI paths.

@@ -192,3 +192,11 @@ or production executable mode. Broad existing viewport assertions stay unchanged
 ## Consistent outline SDK consumers
 
 The public style-value extension requires engine 0.21.0 and writer 0.2.0. All static source/installed consumers must rebuild together. The host also requires fontchooser 0.2.1 for reliable native mouse acceptance. Normal configuration remains offline. Native test builds additionally provide typelior-docx-render using existing codec/font/layout/render modules; it does not add a production document engine.
+
+## Mixed selection SDK boundary
+
+Engine 0.22 adds canonical mixed-block selection commands and ordered paragraph
+insertion. Writer 0.3 routes document selection/geometry to that authority. All
+static consumers rebuild together; recovery/DOCX wire formats are unchanged.
+The host adds core-only block-selection contracts and a serial native Ctrl+A/
+physical-drag regression without private document fixtures.

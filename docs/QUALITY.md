@@ -1915,3 +1915,70 @@ Committed component basis: engine 72f26bc (0.21.0), writer dc0e336 (0.2.0),
 fontchooser c73ae36 (0.2.1). Test builds were rebuilt together; provided original
 DOCX hashes still match the captured local inputs. Normal user recovery stores,
 clipboard and running user previews were not used as test state.
+
+## Mixed tables/paragraph selection correction (SDK 0.22 / writer 0.3)
+
+Controlled reproduction: build/viewport/select-original-test.log fails native
+Select All on a generated paragraph/table/paragraph document with 'Text edit
+cannot cross a table'. The owner clarified that dragging across multiple tables
+with an intervening paragraph must have the same continuous scope as Ctrl+A.
+
+The engine now represents mixed block intervals via independent collapsed live
+anchors, common-story ownership and exact paragraph boundary bytes. Boundary
+table blocks close over all owned cells; ordinary grid and paragraph selection
+remain separate. selected text/paragraphs, format/case, Delete/replacement and
+canonical overlay geometry consume the same scope. Existing Edit/history primitives
+preserve outside prefixes/suffixes and restore IDs/independent carets. A table-only
+range inserts its surviving paragraph at the actual block boundary.
+
+The owned model regression exercises forward/reverse ranges, table-paragraph-table
+endpoints, half-open paragraph scope, character formatting/case, malformed UTF-8,
+replacement/Delete All and Undo. The native regression exercises Ctrl+A from a
+cell, themed blue selection pixels, readonly, actual mouse press/drag/release,
+replacement and Undo. Mixed geometry visits retained lines/cells once; this is
+not a measured large-document latency/performance certification.
+
+Plain-text clipboard uses TAB/LF projection; rich table clipboard and exact partial
+row/cell boundaries across different tables remain open. Header/note stories are
+not part of main-body Ctrl+A. Selection is transient and no recovery/DOCX wire
+format changes. Complete Word selection/platform/IME parity is not claimed.
+Final source/installed/native results follow after qualification.
+
+The new core model passes alongside six existing text/word/character/style/grid/
+merge regressions (7/7). Engine core and its installed consumer pass 1/1 each.
+The first native campaign passes 11/12; its remaining old cell clipboard fixture
+assumes Ctrl+A is cell-local. That probe now explicitly calls the scoped editor
+command, while the new native document fixture checks actual global Ctrl+A.
+The focused native pair then passes 2/2. Repaint's two cell-scoped probes similarly
+retain explicit scope instead of silently adopting document scope.
+
+The initial new color assertion ran without draining initial native paint; the
+fixture now settles its test-owned window and supplies an explicit selection
+palette, as the existing repaint suite does. The same >2000 themed-pixel threshold,
+readonly and actual pointer/keyboard assertions pass. No production repaint rule
+was weakened to pass that fixture. Mixed selection geometry and the paint share
+the same source scope. Source application campaign results follow.
+
+The full source campaign initially passes 40/41. The remaining old table fixture
+asserted that TextEditor::select itself rejects different-cell endpoints. Mixed
+editor scope now intentionally uses two collapsed registrations; the required
+canonical guard remains Document::track's prohibition on a single cross-story
+LiveRange. The fixture tests that canonical guard directly and then preserves its
+existing cell replacement scenario. Its focused rerun passes 1/1; no production
+selection rule was weakened to hide that expectation change.
+
+### Final mixed-selection qualification
+
+- Source application/model suite: **41/41**, including the new mixed model,
+  existing grid/cell cases and unchanged DOCX/recovery workflows
+  (build/Release/block-qualified-tests.log, 73.59 s).
+- Installed SDK/writer viewport suite: **12/12**, including actual Ctrl+A,
+  table-paragraph-table drag/theme pixels, readonly, replacement/Undo, existing
+  repaint/rotation/grid/nested/paragraph/clipboard cases and independent PDF
+  (build/viewport/block-qualified-tests.log, 13.48 s).
+- Engine core and installed core consumer: **1/1 each**
+  (engine build/full/block-final-tests.log and consumer-full-core/block-tests.log).
+
+Native campaigns ran serially. No private files, recovery databases or OS clipboard
+were used as test input/state. This closes the scoped mixed-selection correction,
+not full physical-device/DPI/large-document or Word clipboard/partial-cell parity.

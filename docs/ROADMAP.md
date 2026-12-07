@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-07**. The current baseline is Turjan++ **0.21.0**, writer
-**0.2.0**, fontchooser **0.2.1** and the Typelior development preview. **DOCX
+Updated **2026-12-07**. The current baseline is Turjan++ **0.22.0**, writer
+**0.3.0**, fontchooser **0.2.1** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Four of five supplied documents still
@@ -140,8 +140,9 @@ their open state does not erase the delivered increments.
 | 1 - delivered (0.20.2) | Correct DOCX preservation and file safety | DOCX:D2 review gates: Undo/Open file association; saved autofit grids; theme-color fallback classification | Focused regressions for file destinations/history, exact saved grids and explicit RGB versus unresolved theme colors; no unsupported loss described as preserved |
 | 2 - modern basis delivered (0.20.3); border refinement open | Align percentage/physical table-width semantics with Word | DOCX:D2 + TABLE:1.2/C/F | Shared containing-text basis, explicit modern DOCX mode, eleven retained native/Word width/indent/margin/nesting cases; exact outer-border geometry and legacy emulation remain open |
 | 3 - delivered (writer 0.1.16) | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Controlled stale-text reproduction; complete synthetic key payloads; source-invariant null-safe smoke; explicit placement clears old physical goal; repeated installed two-window/zoom regression. Full physical-input/stress gates remain open |
-| 4a - implemented; qualification below | Stabilize supplied DOCX save/reopen before new editing features | DOCX:D2 + D10 outline; TABLE:1.2 rotated flow | Preserve heading/body outline in model/DOCX/recovery, safe Save As after partial import, reduced native rotated-wrap/mouse tests, explicit local DOCX/PDF copies and two-cycle geometry checks |
-| 4b - next | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolve rotated Word auto-height differences, then real input blockers: sparse rows, contextual spacing, conditional styles; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
+| 4a - delivered (0.22 / writer 0.3) | Make Ctrl+A and mixed table/paragraph selection consistent | Main 4.1 + TABLE:1.3 + DOCX:D2 usability | One canonical block scope for pointer/keyboard, formatting/copy and atomic replacement; controlled native failure and source/installed regressions |
+| 4b - implemented; qualification below | Stabilize supplied DOCX save/reopen before new editing features | DOCX:D2 + D10 outline; TABLE:1.2 rotated flow | Preserve heading/body outline in model/DOCX/recovery, safe Save As after partial import, reduced native rotated-wrap/mouse tests, explicit local DOCX/PDF copies and two-cycle geometry checks |
+| 4c - next | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolve rotated Word auto-height differences, then real input blockers: sparse rows, contextual spacing, conditional styles; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
 | 5 | Add ordinary semantic text features | DOCX:D4 hyperlinks, then D5 lists, then D3 inline fields; main 4.2/6.1 | Each feature lands across model/history, layout/input, recovery and DOCX with scoped reference evidence; fields need actual inline layout before normal Open exposes them |
 | 6 | Add usable images, then shared floating placement | DOCX:D7 inline slice, then FLOAT:2-4 and its FLOAT:5/DOCX:D7 mappings | Owned resources already exist; deliver image layout before paste/import UI. Reuse shared placement for images, text frames and tables; do not require floating completion before inline images |
 | 7 | Extend document structure and typography | DOCX:D6/D8/D9/D10 + relevant FMT/TABLE packages; main 5/6 | Fields precede numbered headers/footers and captions. Each missing style/paragraph behavior is implemented once, then mapped to DOCX |
@@ -4205,3 +4206,22 @@ Engine 0.21 grows public paragraph values; writer 0.2 and all consumers rebuild.
 records module boundaries/reuse. Inputs and private reports remain local and are
 not public test fixtures. See QUALITY for actual final test evidence and limits.
 This increment does not close broad D2/TABLE:1.2/1.3/2.1 or DOCX D6/D9/D10.
+
+### Mixed document selection correction (SDK 0.22 / writer 0.3)
+
+- [x] Reproduce the original public Select All failure when a table separates
+  body paragraphs; retain it as a native regression.
+- [x] Add one common-story block scope for table-paragraph-table ranges, recursive
+  text/paragraph projection and exact paragraph boundary bytes.
+- [x] Route native Ctrl+A to the whole main story, including from cell context;
+  permit pointer/Shift range crossing while retaining single-table grid selection.
+- [x] Connect themed selection geometry, host formatting targets and atomic
+  replacement/Delete to that same engine authority; preserve outside prefix/suffix.
+- [x] Qualify final source/installed-widget/native campaigns: source application
+  41/41, installed viewport 12/12 and engine/installed core 1/1 each. Exact
+  outcomes and changed legacy scope assertions are recorded in QUALITY.
+- [ ] Extend richer partial-row/cell boundaries across multiple tables, rich
+  clipboard and broad long-document/physical-input qualification.
+
+Selection correction is part of the current editing/DOCX usability gate, not a
+new parallel roadmap. It changes no file/recovery schema. See writer ADR 098.

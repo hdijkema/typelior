@@ -268,7 +268,7 @@ int main(int argc, char** argv) {
         document->undo(); ready(*session); view->refresh(); compare_full(window);
         document->edit("Clockwise cell text",[&](Edit& edit) { edit.set_cell_text_direction(cell_story,CellTextDirection::clockwise); });
         ready(*session); view->refresh(); compare_full(window);
-        const auto oriented_caret=view->selection(); view->select_all(); compare_full(window);
+        const auto oriented_caret=view->selection(); view->editor().select_all(); view->refresh(); compare_full(window);
         check_selection(*view,window,std::string(argv[2])+"-rotated-selection.png"); view->select(oriented_caret); compare_full(window);
         document->edit("Counterclockwise cell text",[&](Edit& edit) { edit.set_cell_text_direction(cell_story,CellTextDirection::counterclockwise); });
         ready(*session); view->refresh(); compare_full(window);
@@ -288,7 +288,7 @@ int main(int argc, char** argv) {
         ready(*session); view->refresh(); compare_full(window);
         document->undo(); document->undo();
         ready(*session); view->refresh(); compare_full(window);
-        view->select_all(); compare_full(window);
+        view->editor().select_all(); view->refresh(); compare_full(window);
         view->editor().select({view->selection().first, view->selection().first});
         view->remove_table();
         ready(*session); view->refresh(); compare_full(window);
