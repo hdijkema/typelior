@@ -683,3 +683,14 @@ core **1/1**, engine contracts **1/1**, renderer-free layout **2/2**. Engine
 f5d5505 and writer ADR b9333ef are pushed. QUALITY.md retains the earlier
 intermittent rotated-navigation failure, diagnostic run and final complete logs;
 it is not claimed as a resolved production defect.
+
+## DOCX corpus preparation (2026-12-07)
+
+- [x] Inspect existing reference corpora and actual tests/scorers at pinned revisions.
+- [x] Separate schema/relationship, semantic roundtrip, visual Word and editing evidence.
+- [x] Record per-source licence/provenance constraints and a small-corpus reuse recommendation.
+- [ ] Admit a 30-document smoke manifest with per-file hashes/notices and expected outcomes.
+- [ ] Connect production DOCX import/export/reimport and optional external validation.
+- [ ] Run the admitted corpus and publish per-feature compatibility results.
+
+See [the corpus review](DOCX-COMPATIBILITY-CORPORA.md). Native layout passes and upstream benchmark rankings are not Typelior DOCX compatibility scores.

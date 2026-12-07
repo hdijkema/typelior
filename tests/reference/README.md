@@ -205,3 +205,7 @@ Word geometry or font-byte identity from these four captures.
 ## Nested-row qualification (2026-12-07)
 
 Nested tall-row probes use generate-nested-rows.py, the existing bounded run-word-capture.py and observe-nested-rows.py. Capture only owned synthetic documents; reject existing Word sessions. The reviewed word-nested-rows-16.0.20625.json baseline is source-hashed and checked offline by verify-nested-rows.py. Native repeats inner headers; Word in these probes does not. This explicit policy difference is not DOCX/font/packing parity.
+
+## External compatibility corpora (2026-12-07)
+
+The [source-backed corpus review](../../docs/DOCX-COMPATIBILITY-CORPORA.md) inventories LibreOffice, neurotic_docx_bench, Open XML SDK/PowerTools and POI. Reuse qualified, pinned fixtures and feature assertions alongside owned Word captures; separate schema, semantics, visual output and editing. The external corpus has not been adopted or executed, and the production DOCX importer/exporter remains pending. Dataset licences do not automatically grant rights to every collected document.
