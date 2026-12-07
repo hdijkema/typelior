@@ -209,3 +209,7 @@ Nested tall-row probes use generate-nested-rows.py, the existing bounded run-wor
 ## External compatibility corpora (2026-12-07)
 
 The [source-backed corpus review](../../docs/DOCX-COMPATIBILITY-CORPORA.md) inventories LibreOffice, neurotic_docx_bench, Open XML SDK/PowerTools and POI. Reuse qualified, pinned fixtures and feature assertions alongside owned Word captures; separate schema, semantics, visual output and editing. The external corpus has not been adopted or executed, and the production DOCX importer/exporter remains pending. Dataset licences do not automatically grant rights to every collected document.
+
+## First integrated fixture stage (2026-12-07)
+
+Three LibreOffice table fixtures are now cached explicitly and registered as optional offline CTest package/property checks, with one corruption/path/expectation contract. See tests/corpora/README.md (relative to the repository root) for setup and notice boundaries. Source and installed host profiles run these four checks. This advances fixture qualification only: engine DOCX import/export, roundtrip and Word rendering remain unimplemented/unqualified. No external binaries were vendored into the repository.

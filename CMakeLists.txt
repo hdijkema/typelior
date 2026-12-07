@@ -10,7 +10,7 @@ set(TYPELIOR_WRITER_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../fltk-writer" CACHE PA
 if(TYPELIOR_USE_INSTALLED_WRITER)
     if(TYPELIOR_PAGED_PREVIEW)
         # Connected span continuation requires this engine patch and writer input fixes.
-        find_package(turjan-docengine 0.19.2 CONFIG REQUIRED COMPONENTS renderer)
+        find_package(turjan-docengine 0.19.3 CONFIG REQUIRED COMPONENTS renderer)
         find_package(fltk-writer 0.1.14 CONFIG REQUIRED COMPONENTS view paged-view)
     else()
         find_package(fltk-writer 0.1.14 CONFIG REQUIRED COMPONENTS view)
@@ -112,6 +112,10 @@ if(TYPELIOR_MODEL_TESTS)
 endif()
 
 set(TYPELIOR_REFERENCE_PYTHON "" CACHE FILEPATH "Optional Python 3.10 for offline Word baseline checks")
+option(TYPELIOR_TEST_EXTERNAL_DOCX "Qualify an explicitly prefetched external DOCX fixture cache" OFF)
+if(TYPELIOR_TEST_EXTERNAL_DOCX)
+    add_subdirectory(tests/corpora)
+endif()
 if(TYPELIOR_REFERENCE_PYTHON)
     enable_testing()
     add_test(NAME typelior-word-baseline COMMAND "${TYPELIOR_REFERENCE_PYTHON}"

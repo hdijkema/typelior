@@ -694,3 +694,14 @@ it is not claimed as a resolved production defect.
 - [ ] Run the admitted corpus and publish per-feature compatibility results.
 
 See [the corpus review](DOCX-COMPATIBILITY-CORPORA.md). Native layout passes and upstream benchmark rankings are not Typelior DOCX compatibility scores.
+
+## Shared floating-placement foundation and corpus stage 1 (2026-12-07)
+
+- [x] Reuse existing anchored image/text-frame stories, including ordinary table content.
+- [x] Add SDK 0.19.3 atomic anchor/geometry edit; preserve identities, pixels and linked flow.
+- [x] Qualify invalid/cyclic proposals, no-op, Undo/Redo, installed SDK and unchanged recovery fields.
+- [x] Integrate the first three pinned external DOCX fixtures and an integrity/path/expectation guard into optional host CTest.
+- [ ] Common floating physical placement/text exclusion, table pagination and native handles/controls.
+- [ ] Word anchor/tblpPr import/export and per-feature semantic/visual compatibility scores.
+
+See [the floating-unit plan](FLOATING-OBJECTS-PLAN.md) and [corpus setup](../tests/corpora/README.md). Current layout still explicitly rejects anchored objects; this is a model/test foundation, not completed floating-table UI. Existing in-flow table rendering is unchanged.

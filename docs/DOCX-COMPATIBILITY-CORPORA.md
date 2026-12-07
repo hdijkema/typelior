@@ -171,3 +171,7 @@ are in `build/docx-corpus-research` (ignored). No external document binaries wer
 vendored, no upstream scripts were executed, no Word session was started and no
 application/engine code changed. Corpus execution and a compatibility score remain
 pending the production importer/exporter and admitted fixture manifest.
+
+## First integrated fixture stage (2026-12-07)
+
+Three LibreOffice table fixtures are now cached explicitly and registered as optional offline CTest package/property checks, with one corruption/path/expectation contract. See tests/corpora/README.md (relative to the repository root) for setup and notice boundaries. Source and installed host profiles run these four checks. This advances fixture qualification only: engine DOCX import/export, roundtrip and Word rendering remain unimplemented/unqualified. No external binaries were vendored into the repository.

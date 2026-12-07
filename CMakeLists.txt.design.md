@@ -336,3 +336,7 @@ ADR 088 and QUALITY.md for exact evidence and remaining limits.
 Installed paged hosts now require SDK 0.19.1 for observed short-fit expansion. Writer API remains 0.1.14.
 
 SDK minimum is 0.19.2. Recursive nested-row layout/PDF/Word-observation checks are renderer-gated; the native nested-row campaign is serial and consumes installed writer 0.1.14. No new dependency or application ABI is introduced.
+
+## Placement/corpus increment (2026-12-07)
+
+SDK minimum is 0.19.3 for placement tests. TYPELIOR_TEST_EXTERNAL_DOCX is opt-in and adds tests/corpora only with an explicitly prefetched cache. Configuration/test execution never downloads fixtures; the separate fetch.py is a developer action. No application runtime dependency is introduced.

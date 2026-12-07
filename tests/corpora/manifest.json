@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "stage": "fixture-qualification",
+  "source_repository": "https://github.com/LibreOffice/core",
+  "source_revision": "f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44",
+  "notice": {
+    "filename": "LibreOffice-COPYING.MPL",
+    "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/COPYING.MPL",
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    "size": 16725
+  },
+  "provenance": "Upstream regression fixtures, cached locally with repository notice. Public binary redistribution is not approved by this manifest.",
+  "cases": [
+    {
+      "id": "table-cell-margin",
+      "filename": "table-cell-margin.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlexport/data/table-cell-margin.docx",
+      "sha256": "61ef22090fe4447f57ee90a6058159eea5db5544db66b3ff1a328851b3ed74d3",
+      "size": 13708,
+      "source_directory": "sw/qa/extras/ooxmlexport/data",
+      "checks": [
+        {
+          "xpath": ".//w:tbl",
+          "count": 4
+        },
+        {
+          "xpath": ".//w:tblPr/w:tblCellMar/w:left",
+          "attributes": [
+            {
+              "w": "142",
+              "type": "dxa"
+            },
+            {
+              "w": "57",
+              "type": "dxa"
+            },
+            {
+              "w": "0",
+              "type": "dxa"
+            },
+            {
+              "w": "0",
+              "type": "dxa"
+            }
+          ]
+        }
+      ],
+      "engine_docx_io": "not-implemented"
+    },
+    {
+      "id": "tablePreferredWidth",
+      "filename": "tablePreferredWidth.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlexport/data/tablePreferredWidth.docx",
+      "sha256": "2e4b118140386cc371d69852a521794e5dacf3c445b96241edcf4ae699cf7485",
+      "size": 13130,
+      "source_directory": "sw/qa/extras/ooxmlexport/data",
+      "checks": [
+        {
+          "xpath": ".//w:tbl",
+          "count": 1
+        },
+        {
+          "xpath": ".//w:tblPr/w:tblW",
+          "attributes": [
+            {
+              "w": "3000",
+              "type": "pct"
+            }
+          ]
+        }
+      ],
+      "engine_docx_io": "not-implemented"
+    },
+    {
+      "id": "table-floating",
+      "filename": "table-floating.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlexport/data/table-floating.docx",
+      "sha256": "1ad591e90f947284b93e05f5162b61fc6f06d16623fa4e33bacf9a45755b44b8",
+      "size": 14996,
+      "source_directory": "sw/qa/extras/ooxmlexport/data",
+      "checks": [
+        {
+          "xpath": ".//w:tbl",
+          "count": 2
+        },
+        {
+          "xpath": ".//w:tblPr/w:tblpPr",
+          "attributes": [
+            {
+              "leftFromText": "142",
+              "rightFromText": "142",
+              "vertAnchor": "text",
+              "tblpY": "1"
+            }
+          ]
+        },
+        {
+          "xpath": ".//w:tblPr/w:tblOverlap",
+          "attributes": [
+            {
+              "val": "never"
+            }
+          ]
+        }
+      ],
+      "engine_docx_io": "not-implemented"
+    }
+  ]
+}

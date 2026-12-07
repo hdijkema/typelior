@@ -213,3 +213,7 @@ Host cases cover inherited/explicit/nested policy, source/hit/fit geometry, nati
 nested-draft Cancel/single Undo and v21 SQLite reopen/malformed booleans. Native
 fitting/strict no-wrap are not exact Word spacing/autofit certification; see writer
 ADR 088 and QUALITY.md for exact evidence and remaining limits.
+
+## Placement/corpus increment (2026-12-07)
+
+The floating-placement increment creates a table-containing text frame, moves it through the public command, flushes/reopens an isolated SQLite store and compares exact checkpoint bytes with the live checkpoint. One Undo recovers the original frame. This reuses existing object fields without adding a payload version.

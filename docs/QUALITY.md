@@ -1459,3 +1459,41 @@ is made. Rotated/floating row flow, independent per-row grids, full DOCX exchang
 and complete professional Word equivalence remain open.
 
 Engine **f5d5505** and writer architecture ADR **b9333ef** are pushed to main.
+
+## Placement foundation and first external corpus stage (2026-12-07)
+
+SDK 0.19.3 adds only an atomic placement-edit symbol on existing anchored objects.
+Source state/types and checkpoint versions are unchanged; writer stays 0.1.14.
+It preserves IDs, immutable image pixels, linked stories and tables in frames,
+rejects invalid anchors/cycles even when caught inside one edit, and supports
+no-op/Undo/Redo. An isolated SQLite reopen confirms exact existing-field encoding
+and original placement after Undo. No floating rendering/UI or DOCX engine I/O is
+claimed: layout_document still explicitly rejects anchored objects.
+
+The first three external packages (LibreOffice cell margins, pct width and
+floating table) were explicitly fetched into ignored caches at a fixed commit,
+with size/SHA256 and the pinned repository notice. Tests run offline and assert
+selected OOXML properties; macro/document execution, XSD validation, engine import
+and Word rendering are outside this first stage. No binary redistribution is
+approved or performed. A fresh second-cache fetch and floating-fixture check also
+passed. Cache corruption, wrong expectations and escaping paths reject.
+
+| Focused campaign | Result | Log relative to host repository |
+| --- | --- | --- |
+| Source placement/recovery/corpus subset | 7/7 | build/Release/placement-corpus-tests.log |
+| Installed placement/recovery/corpus subset | 7/7 | build/installed-font-tab/placement-corpus-tests.log |
+| Standalone corpus fixture qualification | 4/4 | build/corpora/qualification-tests.log |
+| Existing canonical graph regression, source | 1/1 | build/Release/placement-structure-tests.log |
+| Existing canonical graph regression, installed | 1/1 | build/installed-font-tab/placement-structure-tests.log |
+| Installed core consumer with new symbol | 1/1 | ../../turjan-docengine/build/consumer-full-core/placement-tests.log |
+| Engine core contracts | 1/1 | ../../turjan-docengine/build/full/placement-tests.log |
+
+These are focused core/persistence/fixture campaigns, not a newly completed full
+GUI/rendering suite. No per-test caps or assertions were relaxed. The original
+rotated-navigation intermittent failure recorded above remains unresolved and is
+not claimed fixed by this model increment. The first standalone corpus invocation
+omitted the multi-config Release argument and did not run; the corrected recorded
+campaign used -C Release and executed all four tests.
+
+See FLOATING-OBJECTS-PLAN.md, tests/corpora/README.md and writer ADR 092 for the
+remaining physical flow, interaction and DOCX interoperability gates.

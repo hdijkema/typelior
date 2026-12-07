@@ -174,3 +174,7 @@ Require rebuilt SDK 0.18.0 / writer 0.1.12 wherever these installed components a
 consumed. Layout adds synthetic row-fragment and independent PDF/raster fixtures;
 viewport adds a serial two-view native input test. Existing fixture ownership and
 optional dependency separation remain unchanged.
+
+## Placement/corpus increment (2026-12-07)
+
+The new floating-placement contract links only installed/source turjan::core and requires SDK 0.19.3. It tests existing frame values and atomic placement, not layout or GUI.

@@ -611,6 +611,21 @@ int main(int argc, char** argv) {
             require(rejected,"Malformed cell option flag was accepted");
             options->undo(); store.flush(); require(read_recovery(file)->checkpoint.state->tables.empty(),"Cell option history failed on reopen");
         }
+        {
+            auto frames=std::make_shared<Document>(); ObjectId frame=0,table=0; BookmarkId anchor=0;
+            frames->edit("Table frame recovery",[&](Edit& edit) {
+                anchor=edit.add_bookmark("frame",{{{1,0}},{{1,0}}}); frame=edit.add_anchored_object(AnchoredKind::text_box,anchor);
+                table=edit.insert_table(find_object(edit.state(),frame).content,1,1,2);
+            });
+            const auto file=directory/"floating-placement.sqlite"; RecoveryStore store(file,frames); store.flush();
+            const FrameGeometry moved{-200,360,3600,2400,Wrap::square,3};
+            frames->edit("Move frame",[&](Edit& edit) { edit.set_object_placement(frame,anchor,moved); }); store.flush();
+            const auto recovered=read_recovery(file)->checkpoint;
+            require(find_object(*recovered.state,frame).geometry==moved && find_table(*recovered.state,table).columns==2,"Recovery lost floating placement or table content");
+            require(encode_checkpoint(recovered)==encode_checkpoint(frames->checkpoint()),"Existing checkpoint fields did not roundtrip placement exactly");
+            frames->undo(); store.flush(); require(encode_checkpoint(read_recovery(file)->checkpoint)==encode_checkpoint(frames->checkpoint()),"Placement Undo did not recover");
+            require(find_object(*frames->snapshot(),frame).geometry==FrameGeometry{},"Placement Undo lost original frame");
+        }
         std::cout << "PASS full graph/v1-v21 codec, background publication, stale writer, rollback, corruption fallback and reopen\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
