@@ -196,6 +196,43 @@ void compare_story(const DocumentState &a, StoryId ai, const DocumentState &b, S
         }
     }
 }
+// A file opens into a live document as one undoable edit and never reuses an identity.
+void open_into_live_document() {
+    const Document reference(fixture(true));
+    const auto bytes = export_docx(reference.snapshot()).bytes;
+    Document live;
+    live.edit("Working text", [](Edit &edit) {
+        edit.insert({1, 0}, "Working draft");
+        edit.append_paragraph("Second");
+    });
+    auto selection = live.track({{{2, 3}}, {{2, 3}}});
+    const auto before = live.snapshot();
+    const auto frontier = live.checkpoint().next_id;
+    const auto imported = import_docx(bytes, {false, frontier});
+    require(imported.checkpoint.next_id > frontier, "Imported frontier did not advance");
+    for (const auto &paragraph : imported.checkpoint.state->paragraphs)
+        require(paragraph->id >= frontier, "Imported paragraph identity below the frontier");
+    live.edit(before->revision, "Open DOCX", [&](Edit &edit) { edit.replace_document(imported.checkpoint); });
+    compare_story(*reference.snapshot(), body_story, *live.snapshot(), body_story);
+    require(selection.value().first.position.byte_offset == 0, "Selection was not collapsed");
+    require(live.undo(), "Open is not undoable");
+    require(live.snapshot()->paragraphs.size() == 2 && live.snapshot()->paragraphs.front()->text == "Working draft",
+            "Undo did not restore the working document");
+    require(selection.value().first.position.paragraph == 2 && selection.value().first.position.byte_offset == 3,
+            "Undo did not restore the selection");
+    require(live.redo(), "Redo of Open failed");
+    compare_story(*reference.snapshot(), body_story, *live.snapshot(), body_story);
+    try {
+        live.edit("Colliding identities", [&](Edit &edit) { edit.replace_document(import_docx(bytes).checkpoint); });
+        throw std::runtime_error("Standalone identities replaced a live document");
+    } catch (const std::invalid_argument &) {
+    }
+    try {
+        import_docx(bytes, {false, 1});
+        throw std::runtime_error("First identity 1 was accepted");
+    } catch (const std::invalid_argument &) {
+    }
+}
 void roundtrip(const std::filesystem::path &folder) {
     std::filesystem::create_directories(folder);
     for (bool tables : {false, true}) {
@@ -230,8 +267,9 @@ void roundtrip(const std::filesystem::path &folder) {
         throw std::runtime_error("Cancellation ignored");
     } catch (const DocxCancelled &) {
     }
+    open_into_live_document();
     std::cout
-        << "PASS synthetic text/styles/bookmarks/effects/nested+merged tables and rejection/cancellation\n";
+        << "PASS synthetic text/styles/bookmarks/effects/nested+merged tables, open into a live document and rejection/cancellation\n";
 }
 } // namespace
 int main(int argc, char **argv) {

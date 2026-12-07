@@ -46,7 +46,7 @@ Real Windows IME/dead-key candidate UI, cancellation/CJK fallback coverage,
 external system clipboard, visual-bidi/word navigation and queued vertical keys
 while layout is pending remain open. Tests qualify the FLTK adapter, not those
 OS interactions. Disk-full/power-loss hardware fault injection, other platforms,
-clean-machine packaging, mixed character runs and DOCX/save-as remain later work.
+clean-machine packaging and mixed character runs remain later work; DOCX open/save followed on 2026-12-07 (see DOCX-PLAN.md).
 
 Current architecture: [editing](../../fltk-writer/docs/EDITING.md) and
 [host recovery](RECOVERY.md). The independent engine repository migration is now qualified below; the

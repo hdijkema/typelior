@@ -340,3 +340,7 @@ SDK minimum is 0.19.2. Recursive nested-row layout/PDF/Word-observation checks a
 ## Placement/corpus increment (2026-12-07)
 
 SDK minimum is 0.19.3 for placement tests. TYPELIOR_TEST_EXTERNAL_DOCX is opt-in and adds tests/corpora only with an explicitly prefetched cache. Configuration/test execution never downloads fixtures; the separate fetch.py is a developer action. No application runtime dependency is introduced.
+
+## DOCX Open/Save (2026-12-07)
+
+The application now needs the engine's optional `turjan::docx` component and SDK 0.20.1 (`Edit::replace_document`, `DocxOptions::first_id`). Source mode sets `TURJAN_BUILD_DOCX` before adding the writer subproject, which adds the engine; installed mode requires the `docx` component next to `renderer`. The static library `typelior-docx-files` (src/docx_files.cpp) is linked by the application and by the headless workflow test; `src/docx_actions.cpp` and `tests/ui/docx_files.cpp` are part of the application target. The vendored pugixml and miniz are private to the engine and add no Typelior dependency.

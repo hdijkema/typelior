@@ -1,0 +1,17 @@
+# tests/ui/docx_files.cpp
+
+## Responsibility
+
+Native smoke stage for the DOCX file workflow, implementing `Application::test_docx_files`. It uses a private folder under the system temporary directory, never a user document, preference or recovery store.
+
+## Structure and internal flow
+
+Saves the smoke document with `store_docx`, checks that *Save* became active and the title shows the clean file, edits the document and checks the asterisk, opens the saved file with `load_docx` and compares the content in reading order (independent of identities). It then checks that Open is a single history step, that the selection points to an existing paragraph, that typing works and the shared layout is published for the replaced document, and that two Undo steps restore the edited working document and Redo reapplies the opened one. A corrupt file must be rejected with the document unchanged. Finally the path state is cleared and the folder removed.
+
+## API, ownership and failure behavior
+
+Throws `runtime_error` on the first violated expectation so the smoke run fails with its stage name. The dialogs and the native file chooser are not exercised (they are modal OS/FLTK UI); `load_docx`/`store_docx` take an explicit accept policy for that reason. Layout waits are bounded by 10 seconds.
+
+## Relationships and qualification
+
+Called from tests/ui/application_smoke.cpp after the style pane stage. It covers the interaction of file actions with the shared layout session, views, history and fonts; headless contracts are in tests/model/docx_workflow.cpp. Windows only.

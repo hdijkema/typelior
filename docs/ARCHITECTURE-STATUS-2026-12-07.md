@@ -220,4 +220,4 @@ it is not claimed as a resolved production defect.
 
 ## Follow-up: DOCX interchange (SDK 0.20)
 
-The later same-day increment adds the optional engine component for strict initial DOCX import/export with coverage reports (writer ADR 093). Section 5's statement that no production DOCX reader/writer exists now applies only to Typelior: the application has no Open/Save As workflow, and fields, numbering, hyperlinks, comments/revisions, headers/footers, images and floating objects are reported as unsupported. Evidence and limits are in QUALITY.md.
+The later same-day increment adds the optional engine component for strict initial DOCX import/export with coverage reports (writer ADR 093), and Typelior then gained Open/Save As DOCX on top of it (docs/DOCX-PLAN.md). Section 5's statement that no production DOCX reader/writer exists now applies only to arbitrary-document fidelity: fields, numbering, hyperlinks, comments/revisions, headers/footers, images and floating objects are reported as unsupported, and the table/Word gates stand as written. Evidence and limits are in QUALITY.md.

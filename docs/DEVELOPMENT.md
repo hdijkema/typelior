@@ -18,7 +18,8 @@ Typelior menu/command -> Document::edit -> immutable snapshot and shared history
 The default application has one central editable paginated view over a background
 layout session, native menus/toolbar, shared extra windows and automatic SQLite
 recovery. Whole-paragraph formatting and undo/redo use canonical commands. DOCX
-opening/save-as, Scheme and AI services remain later work. The separate diagnostic preview remains selectable through
+files open and save through the File menu (see [the DOCX plan](DOCX-PLAN.md));
+Scheme and AI services remain later work. The separate diagnostic preview remains selectable through
 TYPELIOR_PAGED_PREVIEW=OFF.
 
 ## Windows source build
@@ -155,7 +156,7 @@ are explicit sibling dependencies, overrideable by their TYPELIOR_*_SOURCE value
 Step 4.1 is in progress, not fully qualified. Real Windows IME/dead-key candidate
 UI/cancellation, external clipboard, dictionary/visual-bidi motion and queued vertical
 keys during pending layout remain open. A host translation callback is implemented;
-complete catalogs/gettext runtime distribution are not bundled. Further ribbon controls, DOCX/save-as and multiple persistent documents remain later work.
+complete catalogs/gettext runtime distribution are not bundled. Further ribbon controls and multiple persistent documents remain later work.
 The independent engine relocation is completed as documented below.
 
 ## Independent Turjan++ engine (2026-11-29)

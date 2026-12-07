@@ -4,7 +4,9 @@ Normal startup restores one local working document from
 `%LOCALAPPDATA%/Typelior/recovery/document.sqlite`. A new session starts with an
 empty paragraph. Native smoke tests bypass that location; test recovery mode takes
 an explicit isolated path. This store is **unencrypted SQLite**, separate from
-Anathrion/ZC4 data and keys. DOCX/open/save-as workflows belong to step 4.2.
+Anathrion/ZC4 data and keys. DOCX files are opened and saved explicitly through the
+File menu ([DOCX plan](DOCX-PLAN.md)); that workflow is separate from this store,
+which keeps the working document. See "DOCX files and recovery" below.
 
 ## Data and publication
 
@@ -295,3 +297,23 @@ versions remain rejected. Legacy default padding infers inheritance; custom
 padding infers explicit ownership. A new explicit-default versus inherited-latent
 custom distinction requires v21. Other documents keep their previous exact bytes.
 The SQLite schema/publication/checksum/history path is unchanged.
+
+## DOCX files and recovery (2026-12-07)
+
+Opening a DOCX publishes the imported graph as one ordinary revision, so the
+background worker checkpoints it exactly like typing. The checkpoint codec needs no
+new payload version and the SQLite schema is unchanged; the imported graph encodes as
+the profiles its content requires (tables, spans, styles, appearance) and is tested
+through `encode_checkpoint`/`decode_checkpoint` with its advanced ID frontier.
+
+- The replaced working document stays available through Undo in the session and in
+  the retained recent checkpoints. That is not a backup: later checkpoints retire it
+  (eight by default). Save it with *Save as DOCX* before opening another file if it matters.
+- Saving exports the current immutable snapshot to a file. It does not touch the
+  recovery store and does not mark anything "clean" for recovery purposes.
+- The association between the working document and a DOCX path is held in memory
+  only. After a restart the recovered document is not linked to the file, so *Save*
+  stays inactive until *Open DOCX* or *Save as DOCX* sets the path again.
+- A large package can expand beyond the 64 MiB checkpoint payload limit. The import
+  and the document remain valid, but the recovery status then reports the encoder
+  error instead of "Recovered locally"; saving a DOCX is the way to keep the content.

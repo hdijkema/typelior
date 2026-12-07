@@ -113,6 +113,15 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     document_->clear_history();
     auto* menu = new Fl_Menu_Bar(0, 0, 1100, 30);
     menu_ = menu;
+    menu->add("&File/&Open DOCX...", FL_CTRL + 'o', [](Fl_Widget*, void* p) {
+        static_cast<Application*>(p)->open_docx_dialog();
+    }, this);
+    menu->add("&File/&Save", FL_CTRL + 's', [](Fl_Widget*, void* p) {
+        static_cast<Application*>(p)->save_docx_file(false);
+    }, this, FL_MENU_INACTIVE);
+    menu->add("&File/Save &as DOCX...", FL_CTRL + FL_SHIFT + 's', [](Fl_Widget*, void* p) {
+        static_cast<Application*>(p)->save_docx_file(true);
+    }, this, FL_MENU_DIVIDER);
     menu->add("&File/&Quit", FL_CTRL + 'q', [](Fl_Widget*, void* p) {
         static_cast<Application*>(p)->close();
     }, this);
@@ -520,9 +529,12 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         start_maximized_=fltk_utils::restore_window(window_,*preferences_,"main");
         char tag[8]{}; preferences_->get("language",tag,"nl",sizeof(tag));
         presentation_.language(std::string_view(tag)=="en" ? "en" : "nl");
+        char directory[1024]{}; preferences_->get("docxDirectory",directory,"",sizeof(directory));
+        docx_directory_=directory;
     }
     selection();
     connection_ = document_->observe(changed, this);
+    save_item_ = const_cast<Fl_Menu_Item*>(menu_->find_item("&File/&Save"));
     for (int i = 0; i < menu_->size(); ++i)
         if (menu_->text(i)) menu_ids_.push_back({i, menu_->text(i)});
     auto labels = [&](auto& self, Fl_Group& group) -> void {
@@ -610,7 +622,7 @@ void Application::theme(bool dark) {
 // Copy translated strings before the callback returns. Labels can be reloaded at
 // runtime without reconstructing widgets or replacing authored document text.
 void Application::retranslate() {
-    window_.copy_label(presentation_.tr("Typelior | Local document").c_str());
+    update_title();
     for (const auto& [widget, id] : label_ids_) widget->copy_label(presentation_.tr(id).c_str());
     for (const auto& [widget, id] : tooltip_ids_) widget->copy_tooltip(presentation_.tr(id).c_str());
     for (const auto& [index, id] : menu_ids_) menu_->replace(index, presentation_.tr(id).c_str());
@@ -1263,6 +1275,8 @@ void Application::status() {
         if (!recovery_->error().empty()) message += " | " + recovery_->error();
     }
     if (!recovery_note_.empty()) message += " | " + recovery_note_;
+    if (!docx_note_.empty()) message += " | " + docx_note_;
+    update_title();
     status_->copy_label(message.c_str());
     status_->redraw();
 }

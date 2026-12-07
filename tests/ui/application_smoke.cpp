@@ -1114,6 +1114,7 @@ int Application::run_smoke(const char* capture) {
             // Host must hide it so Fl::run cannot hang on an orphan window.
             dock_host_->float_panel(*style_dock_,140,180);
         }
+        enter_stage("DOCX open and save"); test_docx_files();
 #endif
         enter_stage("closing synthetic windows");
         Fl::add_timeout(0.2, [](void* p) { static_cast<Fl_Double_Window*>(p)->hide(); }, &window_);

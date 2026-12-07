@@ -24,8 +24,11 @@ First fetch through the existing explicit corpus workflow; CMake/tests never fet
 `contracts.cpp` compares effective character properties, paragraph flow, source
 story order, owner spans, table/row/cell properties and visible border segments.
 It also tests source immutability, deterministic bytes, bookmarks/styles and
-unsupported export/cancellation. `packages.py` creates independent ZIP/XML inputs,
-checks C++ output through Python implementations and exercises rejected packages.
+unsupported export/cancellation, and opening into a live document (`replace_document`
+with `first_id`, Undo/Redo, rejection of colliding identities). `packages.py` creates independent ZIP/XML inputs,
+checks C++ output through Python implementations and exercises rejected packages, the
+information-level normalizations (theme colors, autofit tables) and character-style
+flattening including a cyclic chain.
 `corpora.py` verifies pinned bytes before using C++ and distinguishes expected
 strict limitations from explicit partial conversion. Those negative contracts
 are not compatibility passes for the original documents.
@@ -58,5 +61,6 @@ normalized a package. Pixel/pagination fidelity is a separate gate.
 
 The executable also supports `inspect INPUT [OUTPUT] [lossy]` as a small technical
 proof of concept. Its file writes are for explicitly named test outputs; this
-is not Typelior's final document save workflow. Ordinary application Open/Save As
-DOCX, coverage UI and atomic destination handling remain a subsequent step.
+is not Typelior's save workflow. The application's Open/Save As DOCX (coverage dialog,
+atomic destination handling) is src/docx_files.cpp and src/docx_actions.cpp, tested by
+`typelior-docx-workflow-model` and the native smoke.

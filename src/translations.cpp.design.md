@@ -141,3 +141,8 @@ Host cases cover inherited/explicit/nested policy, source/hit/fit geometry, nati
 nested-draft Cancel/single Undo and v21 SQLite reopen/malformed booleans. Native
 fitting/strict no-wrap are not exact Word spacing/autofit certification; see writer
 ADR 088 and QUALITY.md for exact evidence and remaining limits.
+
+The DOCX workflow adds menu labels, dialog texts, status words and the translatable
+messages of docx_files.cpp (open/read/write failures, size limit) plus two engine
+messages that reach users (invalid package, macro-bearing file). Other engine
+messages pass through untranslated, in English.

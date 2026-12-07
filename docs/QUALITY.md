@@ -1538,4 +1538,75 @@ says nothing about leaks, Linux or macOS. The first ASAN configuration accidenta
 dropped /EHsc, which breaks exception unwinding; it was discarded and the reported
 run used a rebuild with /EHsc. Fields, numbering, hyperlinks, comments/revisions,
 headers/footers, images and floating objects are reported, not converted. Typelior
-has no Open/Save As workflow yet; the DOCX I/O executable is test equipment.
+has no Open/Save As workflow in that increment; the workflow followed in SDK 0.20.1 (next section) and the DOCX I/O executable remains test equipment.
+
+## DOCX Open/Save As and real-document normalizations (SDK 0.20.1, 2026-12-07)
+
+Turjan++ 0.20.1 adds `Edit::replace_document` and `DocxOptions::first_id`; Typelior
+gets *Open DOCX*, *Save* and *Save as DOCX* (File menu), a replacement confirmation, an
+omission dialog and atomic saving ([DOCX-PLAN.md](DOCX-PLAN.md)). The importer treats
+three differences that keep the visible result as information instead of omissions:
+autofit tables (saved grid kept), theme-relative colors (explicit RGB used) and
+character styles (flattened). Fields, objects, lists, hyperlinks and the rest stay
+reported, because layout cannot display them yet. All inputs are synthetic or the three
+pinned fixtures; native tests use a private temporary folder.
+
+| Campaign | Result | Log relative to this repository |
+| --- | --- | --- |
+| Engine core contracts, DOCX build (replacement atomicity, frontier, selection) | 1/1 | build/final-0.20.1/engine-tests.log |
+| Engine full build (renderer) | 1/1 | build/final-0.20.1/engine-full-tests.log |
+| Installed core consumer with `replace_document` | 1/1 | build/final-0.20.1/consumer-tests.log |
+| Source DOCX suite: roundtrip incl. open into live document, ZIP/XML + normalizations, 400 mutations, pinned fixtures | 4/4 | build/final-0.20.1/docx-source-tests.log |
+| Installed SDK DOCX suite | 4/4 | build/final-0.20.1/docx-io-tests.log |
+| Complete Typelior CTest (source mode, includes `typelior-docx-workflow-model` and the native smoke with the DOCX stage) | 39/39 | build/final-0.20.1/typelior-all-tests.log |
+| MSVC AddressSanitizer DOCX suite, with /EHsc | 3/3 | build/final-0.20.1/asan-tests.log |
+| MSVC AddressSanitizer `mutations.py --count 1200` | 1200/1200 safe (701 accepted, 259 rejected, 240 unsupported reports) | build/final-0.20.1/asan-mutations-1200.log |
+
+`typelior-docx-workflow-model` saves a synthetic document, opens it into a live
+document with a tracked selection, checks one "Open DOCX" history step, Undo/Redo, the
+restored selection and a roundtrip of the opened state through the recovery codec with
+its advanced ID frontier. It checks that a declined open or save changes nothing, that
+approved omissions are applied, that garbage, missing and oversized files and a failing
+font-preparation hook leave document and history unchanged, and that a blocked
+temporary path leaves an existing destination untouched while a normal save replaces
+it. The native smoke stage saves and reopens the smoke document with its tables and
+styles, checks the title asterisk, the single history step, a valid selection, typing
+and a published layout in the replaced document, Undo, Redo and rejection of a corrupt
+file. The native file chooser and the modal dialogs are not automated.
+
+The pinned fixture `tablePreferredWidth` now imports strictly (with the autofit
+notice); `table-cell-margin` still stops on its negative indent and `table-floating`
+on `tblpPr`. Mutation outcomes shift from rejection to acceptance as more differences
+become information; ASAN again reported nothing.
+
+**Known intermittent failure, unchanged.** The existing rotated-cell navigation
+assertion in the native smoke ("Rotated cross-line ... actual=1", followed by an access
+violation in its own failure diagnostic, which dereferences a layout that is not
+available) failed in 11 of 27 direct runs of the new build over this session and in
+3 of 12 runs of an older installed-mode build without these changes. In the paired
+comparison that alternated both builds to cancel machine drift, the older build failed
+3 of 8 and the new one 1 of 8. The rate varied strongly over time (5 of 6 runs failed in
+one series, 1 of 6 in a later one), and a six-run experiment with the title refresh in
+`status()` disabled did not show it, but the unmodified new code then failed 2 of 14,
+so no link to this change is established. The failure sits in a stage that runs
+before the DOCX stage. It remains open, as recorded earlier; the complete CTest run
+above passed.
+
+**Word reference of the normalizations.** Word 16.0.20625 opened two exports read-only
+in a fresh bounded instance, saved DOCX copies and exported PDFs (manifest
+`build/docx-source/word-normalizations-capture/manifest.json`, no existing session): the
+autofit `tablePreferredWidth` fixture after strict import and export, and a package with a
+chained character style. The character-style copy imports strictly and compares equal to
+the original, so the flattened formatting survives Word. For the table Word kept the
+percent width and fixed layout, but recalculated the grid from its own text width (total
+5545 instead of 5413 twips, +2.4%, about the 216 twips of cell padding), so `compare`
+reports a table width difference. That is Word's meaning of percent widths (relative to
+the text width plus cell-margin overhang) against the engine's (relative to the text
+width); it predates this increment and stays open in the table plan. Theme-color
+normalization was not captured with Word.
+
+**Limits.** Windows/MSVC only. The Word check for the normalizations covers autofit and
+character styles only (above); the earlier open/save check still covers the two synthetic
+exports (their input hashes were unchanged). Import and export run on the GUI thread; the DOCX path is not
+remembered across sessions; very large files, network paths and fsync durability are
+unqualified.

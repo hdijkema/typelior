@@ -6,7 +6,7 @@ Run the actual DOCX importer over the pinned external fixtures admitted by `test
 
 ## Structure and internal flow
 
-The script loads the fixture qualifier, verifies cache bytes by size and SHA-256, then per case expects strict import to fail with the specific unsupported code (floating table, negative table indent or autofit). Explicit lossy import converts the supported part; the result must export and strictly re-import. Output table counts and selected values (preferred width, cell margins) are compared with expectations.
+The script loads the fixture qualifier, verifies cache bytes by size and SHA-256, then per case expects strict import to fail with the specific unsupported code (floating table, negative table indent). The autofit-only fixture `tablePreferredWidth` now imports strictly with an INFO autofit notice. Explicit lossy import converts the supported part; the result must export and strictly re-import. Output table counts and selected values (preferred width, cell margins) are compared with expectations.
 
 ## API, ownership and failure behavior
 

@@ -164,3 +164,14 @@ if(MSVC)
 endif()
 add_test(NAME typelior-floating-placements COMMAND typelior-floating-placements)
 set_tests_properties(typelior-floating-placements PROPERTIES TIMEOUT 20)
+
+# Open/save workflow of the application: real DOCX packages in an isolated folder,
+# the live-document replacement contract and the recovery codec.
+add_executable(typelior-docx-workflow-tests docx_workflow.cpp)
+target_link_libraries(typelior-docx-workflow-tests PRIVATE typelior-docx-files typelior-recovery)
+if(MSVC)
+    target_compile_options(typelior-docx-workflow-tests PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME typelior-docx-workflow-model COMMAND typelior-docx-workflow-tests
+    "${CMAKE_CURRENT_BINARY_DIR}/docx-workflow")
+set_tests_properties(typelior-docx-workflow-model PROPERTIES TIMEOUT 60)

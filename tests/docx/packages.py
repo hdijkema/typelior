@@ -62,6 +62,9 @@ def qualify(executable, folder):
         "numbering": (package('<x:p><x:pPr><x:numPr/></x:pPr></x:p>'), 3, "unsupported-property"),
         "image": (package('<x:p><x:r><x:drawing/></x:r></x:p>'), 3, "inline-feature"),
         "floating": (package('<x:tbl><x:tblPr><x:tblpPr/></x:tblPr><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid><x:tr><x:tc><x:p/></x:tc></x:tr></x:tbl>'), 3, "floating-table"),
+        # Normalizations that keep the visible result are information, not omissions.
+        "theme-color": (package('<x:p><x:r><x:rPr><x:color x:val="2F5496" x:themeColor="accent1"/></x:rPr><x:t>Heading</x:t></x:r></x:p>'), 0, "INFO theme-color"),
+        "autofit": (package('<x:tbl><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid><x:tr><x:tc><x:p/></x:tc></x:tr></x:tbl>'), 0, "INFO table-autofit"),
     }
     for name, (data, expected, code) in cases.items():
         path = folder / (name + ".docx")
@@ -69,7 +72,40 @@ def qualify(executable, folder):
         run(executable, "inspect", path, expected=expected, code=code)
     # Explicit opt-in still reports omissions; strict remains the default.
     run(executable, "inspect", folder / "numbering.docx", folder / "lossy.docx", "lossy", code="unsupported-property")
+    qualify_character_styles(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
+
+
+def qualify_character_styles(executable, folder):
+    """A character style is flattened into direct formatting; a cyclic chain rejects."""
+    styles_rel = f'<Relationships xmlns="{R}"><Relationship Id="s" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'
+
+    def styles(extra=""):
+        return (f'<x:styles xmlns:x="{W}">'
+                '<x:style x:type="character" x:styleId="Strong"><x:name x:val="Strong"/><x:rPr><x:b/></x:rPr></x:style>'
+                '<x:style x:type="character" x:styleId="Accent"><x:name x:val="Accent"/><x:basedOn x:val="Strong"/><x:rPr><x:i/><x:color x:val="C00000"/></x:rPr></x:style>'
+                + extra + '</x:styles>')
+
+    def build(extra="", style="Accent"):
+        body = (f'<x:p><x:r><x:t>Plain </x:t></x:r><x:r><x:rPr><x:rStyle x:val="{style}"/></x:rPr><x:t>Styled</x:t></x:r></x:p>')
+        return package(body, extra=[("content/styles.xml", styles(extra)), ("content/_rels/main.xml.rels", styles_rel)])
+
+    source, converted = folder / "character-style.docx", folder / "character-style-converted.docx"
+    source.write_bytes(build())
+    output = run(executable, "inspect", source, converted, code="INFO character-style-link")
+    assert "flattened" in output
+    with zipfile.ZipFile(converted) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+    runs = {"".join(r.itertext()): r for r in root.iter(f"{{{W}}}r")}
+    props = runs["Styled"].find(f"{{{W}}}rPr")
+    assert props is not None and props.find(f"{{{W}}}b") is not None and props.find(f"{{{W}}}i") is not None
+    assert props.find(f"{{{W}}}color").get(f"{{{W}}}val") == "C00000"
+    plain = runs["Plain "].find(f"{{{W}}}rPr")
+    assert plain is None or plain.find(f"{{{W}}}b") is None, "A plain run inherited the character style"
+    cyclic = folder / "character-style-cycle.docx"
+    cyclic.write_bytes(build('<x:style x:type="character" x:styleId="A"><x:basedOn x:val="B"/></x:style>'
+                             '<x:style x:type="character" x:styleId="B"><x:basedOn x:val="A"/></x:style>', style="A"))
+    run(executable, "inspect", cyclic, expected=1)
 
 
 if __name__ == "__main__":

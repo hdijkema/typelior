@@ -4,8 +4,10 @@ Six synthetic inputs were captured with Word **16.0, build 16.0.20625** on Windo
 2026-11-28. Word saved six separate DOCX copies and exported seven PDF pages. The
 independent verifier checks exact authored text/tabs/soft breaks in the resaved
 XML, PDF page counts and physical dimensions; all pass. All seven content previews
-were inspected. This is Word self-roundtrip/reference evidence. Our production
-DOCX importer, paginator and writer-to-Word roundtrip are not implemented yet.
+were inspected. This is Word self-roundtrip/reference evidence. At the time of this capture
+our production DOCX importer, paginator and writer-to-Word roundtrip did not exist; the
+DOCX component exists now (see tests/docx and docs/DOCX-PLAN.md), a paginator comparison
+for arbitrary documents does not.
 
 The reviewed metadata baseline is
 [word-16.0.20625-observed.json](baselines/word-16.0.20625-observed.json). Original

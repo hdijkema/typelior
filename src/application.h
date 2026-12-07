@@ -4,6 +4,7 @@
 #include "formatting.h"
 #include "style_pane.h"
 #include "style_preview.h"
+#include "docx_files.h"
 #include <unordered_map>
 #include <fltk_writer/view.h>
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -25,6 +26,7 @@ class Fl_Input_Choice;
 class Fl_Choice;
 class Fl_Menu_Bar;
 class Fl_Menu_;
+struct Fl_Menu_Item;
 class Fl_Menu_Button;
 class Fl_Preferences;
 namespace fltk_ribbon { class Ribbon; class Page; class Group; class Gallery; class GalleryItem; }
@@ -33,6 +35,9 @@ namespace fltk_colorchooser { class Button; }
 namespace fltk_dock { class Host; class Panel; }
 namespace typelior { class RecoveryStore; }
 namespace fltk_utils { class SizeMenu; }
+
+// FLTK argv/environment text is UTF-8; this keeps Windows paths Unicode (main.cpp).
+std::filesystem::path utf8_path(const char* value);
 
 // goal: Host writer's public engine/widget APIs in the first Typelior preview.
 // pre: Construct/run/destroy on the FLTK owner thread; tests supply isolated storage.
@@ -75,6 +80,19 @@ private:
     void test_table_selection(const char* capture);
     void test_table_resizing(const char* capture); // Synthetic native drag/revision checks.
     void test_style_gallery(); // Synthetic native smoke only; never called by normal startup.
+    // File menu: DOCX workflows (docx_actions.cpp). The dialogs only choose a path
+    // and confirm; load/store hold the logic so tests call them with explicit policies.
+    void open_docx_dialog();
+    void save_docx_file(bool choose_path);
+    bool load_docx(const std::filesystem::path& path, const typelior::AcceptOmissions& accept);
+    bool store_docx(const std::filesystem::path& path, const typelior::AcceptOmissions& accept);
+    bool confirm_omissions(const std::vector<turjan::DocxIssue>& issues, bool saving);
+    bool confirm_replace();
+    void report_file_error(const char* headline, const std::exception& error);
+    void update_title();
+    void update_docx_menu();
+    void remember_docx_directory();
+    void test_docx_files(); // Synthetic native smoke: real files, views and layout.
 #ifdef TYPELIOR_PAGED_PREVIEW
     void new_window();
     void configure_table_context(fltk_writer::Fl_Paged_Writer_View& view);
@@ -168,6 +186,11 @@ private:
     std::optional<turjan::LiveRange> range_;
     std::unique_ptr<typelior::RecoveryStore> recovery_;
     std::string recovery_note_;
+    std::filesystem::path docx_path_; // DOCX last opened or saved; empty for the local working document.
+    std::uint64_t docx_saved_revision_ = 0; // Revision matching docx_path_; later revisions show an asterisk.
+    std::string docx_note_; // Result of the last DOCX action, shown in the status line.
+    std::string docx_directory_; // Last folder used in a file chooser (UTF-8).
+    Fl_Menu_Item* save_item_ = nullptr; // Borrowed from menu_; active once a DOCX path is known.
     std::filesystem::path recovery_path_;
     turjan::Connection connection_; // Disconnect before widgets/context are destroyed.
 };

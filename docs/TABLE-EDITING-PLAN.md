@@ -705,3 +705,42 @@ See [the corpus review](DOCX-COMPATIBILITY-CORPORA.md). Native layout passes and
 - [ ] Word anchor/tblpPr import/export and per-feature semantic/visual compatibility scores.
 
 See [the floating-unit plan](FLOATING-OBJECTS-PLAN.md) and [corpus setup](../tests/corpora/README.md). Current layout still explicitly rejects anchored objects; this is a model/test foundation, not completed floating-table UI. Existing in-flow table rendering is unchanged.
+
+## F. DOCX table interchange status (2026-12-07)
+
+Milestone F is no longer empty: the engine reads and writes tables in DOCX
+(SDK 0.20.1) and Typelior opens and saves them. The ordered plan for the whole
+format is [DOCX-PLAN.md](DOCX-PLAN.md). This section lists what the table profile
+covers today, so the remaining Word-level gaps stay explicit. It describes the
+fixed-grid profile only; nothing here claims Word pagination or visual equivalence.
+
+| Table feature | Import | Export | Status |
+| --- | --- | --- | --- |
+| Column grid (`tblGrid`), `gridSpan`, `vMerge` | yes | yes | Unique owners; merged tables up to 64 rows |
+| Nested tables | yes | yes | Up to 16 levels; export adds the empty tail paragraph Word needs |
+| Preferred width: dxa, percent, automatic | yes | yes | Percent resolution 1/50; odd values reported on export. **Open:** Word measures percent against the text width plus cell-margin overhang (grid +2.4% in a 2026-12-07 capture); the engine measures against the text width |
+| Left indent, alignment, right-to-left | yes | yes | Word ignores indent on non-left alignment (reported on export) |
+| Cell margins (table and cell) | yes | yes | Negative margins and non-dxa units reported |
+| Borders: single, double, dotted, dashed | yes | yes | Eighth-point rounding reported as information |
+| Cell shading and patterns | yes | yes | Theme fills normalized to RGB (information) |
+| Vertical alignment, text direction | yes | yes | Unknown values reported |
+| Row height rules, row splitting | yes | yes | Header rows must be a leading prefix |
+| Header rows, `tblLook` flags | yes | yes | Conditional table styles are not applied |
+| Caption and description | yes | yes | Accessibility metadata |
+| `noWrap`, `tcFitText` | yes | yes | Known layout difference remains: Word wraps a fixed-width `noWrap` cell |
+| Autofit layout | frozen | fixed | **Information:** the saved grid is kept; content-based resizing is not re-evaluated |
+| Theme colors (borders, shading) | RGB fallback | RGB | **Information** |
+| Floating tables (`tblpPr`, `tblOverlap`) | reported | n/a | Needs floating placement ([plan](FLOATING-OBJECTS-PLAN.md)) |
+| Negative table indent | reported | n/a | Model and layout require a non-negative indent |
+| Conditional table styles (`tblStylePr`), style-defined formatting | reported | n/a | Needs the style system (DOCX-PLAN D9) |
+| Row-specific alignment, independent row grids | reported | n/a | Shared grid only; matches the open "row-specific widths" item |
+| Border conflicts between neighbors | reported | n/a | Word's full precedence rules are not implemented |
+| Whole-table keep | n/a | reported | Needs paragraph-chain mapping |
+
+Evidence: the Typelior `tests/docx` suite round-trips merged, nested and bordered
+tables through an independent ZIP/XML reader, opens a Word-resaved copy, and runs
+three pinned LibreOffice fixtures: `tablePreferredWidth` now imports strictly (with
+the autofit notice), `table-cell-margin` stops on its negative indent and
+`table-floating` on `tblpPr`, as intended. The remaining gates for F are floating
+tables, row-specific grids, conditional styles, Word pagination agreement and the
+larger corpus.

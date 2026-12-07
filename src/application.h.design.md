@@ -106,3 +106,15 @@ style selector is currently a native choice, not a Word-style preview gallery.
 
 The picker revision is a uint64_t rather than an owned Snapshot; closed chrome
 does not unnecessarily retain old document graphs.
+
+## DOCX file actions (2026-12-07)
+
+Application gained the File-menu workflow declared next to `test_style_gallery`:
+`open_docx_dialog`, `save_docx_file`, `load_docx`, `store_docx`, `confirm_omissions`,
+`confirm_replace`, `report_file_error`, `update_title`, `update_docx_menu`,
+`remember_docx_directory` and the test hook `test_docx_files`. State: `docx_path_` (file
+last opened or saved), `docx_saved_revision_` (revision that matches it; later revisions
+show an asterisk), `docx_note_` (status text), `docx_directory_` (last folder) and
+`save_item_`, a borrowed pointer into the menu array found after all items were added
+(item indices shift while submenus grow). The implementation is docx_actions.cpp; the
+declaration of `utf8_path` lives here and is defined in main.cpp.

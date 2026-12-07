@@ -192,3 +192,7 @@ whole label as a push button. Ribbon CSS remains shared, not application-local.
 ## Final table menu consistency
 
 The complete menubar now shares row/column counts and read-only/context availability with ribbon deletion. Captured final indices are stable; mode updates retain submenu/divider flags. Initial status applies after menu construction.
+
+## DOCX menu items (2026-12-07)
+
+The File menu starts with *Open DOCX...* (Ctrl+O), *Save* (Ctrl+S, inactive until a DOCX path is known) and *Save as DOCX...* (Ctrl+Shift+S), then *Quit*. They call the actions in docx_actions.cpp. The *Save* item pointer is captured after all menu items exist. `status()` appends the DOCX note and refreshes the title; `retranslate()` rebuilds the title through `update_title`. The last chooser folder is read from preferences at startup. The smoke run calls `test_docx_files` after the style pane stage.

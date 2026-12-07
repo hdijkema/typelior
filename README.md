@@ -24,7 +24,8 @@ revision. See [recovery behavior and limits](docs/RECOVERY.md).
 
 Step 4.1 remains in progress: basic editing/recovery is implemented, while real
 Windows IME candidate UI, external clipboard and navigation refinements remain
-unqualified/open. DOCX opening/save-as, rich-object editing,
+unqualified/open. DOCX files open and save through the File menu (strict, with an
+omission report; see [the DOCX plan](docs/DOCX-PLAN.md)); rich-object editing,
 Scheme and AI providers are not implemented yet. Windows installed-family discovery, lazy exact-face loading and a searchable
 font chooser are implemented. The bundled fonts stabilize the reference profile;
 portable document-font packaging and full Word typography remain later work.

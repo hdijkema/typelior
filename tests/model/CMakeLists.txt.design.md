@@ -178,3 +178,7 @@ optional dependency separation remain unchanged.
 ## Placement/corpus increment (2026-12-07)
 
 The new floating-placement contract links only installed/source turjan::core and requires SDK 0.19.3. It tests existing frame values and atomic placement, not layout or GUI.
+
+## DOCX workflow test (2026-12-07)
+
+`typelior-docx-workflow-tests` links typelior-docx-files and typelior-recovery and runs in an isolated output folder as `typelior-docx-workflow-model`. It needs the engine's docx component and SDK 0.20.1, so it is part of the application build rather than the core-only model tests.

@@ -6,7 +6,7 @@ Executable behind the DOCX qualification tests. It builds synthetic documents th
 
 ## Structure and internal flow
 
-`fixture` creates styles, Unicode text, tabs, soft breaks, character effects, bookmarks and optionally merged, nested and bordered tables. `roundtrip` exports twice (deterministic bytes), imports the result and compares source story order, effective character/paragraph properties, owner spans, table/row/cell properties and visible borders independent of IDs. It also checks bookmarks, used styles, source immutability, rejection of an unsupported field, opt-in omission reporting and cancellation. `inspect INPUT [OUTPUT] [lossy]` imports a file, prints the coverage report and may export; `compare` imports two files and compares semantics.
+`fixture` creates styles, Unicode text, tabs, soft breaks, character effects, bookmarks and optionally merged, nested and bordered tables. `roundtrip` exports twice (deterministic bytes), imports the result and compares source story order, effective character/paragraph properties, owner spans, table/row/cell properties and visible borders independent of IDs. It also checks bookmarks, used styles, source immutability, rejection of an unsupported field, opt-in omission reporting and cancellation. `inspect INPUT [OUTPUT] [lossy]` imports a file, prints the coverage report and may export; `compare` imports two files and compares semantics. `open_into_live_document` imports the exported fixture with `first_id` at a live document's frontier, replaces the document in one edit and checks reading-order equality, Undo/Redo with the restored selection, that standalone identities and `first_id` 1 are rejected.
 
 ## API, ownership and failure behavior
 

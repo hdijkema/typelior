@@ -8,11 +8,22 @@ end-to-end edit flow. Current host modules added by the paragraph increment:
 | [application.h](../src/application.h) | Private ownership and command declarations |
 | [paragraph_properties.cpp](../src/paragraph_properties.cpp) | Paragraph/Tabs composition, units and preview |
 | [property_dialog.h](../src/property_dialog.h) | Concrete private modal/control helpers |
+| [docx_files.h](../src/docx_files.h) | Headless DOCX workflow: bounded read, atomic write, open into the live document, save, issue summary |
+| [docx_actions.cpp](../src/docx_actions.cpp) | File menu actions: choosers, omission dialog, title, status |
+| [docx_workflow.cpp](../tests/model/docx_workflow.cpp) | Open/undo, recovery codec, omissions, atomic save, failures |
+| [docx_files.cpp](../tests/ui/docx_files.cpp) | Native smoke: real files, shared views and layout |
+| [tests/docx](../tests/docx/README.md) | Engine DOCX contracts, hostile input, mutations, fixtures |
 | [application_smoke.cpp](../tests/ui/application_smoke.cpp) | Real application fixture probes/captures |
 | [application_probe.cpp](../tests/recovery/application_probe.cpp) | Isolated recovery restart probe |
 | [line-spacing model](../tests/model/line_spacing.cpp) | Inheritance, mixed state and history |
 | [line-spacing layout](../tests/layout/line_spacing.cpp) | Real-font geometry/output |
 | [independent verifier](../tests/layout/verify-line-spacing.py) | Produced PDF coordinates and pixels |
+
+Opening and saving a DOCX file is one chain: File menu (main.cpp) -> `Application::open_docx_dialog`
+or `save_docx_file` (docx_actions.cpp, chooser and confirmations) -> `load_docx` / `store_docx`
+-> `typelior::open_docx` / `save_docx` (docx_files.cpp) -> `turjan::import_docx` +
+`Edit::replace_document`, or `turjan::export_docx` + atomic file write. The plan and
+limits are in [DOCX-PLAN.md](DOCX-PLAN.md).
 
 The existing module/history index follows.
 
