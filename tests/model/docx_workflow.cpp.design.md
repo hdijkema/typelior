@@ -19,3 +19,15 @@ Links typelior-docx-files and typelior-recovery; registered as `typelior-docx-wo
 ## D2 correctness increment
 
 An omission-approval callback edits the document during Save. The old snapshot must cause RevisionConflict before writing; the preexisting output bytes and callback's newer text are both retained.
+
+## Outline regression
+
+outline_roundtrip authors base/derived styles, checks inherited heading and
+explicit body override with Undo, then verifies DOCX and conditional v22 recovery.
+Byte-stable re-encoding and malformed/out-of-range rejection prevent metadata
+loss. Shared synthetic ZIP construction now lives in ../docx/fixtures.h so native
+and model omission-policy cases exercise the same file shape.
+
+Explicit body level 9 is checked across DOCX both as a derived named-style
+override and as a direct paragraph override of an inherited heading. Suppressing
+redundant default XML must not cause either form to inherit the heading again.

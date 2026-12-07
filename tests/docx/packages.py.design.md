@@ -21,3 +21,7 @@ Complements contracts.cpp and mutations.py. These are profile-boundary checks, n
 qualify_saved_grids checks original OOXML widths after two engine conversions for one/equal/nested autofit grids and narrow fixed grids. qualify_theme_fallbacks checks ink, underline, border, cell fill/pattern and run fill: real RGB is informational and retained; automatic/missing fallback rejects strictly and remains an unsupported notice after explicit partial import; malformed RGB still rejects. This is independent XML/semantic checking, not a Word/pixel-fidelity claim.
 
 SDK 0.20.3 independently checks exported mode-15 settings and strict/partial legacy, absent and unknown percentage-mode handling, plus malformed/duplicate setting rejection. It does not infer general settings support.
+
+## SDK 0.21 package coverage
+
+Independent XML cases exercise outline levels 0/1/8/9, invalid -1/10 and legal negative fixed Word margins. Strict/approved-omission results distinguish unsupported policy from malformed values. Installed DOCX discovery now requires 0.21.0; mandatory tests do not read local private documents.

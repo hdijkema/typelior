@@ -18,7 +18,7 @@ import preservation/loss-reporting contracts. See the
 | Axis | Evidence required | Current state |
 | --- | --- | --- |
 | Editing correctness | Unicode/IME/selection/undo, multiple windows, interruption/recovery tests | Basic native editing/shared history/recovery and selected-character Home controls pass; real OS IME/clipboard and richer formatting remain open |
-| DOCX compatibility | Declared supported profiles, both-direction roundtrip, no silent loss | Synthetic Word reference fixtures; production reader/writer and general roundtrip pending |
+| DOCX compatibility | Declared supported profiles, both-direction roundtrip, no silent loss | Declared initial reader/writer plus synthetic/public-pinned and explicit local roundtrips; broader Word document/layout coverage remains open |
 | Layout fidelity | Word-version/font/settings-pinned lines/pages/object geometry | Selected offline Word baselines for paragraphs/tables/pagination/alignment/cell options; no global layout equivalence |
 | Typography | Explicit book rules, reproducible line breaking, hyphenation, justification and embedded-font PDF | Basic headless flow and canonical embedded-font PDF pass; book typography/hyphenation pending |
 | Rich documents | Interacting tables/floats/text boxes/stories/notes/fields | Nested/spanning table editing, sizing, properties, appearance and bounded pagination pass; full image/frame/field/floating layout remains open |
@@ -1840,3 +1840,78 @@ IME, per-monitor DPI, rotated table flow and large-document stress gates remain
 open. Windows only; cached-build warnings do not establish clean-machine packaging.
 The preview executable is a separate build copy so viewing it does not lock the
 linker's output. Its existence is not an automated test against user recovery.
+
+## Supplied DOCX/PDF preservation campaign (2026-12-07)
+
+Current SDK 0.21.0, writer 0.2.0, fontchooser 0.2.1. Inputs are explicitly supplied
+local documents, copied/read-only under ignored build/user-docx-2026-12-07. Their
+contents, original names and SHA-256 reports are not redistributed.
+
+Initial reproduction: two large samples failed on legal negative Word margins;
+one on omitted-grid rows; the small nested-table sample failed strict import on
+heading outline levels and then native rendering on an oversized intact row. A
+fifth sample remains outside the conditional-style/paragraph/inline profile.
+The font chooser separately fails a real popup mouse click on a preselected row
+under the original release policy; release-always corrects it.
+
+Implemented: canonical outline 0..9 plus optional style inheritance, conditional
+checkpoint v22, strict DOCX mapping/validation; legal fixed-margin/sparse-grid
+unsupported reports; Save disabled until explicit Save As after partial import;
+rotated auto-height text wraps within its cell width. Synthetic cases cover each
+new property/policy without publishing private source text.
+
+Local run-003 (repeated with final XML-default suppression in run-004): **five pairs, one admitted/preserved, four unsupported, zero
+unexpected failures**. The admitted sample preserves semantic body/cell text and
+formatting over two exports/reopens, recovery re-encoding and exact retained line
+geometry. Original DOCX hashes remain unchanged. Native PDF has three pages and
+all three pages render pixel-identically before/after roundtrip at 96 dpi.
+Information counts fall after theme RGB/proofing normalization; this is not lost
+layout and is excluded from geometry comparison.
+
+Visual inspection of all three native pages and supplied Word pages finds close
+first-page typography but remaining rotated-cell wrapping/row-height differences
+and a different amount of following text on pages 2/3. Word's PDF also has three
+pages. Equal page counts are not Word fidelity. Poppler reported an unavailable
+LibreBaskerville display font on the supplied PDF; the first-page observation
+must not become an all-font pixel-equivalence claim. The other four documents
+remain explicit profile gaps (sections, fields, images, sparse grids, conditional
+styles/paragraph behavior). No arbitrary-DOCX, unsupported-content preservation,
+clean-machine, non-Windows, physical-input or performance claim is made.
+
+Final source/installed/test matrix follows below.
+
+Qualification caught two additional signals: the percentage-width source-hash
+baseline rejected a redundant default outline emitted into styles.xml. The writer
+now suppresses that default; the retained eleven inputs/hashes and tolerances
+were not changed. The 125% native style-pane capture also differed in 432 text-edge
+pixels during the loaded campaign. Three immediate serial repeats passed with
+no style-pane source change. This is a retained intermittent repaint/test signal,
+not a claimed fix from the DOCX work; final campaign results follow.
+
+### Final SDK/package qualification
+
+| Boundary | Actual outcome | Evidence under ignored build folders |
+| --- | --- | --- |
+| Engine 0.21 core / installed core consumer | 1/1 + 1/1 | full/outline-final-tests.log, consumer-full-core/outline-tests.log |
+| Fontchooser 0.2.1 / installed consumer | 3/3 + 1/1 | native/mouse-final-tests.log, consumer/outline-tests.log |
+| DOCX source / installed consumers | 4/4 + 4/4, including 400 damaged-package mutations each | docx-source/outline-final-tests.log, docx-io/outline-tests.log |
+| Canonical layout/PDF/reference | 46/47 initially; unchanged retained percentage inputs pass 2/2 after redundant default suppression | layout/outline-tests.log, outline-percent-final-tests.log |
+| Source application/model | Last campaign 39/40; test fixture corrected to mark a direct outline override as direct, then focused case 1/1 | Release/outline-qualified-tests.log, outline-model-final-tests.log |
+| Installed application/model | 40/40 | installed-font-tab/outline-qualified-tests.log |
+| Supplied private pairs, source and installed | 1 admitted/preserved, 4 unsupported, 0 unexpected failures each; source/installed line geometry identical | user-docx-2026-12-07/run-004 and run-005-installed |
+
+The model-fixture correction changes no production code: Edit::set_style keeps
+the existing explicit StyleOrigin contract. Both derived-style and direct body
+outline overrides now pass DOCX/recovery checks. GUI suites ran serially. The
+retained 125% repaint signal above remains an intermittent qualification limit,
+even though three focused repeats and the final installed 125% case pass.
+
+Viewport SDK/installed-writer campaign: **11/11** (build/viewport/outline-tests.log),
+including rotated navigation, native partial repaint/editing, nested/span/header
+flow, cell alignment and independent PDF checks. The final source and installed
+private campaigns agree exactly on retained line geometry.
+
+Committed component basis: engine 72f26bc (0.21.0), writer dc0e336 (0.2.0),
+fontchooser c73ae36 (0.2.1). Test builds were rebuilt together; provided original
+DOCX hashes still match the captured local inputs. Normal user recovery stores,
+clipboard and running user previews were not used as test state.

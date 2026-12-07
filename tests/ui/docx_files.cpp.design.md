@@ -21,3 +21,11 @@ Called from tests/ui/application_smoke.cpp after the style pane stage. It covers
 Native regression now distinguishes ordinary Undo from Undo of Open, verifies the filename and direct Save state, exercises direct Document Undo/Redo outside Application::execute, reassociates through Save As, and checks that original file bytes remain intact. Those direct calls also cover the observer route used by widget keyboard history.
 
 The dedicated docx_test entry creates a synthetic unequal-width table, waits for current layout and runs the same DOCX/history assertions independently of the wider smoke campaign. CTest registers typelior-docx-native with a 45-second bound and serial native execution. This does not bypass the wider smoke test or change its timeout.
+
+## Partial-file safety
+
+A generated numbering feature triggers the actual approval path with a known
+bundled font. Decline preserves the document. Approved omission clears the file
+association and disables Save; Save As writes a new file while the input bytes
+stay unchanged. The shared ZIP helper creates no dependency on external documents
+or Word. Tests run only in isolated application smoke state.

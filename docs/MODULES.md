@@ -515,3 +515,13 @@ printable bytes behind even when dispatch was suppressed. Normal application
 compose/key behavior and canonical state are unchanged. A source-invariant,
 installed two-window regression covers both rotations, reverse/Shift arrows and
 zoom. Source designs and Typelior ROADMAP/QUALITY retain scope and evidence.
+
+## Local DOCX/PDF preservation tools
+
+[tests/docx/fixtures.h](../tests/docx/fixtures.h) shares synthetic OPC creation
+between model and native safety tests. [render.cpp](../tests/docx/render.cpp)
+strictly imports, checks recovery, renders with the existing FontCatalog/engine
+and writes a geometry fingerprint. [private_corpus.py](../tests/docx/private_corpus.py)
+uses explicit private input copies for two save/reopen cycles and adjacent Word
+PDF page counts. Supplied files stay local/read-only and outside release content.
+The source designs describe exit codes and unsupported-versus-failure policy.

@@ -55,3 +55,10 @@ Conditional v10 retains physical table column widths through exact bounded codec
 records and canonical import validation; automatic-only states keep prior byte
 profiles. SQLite schema is unaffected and older readers reject v10 explicitly.
 See the implementation design and [table chapter](../docs/ROADMAP.md#tables-table-editing-plan) for scope.
+
+## Outline compatibility
+
+The existing encode/decode API additionally supports conditional payload v22 for
+heading/body outline semantics. The wire extension is described in the codec
+implementation design and RECOVERY.md. Default documents keep older exact bytes;
+SQLite schema is unchanged. Engine 0.21/writer 0.2 require rebuilt consumers.

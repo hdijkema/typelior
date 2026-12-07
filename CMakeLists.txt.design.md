@@ -356,3 +356,7 @@ Installed mode requires writer 0.1.15 with the corrected engine 0.20.2 package d
 Installed host discovery requires SDK 0.20.3 for modern relative table widths and explicit compatibility output. Writer remains 0.1.15; its 0.20.2 minimum accepts this compatible patch.
 
 Installed writer minimum is 0.1.16 for clearing the physical navigation goal on explicit selection; SDK remains 0.20.3. Test-only complete key injection changes no normal-startup event handling.
+
+## Consistent outline SDK consumers
+
+The public style-value extension requires engine 0.21.0 and writer 0.2.0. All static source/installed consumers must rebuild together. The host also requires fontchooser 0.2.1 for reliable native mouse acceptance. Normal configuration remains offline. Native test builds additionally provide typelior-docx-render using existing codec/font/layout/render modules; it does not add a production document engine.

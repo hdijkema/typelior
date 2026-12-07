@@ -16,3 +16,7 @@ and Word-saved verification are manual commands, not CTest entries.
 Installed DOCX tests now require SDK 0.20.2. The independent package campaign includes retained narrow/equal/nested grids and explicit/missing/automatic/invalid theme fallback cases.
 
 SDK minimum is 0.20.3 for explicit modern compatibility output and legacy-percentage reports. Headless docx discovery still requires no renderer or FLTK.
+
+## SDK 0.21 package coverage
+
+Independent XML cases exercise outline levels 0/1/8/9, invalid -1/10 and legal negative fixed Word margins. Strict/approved-omission results distinguish unsupported policy from malformed values. Installed DOCX discovery now requires 0.21.0; mandatory tests do not read local private documents.

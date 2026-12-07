@@ -317,3 +317,18 @@ through `encode_checkpoint`/`decode_checkpoint` with its advanced ID frontier.
 - A large package can expand beyond the 64 MiB checkpoint payload limit. The import
   and the document remain valid, but the recovery status then reports the encoder
   error instead of "Recovered locally"; saving a DOCX is the way to keep the content.
+
+## Heading outline payload v22 (2026-12-07)
+
+Conditional v22 extends complete v21 with all paragraph ID/outline records and
+all named-style ID/presence/optional-outline records. Heading values 0..8 and body
+9 are validated; style absence inherits, explicit 9 overrides a heading base.
+Count mismatches, missing/duplicate/unknown IDs, invalid flags/levels and trailing
+bytes reject. Earlier documents retain exact v1-v21 bytes; older payloads decode
+with body/absent defaults. SQLite schema/user_version and worker CAS are unchanged.
+Engine 0.21/writer 0.2 must be rebuilt together. Named-style/history, recovery
+re-encoding and malformed outline tests are part of the model DOCX workflow.
+
+Approved partial DOCX Open clears the source save association, just like Undo/Redo
+of a whole-document replacement. Ordinary Save stays disabled until explicit
+Save As. No original DOCX path is persisted by the recovery codec.

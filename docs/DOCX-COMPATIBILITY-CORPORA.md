@@ -1,9 +1,9 @@
 # DOCX compatibility reference corpora
 
-Research date: 2026-12-07. Scope: source inspection and corpus inventory, not a
-completed Typelior interoperability run. Production DOCX import/export is still
-missing; current native layout/reference passes must not be reported as DOCX
-roundtrip passes.
+Research inventory date: 2026-12-07. The research below describes inspected sources.
+The implemented reader/writer now supports the declared initial profile; see
+QUALITY.md for actual synthetic, public-pinned and explicit local campaign results.
+Neither inventory counts nor a successful native layout imply general DOCX fidelity.
 
 ## Recommendation
 
@@ -175,3 +175,17 @@ pending the production importer/exporter and admitted fixture manifest.
 ## First integrated fixture stage (2026-12-07)
 
 Three LibreOffice table fixtures are now cached explicitly and registered as optional offline CTest package/property checks, with one corruption/path/expectation contract. See tests/corpora/README.md (relative to the repository root) for setup and notice boundaries. Source and installed host profiles run these four checks. This advances fixture qualification only: engine DOCX import/export, roundtrip and Word rendering remain unimplemented/unqualified. No external binaries were vendored into the repository.
+
+## Explicit supplied DOCX/PDF pairs
+
+private_corpus.py captures user-supplied local inputs to a fresh ignored build
+folder. Strict import, two semantic save/reopen comparisons, recovery roundtrip
+and retained native line geometry are separate gates. Adjacent Word PDFs supply
+independent page-count/visual evidence; equal page counts alone do not prove
+equality. Informational theme/proofing normalization counts may disappear after
+export and are not compared as layout. Unsupported cases remain visible in the
+local report and are not counted as passed compatibility cases.
+
+The private inputs and reports are not redistributed. Discovered defects are
+reduced to owned synthetic tests. Current priority and remaining unsupported
+features belong exclusively in ROADMAP.md's D2/current-execution sections.

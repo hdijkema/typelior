@@ -926,3 +926,18 @@ printable bytes behind even when dispatch was suppressed. Normal application
 compose/key behavior and canonical state are unchanged. A source-invariant,
 installed two-window regression covers both rotations, reverse/Shift arrows and
 zoom. Source designs and Typelior ROADMAP/QUALITY retain scope and evidence.
+
+## Explicit private DOCX/Word PDF campaign
+
+Build typelior-docx-io in tests/docx and typelior-docx-render in a paged native-test
+host build. Run tests/docx/private_corpus.py with --inputs tests/testdocs, a fresh
+--output build/<run>, --io <executable> and --renderer <executable>. Python/pypdf
+is test equipment only. The harness copies/stamps inputs, compares two semantic
+roundtrips plus recovery and retained line geometry, and reports paired Word PDF
+page counts separately. Render PDF pages with Poppler and inspect images before
+making visual-fidelity claims. No Word automation is needed for supplied PDFs.
+
+Do not stage tests/testdocs or reports containing private names/content. No private
+corpus is a required CI dependency. Commit only minimized, independently authored
+regressions for each discovered feature/failure. Ordinary application recovery and
+the user's running preview are excluded from test workflows.

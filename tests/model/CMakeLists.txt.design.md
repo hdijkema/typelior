@@ -182,3 +182,7 @@ The new floating-placement contract links only installed/source turjan::core and
 ## DOCX workflow test (2026-12-07)
 
 `typelior-docx-workflow-tests` links typelior-docx-files and typelior-recovery and runs in an isolated output folder as `typelior-docx-workflow-model`. It needs the engine's docx component and SDK 0.20.1, so it is part of the application build rather than the core-only model tests.
+
+## Outline consumer boundary
+
+Standalone model discovery requires engine 0.21.0 for the outline property exercised by DOCX workflow and checkpoint v22. Native/UI and optional render dependencies remain separately requested.

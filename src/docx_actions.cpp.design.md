@@ -19,3 +19,13 @@ Called from the menu items created in main.cpp; uses property_dialog.h, presenta
 ## D2 correctness increment
 
 Successful Open resets typing format/group only after import acceptance and publication. Failed/declined Open no longer clears pending formatting pre-emptively. The document observer clears unsafe paths at replacement boundaries; Open/Save As associate the successful destination afterwards. Ordinary Save stays inactive when a replacement history boundary requires Save As.
+
+## Partial import never acquires the original save destination
+
+An approved import containing unsupported omissions clears docx_path_ and the
+saved revision, disables ordinary Save and reports Save as DOCX. Save As can
+write a separately chosen destination. An information-only/complete import keeps
+its path normally. Approval to inspect a partial document is not approval to
+silently replace the original. Existing revision checks and atomic file writes
+still apply. Native docx_files tests exercise declined/accepted partial Open,
+Save disabled, separate Save As and original-byte preservation.

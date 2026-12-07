@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "checkpoint_codec.h"
 #include "docx_files.h"
+#include "../docx/fixtures.h"
+using typelior_test::package;
 #include <array>
 #include <fstream>
 #include <iostream>
@@ -29,57 +31,6 @@ std::string read_text(const fs::path& path) {
 
 void write_text(const fs::path& path, const std::string& text) {
     std::ofstream(path, std::ios::binary) << text;
-}
-
-// A stored (uncompressed) ZIP lets the test author exact XML without an archive library.
-std::vector<std::uint8_t> stored_zip(const std::map<std::string, std::string>& parts) {
-    static const auto crc_table = [] {
-        std::array<std::uint32_t, 256> table{};
-        for (std::uint32_t n = 0; n < 256; ++n) {
-            auto c = n;
-            for (int k = 0; k < 8; ++k) c = c & 1 ? 0xedb88320u ^ (c >> 1) : c >> 1;
-            table[n] = c;
-        }
-        return table;
-    }();
-    std::vector<std::uint8_t> out, directory;
-    const auto put = [](std::vector<std::uint8_t>& v, std::uint64_t value, int bytes) {
-        for (int i = 0; i < bytes; ++i) v.push_back(static_cast<std::uint8_t>(value >> (8 * i)));
-    };
-    for (const auto& [name, data] : parts) {
-        std::uint32_t crc = 0xffffffffu;
-        for (const unsigned char c : data) crc = crc_table[(crc ^ c) & 0xff] ^ (crc >> 8);
-        crc ^= 0xffffffffu;
-        const auto offset = out.size();
-        put(out, 0x04034b50, 4); put(out, 20, 2); put(out, 0, 2); put(out, 0, 2); put(out, 0, 2); put(out, 0x21, 2);
-        put(out, crc, 4); put(out, data.size(), 4); put(out, data.size(), 4); put(out, name.size(), 2); put(out, 0, 2);
-        out.insert(out.end(), name.begin(), name.end());
-        out.insert(out.end(), data.begin(), data.end());
-        put(directory, 0x02014b50, 4); put(directory, 20, 2); put(directory, 20, 2); put(directory, 0, 2);
-        put(directory, 0, 2); put(directory, 0, 2); put(directory, 0x21, 2); put(directory, crc, 4);
-        put(directory, data.size(), 4); put(directory, data.size(), 4); put(directory, name.size(), 2);
-        put(directory, 0, 2); put(directory, 0, 2); put(directory, 0, 2); put(directory, 0, 2);
-        put(directory, 0, 4); put(directory, offset, 4);
-        directory.insert(directory.end(), name.begin(), name.end());
-    }
-    const auto start = out.size();
-    out.insert(out.end(), directory.begin(), directory.end());
-    put(out, 0x06054b50, 4); put(out, 0, 2); put(out, 0, 2); put(out, parts.size(), 2); put(out, parts.size(), 2);
-    put(out, directory.size(), 4); put(out, start, 4); put(out, 0, 2);
-    return out;
-}
-
-constexpr const char* word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-
-// Minimal package; a numbered paragraph is outside the strict profile.
-std::vector<std::uint8_t> package(const std::string& body) {
-    return stored_zip({
-        {"_rels/.rels", "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
-                        "<Relationship Id=\"main\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/></Relationships>"},
-        {"[Content_Types].xml", "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
-                                "<Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/></Types>"},
-        {"word/document.xml", std::string("<w:document xmlns:w=\"") + word + "\"><w:body>" + body + "</w:body></w:document>"},
-    });
 }
 
 // Synthetic content through the public editing API only. The trailing paragraph
@@ -225,6 +176,46 @@ void failures_leave_things_intact(const fs::path& folder) {
             "Save did not replace the existing file atomically");
 }
 
+// Outline semantics survive inheritance, DOCX, recovery, ordinary edits and Undo.
+void outline_roundtrip(const fs::path& folder) {
+    Document document; StyleId base=0,child=0; ParagraphId paragraph=0;
+    document.edit("Outline definitions",[&](Edit& edit) {
+        NamedStyle heading; heading.name="Outline heading"; heading.layout.outline_level=0;
+        base=edit.add_named_style(heading);
+        NamedStyle derived; derived.name="Inherited heading"; derived.based_on=base;
+        child=edit.add_named_style(derived); edit.apply_named_style(1,child);
+        edit.insert({1,0},"Heading text"); paragraph=edit.append_paragraph("Body text");
+        auto style=find_paragraph(edit.state(),paragraph).style; style.layout.outline_level=9; edit.set_style(paragraph,style);
+    });
+    require(resolve_named_style(*document.snapshot(),child).layout.outline_level==0,"Outline base inheritance failed");
+    auto encoded=encode_checkpoint(document.checkpoint());
+    Document restored(decode_checkpoint(encoded));
+    require(restored.snapshot()->styles==document.snapshot()->styles && find_paragraph(*restored.snapshot(),1).style==find_paragraph(*document.snapshot(),1).style,"Recovery lost outline levels");
+    require(encode_checkpoint(restored.checkpoint())==encoded,"Outline checkpoint was not stable");
+    document.edit("Explicit body override",[&](Edit& edit) { auto style=find_named_style(edit.state(),child); style.layout.outline_level=9; edit.update_named_style(style); });
+    require(find_paragraph(*document.snapshot(),1).style.layout.outline_level==9,"Explicit body outline did not override heading");
+    save_docx(document,folder/"body-outline.docx",[](const auto&) { return false; });
+    const auto body=import_docx(read_docx_file(folder/"body-outline.docx"));
+    require(body.checkpoint.state->paragraphs.front()->style.layout.outline_level==9,"DOCX lost explicit body-style outline");
+    document.undo(); require(find_paragraph(*document.snapshot(),1).style.layout.outline_level==0,"Outline Undo lost inheritance");
+    save_docx(document,folder/"outlines.docx",[](const auto&) { return false; });
+    const auto imported=import_docx(read_docx_file(folder/"outlines.docx"));
+    require(imported.checkpoint.state->paragraphs.front()->style.layout.outline_level==0,"DOCX lost heading outline");
+    Document direct(imported.checkpoint);
+    direct.edit("Direct body outline",[](Edit& edit) {
+        const auto id=edit.state().paragraphs.front()->id; auto style=find_paragraph(edit.state(),id).style;
+        style.layout.outline_level=9; style.layout_origin=StyleOrigin::direct; edit.set_style(id,style);
+    });
+    const auto direct_import=import_docx(export_docx(direct.snapshot()).bytes);
+    require(direct_import.checkpoint.state->paragraphs.front()->style.layout.outline_level==9,"DOCX body override inherited the heading again");
+    const auto before=document.snapshot();
+    rejects<std::invalid_argument>([&] { document.edit("Invalid outline",[](Edit& edit) { auto style=find_paragraph(edit.state(),1).style; style.layout.outline_level=10; edit.set_style(1,style); }); },"Invalid outline accepted");
+    require(document.snapshot()==before,"Invalid outline changed source");
+    // Future/invalid outline payload rejects before any validated document escapes.
+    encoded.back()=255;
+    rejects<std::invalid_argument>([&] { (void)decode_checkpoint(encoded); },"Malformed outline recovery accepted");
+}
+
 int main(int argc, char** argv) {
     try {
         if (argc != 2) throw std::invalid_argument("Usage: typelior-docx-workflow OUTPUT_DIR");
@@ -232,6 +223,7 @@ int main(int argc, char** argv) {
         fs::remove_all(folder);
         fs::create_directories(folder);
         write_open_roundtrip(folder);
+        outline_roundtrip(folder);
         unsupported_policy(folder);
         failures_leave_things_intact(folder);
         std::cout << "PASS DOCX open/save workflow: undo, recovery codec, omissions, atomic save and failures\n";

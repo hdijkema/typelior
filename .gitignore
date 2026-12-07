@@ -70,3 +70,6 @@ Testing/
 # Python source-test caches
 __pycache__/
 *.py[cod]
+
+# Explicit local user-supplied DOCX/Word PDF pairs; never release fixtures.
+/tests/testdocs/

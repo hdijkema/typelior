@@ -109,10 +109,13 @@ bool Application::load_docx(const std::filesystem::path& path, const typelior::A
     active_->editor().clear_typing_format();
     active_->editor().break_group();
 #endif
-    docx_path_ = path;
-    docx_saved_revision_ = document_->snapshot()->revision;
     const auto omitted = unsupported_count(*issues);
+    // Permission to inspect a partial import is not permission to overwrite its
+    // richer original. Only complete imports retain the direct Save destination.
+    docx_path_ = omitted ? std::filesystem::path{} : path;
+    docx_saved_revision_ = omitted ? 0 : document_->snapshot()->revision;
     docx_note_ = utf8(path.filename()) + (omitted ? " (" + std::to_string(omitted) + " " + presentation_.tr("features left out") + ")" : "");
+    if(omitted) docx_note_ += " | " + presentation_.tr("Save as DOCX");
     docx_directory_ = utf8(path.parent_path());
     remember_docx_directory();
     update_title();

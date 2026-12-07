@@ -1,0 +1,23 @@
+# render.cpp: strict local DOCX/recovery/native-PDF probe
+
+An explicit test tool links existing turjan::docx, renderer, host FontCatalog and
+checkpoint codec. INPUT.docx and a fresh output directory are required. Strict
+import is decoded/re-encoded through recovery, font resources are acquired, then
+the canonical layout is rendered to native.pdf; saved.docx, checkpoint.bin and
+summary.json are written alongside it. No Word, UI preferences, recovery database,
+clipboard, service or network is accessed. Inputs remain read-only.
+
+Exit 0 means no layout issues, 3 means unsupported import, 4 means reported layout
+issues and 1 means an exception/invalid invocation. PDF page counts/visual fidelity
+are independent evidence. Existing output directories reject rather than overwrite
+previous captures. The private corpus harness supplies ASCII copied paths and
+retains logs; source and installed host builds must use consistent SDK versions.
+
+## Geometry qualification
+
+geometry.csv records each page's retained line byte bounds, positions, advance,
+height, baseline and quarter-turn reference at full double precision. It omits
+allocated IDs because reopening may reallocate them. The harness requires exact
+line-geometry equality after two exports, separately from semantic IO comparison.
+Import-notice counts are informational and may fall after RGB normalization.
+stdout structural diagnostics contain only sizes/identities, not document text.

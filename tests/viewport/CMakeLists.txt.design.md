@@ -188,3 +188,7 @@ The installed viewport profile requires the current SDK 0.20.3 and writer 0.1.16
 A serial rotated-navigation target uses the existing pinned font and synthetic
 input boundary, with a 40-second bound. It adds no component runtime dependency
 or production executable mode. Broad existing viewport assertions stay unchanged.
+
+## Consistent outline SDK consumers
+
+The public style-value extension requires engine 0.21.0 and writer 0.2.0. All static source/installed consumers must rebuild together. The host also requires fontchooser 0.2.1 for reliable native mouse acceptance. Normal configuration remains offline. Native test builds additionally provide typelior-docx-render using existing codec/font/layout/render modules; it does not add a production document engine.

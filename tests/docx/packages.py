@@ -76,6 +76,7 @@ def qualify(executable, folder):
     qualify_saved_grids(executable, folder)
     qualify_theme_fallbacks(executable, folder)
     qualify_percentage_compatibility(executable, folder)
+    qualify_outline_levels(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
 
 
@@ -206,6 +207,27 @@ def qualify_percentage_compatibility(executable, folder):
             converted = folder / ('percent-mode-' + str(value) + '-converted.docx')
             run(executable, 'inspect', path, converted, 'lossy', code='UNSUPPORTED table-percent-compatibility')
             run(executable, 'inspect', converted)
+
+
+def qualify_outline_levels(executable, folder):
+    """Independent XML probes preserve heading/body levels and reject bad values."""
+    for level in [0, 1, 8, 9, -1, 10]:
+        path = folder / ('outline-' + str(level) + '.docx')
+        path.write_bytes(package(f'<x:p><x:pPr><x:outlineLvl x:val="{level}"/></x:pPr><x:r><x:t>Heading</x:t></x:r></x:p>'))
+        if level < 0 or level > 9:
+            run(executable, 'inspect', path, expected=1)
+            run(executable, 'inspect', path, folder / 'invalid-outline.docx', 'lossy', expected=1)
+        else:
+            converted = folder / ('outline-' + str(level) + '-converted.docx')
+            run(executable, 'inspect', path, converted)
+            with zipfile.ZipFile(converted) as archive:
+                root = ET.fromstring(archive.read('word/document.xml'))
+            actual = root.find(f'.//{{{W}}}pPr/{{{W}}}outlineLvl')
+            assert (int(actual.get(f'{{{W}}}val')) if actual is not None else 9) == level
+    fixed = folder / 'fixed-margin.docx'
+    fixed.write_bytes(package('<x:p/><x:sectPr><x:pgMar x:top="-720"/></x:sectPr>'))
+    run(executable, 'inspect', fixed, expected=3, code='fixed-page-margins')
+    run(executable, 'inspect', fixed, folder / 'fixed-partial.docx', 'lossy', expected=3, code='fixed-page-margins')
 
 
 if __name__ == "__main__":

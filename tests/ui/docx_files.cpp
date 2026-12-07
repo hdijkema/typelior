@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "../../src/application.h"
+#include "../docx/fixtures.h"
 #ifdef TYPELIOR_PAGED_PREVIEW
 #include <FL/Fl.H>
 #include <FL/Fl_Menu_Item.H>
@@ -99,6 +100,15 @@ void Application::test_docx_files() {
     bool rejected = false;
     try { load_docx(garbage, accept); } catch (const std::invalid_argument&) { rejected = true; }
     require(rejected && document_->snapshot() == before, "A corrupt DOCX changed the document");
+    const auto partial=folder/"partial.docx";
+    const auto partial_bytes=typelior_test::package("<w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"1\"/></w:numPr></w:pPr><w:r><w:t>Synthetic numbered text</w:t></w:r></w:p>","Liberation Serif");
+    { std::ofstream output(partial,std::ios::binary); output.write(reinterpret_cast<const char*>(partial_bytes.data()),static_cast<std::streamsize>(partial_bytes.size())); }
+    require(!load_docx(partial,[](const auto&) { return false; }) && document_->snapshot()==before,"Declined partial Open changed source");
+    require(load_docx(partial,accept),"Approved partial Open failed"); wait_layout();
+    require(docx_path_.empty() && !save_item_->active(),"Partial Open retained an unsafe original Save destination");
+    require(store_docx(folder/"partial-copy.docx",accept),"Partial import could not be saved to a new destination");
+    require(typelior::read_docx_file(partial)==partial_bytes,"Partial import/Save As changed the richer original");
+    document_->undo(); wait_layout();
     execute(undo);
     wait_layout();
     docx_path_.clear();

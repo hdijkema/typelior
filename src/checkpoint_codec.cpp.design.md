@@ -178,3 +178,19 @@ Host cases cover inherited/explicit/nested policy, source/hit/fit geometry, nati
 nested-draft Cancel/single Undo and v21 SQLite reopen/malformed booleans. Native
 fitting/strict no-wrap are not exact Word spacing/autofit certification; see writer
 ADR 088 and QUALITY.md for exact evidence and remaining limits.
+
+## Conditional outline extension v22 (2026-12-07)
+
+Select v22 only when a resolved paragraph outline is not body level 9, or a named
+style has an authored outline optional (including explicit 9). It extends the
+complete v21 scaffold. Append a complete paragraph count followed by unique
+paragraph-ID/outline records; append a complete style count followed by unique
+style-ID/presence/optional-outline records. Values are bounded 0..9. Counts,
+unknown/duplicate/missing IDs, flags, truncation and trailing bytes are rejected
+before a validated Document can escape. Immutable paragraphs are copied on decode.
+
+Earlier profiles decode with body/default or absent inheritance. Documents not
+requiring outlines retain exact v1-v21 bytes. SQLite schema/user_version and CAS
+policy do not change. No font resources, widgets or derived geometry are stored.
+The model DOCX workflow covers inheritance, explicit body override, Undo, exact
+re-encoding and malformed outline rejection.

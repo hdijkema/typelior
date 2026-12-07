@@ -64,6 +64,31 @@ int main(int argc,char** argv) {
     const auto clipped=layout_document(document.snapshot(),fonts);
     for(const auto& line:clipped.pages[0].lines) if(line.story==owners[1]) { const auto caret=caret_rectangle(line,0); const auto cell=clipped.pages[0].cells[1]; require(caret.y>=cell.top && caret.y<=cell.top+cell.height,"Rotated exact-row caret escaped clipping"); }
     bool child=false; for(const auto& line:clipped.pages[0].lines) if(line.story!=body_story && find_story(*document.snapshot(),line.story).owner==nested) { require(line.rotation.direction==CellTextDirection::horizontal,"Parent rotated nested table implicitly"); child=true; } require(child,"Nested child text missing");
+    // Long auto-height rotated text must wrap before it inflates an intact
+    // ancestor beyond a page. This is a reduced, owned real-document regression.
+    Document wrapped; ParagraphId rotated=0;
+    wrapped.edit("Nested rotated wrapping",[&](Edit& edit) {
+        edit.set_page({7200,7200,480,480,480,480});
+        const auto outer=edit.insert_table(body_story,1,1,1);
+        const auto owner=find_table(edit.state(),outer).cells.front();
+        const auto inner=edit.insert_table(owner,1,1,1);
+        edit.set_table_column_widths(inner,{2822});
+        const auto cell=find_table(edit.state(),inner).cells.front();
+        rotated=find_story(edit.state(),cell).blocks.front().id;
+        edit.insert({rotated,0},"A longer passage inside a rotated nested cell must wrap into several columns and remain visible.");
+        edit.set_cell_text_direction(cell,CellTextDirection::counterclockwise);
+    });
+    const auto frozen=wrapped.snapshot(); const auto flow=layout_document(frozen,fonts);
+    require(flow.pages.size()==1 && flow.issues.empty() && wrapped.snapshot()==frozen,"Nested rotated text failed intact page layout");
+    std::size_t end=0,count=0;
+    for(const auto& line:flow.pages[0].lines) if(line.paragraph==rotated) {
+        require(line.first==end,"Rotated wrapping skipped/repeated text"); end=line.last; ++count;
+        const auto point=line_point(line,line.carets.front().x,line.top+line.height/2);
+        const auto hit=hit_test(flow,0,point.x,point.y);
+        require(hit.at.paragraph==rotated,"Wrapped rotated hit lost the paragraph");
+    }
+    require(count>1 && end==find_paragraph(*frozen,rotated).text.size(),"Rotated wrapping lost the text tail");
+    renderer.write_pdf(flow,directory/"nested-rotated-wrapped.pdf");
     std::cout<<"PASS cell directions, inverse hit/caret/selection, nested isolation, exact rows and output\n"; return 0;
  } catch(const std::exception& error) { std::cerr<<error.what()<<'\n'; return 1; }
 }

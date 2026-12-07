@@ -6,3 +6,11 @@ Synthetic canonical layout with three text axes. Verify inverse caret/hit, trans
 Intrinsic auto-fit must use the physical rotated width. Centered alignment must
 not increase natural row height; blank inline space must hit the correct text
 column. These regression cases are separate from PDF artifact generation.
+
+## Long nested rotated text
+
+A generated auto-height child inside an intact outer row contains a long passage.
+The regression requires multiple rotated columns, complete contiguous source-byte
+coverage, one page, no overflow issue, unchanged source and inverse hits to the
+same paragraph. Its separate PDF makes the native wrapping visible. It reproduces
+the old unbounded-intrinsic-height failure without private document content.

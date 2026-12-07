@@ -71,11 +71,12 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-07**. The current baseline is Turjan++ **0.20.3**, writer
-**0.1.16** and the Typelior development preview. **The first D2 preservation/file-safety
-increment, modern percentage-width basis and the scoped rotated-navigation
-correction are delivered. The retained Word comparison keeps small outer-border
-differences open. Next is remaining D2 usability and readable coverage reports.** A completed model, a working native command and a Word-compatible file are
+Updated **2026-12-07**. The current baseline is Turjan++ **0.21.0**, writer
+**0.2.0**, fontchooser **0.2.1** and the Typelior development preview. **DOCX
+read/save/reopen reliability on the supplied documents now takes priority over
+additional editing UI. The outline/recovery and partial-file-safety increment is
+implemented, with a local DOCX/PDF campaign. Four of five supplied documents still
+exceed the admitted profile; Word layout differences remain explicit.** A completed model, a working native command and a Word-compatible file are
 separate results.
 
 | Phase | Current scoped status | Delivered / remaining |
@@ -139,7 +140,8 @@ their open state does not erase the delivered increments.
 | 1 - delivered (0.20.2) | Correct DOCX preservation and file safety | DOCX:D2 review gates: Undo/Open file association; saved autofit grids; theme-color fallback classification | Focused regressions for file destinations/history, exact saved grids and explicit RGB versus unresolved theme colors; no unsupported loss described as preserved |
 | 2 - modern basis delivered (0.20.3); border refinement open | Align percentage/physical table-width semantics with Word | DOCX:D2 + TABLE:1.2/C/F | Shared containing-text basis, explicit modern DOCX mode, eleven retained native/Word width/indent/margin/nesting cases; exact outer-border geometry and legacy emulation remain open |
 | 3 - delivered (writer 0.1.16) | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Controlled stale-text reproduction; complete synthetic key payloads; source-invariant null-safe smoke; explicit placement clears old physical goal; repeated installed two-window/zoom regression. Full physical-input/stress gates remain open |
-| 4 - next | Make the declared DOCX profile usable and observable | Remaining DOCX:D2 | Localized information/loss reports, missing-font notices, explicit settings coverage and cancellable background I/O in separately tested increments; grow the admitted corpus alongside them |
+| 4a - implemented; qualification below | Stabilize supplied DOCX save/reopen before new editing features | DOCX:D2 + D10 outline; TABLE:1.2 rotated flow | Preserve heading/body outline in model/DOCX/recovery, safe Save As after partial import, reduced native rotated-wrap/mouse tests, explicit local DOCX/PDF copies and two-cycle geometry checks |
+| 4b - next | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolve rotated Word auto-height differences, then real input blockers: sparse rows, contextual spacing, conditional styles; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
 | 5 | Add ordinary semantic text features | DOCX:D4 hyperlinks, then D5 lists, then D3 inline fields; main 4.2/6.1 | Each feature lands across model/history, layout/input, recovery and DOCX with scoped reference evidence; fields need actual inline layout before normal Open exposes them |
 | 6 | Add usable images, then shared floating placement | DOCX:D7 inline slice, then FLOAT:2-4 and its FLOAT:5/DOCX:D7 mappings | Owned resources already exist; deliver image layout before paste/import UI. Reuse shared placement for images, text frames and tables; do not require floating completion before inline images |
 | 7 | Extend document structure and typography | DOCX:D6/D8/D9/D10 + relevant FMT/TABLE packages; main 5/6 | Fields precede numbered headers/footers and captions. Each missing style/paragraph behavior is implemented once, then mapped to DOCX |
@@ -1854,6 +1856,15 @@ and [QUALITY](QUALITY.md) for the actual scope and evidence.
   keep Word's last saved grid; later content-based resizing is not re-evaluated.
   Character styles are flattened along their `basedOn` chain. The review gates
   above qualify the preservation claim for autofit grids and RGB fallbacks.
+- [x] SDK 0.21: preserve heading/body outline in styles, DOCX, Undo and conditional
+  checkpoint v22; distinguish explicit body override from inherited heading.
+- [x] Require Save As after approved omissions, retain original bytes, classify
+  legal fixed negative margins and omitted-grid rows as unsupported.
+- [x] Explicit local five-pair DOCX/PDF campaign with two semantic reopen cycles,
+  recovery and line geometry; minimized owned rotated-cell and mouse regressions.
+  One admitted sample is stable, four exceed the profile. See delivery/evidence.
+- [ ] Match the supplied Word rotated-cell auto-height and resulting page flow;
+  equal page totals and stable native roundtrips do not establish Word parity.
 - [ ] Readable report: map the ~60 report codes to localized one-line descriptions;
   show information notices after opening, not only omissions.
 - [x] Modern percentage-width basis (SDK 0.20.3): layout and DOCX share the full
@@ -4168,3 +4179,29 @@ IME, monitor-DPI, rotated table-flow or large-document stress gate. SDK 0.20.3,
 authored state/checkpoint formats and public API shapes are unchanged. See
 [ADR 096](../../fltk-writer/docs/adr/096-explicit-placement-and-synthetic-navigation.md)
 for the two causes and why production compose/IME dispatch is unchanged.
+
+### Supplied-document preservation increment (2026-12-07)
+
+- [x] Preserve heading/body outline levels, including absent inheritance versus
+  explicit body 9, through canonical styles/Undo, DOCX and conditional recovery v22.
+- [x] Require explicit Save As after an approved partial import; do not retain
+  the original as the ordinary Save destination. Verify original bytes.
+- [x] Distinguish legal unsupported fixed negative margins/sparse rows from
+  malformed input; reject unsafe partial representations.
+- [x] Bound auto-height rotated text by the cell's usable width; qualify wrapped
+  source coverage/hit/PDF inside an intact nested ancestor.
+- [x] Add an explicit local campaign over five supplied DOCX/Word-PDF pairs,
+  two semantic export/reopen cycles, checkpoint and line-geometry checks. One
+  admitted sample has stable native pixels; four remain unsupported, not passed.
+- [x] Correct native font popup clicks on an already-preselected/filtered row;
+  retain a controlled failing native-mouse regression in fontchooser 0.2.1.
+- [ ] Match Word's rotated-cell auto-height/column packing and resulting page
+  text distribution; three matching page totals are not layout equivalence.
+- [ ] Admit the remaining supplied documents feature by feature without silent
+  loss; keep sections/fields/images/conditional styles explicitly reported.
+
+Engine 0.21 grows public paragraph values; writer 0.2 and all consumers rebuild.
+[ADR 097](../../fltk-writer/docs/adr/097-docx-outline-and-private-preservation.md)
+records module boundaries/reuse. Inputs and private reports remain local and are
+not public test fixtures. See QUALITY for actual final test evidence and limits.
+This increment does not close broad D2/TABLE:1.2/1.3/2.1 or DOCX D6/D9/D10.
