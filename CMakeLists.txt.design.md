@@ -386,3 +386,6 @@ relink; recovery/DOCX wire formats are unchanged.
 Installed builds require fltk-colorchooser 0.1.2 for correct rectangular hover
 repaint and silent cancellation after lost native capture. Source checkout builds
 consume the same component. Other library/model/file requirements are unchanged.
+
+Installed builds now require fltk-colorchooser 0.1.3 for grabbed hover ownership
+and bounded overlapping-hex repaint; source builds consume the same component.

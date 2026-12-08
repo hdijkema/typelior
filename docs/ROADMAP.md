@@ -72,7 +72,7 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 ## Progress at a glance
 
 Updated **2026-12-08**. The current baseline is Turjan++ **0.22.1**, writer
-**0.3.1**, fontchooser **0.2.1**, colorchooser **0.1.2** and the Typelior development preview. **DOCX
+**0.3.1**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Four of five supplied documents still
@@ -4268,3 +4268,19 @@ documents. See QUALITY.md for native/source/installed/private-input evidence.
 
 The reusable behavior belongs to fltk-colorchooser 0.1.2; Typelior owns its Dutch
 catalog. Engine, DOCX and recovery data are unchanged. See QUALITY.md for evidence.
+
+## Color-picker routed hover follow-up (2026-12-08)
+
+The 0.1.2 hover check was incomplete: direct ENTER/LEAVE bypassed FLTK's grabbed
+menu dispatch, and did not exercise overlapping hexagons. This supersedes its
+claim to have resolved the reported multiple hover borders.
+
+- [x] Resolve one hover target by coordinates during grabbed movement, including
+  gaps, transitions to More colors and outside points, independently of selection.
+- [x] Restore damaged hex backgrounds and neighboring polygons together through
+  bounded parent damage; retain normal standalone and modal ownership.
+- [x] Fail all three routed hover tests with original production code, then
+  restore exact pixels after all 70 text, 138 standard and 15 highlight visits.
+- [x] Qualify source and installed component 0.1.3; relink the Typelior preview.
+
+Engine/writer, file formats and authored state are unchanged. See QUALITY.md.

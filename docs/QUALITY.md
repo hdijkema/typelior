@@ -2120,6 +2120,11 @@ The final rebuilt producer/offline-oracle pair also passes 2/2.
 
 ## Color palette hover, cancellation and Dutch chrome (2026-12-08)
 
+**Follow-up:** the hover conclusion below proved incomplete on actual user mouse
+motion. Direct ENTER/LEAVE did not exercise frozen belowmouse during a grab or
+overlapping hex borders. See the 0.1.3 routed correction below. Cancellation and
+translation evidence remains applicable.
+
 **Reusable component 0.1.2; engine/writer unchanged.** The reported multiple blue
 outlines are reproducible as stale rectangular hover ink. An owned native pixel
 test sends enter/leave to actual palette tiles and compares their physical RGB
@@ -2161,3 +2166,46 @@ Qualification:
 
 No unrelated engine/layout/viewport suite was rerun for this UI-only patch.
 Windows/display behavior is qualified; non-Windows capture behavior remains open.
+
+## Actual routed color hover correction (2026-12-08)
+
+**fltk-colorchooser 0.1.3; engine/writer unchanged.** Source inspection of FLTK
+1.4.5 Fl::belowmouse confirms that an active grab suppresses its normal leave
+dispatch. The component previously retained a hover flag on every entered tile.
+Clearing old rectangular stroke pixels alone (0.1.2) could not fix that state bug.
+The hexagonal painter additionally left the outer half of a thick old outline.
+
+Palette, Popup (including More colors) and the standard-page private group now
+resolve one eligible hover target from coordinates after native dispatch. Empty
+gaps, outer bounds and disabled/hidden targets clear the prior hover. The group
+erases/repaints a damaged hex region including overlapping neighbors; damage is
+bounded to previous/new tile regions, without refreshing the application/document.
+Draft selection and native hex focus use the same repaint path. Release/keyboard
+callback paths do not revisit a Palette which a host callback may have destroyed.
+No public API, font/selection semantics, persistent data or DOCX changes.
+
+The native regression settles mapped-window paint and makes its graphics context
+current before captures. It sends WM_MOUSEMOVE only to test-owned HWNDs, visits
+all 70 text tiles, 138 Standard samples and 15 highlight tiles, crosses More colors
+and outside coordinates, then returns to an empty gap. It requires visible hover
+feedback and exact restoration of the original physical RGB bytes, with no full
+repaint between visits. Palette values stay unchanged. Current Windows display
+scale is 125%; other platforms and a broad DPI/device campaign remain unqualified.
+
+Controlled original-production build (0.1.2, same routed regression) fails all
+three routes, not merely a synthetic direct ENTER/LEAVE test. The fixed source
+and installed builds restore exact pixels on every route. Proof/logs are local:
+
+- Original failures: fltk-colorchooser/build/native/routed-hover-original.log
+  and routed-original-proof/ (before/moving/after PNGs).
+- Source contracts/example: **2/2**,
+  fltk-colorchooser/build/native/routed-hover-qualified.log.
+- Installed exported-target consumer: **1/1**,
+  fltk-colorchooser/build/consumer/routed-hover-qualified.log.
+- Native proof PNGs: component build/native/proof/, including text/highlight
+  and honeycomb before/moving/after. The images were visually inspected.
+
+The source/installed contracts retain outside-click/capture-loss dismissal,
+nested modal ordering/restoration, anchor destruction, explicit commit/cancel,
+RGB255/hex validation and keyboard coverage. Physical desktop input, user files,
+clipboard, preferences and recovery data are untouched by this campaign.
