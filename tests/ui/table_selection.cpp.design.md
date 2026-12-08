@@ -182,3 +182,11 @@ caret. The diagnostic checks for absent current geometry before printing lines;
 it cannot crash while reporting another failure. Original next-line assertions
 and time limits are unchanged. The separate installed viewport regression adds
 controlled stale-text/composition and repeated two-window/zoom cases.
+
+## Compact auto-row navigation qualification (SDK 0.22.2)
+
+Cross-axis arrows now assert the actual second visible column's byte interval,
+read from current canonical geometry. Compact auto rows may wrap First before
+its authored LF, so offset >=6 incorrectly rejected correct navigation to offset
+2. The complete event, unchanged snapshot, reverse/selection and failure-only
+diagnostics remain. No production key behavior was changed by this correction.

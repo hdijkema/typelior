@@ -16,6 +16,9 @@ int main(int argc,char** argv) {
     Document document; ObjectId id=0,nested=0; std::vector<StoryId> owners;
     document.edit("Rotated cell fixture",[&](Edit& edit) {
         edit.set_page({7200,7200,480,480,480,480}); id=edit.insert_table(body_story,1,1,3); owners=find_table(edit.state(),id).cells;
+        // This fixture isolates unwrapped quarter-turn geometry; automatic
+        // compact wrapping is qualified by the separate Word auto-row control.
+        edit.set_table_row_height(id,0,{RowHeightRule::minimum,1600});
         for(std::size_t n=0;n<3;++n) { const auto paragraph=find_story(edit.state(),owners[n]).blocks.front().id; edit.insert({paragraph,0},"RotatedText"); edit.set_cell_text_direction(owners[n],static_cast<CellTextDirection>(n)); }
     });
     const auto layout=layout_document(document.snapshot(),fonts); PageRenderer renderer;

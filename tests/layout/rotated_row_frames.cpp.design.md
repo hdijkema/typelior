@@ -21,3 +21,18 @@ rotated text columns to a retained Word baseline. Live capture is a separate,
 serial developer operation against immutable copies; it must not overlap a test
 that rewrites its inputs. No user files, GUI, clipboard or recovery store enter
 this test. Full Word geometry and standalone rotated auto-height remain open.
+
+## Compact Word auto-row control (SDK 0.22.2)
+
+A third explicit CLI argument supplies the owned rotated-auto-short.docx, whose
+bytes were previously captured in Word. The test imports those exact bytes,
+requires a 300-twip rotated inline span, five columns, a 516-twip margin-inclusive
+row and no issues, then emits native PDF and a byte-identical input copy for the
+offline source-hash oracle. Production export/reopen must retain frames/baselines.
+Variants require counterclockwise compact behavior, unchanged 1600-twip minimum/
+exact rows and a 2400-twip long-text fallback rather than clipping. The original
+seven-case producer/Word baseline remains separate and unchanged.
+
+The producer manifest now includes the compact input as its eighth case for
+future optional captures; the normal offline baseline still separates seven
+peer records from compact metadata.

@@ -3,7 +3,7 @@
 Synthetic regression using the installed writer and current engine SDK. Two real
 FLTK windows own independent views of one document/session. Both rotations,
 four zoom values, along/across arrows, reverse navigation and Shift selection run
-400 cycles (1600 key events) per process. All arrows must preserve the identical
+800 cycles (3200 key events) per process across both row-height profiles. All arrows must preserve the identical
 source snapshot. Current layout is polled with a bounded deadline, never guessed
 from a sleep or retained previous picture.
 
@@ -21,3 +21,10 @@ synthetic positions/geometry and check availability before dereferencing layout.
 
 This is native synthetic multi-window/zoom qualification, not physical keyboard,
 IME, monitor DPI or general long-running large-document stress coverage.
+
+The SDK 0.22.2 fixture covers both automatic compact and explicit 1600-twip
+minimum-height profiles, doubling the campaign to 800 cycles / 3200 key events.
+Next-column expectations come from actual first/last byte bounds of the second
+visible shaped line, not an assumed LF at byte 6. Source preservation, exact
+reverse/along movement, Shift anchors, both windows, rotations and zooms remain
+required. The first-column break may occur within a word in the compact profile.

@@ -2216,3 +2216,87 @@ outside cancellation, theme/font/style/table dialogs and unchanged document/layo
 selection during presentation-only changes. Component source contracts/example
 finish **2/2** in 1.63 s; installed consumer **1/1** in 1.10 s. The component is
 commit 9dbae25 (0.1.3). No unrelated engine/layout/viewport suite was rerun.
+
+## DOCX D2 compact non-overflowing auto rows, expanded corpus (2026-12-08)
+
+**Engine SDK 0.22.2; writer 0.3.1 unchanged.** An eligible direct top-aligned
+rotated story in one automatic row first tries the largest unwrapped line height
+as inline span. Ordinary rotated_paragraphs performs the trial; only an issue-free
+result is accepted. Trial geometry/diagnostics stay local. Long/narrow content
+falls back to the prior bounded intrinsic frame; minimum/exact heights, spans
+and rotated stories with nested grids retain existing behavior. Larger peers
+still replace the provisional frame. Shared layout/content-fit/renderer/hit
+geometry changes, with no authored value, DOCX feature or checkpoint/API change.
+
+A project-owned synthetic DOCX already captured in Word 16.0.20625 is promoted
+to tests/reference/fixtures/rotated-auto-short.docx (no private content or fonts).
+Its original input and retained Word PDF hashes were checked. The old installed
+engine fails the new 300-twip inline-span assertion
+(build/layout/compact-auto-original.log). The correction yields all five actual
+Word columns in a native 516-twip row including 108+108 margins. Production
+export/reimport retains frames/baselines, with counterclockwise, 1600-twip
+minimum/exact and 2400-twip long-text fallback controls. The offline source-hashed
+Word verifier checks the compact columns in addition to the prior seven cases.
+Both PDF pages were rendered/visually inspected at build/compact-auto-{word,native}.png.
+Small border/origin/Tail placement differences remain; full Word fidelity is
+not claimed. The broader clipped long/all-rotated policy remains open.
+
+The initial installed headless campaign passes 47/49: the old unwrapped axis
+fixture assumes every rotated automatic word has a tall shape, and its dependent
+PDF check is skipped. That geometry fixture now authors an explicit minimum
+1600-twip row while retaining its full ink/axis/hit assertions. The focused
+producer/PDF pair passes **2/2** (build/layout/compact-direction-qualified.log);
+no engine change was needed after the other 47 passed. The full log remains at
+build/layout/compact-auto-qualified.log.
+
+The first source application campaign passes 39/41; both failures are the same
+smoke assertion assuming next visible column begins after LF at byte 6. Current
+compact geometry correctly moves to byte 2. UI/installed navigation expectations
+now use actual next-column bounds, retaining source-snapshot invariance, reverse
+movement and Shift anchor checks. The installed native campaign covers compact
+and explicit minimum-height profiles, two windows, both rotations and four zoom
+values (800 cycles / 3200 key events). Final results are recorded below.
+
+### Read-only supplied corpus expansion
+
+The new local set has eight DOCX inputs, six adjacent PDFs and two without PDFs.
+The book reference PDF contains 309 pages; section/inline-object and other missing
+semantics still block strict import, so this is not a successful 309-page engine
+performance run. Final local campaign: **1 preserved, 7 unsupported, 0 unexpected
+errors**, build/user-docx-2026-12-08/expanded-compact-auto/report.json. The prior
+expanded-current control yields the same classification; all eight input hashes
+remain unchanged. The admitted current document contains 72 canonical paragraphs,
+five tables and three pages with zero layout issues; two semantic reopen cycles,
+checkpoint recovery and reopened line geometry are stable. Its neighboring PDF
+is older than the resaved input and is not assumed a matched visual oracle.
+
+New inputs expose multiple columns, negative paragraph indents, contextual
+spacing and additional inline/section features. Existing fixed negative margins,
+sparse rows, conditional table styles, fields/images and other report codes remain
+explicit blockers. Some hard profile stops report only the first unrepresentable
+feature, so the code list is not an exhaustive feature inventory. Supplied DOCX/
+PDF files, filenames and generated reports stay in ignored local test/build folders.
+No new admitted XML coverage or increase in the preserved count is claimed.
+
+Final native qualification: installed viewport **12/12**, 15.62 s
+(build/viewport/compact-auto-qualified.log), including the expanded 800-cycle
+rotation test. Source application failed-smoke pair requalified **2/2**, 77.13 s
+(build/Release/compact-auto-native-final.log); the other 39 source tests passed
+in the original full 41-test run. This records combined coverage, not an all-green
+single full-run log. Final compact/peer producer and offline Word oracle: **2/2**,
+1.56 s (build/layout/compact-word-final.log). The compact origin deltas are
+retained explicitly: Word-minus-native x -14.64 to -15.17 twips and y -8.8 twips;
+matching five column breaks is not exact position agreement.
+
+The producer now emits all eight cases for future optional live captures.
+Observation mode requires eight complete records and preserves separate compact
+metadata; it was exercised offline using two retained actual Word capture batches
+(same Word build, original compact capture timestamp retained). Results are in
+build/compact-observation-review/observed.json. No new Word process, external
+application, system clipboard or user recovery was used. Windows is qualified;
+physical devices/per-monitor DPI, other platforms and general performance remain
+separate. No private file or generated Word PDF is checked in.
+
+Engine delivery: 32d6d85 (SDK 0.22.2), with unchanged writer 772e0b0 (0.3.1)
+and color chooser 9dbae25 (0.1.3). The separate preview is relinked against the
+new engine. Original supplied documents are not packaged with it.

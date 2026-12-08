@@ -44,9 +44,15 @@ int main(int argc,char** argv) {
         auto* second=new Fl_Paged_Writer_View(0,0,500,600,session);
         other.end(); window.show(); other.show(); Fl::check();
         int checks=0;
-        for(auto direction:{CellTextDirection::clockwise,CellTextDirection::counterclockwise}) {
-            document->edit("Change rotation",[&](Edit& edit) { edit.set_cell_text_direction(owner,direction); });
+        for(bool compact:{false,true}) for(auto direction:{CellTextDirection::clockwise,CellTextDirection::counterclockwise}) {
+            document->edit("Change rotation",[&](Edit& edit) { edit.set_cell_text_direction(owner,direction);
+                edit.set_table_row_height(find_story(edit.state(),owner).owner,0,compact ? TableRowHeight{} : TableRowHeight{RowHeightRule::minimum,1600}); });
             ready(*session,*first,*second);
+            std::vector<std::pair<std::size_t,std::size_t>> columns;
+            for(const auto& page:first->layout()->pages) for(const auto& line:page.lines)
+                if(line.paragraph==paragraph) columns.emplace_back(line.first,line.last);
+            require(columns.size()>1,"Rotated fixture has no second visible column");
+            const auto [next_first,next_last]=columns[1];
             const int next=direction==CellTextDirection::clockwise ? FL_Left : FL_Right;
             const int previous=direction==CellTextDirection::clockwise ? FL_Right : FL_Left;
             const int along=direction==CellTextDirection::clockwise ? FL_Down : FL_Up;
@@ -77,7 +83,7 @@ int main(int argc,char** argv) {
                         require(document->snapshot()==before,"A non-text arrow authored text instead of navigating");
                     };
                     key(next);
-                    require(view->selection().last.position.paragraph==paragraph && view->selection().last.position.byte_offset>=6 && view->selection().last.position.byte_offset<=12,"Across-axis navigation missed second line");
+                    require(view->selection().last.position.paragraph==paragraph && view->selection().last.position.byte_offset>=next_first && view->selection().last.position.byte_offset<=next_last,"Across-axis navigation missed second line");
                     const auto next_offset=view->selection().last.position.byte_offset;
                     key(previous);
                     if(view->selection().last.position.byte_offset!=0) {
@@ -91,7 +97,7 @@ int main(int argc,char** argv) {
                     key(along); require(view->selection().last.position.byte_offset==1,"Along-axis navigation missed next grapheme");
                     view->select({{{paragraph,0}},{{paragraph,0}}});
                     key(next,FL_SHIFT);
-                    require(view->selection().first.position.byte_offset==0 && view->selection().last.position.byte_offset>=6,"Shift navigation lost selection anchor");
+                    require(view->selection().first.position.byte_offset==0 && view->selection().last.position.byte_offset>=next_first && view->selection().last.position.byte_offset<=next_last,"Shift navigation lost selection anchor");
                     ++checks;
                 }
             }

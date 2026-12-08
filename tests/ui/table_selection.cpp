@@ -581,9 +581,17 @@ void Application::test_table_selection(const char* capture) {
         document_->edit("Direction multiline fixture",[&](Edit& edit) { edit.insert({paragraph,0},"First\n"); }); wait();
         active_->select({{{paragraph,0}},{{paragraph,0}}}); active_->focus_editor();
         const auto source_before=document_->snapshot();
+        // Arrows move to the next visible column, which can precede the next
+        // authored LF when a compact automatic row wraps the word itself.
+        const auto current_geometry=active_->layout(); require(bool(current_geometry),"Rotated navigation has no current geometry");
+        std::vector<std::pair<std::size_t,std::size_t>> columns;
+        for(const auto& page:current_geometry->pages) for(const auto& line:page.lines)
+            if(line.paragraph==paragraph) columns.emplace_back(line.first,line.last);
+        require(columns.size()>1,"Rotated navigation fixture has no second visible column");
+        const auto [next_first,next_last]=columns[1];
         typelior_test::NativeEvents::key(*canvas,key);
         require(document_->snapshot()==source_before,"Across-axis navigation authored source text");
-        if(active_->selection().last.position.paragraph!=paragraph || active_->selection().last.position.byte_offset<6) {
+        if(active_->selection().last.position.paragraph!=paragraph || (active_->selection().last.position.byte_offset<next_first || active_->selection().last.position.byte_offset>next_last)) {
             std::cerr<<"Rotated cross-line key="<<key<<" state="<<Fl::e_state<<" goal source="<<paragraph<<" actual="<<active_->selection().last.position.byte_offset<<"\n";
             const auto geometry=active_->layout();
             if(!geometry) std::cerr<<"No current geometry; source revision="<<document_->snapshot()->revision<<'\n';
@@ -592,7 +600,7 @@ void Application::test_table_selection(const char* capture) {
                 std::cerr<<"line "<<line.first<<":"<<line.last<<" rotation="<<int(line.rotation.direction)<<" rect="<<bounds.x<<","<<bounds.y<<","<<bounds.width<<","<<bounds.height<<" clip="<<visible.top<<","<<visible.bottom<<"\n";
             }
         }
-        require(active_->selection().last.position.paragraph==paragraph && active_->selection().last.position.byte_offset>=6,"Across-axis arrow missed the next rotated line");
+        require(active_->selection().last.position.paragraph==paragraph && active_->selection().last.position.byte_offset>=next_first && active_->selection().last.position.byte_offset<=next_last,"Across-axis arrow missed the next rotated line");
         document_->undo(); wait();
     };
     cross_line(FL_Left);

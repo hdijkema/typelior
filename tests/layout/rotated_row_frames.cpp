@@ -75,12 +75,58 @@ void check(const std::string& name,const FontFace& font,const std::filesystem::p
             reopened.pages[0].lines[i].baseline==page.lines[i].baseline,"DOCX reopen changed retained row frames");
     std::cout<<name<<" row="<<cell->height<<" inline="<<inline_extent<<" columns="<<count<<'\n';
 }
+// A source-hashed owned input already captured in Word. The short auto-height
+// case must use its compact one-line inline span without overflowing crosswise.
+void compact_reference(const FontFace& font,const std::filesystem::path& input,const std::filesystem::path& output) {
+    std::ifstream file(input,std::ios::binary);
+    const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file),{}};
+    const auto source=import_docx(bytes);
+    const std::vector<FontBinding> fonts{{"Liberation Serif",false,false,{font}}};
+    const auto layout=layout_document(source.checkpoint.state,fonts);
+    require(layout.pages.size()==1 && layout.issues.empty(),"Compact rotated Word control overflowed");
+    const auto& cell=layout.pages[0].cells.front();
+    std::size_t count=0;
+    for(const auto& line:layout.pages[0].lines) if(line.story==cell.story) {
+        require(std::abs(line.rotation.width-300)<.001,"Short rotated auto row did not use the compact Word inline span");
+        ++count;
+    }
+    require(count==5,"Compact auto row changed the observed five Word text columns");
+    require(std::abs(cell.height-516)<.001,"Compact row did not include both authored cell margins");
+    PageRenderer renderer; renderer.write_pdf(layout,output/"compact-auto-short.pdf");
+    std::ofstream original(output/"compact-auto-short.docx",std::ios::binary);
+    original.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());
+    const auto saved=export_docx(source.checkpoint.state);
+    const auto reopened=layout_document(import_docx(saved.bytes).checkpoint.state,fonts);
+    require(reopened.issues.empty() && reopened.pages.size()==1 && reopened.pages[0].lines.size()==layout.pages[0].lines.size(),
+        "Compact rotated DOCX reopen changed layout");
+    for(std::size_t i=0;i<layout.pages[0].lines.size();++i)
+        require(reopened.pages[0].lines[i].rotation==layout.pages[0].lines[i].rotation &&
+            reopened.pages[0].lines[i].baseline==layout.pages[0].lines[i].baseline,"Compact DOCX reopen changed frames");
+    // Direction and explicit row constraints must not create another height
+    // policy. Long text must fall back rather than accept a clipped compact fit.
+    for(const auto name:{"counterclockwise","minimum","exact","long"}) {
+        Document changed(source.checkpoint);
+        changed.edit("Compact row control",[&](Edit& edit) {
+            if(std::string_view(name)=="counterclockwise") edit.set_cell_text_direction(cell.story,CellTextDirection::counterclockwise);
+            else if(std::string_view(name)=="long") {
+                const auto p=find_story(edit.state(),cell.story).blocks.front().id;
+                edit.insert({p,find_paragraph(edit.state(),p).text.size()}," "+passage);
+            } else edit.set_table_row_height(cell.table,0,{std::string_view(name)=="exact" ? RowHeightRule::exact : RowHeightRule::minimum,1600});
+        });
+        const auto variant=layout_document(changed.snapshot(),fonts);
+        require(variant.pages.size()==1 && variant.issues.empty(),"Compact row constraint/fallback overflowed");
+        const auto expected=std::string_view(name)=="counterclockwise" ? 516 : std::string_view(name)=="long" ? 2400 : 1600;
+        require(std::abs(variant.pages[0].cells.front().height-expected)<.001,"Compact flow replaced an explicit height or long-text fallback");
+    }
+    std::cout<<"compact-auto-short row="<<cell.height<<" columns="<<count<<'\n';
+}
+
 }
 // Generate owned native/DOCX controls; the optional offline verifier consumes
 // these artifacts without starting Word or opening user documents.
 int main(int argc,char** argv) {
     try {
-        require(argc==3,"Supply pinned font and explicit output directory");
+        require(argc==4,"Supply pinned font, explicit output directory and owned compact Word input");
         std::ifstream input(argv[1],std::ios::binary);
         const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(input),{}};
         const FontFace font(bytes); const std::filesystem::path output(argv[2]);
@@ -93,7 +139,8 @@ int main(int argc,char** argv) {
             first=false;
             cases<<"{\"id\":\""<<name<<"\"}";
         }
-        cases<<"]\n";
+        compact_reference(font,argv[3],output);
+        cases<<",{\"id\":\"compact-auto-short\"}]\n";
         std::cout<<"PASS resolved rotated row frames, nested owners and production DOCX reopen\n";
     } catch(const std::exception& error) { std::cerr<<error.what()<<'\n'; return 1; }
 }

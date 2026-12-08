@@ -488,5 +488,97 @@
         ]
       ]
     }
-  ]
+  ],
+  "compact_auto_control": {
+    "id": "compact-auto-short",
+    "captured_utc": "2026-12-08T09:09:55.604794+00:00",
+    "input_sha256": "ec51b64f75cf60bdbe47a13756f264040221caeede5f4cc571eb9f0374ccae1f",
+    "pdf_sha256": "8f44285dc64a17f315b71dc8580b866593083f133f50d5887f889d1b313b61ad",
+    "word_columns": [
+      {
+        "text": "Al",
+        "x": 126.89,
+        "y": 470.16
+      },
+      {
+        "text": "ph",
+        "x": 111.89,
+        "y": 470.16
+      },
+      {
+        "text": "a",
+        "x": 96.864,
+        "y": 470.16
+      },
+      {
+        "text": "bet",
+        "x": 81.864,
+        "y": 470.16
+      },
+      {
+        "text": "a",
+        "x": 66.864,
+        "y": 470.16
+      }
+    ],
+    "word_fonts": [
+      "/BCDEEE+LiberationSerif"
+    ],
+    "word_inline_extent_twips": 300,
+    "scope": "Same owned source input; compact five-column text only. Border/origin/font geometry differences remain open.",
+    "word_version": "16.0",
+    "word_build": "16.0.20625",
+    "native_columns": [
+      {
+        "text": "Al",
+        "x": 127.622217,
+        "y": 470.6
+      },
+      {
+        "text": "ph",
+        "x": 112.62222100000001,
+        "y": 470.6
+      },
+      {
+        "text": "a",
+        "x": 97.62222500000001,
+        "y": 470.6
+      },
+      {
+        "text": "bet",
+        "x": 82.62222900000002,
+        "y": 470.6
+      },
+      {
+        "text": "a",
+        "x": 67.62223300000002,
+        "y": 470.6
+      }
+    ],
+    "native_fonts": [
+      "/XVALDG+LiberationSerif"
+    ],
+    "known_origin_delta_twips": [
+      [
+        -14.644340000000113,
+        -8.799999999999955
+      ],
+      [
+        -14.644420000000196,
+        -8.799999999999955
+      ],
+      [
+        -15.164500000000203,
+        -8.799999999999955
+      ],
+      [
+        -15.164580000000285,
+        -8.799999999999955
+      ],
+      [
+        -15.164660000000367,
+        -8.799999999999955
+      ]
+    ]
+  }
 }

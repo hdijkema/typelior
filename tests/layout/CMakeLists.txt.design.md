@@ -236,3 +236,7 @@ The renderer/DOCX profile requires SDK 0.22.1 and adds the pinned seven-case
 production DOCX/native PDF producer. Optional Python runs an offline retained Word
 column-break oracle after its fixture prerequisite. Normal pure-layout consumers
 remain renderer/DOCX-free; ordinary builds never start Word or download files.
+
+Installed layout/renderer discovery now requires SDK 0.22.2. The rotated-frame
+producer receives the owned compact auto-row source fixture as an explicit path;
+its existing offline Word verifier also checks the compact source hash/columns.
