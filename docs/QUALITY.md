@@ -2209,3 +2209,10 @@ The source/installed contracts retain outside-click/capture-loss dismissal,
 nested modal ordering/restoration, anchor destruction, explicit commit/cancel,
 RGB255/hex validation and keyboard coverage. Physical desktop input, user files,
 clipboard, preferences and recovery data are untouched by this campaign.
+
+Final relinked Typelior application smoke: **1/1**, 32.85 s
+(build/Release/color-routed-hover-qualified.log), including actual Dutch palettes,
+outside cancellation, theme/font/style/table dialogs and unchanged document/layout/
+selection during presentation-only changes. Component source contracts/example
+finish **2/2** in 1.63 s; installed consumer **1/1** in 1.10 s. The component is
+commit 9dbae25 (0.1.3). No unrelated engine/layout/viewport suite was rerun.
