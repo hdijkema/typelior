@@ -72,7 +72,7 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 ## Progress at a glance
 
 Updated **2026-12-08**. The current baseline is Turjan++ **0.22.1**, writer
-**0.3.1**, fontchooser **0.2.1** and the Typelior development preview. **DOCX
+**0.3.1**, fontchooser **0.2.1**, colorchooser **0.1.2** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Four of five supplied documents still
@@ -4256,3 +4256,15 @@ Standalone all-rotated auto rows, Word exact/minimum row-margin interpretation,
 rotated center/bottom/mixed nested stories and remaining supplied-file feature
 blockers stay open. This is a scoped D2 improvement, not seven fully Word-compatible
 documents. See QUALITY.md for native/source/installed/private-input evidence.
+
+## Color-picker usability correction (2026-12-08)
+
+- [x] Clear stale rectangular swatch hover outlines through local repaint.
+- [x] Retain ordinary outside-click cancellation and also dismiss after native
+  mouse-capture loss, preserving the selected color and callback count.
+- [x] Translate current palette/contrast/editor labels, help and validation to NL.
+- [x] Add source/installed pixel and native dismissal regressions, plus actual
+  Dutch text/highlight popup and outside-cancel checks in application smoke.
+
+The reusable behavior belongs to fltk-colorchooser 0.1.2; Typelior owns its Dutch
+catalog. Engine, DOCX and recovery data are unchanged. See QUALITY.md for evidence.

@@ -380,3 +380,9 @@ recovery/DOCX interfaces are unchanged. Existing static applications must relink
 SDK minimum 0.22.1 supplies peer-height rotated frames and consistent content-fit
 measurement. Writer 0.3.1 and public type layouts are unchanged. Static consumers
 relink; recovery/DOCX wire formats are unchanged.
+
+## Color-picker patch dependency
+
+Installed builds require fltk-colorchooser 0.1.2 for correct rectangular hover
+repaint and silent cancellation after lost native capture. Source checkout builds
+consume the same component. Other library/model/file requirements are unchanged.

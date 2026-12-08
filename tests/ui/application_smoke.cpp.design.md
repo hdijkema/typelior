@@ -100,3 +100,12 @@ style selector is currently a native choice, not a Word-style preview gallery.
 ## System-font campaign diagnostics
 
 The stage log now includes elapsed time from smoke entry, allowing cumulative dialog/font/table duration to be distinguished from a stuck operation. Stage names and assertions are preserved; normal interactive startup does not invoke this fixture.
+
+## Dutch color popups and outside cancellation
+
+The existing ColorProbe records whether it opens the text or highlight control
+in Dutch. It inspects actual palette children for translated contrast and palette
+headings, captures the real popup when requested, and cancels by a scoped synthetic
+outside press. The surrounding language/dialog contract still requires identical
+document snapshot, layout and selection. English swatch commit, dark cancellation
+and all existing dialog workflows remain in the same fixture.

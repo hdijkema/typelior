@@ -146,3 +146,13 @@ The DOCX workflow adds menu labels, dialog texts, status words and the translata
 messages of docx_files.cpp (open/read/write failures, size limit) plus two engine
 messages that reach users (invalid package, macro-bearing file). Other engine
 messages pass through untranslated, in English.
+
+## Complete current color-picker chrome
+
+The catalog includes Palette colors, contrast filter/help, Current/Hue/Hexadecimal,
+RGB range, standard-page instruction, hex validation and rectangular-plane keyboard
+help. These match the reusable component's actual English IDs rather than the
+older Theme colors caption. Only GUI captions/tooltips/errors change; RGB values,
+font formatting and document state are untouched. The native application smoke
+opens Dutch text/highlight popups, inspects their actual captions and cancels them
+by an outside press while retaining authored state/layout/selection.

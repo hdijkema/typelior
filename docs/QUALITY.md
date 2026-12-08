@@ -2117,3 +2117,47 @@ fixture generation. The seven baseline records retain maximum observed rotated
 origin deltas of 25.725 twips horizontally and 18.8 twips vertically; outer row
 and downstream page differences are separate and are not bounded by those values.
 The final rebuilt producer/offline-oracle pair also passes 2/2.
+
+## Color palette hover, cancellation and Dutch chrome (2026-12-08)
+
+**Reusable component 0.1.2; engine/writer unchanged.** The reported multiple blue
+outlines are reproducible as stale rectangular hover ink. An owned native pixel
+test sends enter/leave to actual palette tiles and compares their physical RGB
+pixels without a full-window repaint. The old painter fails
+"Leaving a color swatch retained hover border pixels"
+(component build/native/hover-original.log). Clearing the whole rectangular tile
+before repaint restores exact original pixels; selected/focused presentation and
+RGB values remain independent. Honeycomb bounding boxes overlap, so they retain
+their polygon-only path. The Standard editor was visually inspected after the fix.
+
+Ordinary outside presses already have a popup handler and pass a test posting
+native Windows mouse messages to the owned parent outside the popup. A second
+owned test releases native capture: the old wait loop leaves the palette visible
+and requires the failing watchdog's Escape cleanup
+(build/native/dismiss-original.log). The corrected bounded loop cancels after a
+lost FLTK grab or native Windows capture. Both cases retain color/callback counts,
+release grabs and use existing tracked focus/modal/anchor teardown. The test never
+moves the physical pointer or sends messages to user windows. This qualifies the
+covered Windows cancellation paths, not every external application/OS interaction.
+
+Typelior now translates the component's actual palette/contrast captions, help,
+Current/Hue/Hexadecimal/RGB fields, standard-page instruction and hex validation.
+The actual Dutch text/highlight popups are opened in the application smoke,
+inspected for their captions and closed by synthetic outside presses; the existing
+language test still requires unchanged authored snapshot, layout and selection.
+A source-ID audit found zero missing current color-picker IDs. No document text,
+formatting value, DOCX or recovery schema changes.
+
+Qualification:
+
+- Component source native contracts and example: **2/2**, 1.28 s
+  (fltk-colorchooser/build/native/hover-dismiss-qualified-final.log).
+- Installed component consumer: **1/1**, 0.85 s, same hover/native-cancel/modal/
+  RGB255/hex/anchor-lifetime contracts, no source-target alias
+  (fltk-colorchooser/build/consumer/hover-dismiss-qualified.log).
+- Relinked Typelior application smoke: **1/1**, 28.21 s, including actual Dutch
+  palette controls/outside cancellation and existing font/style/table/dialog work
+  (build/Release/color-popup-qualified.log).
+
+No unrelated engine/layout/viewport suite was rerun for this UI-only patch.
+Windows/display behavior is qualified; non-Windows capture behavior remains open.

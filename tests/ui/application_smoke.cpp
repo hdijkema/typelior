@@ -155,6 +155,7 @@ int Application::run_smoke(const char* capture) {
             const char* tile;
             bool cancel = false, invoked = false;
             std::string path, error;
+            bool dutch = false, text_palette = false;
             static void invoke(void* context) {
                 auto& probe = *static_cast<ColorProbe*>(context); auto* popup = Fl::grab();
                 if (!popup) { Fl::add_timeout(.01,invoke,context); return; }
@@ -165,6 +166,14 @@ int Application::run_smoke(const char* capture) {
                     fltk_colorchooser::Palette* palette = nullptr;
                     for (int i = 0; i < popup->children(); ++i) if (auto* p = dynamic_cast<fltk_colorchooser::Palette*>(popup->child(i))) palette = p;
                     if (!palette) throw std::runtime_error("Missing actual color palette");
+                    if(probe.dutch) {
+                        bool filter=false,heading=!probe.text_palette;
+                        for(int i=0;i<palette->children();++i) if(const auto* label=palette->child(i)->label()) {
+                            filter=filter || std::string_view(label)=="Alleen hoog contrast";
+                            heading=heading || std::string_view(label)=="Paletkleuren";
+                        }
+                        if(!filter || !heading) throw std::runtime_error("Dutch color popup labels did not reach actual controls");
+                    }
 #ifdef TYPELIOR_TEST_CAPTURE
                     if (!probe.path.empty()) {
                         Fl::check(); std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(popup,0,0,popup->w(),popup->h()));
@@ -179,11 +188,18 @@ int Application::run_smoke(const char* capture) {
                         tile->do_callback(); return;
                     }
                 } catch (const std::exception& error) { probe.error = error.what(); }
+                if(probe.dutch && probe.error.empty()) {
+                    const int x=Fl::e_x_root,y=Fl::e_y_root;
+                    Fl::e_x_root=popup->x_root()+popup->w()+10; Fl::e_y_root=popup->y_root()+10;
+                    popup->handle(FL_PUSH); Fl::e_x_root=x; Fl::e_y_root=y;
+                    return;
+                }
                 const int old = Fl::e_keysym; Fl::e_keysym = FL_Escape; popup->handle(FL_KEYDOWN); Fl::e_keysym = old;
             }
         };
         auto choose_color = [&](fltk_colorchooser::Button& picker,const char* tile,const char* suffix,bool cancel = false) {
             ColorProbe probe{tile,cancel}; if (capture) probe.path = std::string(capture)+suffix;
+            probe.dutch=presentation_.language()=="nl"; probe.text_palette=&picker==ink_choice_;
             Fl::add_timeout(.01,ColorProbe::invoke,&probe); picker.open(); Fl::remove_timeout(ColorProbe::invoke,&probe);
             if (!probe.invoked || !probe.error.empty()) throw std::runtime_error("Actual color palette failed: "+probe.error);
         };
@@ -378,6 +394,8 @@ int Application::run_smoke(const char* capture) {
         const auto untranslated_layout=session_->result();
         const auto untranslated_selection=active_->selection();
         language("nl");
+        choose_color(*ink_choice_,nullptr,".nl-ink-palette.png",true);
+        choose_color(*highlight_choice_,nullptr,".nl-highlight-palette.png",true);
         if(std::string(ribbon_->selected()->label())!="&Start" || presentation_.tr("Paragraph formatting")!="Alinea" ||
             presentation_.tr("Double strikethrough")!="Dubbel doorhalen" || presentation_.tr("Kerning")!="Afspati\u00ebring" ||
             presentation_.tr("Copy")!="Kopi\u00ebren") throw std::runtime_error("Built-in Dutch UTF-8 catalog did not reach chrome");
