@@ -374,3 +374,9 @@ physical-drag regression without private document fixtures.
 The installed writer minimum is 0.3.1 for correct document tile sizing and Windows
 fractional-DPI sampling. This is a private presentation fix; the engine 0.22 and
 recovery/DOCX interfaces are unchanged. Existing static applications must relink.
+
+## Resolved rotated layout patch
+
+SDK minimum 0.22.1 supplies peer-height rotated frames and consistent content-fit
+measurement. Writer 0.3.1 and public type layouts are unchanged. Static consumers
+relink; recovery/DOCX wire formats are unchanged.

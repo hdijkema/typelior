@@ -206,3 +206,9 @@ physical-drag regression without private document fixtures.
 The installed writer minimum is 0.3.1 so native qualification cannot silently link
 the older tile-stretch implementation. The existing repaint executable owns the
 new initial mixed-cell ink fixture; no additional GUI campaign runs concurrently.
+
+## Resolved rotated layout patch
+
+SDK minimum 0.22.1 supplies peer-height rotated frames and consistent content-fit
+measurement. Writer 0.3.1 and public type layouts are unchanged. Static consumers
+relink; recovery/DOCX wire formats are unchanged.

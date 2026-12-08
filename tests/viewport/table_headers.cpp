@@ -10,6 +10,7 @@
 #include <iostream>
 #include <iterator>
 #include <thread>
+#include "../ui/native_events.h"
 using namespace turjan;
 using namespace fltk_writer;
 namespace {
@@ -23,6 +24,7 @@ void ready(LayoutSession& session) {
 // Real test-owned views share one source. No OS clipboard, user data or app windows.
 int main(int argc,char** argv) {
  try {
+    typelior_test::NativeEvents events;
     require(argc==3,"Supply font and capture directory"); std::ifstream input(argv[1],std::ios::binary);
     const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(input),{}};
     auto d=std::make_shared<Document>(); ObjectId id=0; ParagraphId paragraph=0;
@@ -46,7 +48,9 @@ int main(int argc,char** argv) {
     const auto point=line_point(*line,line->carets[0].x,line->top+line->height/2);
     Fl::e_x=static_cast<int>(current.x+point.x*scale); Fl::e_y=static_cast<int>(current.y+point.y*scale); Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1;
     canvas->handle(FL_PUSH); Fl::e_state=0; canvas->handle(FL_RELEASE);
-    require(first->selection().last.position.paragraph==paragraph && first->selection().last.position.byte_offset==0,"Native repeated header click missed source start");
+    if(first->selection().last.position.paragraph!=paragraph || first->selection().last.position.byte_offset!=0)
+        throw std::runtime_error("Native repeated header click missed source start: offset="+std::to_string(first->selection().last.position.byte_offset)+
+            " clicks="+std::to_string(Fl::event_clicks()));
     for(int cycle=0;cycle<6;++cycle) {
         first->insert_text("X"); ready(*session); first->refresh(); second->refresh(); Fl::check();
         require(find_paragraph(*d->snapshot(),paragraph).text=="XHeader","Repeated edit duplicated source mutation");

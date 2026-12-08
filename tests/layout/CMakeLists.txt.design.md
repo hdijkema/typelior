@@ -229,3 +229,10 @@ insertion. Writer 0.3 routes document selection/geometry to that authority. All
 static consumers rebuild together; recovery/DOCX wire formats are unchanged.
 The host adds core-only block-selection contracts and a serial native Ctrl+A/
 physical-drag regression without private document fixtures.
+
+## Resolved rotated peer-frame regression
+
+The renderer/DOCX profile requires SDK 0.22.1 and adds the pinned seven-case
+production DOCX/native PDF producer. Optional Python runs an offline retained Word
+column-break oracle after its fixture prerequisite. Normal pure-layout consumers
+remain renderer/DOCX-free; ordinary builds never start Word or download files.

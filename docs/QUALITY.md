@@ -2025,3 +2025,95 @@ native DOCX workflow, style pane at 100/125/150/200 and system font UI. The sour
 application was relinked against the corrected writer; the installed 12/12 suite
 separately consumes writer 0.3.1. Existing broader model tests from the previous
 41/41 campaign were not rerun because canonical model/file code did not change.
+
+## DOCX D2: rotated paragraphs inside final peer-height frames (2026-12-08)
+
+**Delivery: engine 0.22.1, writer 0.3.1 unchanged.** No public type, ID/history,
+checkpoint or XML feature coverage changes. Direct top-aligned rotated paragraphs
+share one full cell frame and are reflowed after larger peer/span row heights
+resolve. Multiple paragraphs and their before/after spacing advance across the
+columns. AutoFit measures the same resolved columns. Provisional horizontal
+issues are recomputed for that direct story, so a tall peer can resolve an earlier
+narrow-frame overflow without retaining a false layout error.
+
+The first new installed consumer fixture fails against the old engine:
+"Rotated paragraph did not use resolved peer row height"
+(build/layout/rotated-frame-original.log). Seven owned fixtures now require the
+final frame, independently counted physical fit widths, no remaining overflow
+and exact production-DOCX reopen frames/baselines. Eight exact 15 pt horizontal
+lines yield a 2616-twip row and 2400-twip rotated inline frame; long text occupies
+five columns, a second paragraph six. A 20-line peer and narrow rotated column
+yield 6216/6000 twips and two columns, including removal of stale provisional
+issues. Nested parents explicitly model Word's required final cell paragraph;
+automatic minimal-tail insertion remains a separately reported normalization.
+
+### Actual Word and visual evidence
+
+Seven production-engine DOCX inputs were copied to immutable build inputs and
+captured read-only with Word 16.0 build 16.0.20625. The final bounded runner closed
+normally (build/rotated-frames-word-qualified). Source/PDF hashes, actual rotated
+PDF text/origins and font names are retained in
+ tests/reference/baselines/word-rotated-frames-16.0.20625.json.
+All seven Word/native text column breaks agree. The offline CTest oracle checks
+those breaks, source hashes and unchanged explicitly recorded origin differences.
+Fourteen PDF pages were rendered and the paired contact sheet inspected at
+build/rotated-frame-review.png. This is measured column-break compatibility,
+not exact font-byte, border/outer-row or general page-layout equivalence.
+
+Exploratory standalone/all-rotated, minimum and exact Word probes show further
+policy differences: Word may keep an auto row short and let columns exceed its
+cross axis. The native bounded intrinsic profile remains explicit; physical
+center/bottom and rotated stories owning nested grids retain their earlier flow.
+The supplied historical Word/native page-two pair was rendered and inspected:
+rotated auto-height and the following text's page placement still differ.
+
+One early live capture overlapped a producer regenerating its owned inputs and
+failed on a Word-locked synthetic file; the bounded runner timed out and stopped
+only its verified test-owned process. The initial headless batch therefore had
+47/48 passes. Capture/generation were then ordered and immutable copied inputs
+used; no user document or existing Word session was modified. The focused frame
+and offline Word pair passes 2/2 (build/layout/rotated-frame-word-qualified.log).
+
+### Supplied documents, read-only local campaigns
+
+The current five-file folder runs through two semantic DOCX reopen cycles,
+checkpoint recovery and native geometry comparisons with **1 preserved,
+4 unsupported, 0 unexpected errors** under
+build/user-docx-2026-12-08/rotated-current/report.json. Document.docx now has hash
+852ffe914bd6dfa13d91752da318a6e7e5789f2ab6f675d316561c93ddc3a2e8 after the user's
+resave; its three-page, 70-paragraph/five-table layout remains stable after both
+cycles with zero layout issues. Its unchanged neighboring PDF is not assumed to
+be a new validated reference for the changed DOCX bytes.
+
+A separate campaign uses the retained matched original DOCX/Word-PDF pair
+(hash 658afc33479761e84a28f1c94ea4a5ba21702e5dfcec6f763c2cbd6345320b93):
+**1/1 preserved**, zero issues, 70 paragraphs/five tables/three pages and exact
+reopened line geometry (build/user-docx-2026-12-08/rotated-original/report.json).
+Equal three-page totals are not treated as visual parity. None of these private
+DOCX/PDF inputs or generated captures is checked in. The other four documents
+still need fixed/multiple-section, sparse-grid, conditional-style, field/image
+and contextual-spacing work; this increment does not increase admitted coverage.
+
+### Application and native qualification
+
+- Source application/model suite: **41/41**, serial, 114.53 s
+  (build/Release/rotated-frame-qualified.log), including native file/recovery,
+  style panes at 100/125/150/200, font UI and existing model/file fixtures.
+- Installed native viewport final suite: **12/12**, serial, 14.33 s
+  (build/viewport/rotated-frame-qualified-final.log). The initial batch had one
+  intermittent repeated-header pointer failure. That fixture now uses the same
+  process-local NativeEvents boundary as other native contracts, with diagnostic
+  offset/click counts and unchanged assertions. It then passes ten consecutive
+  focused runs (build/viewport/rotated-header-repeat.log), followed by the full
+  12/12 run. This is fixture isolation, not a production header behavior change
+  or proof of a broader physical-input/per-monitor stress campaign.
+
+Windows is the qualified platform. Standalone Word auto-height, additional input
+feature coverage and large-document/physical-device qualification remain open.
+
+Final installed headless layout/PDF/oracle campaign: **49/49**, 22.77 s,
+build/layout/rotated-frame-qualified-final.log. No live Word capture overlapped
+fixture generation. The seven baseline records retain maximum observed rotated
+origin deltas of 25.725 twips horizontally and 18.8 twips vertically; outer row
+and downstream page differences are separate and are not bounded by those values.
+The final rebuilt producer/offline-oracle pair also passes 2/2.

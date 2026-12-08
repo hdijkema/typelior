@@ -1,0 +1,492 @@
+{
+  "complete": true,
+  "word_version": "16.0",
+  "word_build": "16.0.20625",
+  "captured_utc": "2026-12-08T09:25:01.869521+00:00",
+  "scope": "Seven peer-height rotated-cell column-break controls. Font metrics, row borders, standalone auto height and general Word geometry remain separate.",
+  "cases": [
+    {
+      "id": "short-peer",
+      "input_sha256": "6f9686374ffdb4b97cb3f86d0d51d3c9e7882d35dcae9ee1f8e47a1a1ecb7864",
+      "pdf_sha256": "286a84e07c17dbdb1d350227972b103aef17c774f4de9695916328d066123cc9",
+      "word_columns": [
+        {
+          "text": "Alpha beta",
+          "x": 126.89,
+          "y": 455.16
+        }
+      ],
+      "native_columns": [
+        {
+          "text": "Alpha beta",
+          "x": 127.622217,
+          "y": 455.6
+        }
+      ],
+      "word_fonts": [
+        "/BCDEEE+LiberationSerif"
+      ],
+      "native_fonts": [
+        "/TFIKUN+LiberationSerif"
+      ],
+      "known_origin_delta_twips": [
+        [
+          -14.644340000000113,
+          -8.799999999999955
+        ]
+      ]
+    },
+    {
+      "id": "long-peer",
+      "input_sha256": "e80784013782a655b8a3bdb4057841272952d6a804322594a14e980ed1e14877",
+      "pdf_sha256": "a99f5b976cbb1de814052599c76a79d43601bd39ed01e215a1fd9d4fdeb867a6",
+      "word_columns": [
+        {
+          "text": "Alpha beta gamma delta",
+          "x": 126.89,
+          "y": 455.16
+        },
+        {
+          "text": "epsilon zeta eta theta iota",
+          "x": 111.89,
+          "y": 455.16
+        },
+        {
+          "text": "kappa lambda mu nu xi",
+          "x": 96.864,
+          "y": 455.16
+        },
+        {
+          "text": "omicron pi rho sigma tau",
+          "x": 81.864,
+          "y": 455.16
+        },
+        {
+          "text": "upsilon phi chi psi omega",
+          "x": 66.864,
+          "y": 455.16
+        }
+      ],
+      "native_columns": [
+        {
+          "text": "Alpha beta gamma delta",
+          "x": 127.622217,
+          "y": 455.6
+        },
+        {
+          "text": "epsilon zeta eta theta iota",
+          "x": 112.62222100000001,
+          "y": 455.6
+        },
+        {
+          "text": "kappa lambda mu nu xi",
+          "x": 97.62222500000001,
+          "y": 455.6
+        },
+        {
+          "text": "omicron pi rho sigma tau",
+          "x": 82.62222900000002,
+          "y": 455.6
+        },
+        {
+          "text": "upsilon phi chi psi omega",
+          "x": 67.62223300000002,
+          "y": 455.6
+        }
+      ],
+      "word_fonts": [
+        "/BCDEEE+LiberationSerif"
+      ],
+      "native_fonts": [
+        "/TWKEAB+LiberationSerif"
+      ],
+      "known_origin_delta_twips": [
+        [
+          -14.644340000000113,
+          -8.799999999999955
+        ],
+        [
+          -14.644420000000196,
+          -8.799999999999955
+        ],
+        [
+          -15.164500000000203,
+          -8.799999999999955
+        ],
+        [
+          -15.164580000000285,
+          -8.799999999999955
+        ],
+        [
+          -15.164660000000367,
+          -8.799999999999955
+        ]
+      ]
+    },
+    {
+      "id": "break-peer",
+      "input_sha256": "a1d42821227d0b0f1e3c4f6ec54d70f3269a0782b192f7d3f9d7da2918c29ede",
+      "pdf_sha256": "8db2a431818740e561a9e2e06a505ff55a65b40605ced4595d45e4fd74b05471",
+      "word_columns": [
+        {
+          "text": "Alpha beta",
+          "x": 126.89,
+          "y": 455.16
+        },
+        {
+          "text": "gamma delta",
+          "x": 111.89,
+          "y": 455.16
+        }
+      ],
+      "native_columns": [
+        {
+          "text": "Alpha beta",
+          "x": 127.622217,
+          "y": 455.6
+        },
+        {
+          "text": "gamma delta",
+          "x": 112.62222100000001,
+          "y": 455.6
+        }
+      ],
+      "word_fonts": [
+        "/BCDEEE+LiberationSerif"
+      ],
+      "native_fonts": [
+        "/DTANUG+LiberationSerif"
+      ],
+      "known_origin_delta_twips": [
+        [
+          -14.644340000000113,
+          -8.799999999999955
+        ],
+        [
+          -14.644420000000196,
+          -8.799999999999955
+        ]
+      ]
+    },
+    {
+      "id": "paragraphs-peer",
+      "input_sha256": "86893e157b62e73ea7f8fddfeba3ad4e459625b7e3c22a89e85c94134ddd4b6a",
+      "pdf_sha256": "c734c03ad2884c2a5389f343753e842383b0969be778e36114d34ad9aa2f0ceb",
+      "word_columns": [
+        {
+          "text": "Alpha beta gamma delta",
+          "x": 126.89,
+          "y": 455.16
+        },
+        {
+          "text": "epsilon zeta eta theta iota",
+          "x": 111.89,
+          "y": 455.16
+        },
+        {
+          "text": "kappa lambda mu nu xi",
+          "x": 96.864,
+          "y": 455.16
+        },
+        {
+          "text": "omicron pi rho sigma tau",
+          "x": 81.864,
+          "y": 455.16
+        },
+        {
+          "text": "upsilon phi chi psi omega",
+          "x": 66.864,
+          "y": 455.16
+        },
+        {
+          "text": "Second paragraph",
+          "x": 51.864,
+          "y": 455.16
+        }
+      ],
+      "native_columns": [
+        {
+          "text": "Alpha beta gamma delta",
+          "x": 127.622217,
+          "y": 455.6
+        },
+        {
+          "text": "epsilon zeta eta theta iota",
+          "x": 112.62222100000001,
+          "y": 455.6
+        },
+        {
+          "text": "kappa lambda mu nu xi",
+          "x": 97.62222500000001,
+          "y": 455.6
+        },
+        {
+          "text": "omicron pi rho sigma tau",
+          "x": 82.62222900000002,
+          "y": 455.6
+        },
+        {
+          "text": "upsilon phi chi psi omega",
+          "x": 67.62223300000002,
+          "y": 455.6
+        },
+        {
+          "text": "Second paragraph",
+          "x": 52.62223700000002,
+          "y": 455.6
+        }
+      ],
+      "word_fonts": [
+        "/BCDEEE+LiberationSerif"
+      ],
+      "native_fonts": [
+        "/ADXMHJ+LiberationSerif"
+      ],
+      "known_origin_delta_twips": [
+        [
+          -14.644340000000113,
+          -8.799999999999955
+        ],
+        [
+          -14.644420000000196,
+          -8.799999999999955
+        ],
+        [
+          -15.164500000000203,
+          -8.799999999999955
+        ],
+        [
+          -15.164580000000285,
+          -8.799999999999955
+        ],
+        [
+          -15.164660000000367,
+          -8.799999999999955
+        ],
+        [
+          -15.16474000000045,
+          -8.799999999999955
+        ]
+      ]
+    },
+    {
+      "id": "counterclockwise-peer",
+      "input_sha256": "90051b3643a75b8ddd34561e1387eff570ef04ce4ef07127f6daffe375f680ed",
+      "pdf_sha256": "05494230e2ced85cf803504c5b8f91ab8831e980bdb3e4f68abb729b01f7070f",
+      "word_columns": [
+        {
+          "text": "Alpha beta gamma delta",
+          "x": 41.664,
+          "y": 335.11
+        },
+        {
+          "text": "epsilon zeta eta theta iota",
+          "x": 56.664,
+          "y": 335.11
+        },
+        {
+          "text": "kappa lambda mu nu xi",
+          "x": 71.664,
+          "y": 335.11
+        },
+        {
+          "text": "omicron pi rho sigma tau",
+          "x": 86.664,
+          "y": 335.11
+        },
+        {
+          "text": "upsilon phi chi psi omega",
+          "x": 101.66,
+          "y": 335.11
+        }
+      ],
+      "native_columns": [
+        {
+          "text": "Alpha beta gamma delta",
+          "x": 40.377783,
+          "y": 335.6
+        },
+        {
+          "text": "epsilon zeta eta theta iota",
+          "x": 55.377779000000004,
+          "y": 335.6
+        },
+        {
+          "text": "kappa lambda mu nu xi",
+          "x": 70.377775,
+          "y": 335.6
+        },
+        {
+          "text": "omicron pi rho sigma tau",
+          "x": 85.377771,
+          "y": 335.6
+        },
+        {
+          "text": "upsilon phi chi psi omega",
+          "x": 100.37776699999999,
+          "y": 335.6
+        }
+      ],
+      "word_fonts": [
+        "/BCDEEE+LiberationSerif"
+      ],
+      "native_fonts": [
+        "/TWKEAB+LiberationSerif"
+      ],
+      "known_origin_delta_twips": [
+        [
+          25.724340000000012,
+          -9.800000000000182
+        ],
+        [
+          25.724419999999952,
+          -9.800000000000182
+        ],
+        [
+          25.724500000000035,
+          -9.800000000000182
+        ],
+        [
+          25.724580000000117,
+          -9.800000000000182
+        ],
+        [
+          25.6446600000001,
+          -9.800000000000182
+        ]
+      ]
+    },
+    {
+      "id": "nested-peer",
+      "input_sha256": "0d75f14f5b33b3776cffa006a20dba1bc167600c12c53ed1062548c6f0d66c88",
+      "pdf_sha256": "014f95ac676c5be7a672bf9ea51224767cea0dff3f24d6253648ec5c2f424427",
+      "word_columns": [
+        {
+          "text": "Alpha beta gamma delta",
+          "x": 132.53,
+          "y": 434.26
+        },
+        {
+          "text": "epsilon zeta eta theta iota",
+          "x": 117.53,
+          "y": 434.26
+        },
+        {
+          "text": "kappa lambda mu nu xi",
+          "x": 102.5,
+          "y": 434.26
+        },
+        {
+          "text": "omicron pi rho sigma tau",
+          "x": 87.504,
+          "y": 434.26
+        },
+        {
+          "text": "upsilon phi chi psi omega",
+          "x": 72.504,
+          "y": 434.26
+        }
+      ],
+      "native_columns": [
+        {
+          "text": "Alpha beta gamma delta",
+          "x": 133.022217,
+          "y": 435.2
+        },
+        {
+          "text": "epsilon zeta eta theta iota",
+          "x": 118.02222100000002,
+          "y": 435.2
+        },
+        {
+          "text": "kappa lambda mu nu xi",
+          "x": 103.02222500000002,
+          "y": 435.2
+        },
+        {
+          "text": "omicron pi rho sigma tau",
+          "x": 88.02222900000002,
+          "y": 435.2
+        },
+        {
+          "text": "upsilon phi chi psi omega",
+          "x": 73.02223300000003,
+          "y": 435.2
+        }
+      ],
+      "word_fonts": [
+        "/BCDEEE+LiberationSerif"
+      ],
+      "native_fonts": [
+        "/TWKEAB+LiberationSerif"
+      ],
+      "known_origin_delta_twips": [
+        [
+          -9.844340000000216,
+          -18.799999999999955
+        ],
+        [
+          -9.844420000000298,
+          -18.799999999999955
+        ],
+        [
+          -10.444500000000403,
+          -18.799999999999955
+        ],
+        [
+          -10.364580000000387,
+          -18.799999999999955
+        ],
+        [
+          -10.36466000000047,
+          -18.799999999999955
+        ]
+      ]
+    },
+    {
+      "id": "tall-peer",
+      "input_sha256": "4b99c3637e492a08d9b4a01ba3cb0f98e6f19b53c31a6292351bf3189284f980",
+      "pdf_sha256": "e067466ae286ec665da753e162620277cba99961c1d640c6aa19d6d3df1dabff",
+      "word_columns": [
+        {
+          "text": "Alpha beta gamma delta epsilon zeta eta theta iota kappa lambda",
+          "x": 66.864,
+          "y": 455.16
+        },
+        {
+          "text": "mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega",
+          "x": 51.864,
+          "y": 455.16
+        }
+      ],
+      "native_columns": [
+        {
+          "text": "Alpha beta gamma delta epsilon zeta eta theta iota kappa lambda",
+          "x": 67.622217,
+          "y": 455.6
+        },
+        {
+          "text": "mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega",
+          "x": 52.622221,
+          "y": 455.6
+        }
+      ],
+      "word_fonts": [
+        "/BCDEEE+LiberationSerif"
+      ],
+      "native_fonts": [
+        "/TWKEAB+LiberationSerif"
+      ],
+      "known_origin_delta_twips": [
+        [
+          -15.164340000000038,
+          -8.799999999999955
+        ],
+        [
+          -15.16442000000012,
+          -8.799999999999955
+        ]
+      ]
+    }
+  ]
+}

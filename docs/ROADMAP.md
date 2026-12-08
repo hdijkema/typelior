@@ -71,7 +71,7 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-08**. The current baseline is Turjan++ **0.22.0**, writer
+Updated **2026-12-08**. The current baseline is Turjan++ **0.22.1**, writer
 **0.3.1**, fontchooser **0.2.1** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
@@ -142,7 +142,7 @@ their open state does not erase the delivered increments.
 | 3 - delivered (writer 0.1.16) | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Controlled stale-text reproduction; complete synthetic key payloads; source-invariant null-safe smoke; explicit placement clears old physical goal; repeated installed two-window/zoom regression. Full physical-input/stress gates remain open |
 | 4a - delivered (0.22 / writer 0.3) | Make Ctrl+A and mixed table/paragraph selection consistent | Main 4.1 + TABLE:1.3 + DOCX:D2 usability | One canonical block scope for pointer/keyboard, formatting/copy and atomic replacement; controlled native failure and source/installed regressions |
 | 4b - implemented; qualification below | Stabilize supplied DOCX save/reopen before new editing features | DOCX:D2 + D10 outline; TABLE:1.2 rotated flow | Preserve heading/body outline in model/DOCX/recovery, safe Save As after partial import, reduced native rotated-wrap/mouse tests, explicit local DOCX/PDF copies and two-cycle geometry checks |
-| 4c - next | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolve rotated Word auto-height differences, then real input blockers: sparse rows, contextual spacing, conditional styles; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
+| 4c - in progress (0.22.1) | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolved peer-height rotated frames/paragraph flow delivered; remaining standalone Word auto-height differences, then real input blockers: sparse rows, contextual spacing, conditional styles; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
 | 5 | Add ordinary semantic text features | DOCX:D4 hyperlinks, then D5 lists, then D3 inline fields; main 4.2/6.1 | Each feature lands across model/history, layout/input, recovery and DOCX with scoped reference evidence; fields need actual inline layout before normal Open exposes them |
 | 6 | Add usable images, then shared floating placement | DOCX:D7 inline slice, then FLOAT:2-4 and its FLOAT:5/DOCX:D7 mappings | Owned resources already exist; deliver image layout before paste/import UI. Reuse shared placement for images, text frames and tables; do not require floating completion before inline images |
 | 7 | Extend document structure and typography | DOCX:D6/D8/D9/D10 + relevant FMT/TABLE packages; main 5/6 | Fields precede numbered headers/footers and captions. Each missing style/paragraph behavior is implemented once, then mapped to DOCX |
@@ -1864,6 +1864,10 @@ and [QUALITY](QUALITY.md) for the actual scope and evidence.
 - [x] Explicit local five-pair DOCX/PDF campaign with two semantic reopen cycles,
   recovery and line geometry; minimized owned rotated-cell and mouse regressions.
   One admitted sample is stable, four exceed the profile. See delivery/evidence.
+- [x] SDK 0.22.1: share direct top-aligned rotated paragraph frames, reflow them
+  inside larger resolved peer/span rows and use the same columns for content-fit.
+  Seven production-DOCX/native-PDF cases retain actual Word column-break controls
+  plus explicit geometry deltas; strict reopen preserves frames and baselines.
 - [ ] Match the supplied Word rotated-cell auto-height and resulting page flow;
   equal page totals and stable native roundtrips do not establish Word parity.
 - [ ] Readable report: map the ~60 report codes to localized one-line descriptions;
@@ -4238,3 +4242,17 @@ new parallel roadmap. It changes no file/recovery schema. See writer ADR 098.
 This writer 0.3.1 presentation correction leaves engine/file formats unchanged.
 Qualification and limitations are recorded in QUALITY.md. It does not close the
 remaining DOCX D2 or broad physical-device/DPI/table-parity work.
+
+## DOCX D2: resolved rotated peer frames (2026-12-08)
+
+SDK 0.22.1 corrects the frame used by rotated paragraphs after other cell content
+has enlarged their row. Several paragraphs share one frame, clockwise text starts
+at its right edge, and AutoFit consumes those same columns. The model, authoring
+properties, history and file/checkpoint schemas remain unchanged. Actual Word
+controls cover seven owned production-DOCX cases; the offline oracle retains
+column text/breaks and explicitly records metric differences.
+
+Standalone all-rotated auto rows, Word exact/minimum row-margin interpretation,
+rotated center/bottom/mixed nested stories and remaining supplied-file feature
+blockers stay open. This is a scoped D2 improvement, not seven fully Word-compatible
+documents. See QUALITY.md for native/source/installed/private-input evidence.

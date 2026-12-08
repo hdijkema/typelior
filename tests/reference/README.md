@@ -215,3 +215,33 @@ The [source-backed corpus review](../../docs/DOCX-COMPATIBILITY-CORPORA.md) inve
 ## First integrated fixture stage (2026-12-07)
 
 Three LibreOffice table fixtures are now cached explicitly and registered as optional offline CTest package/property checks, with one corruption/path/expectation contract. See tests/corpora/README.md (relative to the repository root) for setup and notice boundaries. Source and installed host profiles run these four checks. This advances fixture qualification only: engine DOCX import/export, roundtrip and Word rendering remain unimplemented/unqualified. No external binaries were vendored into the repository.
+
+## Resolved rotated peer-frame reference (2026-12-08)
+
+The layout profile produces seven native PDF/production-DOCX probes under
+build/layout/rotated-row-frames: short/long/soft-break/multiple paragraphs, both
+quarter turns, nested ownership and a narrow cell with a tall horizontal peer.
+Actual Word 16.0.20625 exports retain identical rotated text column breaks. The
+source-hashed word-rotated-frames-16.0.20625.json baseline also retains measured
+font/origin differences; this is not exact row-border or standalone auto-height
+parity. The paired PDFs were rendered for visual review.
+
+The offline CTest verifier is fixture-ordered after the producer and never starts
+Word. To create a new live observation, first finish fixture generation and copy
+its DOCX inputs and cases.json to an immutable separate build directory. Then run
+the existing bounded run-word-capture.py with --cases. Do not regenerate those
+inputs while Word has them open. verify-rotated-frames.py --capture creates new
+baseline metadata exclusively after source/PDF hashes and all column text agree;
+review the rendered pairs and recorded differences before committing metadata.
+
+An earlier overlapping generator/live capture failed on a Word-locked synthetic
+input and then timed out. No user Word session or user input was involved. The
+final campaign used finished immutable copies and closed normally. Broad normal
+CI remains Word-free. Exploratory all-rotated rows reveal a separate Word policy
+that can keep rows short and allow excessive cross-axis columns; native auto-height
+optimization/overflow policy remains an explicit open gate.
+
+The earlier external-corpus notes above describe their research-stage date. The
+current implemented interchange scope is maintained in the engine's
+[DOCX profile](../../../../turjan-docengine/docs/DOCX-PROFILE.md), with delivery
+and remaining compatibility gates in the single Typelior roadmap.
