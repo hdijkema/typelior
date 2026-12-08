@@ -1,6 +1,6 @@
 # Shared roadmap: Turjan++, fltk-writer and Typelior
 
-Updated 2026-12-07. **This is the single planning document.** It contains the
+Updated 2026-12-08. **This is the single planning document.** It contains the
 shared development phases, detailed table/formatting/floating/DOCX plans and the
 phase-delivery journals. The superseded plan files have been removed.
 Test evidence remains in [QUALITY.md](QUALITY.md); API contracts and architecture
@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-07**. The current baseline is Turjan++ **0.22.0**, writer
-**0.3.0**, fontchooser **0.2.1** and the Typelior development preview. **DOCX
+Updated **2026-12-08**. The current baseline is Turjan++ **0.22.0**, writer
+**0.3.1**, fontchooser **0.2.1** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Four of five supplied documents still
@@ -4225,3 +4225,16 @@ This increment does not close broad D2/TABLE:1.2/1.3/2.1 or DOCX D6/D9/D10.
 
 Selection correction is part of the current editing/DOCX usability gate, not a
 new parallel roadmap. It changes no file/recovery schema. See writer ADR 098.
+
+## Rendering correction: fractional-DPI cell ink (2026-12-08)
+
+- [x] Reproduce missing cell-text bottom strokes with an owned mixed 11/13 pt
+  table, a baseline at a tile boundary and real Windows screen capture.
+- [x] Keep document tile image caches at their existing physical pixel sizes;
+  compensate Windows GDI placement rounding in the raster origin/LRU key.
+- [x] Add an untiled-raster ink comparison, since partial/full widget redraw
+  comparisons repeat the same tile defect.
+
+This writer 0.3.1 presentation correction leaves engine/file formats unchanged.
+Qualification and limitations are recorded in QUALITY.md. It does not close the
+remaining DOCX D2 or broad physical-device/DPI/table-parity work.

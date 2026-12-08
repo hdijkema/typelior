@@ -295,6 +295,72 @@ int main(int argc, char** argv) {
         document->undo();
         ready(*session); view->refresh(); compare_full(window);
         window.hide();
+        // Inspect mixed cell sizes through the actual native high-DPI image path.
+        auto cells = std::make_shared<Document>();
+        cells->edit("Mixed cell ink", [](Edit& edit) {
+            edit.insert({1,0},"Verder veel beter");
+            const auto t = edit.insert_table(body_story,1,1,3);
+            const auto ids = find_table(edit.state(),t).cells;
+            const auto p = find_story(edit.state(),ids[0]).blocks.front().id;
+            const std::string text="Dit is een tabel. Ja, dit is het nog niet.\nDus we hebben denk ik een dingetje.\nIk vermoed dat het samenhangt met de tekst in cel\n2.";
+            edit.insert({p,0},text);
+            edit.format_characters(p,0,text.size(),{{},260});
+            edit.insert({find_story(edit.state(),ids[1]).blocks.front().id,0},"Ja, een tabel ja.");
+        });
+        auto cells_session=std::make_shared<LayoutSession>(cells,std::vector<FontBinding>{{"Liberation Serif",false,false,{FontFace(bytes)}}});
+        ready(*cells_session);
+        const auto first_cell_line=cells_session->result()->pages[0].lines[1];
+        cells->edit("Baseline at tile boundary",[&](Edit& edit) {
+            auto style=find_paragraph(edit.state(),1).style;
+            style.layout.space_after=static_cast<Twips>(std::llround(11520-first_cell_line.baseline));
+            edit.set_style(1,style);
+        });
+        ready(*cells_session);
+        DamageWindow cells_window(900,400,"Mixed cell ink"); cells_window.capture_prefix=std::string(argv[2])+"-cells";
+        auto* cells_view=new Fl_Paged_Writer_View(10,10,880,380,cells_session);
+        cells_view->editable(false);
+        cells_window.end(); cells_window.canvas=cells_view->child(0);
+        cells_window.show(); cells_view->refresh(); Fl::check();
+        Fl::focus(nullptr); cells_window.canvas->handle(FL_UNFOCUS); Fl::flush();
+        for(int scroll=650;scroll<654;++scroll) {
+            cells_view->scroll_to(0,scroll); Fl::flush();
+            const auto cells_picture=capture(cells_window);
+            require(fl_write_png((cells_window.capture_prefix+"-"+std::to_string(scroll)+".png").c_str(),cells_picture.get())==0,
+                "Cannot write mixed-cell capture");
+            std::cout<<"Native display density "<<Fl::screen_scale(cells_window.screen_num())<<'\n';
+            PageRenderer cell_renderer; cell_renderer.text_antialias(TextAntialias::subpixel_rgb);
+            const auto cells_page=cells_view->page_rectangle(0);
+            const auto direct=cell_renderer.rasterize(*cells_view->layout(),0,
+                (cells_window.canvas->x()-std::round(cells_page.x))*15,
+                (cells_window.canvas->y()-std::round(cells_page.y))*15,
+                cells_picture->data_w(),cells_picture->data_h(),double(cells_picture->data_w())/cells_window.canvas->w()/15);
+            std::ofstream direct_file(cells_window.capture_prefix+"-direct.ppm",std::ios::binary);
+            direct_file<<"P6\n"<<direct.width<<' '<<direct.height<<"\n255\n";
+            direct_file.write(reinterpret_cast<const char*>(direct.rgb.data()),direct.rgb.size());
+            // Compare ink quantity with an untiled production raster, independently
+            // of a full widget redraw which would repeat the same tile-stretch bug.
+            const auto& cell_line=cells_view->layout()->pages[0].lines[1];
+            const double density=double(cells_picture->data_w())/cells_window.canvas->w();
+            const double page_x=std::round(cells_page.x)-cells_window.canvas->x();
+            const double page_y=std::round(cells_page.y)-cells_window.canvas->y();
+            const int ink_left=static_cast<int>(std::ceil((page_x+cell_line.left/15)*density));
+            const int ink_right=static_cast<int>(std::ceil((page_x+(cell_line.left+cell_line.width)/15)*density));
+            const int ink_top=static_cast<int>(std::floor((page_y+cell_line.top/15)*density))-2;
+            const int ink_bottom=static_cast<int>(std::ceil((page_y+(cell_line.top+cell_line.height)/15)*density))+2;
+            require(ink_left>=0 && ink_right<=direct.width && ink_top>=0 && ink_bottom<=direct.height,
+                "Mixed-cell ink reference is outside the test window");
+            const int cells_stride=cells_picture->ld() ? cells_picture->ld() : cells_picture->data_w()*3;
+            std::uint64_t native_ink=0, direct_ink=0;
+            for(int y=ink_top;y<ink_bottom;++y) for(int x=ink_left;x<ink_right;++x) {
+                const auto* actual=reinterpret_cast<const unsigned char*>(cells_picture->data()[0])+y*cells_stride+x*3;
+                const auto* expected=direct.rgb.data()+(y*direct.width+x)*3;
+                for(int channel=0;channel<3;++channel) { native_ink+=255-actual[channel]; direct_ink+=255-expected[channel]; }
+            }
+            std::cout<<"Tile seam ink "<<native_ink<<'/'<<direct_ink<<'\n';
+            require(direct_ink>10000 && native_ink>=direct_ink*.98 && native_ink<=direct_ink*1.02,
+                "Native tile boundary clips or stretches cell text compared with untiled raster");
+        }
+        cells_window.hide();
         // Exact-at-natural-height changes only clipping. Matching glyph metrics
         // must not make the viewport reuse unclipped shadow pixels from its tiles.
         auto clipped=std::make_shared<Document>();

@@ -368,3 +368,9 @@ insertion. Writer 0.3 routes document selection/geometry to that authority. All
 static consumers rebuild together; recovery/DOCX wire formats are unchanged.
 The host adds core-only block-selection contracts and a serial native Ctrl+A/
 physical-drag regression without private document fixtures.
+
+## Physical tile patch consumer
+
+The installed writer minimum is 0.3.1 for correct document tile sizing and Windows
+fractional-DPI sampling. This is a private presentation fix; the engine 0.22 and
+recovery/DOCX interfaces are unchanged. Existing static applications must relink.

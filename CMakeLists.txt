@@ -12,10 +12,10 @@ if(TYPELIOR_USE_INSTALLED_WRITER)
         # Connected span continuation requires this engine patch and writer input fixes.
         # DOCX Open/Save needs the optional docx component and Edit::replace_document.
         find_package(turjan-docengine 0.22.0 CONFIG REQUIRED COMPONENTS renderer docx)
-        find_package(fltk-writer 0.3.0 CONFIG REQUIRED COMPONENTS view paged-view)
+        find_package(fltk-writer 0.3.1 CONFIG REQUIRED COMPONENTS view paged-view)
     else()
         find_package(turjan-docengine 0.22.0 CONFIG REQUIRED COMPONENTS docx)
-        find_package(fltk-writer 0.3.0 CONFIG REQUIRED COMPONENTS view)
+        find_package(fltk-writer 0.3.1 CONFIG REQUIRED COMPONENTS view)
     endif()
 else()
     if(NOT EXISTS "${TYPELIOR_WRITER_SOURCE}/CMakeLists.txt")

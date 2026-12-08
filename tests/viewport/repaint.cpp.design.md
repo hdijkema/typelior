@@ -123,3 +123,25 @@ The rotated-cell and nested-table cleanup probes call editor().select_all
 explicitly to retain their cell-scoped purpose. Public widget Select All now means
 the main document. Mixed document selection has its own native regression;
 existing cell/pixel fixtures must not accidentally change what they qualify.
+
+## Initial mixed-cell ink at a tile seam (2026-12-08)
+
+A synthetic three-column table uses an 11 pt paragraph default and a 13 pt
+character span in its first cell, including explicit breaks and wrapped text.
+The preceding paragraph's spacing places the first baseline at logical page
+pixel 768. Four neighboring scroll offsets exercise fractional native placement,
+including a negative tile position. The test owns a read-only window and all
+fonts; no supplied DOCX, user recovery or clipboard participates.
+
+Each native PNG is compared against an untiled PageRenderer raster at the same
+physical density. The first line's RGB ink sum must stay within 2%, allowing native
+capture/antialias rounding without accepting clipped bottom strokes. The original
+writer produces 419149/534044 ink units at 125% scale and fails this assertion;
+fixing image dimensions alone still produces only 458970/534044. The complete
+image-size plus raster-phase correction produces 533973/534044 in that position.
+Artifacts use the explicit supplied prefix. Read-only prevents incidental OS
+text input from changing this rendering fixture while its window is visible.
+
+This extends the existing partial/full repaint, selections, overlays and cache
+bounds checks. It qualifies the actual Windows display used by the campaign,
+not all monitors, DPI transitions, platforms or full Word visual compatibility.

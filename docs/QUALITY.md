@@ -1982,3 +1982,46 @@ selection rule was weakened to hide that expectation change.
 Native campaigns ran serially. No private files, recovery databases or OS clipboard
 were used as test input/state. This closes the scoped mixed-selection correction,
 not full physical-device/DPI/large-document or Word clipboard/partial-cell parity.
+
+## Missing bottom strokes in cell text (2026-12-08)
+
+Hans reported clipped 13 pt text next to an intact 11 pt cell, including immediately
+after Open. Supplied DOCX files were inspected read-only; no original document,
+Word PDF, recovery store or native clipboard was modified. Initial whole-raster
+checks did not reproduce the screen defect. A synthetic native fixture with a
+baseline at page pixel 768 then reproduced it at Windows 125% display scale.
+
+The first controlled run with the previous installed writer fails the new ink
+assertion: **419149 / 534044** native/untiled RGB ink units (about 21.5% missing).
+FLTK 1.4 GDI expands scaled image caches by one pixel and rounds negative window
+positions toward zero. At a tile seam the next tile overwrites the stretched or
+misaligned bottom strokes. Correcting image dimensions alone still gives
+**458970 / 534044**, so the placement phase must also enter the raster origin.
+The final correction lives only in fltk-writer's private native tile presentation;
+engine layout, glyph advances, document contents, DOCX and PDF are unchanged.
+
+The installed writer 0.3.1 fixture checks four neighboring scroll offsets against
+an untiled production raster, retaining a 2% ink tolerance. Observed pairs:
+**533973/534044, 534004/534019, 534081/533937, 534045/533975**. Each difference is
+below 0.03%. Captured PNGs visibly retain the bottom serifs and periods. Both the
+paper and selected-ink tile variants share the correction, and the original local
+repaint/cache limits still pass (typing damage 2340/622336 logical pixels).
+
+- Installed writer/engine viewport suite: **12/12**, serial, 19.48 s;
+  build/viewport/cell-ink-qualified.log. Includes the controlled screen regression,
+  nested tables, selections, rotation, partial repaint and independent PDF checks.
+- Original failure: build/viewport/cell-ink-original.log. The intermediate size-only
+  experiment was incomplete and is not the final implementation.
+- Native artifacts: build/viewport/selection-cells-650.png through -653.png and
+  the explicit untiled reference PPM. These are generated synthetic data.
+
+Actual display qualification is Windows at 125%, not every physical device,
+monitor transition or non-Windows platform. This closes the reproduced clipping
+bug; it does not establish Word layout parity or the remaining DOCX D2 profile.
+
+Final source application qualification: **8/8**, serial, 65.44 s
+(build/Release/cell-ink-application.log): document workflow, application smoke,
+native DOCX workflow, style pane at 100/125/150/200 and system font UI. The source
+application was relinked against the corrected writer; the installed 12/12 suite
+separately consumes writer 0.3.1. Existing broader model tests from the previous
+41/41 campaign were not rerun because canonical model/file code did not change.

@@ -200,3 +200,9 @@ insertion. Writer 0.3 routes document selection/geometry to that authority. All
 static consumers rebuild together; recovery/DOCX wire formats are unchanged.
 The host adds core-only block-selection contracts and a serial native Ctrl+A/
 physical-drag regression without private document fixtures.
+
+## Physical tile patch consumer
+
+The installed writer minimum is 0.3.1 so native qualification cannot silently link
+the older tile-stretch implementation. The existing repaint executable owns the
+new initial mixed-cell ink fixture; no additional GUI campaign runs concurrently.
