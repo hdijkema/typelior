@@ -25,3 +25,7 @@ SDK 0.20.3 independently checks exported mode-15 settings and strict/partial leg
 ## SDK 0.21 package coverage
 
 Independent XML cases exercise outline levels 0/1/8/9, invalid -1/10 and legal negative fixed Word margins. Strict/approved-omission results distinguish unsupported policy from malformed values. Installed DOCX discovery now requires 0.21.0; mandatory tests do not read local private documents.
+
+## Signed paragraph DOCX coverage (2026-12-08)
+
+qualify_signed_indents produces direct and inherited-style packages with alternate namespace prefixes, start=-142/end=-284 and hanging=72. Strict import/export and semantic comparisons must pass, and XML inspection independently verifies emitted negative left/right properties. Invalid/out-of-int32 indents and negative paragraph spacing must reject. All cases use synthetic packages and isolated output paths.

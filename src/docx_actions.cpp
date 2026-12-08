@@ -65,7 +65,7 @@ void Application::update_docx_menu() {
 bool Application::confirm_omissions(const std::vector<DocxIssue>& issues, bool saving) {
     if (smoke_) return false;
     Fl_Text_Buffer buffer; // Declared before the dialog: the display must not outlive it.
-    buffer.text(typelior::describe_issues(issues, DocxIssueKind::unsupported).c_str());
+    buffer.text(typelior::describe_issues(issues, DocxIssueKind::unsupported,[this](std::string_view id) { return presentation_.tr(id); }).c_str());
     using namespace typelior::property_ui;
     Dialog form(580, 400, saving ? "Save as DOCX" : "Open DOCX", presentation_);
     auto* message = new Fl_Box(20, 16, 540, 60);

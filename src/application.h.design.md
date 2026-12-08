@@ -124,3 +124,7 @@ declaration of `utf8_path` lives here and is defined in main.cpp.
 The remembered DOCX path is valid only within the current document generation. A replacement notification clears it, including replacement Undo/Redo. It is not independently restored from application history or inferred from labels.
 
 docx_test is exposed only in native-test paged-view builds; it is a synthetic qualification entry point, not a document operation or public widget API.
+
+## Formatting-mark preference (2026-12-08)
+
+Application owns a bool and toggle_formatting_marks command for its coordinated windows. The writer API remains per-view; Typelior chooses to apply the preference to all current and subsequently opened shared views. This is UI state, separate from document snapshots/history.

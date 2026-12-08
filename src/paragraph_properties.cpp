@@ -19,10 +19,10 @@ using namespace property_ui;
 // Physical presentation units never enter the engine. Three centimeter decimals
 // roundtrip integer twips; unedited spinner values retain full precision and
 // edited values round once at the canonical boundary.
-static std::optional<Twips> measure(const fltk_utils::OptionalNumber& field,double factor) {
+static std::optional<Twips> measure(const fltk_utils::OptionalNumber& field,double factor,bool signed_value=false) {
     const auto value=field.value(); if(!value) return {};
     const auto rounded=std::round(*value*factor);
-    if(rounded<0 || rounded>std::numeric_limits<Twips>::max()) throw std::invalid_argument("Paragraph measurement is out of range");
+    if(rounded<(signed_value ? std::numeric_limits<Twips>::min() : 0) || rounded>std::numeric_limits<Twips>::max()) throw std::invalid_argument("Paragraph measurement is out of range");
     return static_cast<Twips>(rounded);
 }
 
@@ -41,15 +41,15 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
     auto* alignment=choice(130,70,160,"Alignment",text);
     for(auto label : {selection ? "Keep existing" : "Inherit","Left","Center","Right","Justified"}) option(*alignment,text.tr(label));
     alignment->value(current.layout.alignment ? static_cast<int>(*current.layout.alignment)+1 : 0);
-    auto number=[&](int x,int y,const char* label,std::optional<Twips> value,double factor) {
+    auto number=[&](int x,int y,const char* label,std::optional<Twips> value,double factor,bool signed_value=false) {
         auto* field=new fltk_utils::OptionalNumber(x,y,82,24); field->copy_label(text.tr(label).c_str()); field->copy_tooltip(text.tr(label).c_str());
-        field->range(0,std::numeric_limits<Twips>::max()/factor); field->step(factor==20 ? 1 : .1);
+        field->range(signed_value ? std::numeric_limits<Twips>::min()/factor : 0,std::numeric_limits<Twips>::max()/factor); field->step(factor==20 ? 1 : .1);
         field->value(value ? std::optional<double>{*value/factor} : std::nullopt); return field;
     };
     constexpr double cm=1440./2.54;
     section(114,"Indents");
-    auto* left=number(130,138,"Left (cm)",current.layout.left_indent,cm);
-    auto* right=number(130,170,"Right (cm)",current.layout.right_indent,cm);
+    auto* left=number(130,138,"Left (cm)",current.layout.left_indent,cm,true);
+    auto* right=number(130,170,"Right (cm)",current.layout.right_indent,cm,true);
     auto* special=choice(318,138,130,"Special",text); special->copy_tooltip(text.tr("First line mode").c_str());
     for(auto label : {selection ? "Keep existing" : "Inherit","None","First line","Hanging"}) option(*special,text.tr(label));
     const auto first=current.layout.first_line_indent;
@@ -94,7 +94,7 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
     auto read=[&] {
         auto value=current;
         value.layout.alignment=alignment->value() ? std::optional{static_cast<Alignment>(alignment->value()-1)} : std::nullopt;
-        value.layout.left_indent=measure(*left,cm); value.layout.right_indent=measure(*right,cm);
+        value.layout.left_indent=measure(*left,cm,true); value.layout.right_indent=measure(*right,cm,true);
         value.layout.space_before=measure(*before,20); value.layout.space_after=measure(*after,20);
         value.layout.first_line_indent.reset();
         if(special->value()==1) value.layout.first_line_indent=0;

@@ -86,3 +86,7 @@ ParagraphFormat and its patch include optional keep_with_next/keep_lines/widow_c
 ## Structural tables (2026-12-04)
 
 Named paragraph_format_for/apply_format_to/apply_preset_to/change_indent_to APIs accept explicit ParagraphId vectors for structural cell selections. Existing TextRange APIs retain their half-open single-story policy. Callers must supply IDs from the current snapshot; canonical transaction validation remains the failure boundary.
+
+## Relative indentation contract (2026-12-08)
+
+The toolbar interval is 0..14400 twips extended to include the current value; this preserves imported outdents and avoids an outward button moving text inward. Inward steps retain their actual delta. Signed values are supported by explicit ParagraphFormatPatch edits and the paragraph dialog.

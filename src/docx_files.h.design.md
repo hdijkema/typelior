@@ -19,3 +19,7 @@ All functions run on the owner thread of the `Document` and are synchronous; the
 ## D2 correctness increment
 
 The Save contract includes RevisionConflict when an approval callback changes the document. That callback's edits remain intact; no output destination is changed by the rejected save.
+
+## Issue summary contract (2026-12-08)
+
+describe_issues accepts an optional synchronous borrowed translator. Known diagnostic codes and XML QNames map to English message IDs; translated headings retain their technical code in brackets. Counts and up to three distinct details per group survive. Unknown values remain verbatim; source documents and files are untouched, and translator exceptions propagate.

@@ -156,3 +156,7 @@ older Theme colors caption. Only GUI captions/tooltips/errors change; RGB values
 font formatting and document state are untouched. The native application smoke
 opens Dutch text/highlight popups, inspects their actual captions and cancels them
 by an outside press while retaining authored state/layout/selection.
+
+## Diagnostic labels (2026-12-08)
+
+Dutch message IDs cover formatting marks and the reported DOCX spacing, columns, inline, numbering, ligature and header/footer features. describe_issues translates only its known English IDs; unknown diagnostics and authored details are retained verbatim. This is scoped coverage, not translation of every importer diagnostic.

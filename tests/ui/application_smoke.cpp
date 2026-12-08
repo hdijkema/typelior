@@ -344,7 +344,20 @@ int Application::run_smoke(const char* capture) {
         const auto geometry = session_->result();
         const auto theme_snapshot = document_->snapshot();
         if (!geometry || geometry->document != theme_snapshot) throw std::runtime_error("Theme check requires current canonical geometry");
+        // A view option must not enter history or request another shared layout.
+        Fl_Button* marks_button=nullptr;
+        for(const auto& [widget,command]:command_buttons_) if(command==toggle_formatting_marks) marks_button=dynamic_cast<Fl_Button*>(widget);
+        if(!marks_button) throw std::runtime_error("Missing ribbon paragraph-mark toggle");
+        marks_button->do_callback();
+        if(!formatting_marks_ || !left_->formatting_marks() || !marks_button->value()) throw std::runtime_error("Ribbon paragraph marks did not turn on");
+        const Fl_Menu_Item* marks_item=nullptr;
+        for(const auto& [index,id]:menu_ids_) if(id=="Formatting &marks") marks_item=menu_->menu()+index;
+        if(!marks_item || !(marks_item->flags&FL_MENU_VALUE) || marks_item->shortcut()!=(FL_CTRL|FL_SHIFT|'8')) throw std::runtime_error("Formatting marks menu/shortcut is inconsistent");
         new_window();
+        if(!extra_windows_.back().view->formatting_marks()) throw std::runtime_error("New window did not inherit formatting marks");
+        execute(toggle_formatting_marks);
+        if(formatting_marks_ || left_->formatting_marks() || extra_windows_.back().view->formatting_marks() || marks_button->value()) throw std::runtime_error("Formatting marks did not turn off in shared windows");
+        if(document_->snapshot()!=theme_snapshot || session_->result()!=geometry) throw std::runtime_error("Formatting marks changed the document/shared layout");
         if (extra_windows_.size() != 1 || extra_windows_[0].view->session() != session_)
             throw std::runtime_error("Secondary window did not share the document session");
         extra_windows_[0].view->refresh();
@@ -606,7 +619,7 @@ int Application::run_smoke(const char* capture) {
         font_size_->clear_changed(); active_->focus_editor(); status();
         enter_stage("paragraph dialog");
         test_style_gallery();
-        struct DialogProbe { bool cancel; bool triggered = false; Fl_Timeout_Handler retry = nullptr; const char* capture = nullptr; bool dark = false; int spacing_mode = 5; };
+        struct DialogProbe { bool cancel; bool triggered = false; Fl_Timeout_Handler retry = nullptr; const char* capture = nullptr; bool dark = false; int spacing_mode = 5; bool signed_indent=false; };
         auto dialog_action = [](void* context) {
             auto& probe = *static_cast<DialogProbe*>(context);
             auto* modal = Fl::modal();
@@ -614,7 +627,7 @@ int Application::run_smoke(const char* capture) {
                 Fl::add_timeout(.01,probe.retry,context); return;
             }
             const char* labels[]{"Before (pt)","After (pt)","Left (cm)","Right (cm)","First line (cm)"};
-            const char* entered[]{"12","6","0.3175","0","0.3175"};
+            const char* entered[]{"12","6",probe.signed_indent ? "-0.3175" : "0.3175",probe.signed_indent ? "-0.635" : "0","0.3175"};
             for(int i=0;i<5;++i) {
                 auto* input=dynamic_cast<fltk_utils::OptionalNumber*>(font_control(*modal,labels[i]));
                 if(!input) throw std::runtime_error("Shared Paragraph field is missing");
@@ -669,20 +682,20 @@ int Application::run_smoke(const char* capture) {
             auto* action=font_control(*modal,probe.cancel ? "Cancel" : "OK");
             if(action) { probe.triggered=true; action->do_callback(); }
         };
-        for (int mode : {0,1,2,3,4,5,6,7}) {
+        for (int mode : {0,1,2,3,4,5,6,7,8}) {
             const bool cancel=mode==0 || mode==2; theme(mode==2);
             const auto original = document_->snapshot();
             const int spacing_mode=mode==3 ? 6 : mode==4 ? 4 : mode==5 ? 1 : mode==6 ? 2 : mode==7 ? 3 : 5;
             const auto expected_spacing=spacing_mode==6 ? LineSpacing{LineSpacingRule::multiple,300} :
                 spacing_mode==4 ? LineSpacing{LineSpacingRule::at_least,360} : spacing_mode<=3 ?
                 LineSpacing{LineSpacingRule::multiple,spacing_mode==1 ? 240 : spacing_mode==2 ? 360 : 480} : LineSpacing{LineSpacingRule::exact,290};
-            DialogProbe probe{cancel,false,dialog_action,mode<=2 ? capture : nullptr,mode==2,spacing_mode}; Fl::add_timeout(.01, dialog_action, &probe);
+            DialogProbe probe{cancel,false,dialog_action,mode<=2 ? capture : nullptr,mode==2,spacing_mode,mode==8}; Fl::add_timeout(.01, dialog_action, &probe);
             paragraph_dialog(); Fl::remove_timeout(dialog_action, &probe);
             if (!probe.triggered) throw std::runtime_error("Actual paragraph dialog was not exercised");
             if (cancel && document_->snapshot() != original) throw std::runtime_error("Paragraph dialog cancel authored changes");
             if (!cancel) {
                 const auto& applied = find_paragraph(*document_->snapshot(), 1).style.layout;
-                if (applied.space_before != 240 || applied.space_after != 120 || applied.left_indent != 180 || applied.first_line_indent != -180 ||
+                if (applied.space_before != 240 || applied.space_after != 120 || applied.left_indent != (mode==8 ? -180 : 180) || applied.right_indent != (mode==8 ? -360 : 0) || applied.first_line_indent != -180 ||
                     !applied.page_break_before || !applied.keep_with_next || !applied.keep_lines || !applied.widow_control || applied.tabs!=std::vector<Twips>{720,1440} || applied.line_spacing!=expected_spacing)
                     throw std::runtime_error("Paragraph dialog did not apply authored point values");
                 execute(undo); wait_layout();

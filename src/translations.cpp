@@ -6,6 +6,17 @@ namespace {
 // The English source ID stays stable. Native menus copy returned UTF-8 labels;
 // this small built-in catalog requires no installation/runtime search path.
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
+    {"Spacing between paragraphs of the same style","Afstand tussen alinea's met dezelfde stijl"},
+    {"Inline document elements","Onderdelen in de tekst"},
+    {"Additional document properties","Overige documenteigenschappen"},
+    {"Page text columns","Tekstkolommen op de pagina"},
+    {"Paragraph side indents","Links en rechts inspringen"},
+    {"Endnote references","Verwijzingen naar eindnoten"}, {"Hyperlink targets","Doelen van hyperlinks"},
+    {"OpenType ligature settings","Ligatuurinstellingen (OpenType)"},
+    {"Page headers","Kopteksten"}, {"Page footers","Voetteksten"},
+    {"Bullets and numbering","Opsommingstekens en nummering"},
+    {"Formatting &marks","&Opmaakmarkeringen"},
+    {"Show/hide formatting marks (Ctrl+Shift+8)","Opmaakmarkeringen weergeven/verbergen (Ctrl+Shift+8)"},
     {"Table properties","Tabeleigenschappen"}, {"Table properties...","Tabeleigenschappen..."}, {"Properties...","Eigenschappen..."},
     {"Select","Selecteren"}, {"Cell","Cel"}, {"Row","Rij"}, {"Column","Kolom"}, {"Whole table","Hele tabel"},
     {"Automatic width","Automatische breedte"}, {"Preferred width (cm)","Voorkeursbreedte (cm)"},

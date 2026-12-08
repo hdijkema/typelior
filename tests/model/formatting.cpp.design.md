@@ -19,3 +19,9 @@ formatting source. Actual native choices/gallery/modal dialog are in app smoke.
 ## Shared Paragraph dialog (2026-12-02)
 
 Additional synthetic cases verify target-wide tab/page-break patches, independent mixed absence across excluded targets, exact Undo, explicit false/empty values and failed cell-break rollback. Existing tests retain half-open/reversed targets, point parsing and text/bookmark/window preservation. Actual dialog lifetimes/cancellation are exercised in host native smoke.
+
+## Direct outdent editing (2026-12-08)
+
+The fixture applies left=-142 and right=-284 through the normal paragraph patch. Outdent at that imported bound is a snapshot no-op; indent adds 240 to become 98, and Undo restores both the signed and original states. Existing formatting tests continue afterward.
+
+Negative before-spacing retains the invalid-patch/atomic rollback check now that signed side indents are admitted.

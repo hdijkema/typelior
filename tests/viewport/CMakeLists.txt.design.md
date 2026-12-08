@@ -212,3 +212,7 @@ new initial mixed-cell ink fixture; no additional GUI campaign runs concurrently
 SDK minimum 0.22.1 supplies peer-height rotated frames and consistent content-fit
 measurement. Writer 0.3.1 and public type layouts are unchanged. Static consumers
 relink; recovery/DOCX wire formats are unchanged.
+
+## Installed formatting-mark consumer (2026-12-08)
+
+The new typelior-formatting-marks executable consumes installed writer 0.4.0 public headers/targets and links images for native captures. It runs serially with an explicit bundled font and isolated output directory (timeout 40 seconds). Native tests must not overlap other native campaigns.

@@ -7,6 +7,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace typelior {
@@ -63,7 +64,11 @@ std::optional<std::vector<turjan::DocxIssue>> save_docx(const turjan::Document& 
                                                         const AcceptOmissions& accept);
 
 // goal: Summarize issues of one kind for a user-facing report.
-// result: One line per issue code, "code (N x): detail; detail; detail", with at
-//         most three distinct details per code. Empty when the kind does not occur.
-std::string describe_issues(const std::vector<turjan::DocxIssue>& issues, turjan::DocxIssueKind kind);
+// result: One line per code with readable labels, retained technical codes and at
+//         most three distinct details. Empty when the kind does not occur.
+// internals: Known codes/XML tags map to English message IDs; an optional borrowed
+//            translator localizes them synchronously. Unknown codes/details survive.
+//            No source/file changes; translator failures propagate to the caller.
+std::string describe_issues(const std::vector<turjan::DocxIssue>& issues, turjan::DocxIssueKind kind,
+    const std::function<std::string(std::string_view)>& translate = {});
 } // namespace typelior

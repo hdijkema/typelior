@@ -216,6 +216,49 @@ void outline_roundtrip(const fs::path& folder) {
     rejects<std::invalid_argument>([&] { (void)decode_checkpoint(encoded); },"Malformed outline recovery accepted");
 }
 
+// Signed side indents retain their exact twips through history, file mappings
+// and recovery; spacing itself remains nonnegative and malformed data rejects.
+void signed_indents(const fs::path& folder) {
+    const auto input=package("<w:p><w:pPr><w:ind w:start=\"-142\" w:end=\"-284\" w:hanging=\"72\"/></w:pPr><w:r><w:t>Margin text</w:t></w:r></w:p>");
+    const auto imported=import_docx(input);
+    require(imported.issues.empty(),"Signed paragraph indents still reported a loss");
+    Document document(imported.checkpoint);
+    const auto check=[](const DocumentState& state) {
+        const auto& layout=state.paragraphs.front()->style.layout;
+        require(layout.left_indent==-142 && layout.right_indent==-284 && layout.first_line_indent==-72,"Signed paragraph indents changed");
+    };
+    check(*document.snapshot());
+    const auto encoded=encode_checkpoint(document.checkpoint());
+    check(*decode_checkpoint(encoded).state);
+    save_docx(document,folder/"signed-indents.docx",[](const auto&) { return false; });
+    check(*import_docx(read_docx_file(folder/"signed-indents.docx")).checkpoint.state);
+    document.edit("Change signed indent",[](Edit& edit) { auto style=find_paragraph(edit.state(),edit.state().paragraphs.front()->id).style; style.layout.left_indent=0; edit.set_style(edit.state().paragraphs.front()->id,style); });
+    document.undo(); check(*document.snapshot());
+    rejects<std::invalid_argument>([&] { document.edit("Invalid spacing",[](Edit& edit) { auto style=edit.state().paragraphs.front()->style; style.layout.space_before=-1; edit.set_style(edit.state().paragraphs.front()->id,style); }); },"Negative spacing was accepted with signed indents");
+}
+
+// A user-readable report keeps exact occurrence counts and unknown diagnostics;
+// translations are optional and have no dependency on a GUI or the engine model.
+void readable_reports() {
+    const std::vector<DocxIssue> issues{
+        {DocxIssueKind::unsupported,"contextual-spacing","word/styles.xml","Same-style paragraph spacing"},
+        {DocxIssueKind::unsupported,"inline-feature","word/document.xml","w:endnoteReference"},
+        {DocxIssueKind::unsupported,"inline-feature","word/document.xml","w:hyperlink"},
+        {DocxIssueKind::unsupported,"unsupported-property","word/document.xml","w14:ligatures"},
+        {DocxIssueKind::unsupported,"unsupported-property","word/document.xml","w:headerReference"},
+        {DocxIssueKind::unsupported,"unsupported-property","word/document.xml","w:numPr"},
+        {DocxIssueKind::unsupported,"multiple-columns","word/document.xml","Multiple text columns"},
+        {DocxIssueKind::unsupported,"future-feature","word/document.xml","unchanged detail"}
+    };
+    const auto report=describe_issues(issues,DocxIssueKind::unsupported);
+    for(const auto text:{"Inline document elements (2 x)","Hyperlink targets","Endnote references","OpenType ligature settings","Page headers","Bullets and numbering","Page text columns","future-feature (1 x): unchanged detail"})
+        require(report.find(text)!=std::string::npos,"Readable DOCX report lost a feature/count/fallback");
+    const auto translated=describe_issues(issues,DocxIssueKind::unsupported,[](std::string_view id) { return "Translated: "+std::string(id); });
+    require(translated.find("Translated: Hyperlink targets")!=std::string::npos && translated.find("[inline-feature]")!=std::string::npos,"Report did not translate readable IDs or retain technical codes");
+    require(translated.find("future-feature (1 x): unchanged detail")!=std::string::npos,"Report translated unknown source diagnostics");
+    require(describe_issues(issues,DocxIssueKind::information).empty(),"Report mixed issue severities");
+}
+
 int main(int argc, char** argv) {
     try {
         if (argc != 2) throw std::invalid_argument("Usage: typelior-docx-workflow OUTPUT_DIR");
@@ -224,6 +267,8 @@ int main(int argc, char** argv) {
         fs::create_directories(folder);
         write_open_roundtrip(folder);
         outline_roundtrip(folder);
+        signed_indents(folder);
+        readable_reports();
         unsupported_policy(folder);
         failures_leave_things_intact(folder);
         std::cout << "PASS DOCX open/save workflow: undo, recovery codec, omissions, atomic save and failures\n";

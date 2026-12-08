@@ -100,7 +100,23 @@ std::optional<std::vector<turjan::DocxIssue>> save_docx(const turjan::Document& 
 }
 
 // Group by code so a document with hundreds of one feature stays readable.
-std::string describe_issues(const std::vector<turjan::DocxIssue>& issues, turjan::DocxIssueKind kind) {
+std::string describe_issues(const std::vector<turjan::DocxIssue>& issues, turjan::DocxIssueKind kind,
+    const std::function<std::string(std::string_view)>& translate) {
+    constexpr std::pair<std::string_view,std::string_view> labels[]{
+        {"contextual-spacing","Spacing between paragraphs of the same style"},
+        {"Same-style paragraph spacing","Spacing between paragraphs of the same style"},
+        {"inline-feature","Inline document elements"}, {"unsupported-property","Additional document properties"},
+        {"multiple-columns","Page text columns"}, {"Multiple text columns","Page text columns"},
+        {"negative-paragraph-indent","Paragraph side indents"},
+        {"w:endnoteReference","Endnote references"}, {"w:hyperlink","Hyperlink targets"},
+        {"w14:ligatures","OpenType ligature settings"}, {"w:headerReference","Page headers"},
+        {"w:footerReference","Page footers"}, {"w:numPr","Bullets and numbering"}
+    };
+    auto readable=[&](std::string_view value) {
+        for(const auto& [code,label]:labels) if(value==code)
+            return translate ? translate(label) : std::string(label);
+        return std::string(value);
+    };
     struct Group { std::size_t count = 0; std::vector<std::string> details; };
     std::map<std::string, Group> groups;
     for (const auto& issue : issues) {
@@ -113,8 +129,15 @@ std::string describe_issues(const std::vector<turjan::DocxIssue>& issues, turjan
     }
     std::string text;
     for (const auto& [code, group] : groups) {
-        text += code + " (" + std::to_string(group.count) + " x)";
-        for (std::size_t i = 0; i < group.details.size(); ++i) text += (i ? "; " : ": ") + group.details[i];
+        const auto label=readable(code);
+        text += label + " (" + std::to_string(group.count) + " x)";
+        if(label!=code) text += " ["+code+"]";
+        bool first=true;
+        for(const auto& detail:group.details) {
+            const auto description=readable(detail);
+            if(description==label) continue;
+            text += (first ? ": " : "; ")+description; first=false;
+        }
         text += '\n';
     }
     return text;

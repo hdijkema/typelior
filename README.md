@@ -17,6 +17,11 @@ another native view of the same document and history. Office light/dark chrome
 uses the reusable fltk-css and fltk-toolbar components. Visual color palettes and
 Standard/Custom RGB editing use the independent fltk-colorchooser component.
 
+Use the Home **pilcrow** button, **View / Formatting marks** (Dutch:
+**Beeld / Opmaakmarkeringen**) or **Ctrl+Shift+8** to inspect paragraph ends,
+manual line breaks, spaces/NBSP, tabs and cell ends. This screen-only preference
+is remembered and shared with new windows; it does not change layout or export.
+
 Normal startup restores one local working document automatically from
 `%LOCALAPPDATA%/Typelior/recovery/document.sqlite`, or starts empty. Recovery is
 unencrypted SQLite with recent full checkpoints. Closing flushes the current

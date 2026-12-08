@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-08**. The current baseline is Turjan++ **0.22.2**, writer
-**0.3.1**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-08**. The current baseline is Turjan++ **0.22.3**, writer
+**0.4.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -142,7 +142,7 @@ their open state does not erase the delivered increments.
 | 3 - delivered (writer 0.1.16) | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Controlled stale-text reproduction; complete synthetic key payloads; source-invariant null-safe smoke; explicit placement clears old physical goal; repeated installed two-window/zoom regression. Full physical-input/stress gates remain open |
 | 4a - delivered (0.22 / writer 0.3) | Make Ctrl+A and mixed table/paragraph selection consistent | Main 4.1 + TABLE:1.3 + DOCX:D2 usability | One canonical block scope for pointer/keyboard, formatting/copy and atomic replacement; controlled native failure and source/installed regressions |
 | 4b - implemented; qualification below | Stabilize supplied DOCX save/reopen before new editing features | DOCX:D2 + D10 outline; TABLE:1.2 rotated flow | Preserve heading/body outline in model/DOCX/recovery, safe Save As after partial import, reduced native rotated-wrap/mouse tests, explicit local DOCX/PDF copies and two-cycle geometry checks |
-| 4c - in progress (0.22.2) | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolved peer-height frames and non-overflowing compact auto rows delivered; clipped long/all-rotated Word rows and border differences remain, then real input blockers: sparse rows, contextual spacing, conditional styles; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
+| 4c - in progress (0.22.3) | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolved peer-height frames and non-overflowing compact auto rows delivered; clipped long/all-rotated Word rows and border differences remain, then real input blockers: sparse rows, contextual spacing, conditional styles; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
 | 5 | Add ordinary semantic text features | DOCX:D4 hyperlinks, then D5 lists, then D3 inline fields; main 4.2/6.1 | Each feature lands across model/history, layout/input, recovery and DOCX with scoped reference evidence; fields need actual inline layout before normal Open exposes them |
 | 6 | Add usable images, then shared floating placement | DOCX:D7 inline slice, then FLOAT:2-4 and its FLOAT:5/DOCX:D7 mappings | Owned resources already exist; deliver image layout before paste/import UI. Reuse shared placement for images, text frames and tables; do not require floating completion before inline images |
 | 7 | Extend document structure and typography | DOCX:D6/D8/D9/D10 + relevant FMT/TABLE packages; main 5/6 | Fields precede numbered headers/footers and captions. Each missing style/paragraph behavior is implemented once, then mapped to DOCX |
@@ -1943,6 +1943,12 @@ editing commands (toggle, promote/demote, restart/continue). DOCX: `numbering.xm
 <a id="docx-d6-sections-headers-footers-and-page-numbering"></a>
 
 ### D6 Sections, headers, footers and page numbering
+
+- [ ] Page text columns (`multiple-columns`): canonical column count/widths,
+  gutters/separators, text flow, balancing and explicit column breaks; map
+  section DOCX properties and compare actual line/page outcomes against Word.
+  These are page columns, independent of table columns. The supplied two-column
+  input remains strictly unsupported; a readable report is not implementation.
 
 Needs D3. Model: sections (page setup, break type, columns later), header/footer
 stories per section (default, first, even/odd) and page-number restart. Layout draws
@@ -4312,3 +4318,23 @@ visible-column bounds. Installed two-window/zoom checks cover compact and explic
 minimum-height profiles, both rotations and Shift. This does not close full Word
 auto-height, broad physical-input/DPI or the remaining real-document blockers.
 See QUALITY.md for qualified results and retained original failures.
+
+### Formatting diagnostics and signed paragraph outdents (2026-12-08)
+
+- [x] Screen-only nonprinting marks through the reusable writer 0.4.0 paged-view
+  API: spaces/NBSP, tabs, LF, paragraph and terminal cell ends, including empty
+  paragraphs and nested/rotated examples. Home pilcrow/View/Ctrl+Shift+8 and a
+  host preference synchronize current/new shared windows without document edits.
+- [x] Turjan 0.22.3 signed physical left/right paragraph indents: strict DOCX
+  direct/style import/export, checkpoint/history, native centimeter editing,
+  relative indentation and canonical margin hit/layout regression.
+- [x] Readable Dutch labels for the reported spacing, inline/column, ligature,
+  numbering and header/footer diagnostics, preserving codes/counts/unknowns.
+- [ ] Complete the broader readable-report gate for all importer diagnostics.
+- [ ] Contextual spacing, hyperlink targets, notes, headers/footers, numbering
+  and OpenType ligature semantics remain in their existing feature packages.
+- [ ] Hidden-text revealing, section/page-break diagnostic banners and full bidi
+  marker parity remain open. Screen-only marks do not complete authored paragraph-
+  mark formatting or advanced typing geometry.
+
+Evidence and the unchanged strict private-corpus boundary are in QUALITY.md.

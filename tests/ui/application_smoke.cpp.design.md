@@ -109,3 +109,7 @@ headings, captures the real popup when requested, and cancels by a scoped synthe
 outside press. The surrounding language/dialog contract still requires identical
 document snapshot, layout and selection. English swatch commit, dark cancellation
 and all existing dialog workflows remain in the same fixture.
+
+## Actual mark command and signed dialog (2026-12-08)
+
+The shared-window probe invokes the actual Home pilcrow callback, verifies menu binding/check and view-local state, opens a shared window inheriting the preference, then turns it off in all windows without changing source/layout identities. DialogProbe adds a signed-indent mode that enters negative cm values and verifies exact Twips through accepted formatting and Undo. Input is confined to the synthetic test application; physical OS shortcut dispatch is not claimed.

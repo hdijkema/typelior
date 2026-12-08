@@ -389,3 +389,7 @@ consume the same component. Other library/model/file requirements are unchanged.
 
 Installed builds now require fltk-colorchooser 0.1.3 for grabbed hover ownership
 and bounded overlapping-hex repaint; source builds consume the same component.
+
+## SDK requirements (2026-12-08)
+
+Installed builds now require writer 0.4.0 for the public formatting_marks view API and Turjan 0.22.3 for signed physical paragraph side indents. Source builds use the sibling checkouts. No new dependency or network fetch is introduced.

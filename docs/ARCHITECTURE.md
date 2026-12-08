@@ -258,3 +258,24 @@ Turjan owns logical height rules, structural inheritance, history and final clip
 geometry. Writer consumes those bounds for paint/input overlays; Typelior owns
 translated controls and conditional v14 recovery. See
 [ADR 074](../../fltk-writer/docs/adr/074-row-heights-and-clipped-cell-flow.md).
+
+## Formatting diagnostics and signed paragraph geometry (2026-12-08)
+
+Home/View toggle -> Application preference -> each writer paged view -> retained
+canonical line/source geometry -> screen-only overlay. Writer 0.4.0 exposes a
+per-view formatting_marks bool; Typelior chooses synchronized windows and stores
+the preference. The normal renderer, PDF, document/history, pagination and raster
+cache remain independent. Whitespace edits compare marker geometry as well as
+printed ink for bounded damage; a global toggle redraws the canvas once.
+
+Turjan 0.22.3 admits signed physical paragraph left/right indents in the existing
+Twips properties. DOCX, inheritance, checkpoints, layout and hit geometry consume
+the same values; only paragraph spacing remains nonnegative. Host cm fields and
+relative-indent controls preserve negative values. No second coordinate model or
+new recovery schema is introduced.
+
+The host supplies readable translated labels for selected diagnostic codes while
+retaining unknown detail text and technical identifiers. Acceptance/loss consent
+still belongs to the existing strict DOCX workflow. Multiple page text columns,
+contextual spacing, hyperlinks, notes, headers and numbering require their own
+canonical semantics and remain open in the single roadmap.

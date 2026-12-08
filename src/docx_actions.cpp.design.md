@@ -29,3 +29,7 @@ its path normally. Approval to inspect a partial document is not approval to
 silently replace the original. Existing revision checks and atomic file writes
 still apply. Native docx_files tests exercise declined/accepted partial Open,
 Save disabled, separate Save As and original-byte preservation.
+
+## Translated omission report (2026-12-08)
+
+confirm_omissions supplies Presentation::tr synchronously to describe_issues. The report retains technical codes and counts; the existing strict import/export and explicit approval/cancel behavior remains authoritative. No unsupported feature becomes supported through a translated label.

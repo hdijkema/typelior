@@ -31,3 +31,7 @@ and model omission-policy cases exercise the same file shape.
 Explicit body level 9 is checked across DOCX both as a derived named-style
 override and as a direct paragraph override of an inherited heading. Suppressing
 redundant default XML must not cause either form to inherit the heading again.
+
+## Signed values and readable loss reports (2026-12-08)
+
+signed_indents checks exact import, strict save/reopen, checkpoint decoding and Undo retaining negative left/right/first-line values; negative paragraph spacing rejects. readable_reports checks severity separation, grouped counts, known human labels, optional translation and untouched unknown details. Both use synthetic state and explicit temporary files, never the private corpus.

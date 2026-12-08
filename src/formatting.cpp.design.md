@@ -83,3 +83,7 @@ Mixed selection aggregates each pagination flag independently. apply_format chan
 ## Structural tables (2026-12-04)
 
 Ordinary range wrappers delegate to explicit-target implementations. Structural callers supply TextEditor recursive selected paragraphs so aggregate/style/alignment/indent operations cannot silently affect just the first cell. No cross-story TextRange is constructed; nested block order remains canonical.
+
+## Relative indentation of imported outdents (2026-12-08)
+
+change_indent_to uses widened arithmetic and the usual 0..14400 toolbar interval extended to retain each existing outside value. An outward step at an already negative value is a no-op; an inward step adds 240 twips without snapping to zero. Explicit paragraph patches can author signed side indents. History and mixed selections retain the existing atomic edit boundary.

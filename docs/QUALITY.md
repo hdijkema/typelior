@@ -2300,3 +2300,54 @@ separate. No private file or generated Word PDF is checked in.
 Engine delivery: 32d6d85 (SDK 0.22.2), with unchanged writer 772e0b0 (0.3.1)
 and color chooser 9dbae25 (0.1.3). The separate preview is relinked against the
 new engine. Original supplied documents are not packaged with it.
+
+
+## Formatting marks and signed paragraph indents (2026-12-08)
+
+Windows/MSVC Release, Turjan 0.22.3 and writer 0.4.0. Installed native viewport
+campaign: **13/13**, 19.83 s (build/viewport/formatting-marks-qualified.log).
+The new public-API consumer qualifies actual marker pixels at 75/100/150 percent,
+scroll, independent views, light/dark workspace, selection/caret repaint and
+whitespace-only edits/Undo. Source/layout identity, cache bytes and normal raster
+output remain unchanged by the toggle. on.png and trailing-spaces.png were
+visually inspected. Independent pypdf extraction of normal-output.pdf contains
+no pilcrow/cell-end/arrow/dot diagnostic glyphs. No user window, clipboard or
+recovery state was used. Full physical input/per-monitor DPI/bidi coverage is not
+claimed.
+
+Source application campaign: **40/41** initially, 126.64 s
+(build/Release/marks-indents-qualified.log). The remaining paragraph-formatting
+fixture still treated a negative left indent as invalid, contrary to the new
+signed-indent contract. It now checks negative before-spacing instead, retaining
+atomic rejection coverage. The rebuilt focused test passes **1/1**, 0.34 s
+(build/Release/marks-indents-formatting-final.log). This is combined 41-test
+coverage, not a single all-green full-run log. Both actual GUI smoke cases pass,
+including Home/View checks, shared-window preference inheritance and negative cm
+entry in the paragraph dialog.
+
+Installed headless layout/PDF: **49/49**, 92.17 s
+(build/layout/signed-indents-qualified.log), including signed first/second-line
+origins and margin hit-test. Installed strict DOCX/independent package contracts:
+**2/2**, 16.65 s (build/docx-io/signed-indents-qualified.log); source counterpart
+**2/2**, 9.97 s (build/docx-source/signed-indents-qualified.log). Direct and named
+style side indents with alternate XML prefixes export unchanged; malformed and
+out-of-range values and negative paragraph spacing still reject. Checkpoint,
+Undo and readable/translated diagnostic grouping are covered in the source model
+suite. Standalone engine document contracts pass **1/1**, 0.32 s
+(turjan-docengine/build/full/signed-indents-qualified.log).
+
+Read-only private campaign:
+build/user-docx-2026-12-08/marks-signed-indents/report.json: **1 preserved,
+7 unsupported, 0 unexpected errors**, eight unchanged DOCX hashes. The admitted
+input retains strict semantic/recovery/reopened geometry checks. Removing the
+negative-indent loss does not admit documents with other missing features.
+Multiple page text columns, contextual spacing, hyperlinks/endnotes, headers,
+numbering and ligature settings remain unsupported in their respective profiles.
+The report now provides selected readable Dutch labels with technical codes and
+counts. This does not close the all-diagnostics translation gate or claim Word
+layout fidelity. No private filename/content/artifact is committed or packaged.
+
+
+Delivery revisions: engine **59d9943** (0.22.3), writer **05ff4b1** (0.4.0).
+The separate preview contains the qualified source application executable;
+normal startup/recovery preferences are unchanged apart from formattingMarks.

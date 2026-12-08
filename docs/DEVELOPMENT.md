@@ -952,3 +952,20 @@ clipboard or supplied private files. Whole-body Ctrl+A, table-paragraph-table
 mouse dragging, themed paint, readonly and replacement/Undo are distinct assertions.
 Use engine block_selection() in host formatting/status rather than reconstructing
 a text-only range that rejects tables.
+
+
+## Formatting marks and signed DOCX indents (2026-12-08)
+
+Installed host builds require writer 0.4.0 and Turjan 0.22.3. The Home pilcrow and
+View/Formatting marks shortcut (Ctrl+Shift+8) set per-view writer preferences;
+Typelior applies them across its shared windows and persists formattingMarks.
+The reusable adapter owns screen overlay geometry and bounded damage. No source,
+normal page renderer, PDF or document history is changed by the toggle.
+
+Signed paragraph side indents use existing Twips properties/checkpoint encoding.
+Host centimeter fields admit negatives and relative controls preserve imported
+outdents. The core validates, DOCX maps direct/style properties and retained
+layout supplies margin origins/hit geometry. Strict import still reports columns,
+contextual spacing, links/notes/headers/lists and other missing semantics. Selected
+report labels now translate through Presentation; technical IDs remain visible.
+See adjacent source designs, ARCHITECTURE.md, QUALITY.md and the single ROADMAP.md.

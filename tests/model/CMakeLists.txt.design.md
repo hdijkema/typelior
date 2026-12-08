@@ -194,3 +194,7 @@ insertion. Writer 0.3 routes document selection/geometry to that authority. All
 static consumers rebuild together; recovery/DOCX wire formats are unchanged.
 The host adds core-only block-selection contracts and a serial native Ctrl+A/
 physical-drag regression without private document fixtures.
+
+## Signed-indent model baseline (2026-12-08)
+
+Installed model consumers require Turjan 0.22.3 for the newly admitted signed side-indent values. Existing source/installed build ownership is unchanged.

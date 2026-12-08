@@ -210,3 +210,7 @@ selections, avoiding the text-only paragraph-range helper across tables. Table
 context controls are unavailable for a mixed block selection; they must not treat
 the range's nested endpoint as the sole selected table. Character formatting still
 preflights the same range on a private candidate and commits once.
+
+## Formatting marks end to end (2026-12-08)
+
+The Home pilcrow button and View menu route to toggle_formatting_marks; Ctrl+Shift+8 is registered on the menu. The command updates the paged views, existing ribbon/menu checks and the formattingMarks preference, without editing the document. New shared windows inherit the flag. Smoke runs use isolated state and do not read/write the normal preference store. The paragraph dialog remains accessible through its launcher/menu.

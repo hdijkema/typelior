@@ -45,7 +45,7 @@ int main() {
         summary = paragraph_format(document->snapshot(), {{{1, 0}}, {{third, 1}}});
         require(!summary.size && !summary.bold && summary.family == "Liberation Serif", "Mixed state was replaced by a later paragraph value");
         const auto unchanged = document->snapshot();
-        ParagraphFormatPatch invalid; invalid.left = -1;
+        ParagraphFormatPatch invalid; invalid.before = -1;
         rejects([&] { apply_format(*document, range, invalid); });
         require(document->snapshot() == unchanged, "Invalid format patch published partial state");
         apply_format(*document, range, {});
@@ -74,6 +74,13 @@ int main() {
         change_indent(*document, range, 360); change_indent(*document, range, -720);
         const auto zero_indent = document->snapshot(); change_indent(*document, range, -360);
         require(document->snapshot() == zero_indent && find_paragraph(*zero_indent, 1).style.layout.left_indent == 0, "Indent clamp published a no-op");
+        ParagraphFormatPatch signed_patch; signed_patch.left=-142; signed_patch.right=-284;
+        apply_format(*document,range,signed_patch);
+        const auto signed_state=document->snapshot(); change_indent(*document,range,-240);
+        require(document->snapshot()==signed_state,"Outdent toolbar moved a negative margin in the wrong direction");
+        change_indent(*document,range,240);
+        require(find_paragraph(*document->snapshot(),1).style.layout.left_indent==98,"Indent toolbar did not move a signed margin inward");
+        document->undo(); document->undo();
         require(parse_points("14,5") == 290 && parse_points(" -12.25 ") == -245 && !parse_points("  ") && point_text(290) == "14.5" && point_text({}).empty(),
             "Point parsing/formatting lost decimal or mixed semantics");
         for (auto bad : {"1,2.3", "nan", "inf", "12 pt", "1e999", "999999999999999999999"}) rejects([&] { (void)parse_points(bad); });

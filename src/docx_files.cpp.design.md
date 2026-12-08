@@ -19,3 +19,7 @@ Uses turjan::docx only. tests/model/docx_workflow.cpp checks open/undo/redo, dec
 ## D2 correctness increment
 
 After any modal omission approval, save_docx verifies that its exported immutable snapshot is still current before touching the destination. A change during approval throws RevisionConflict: existing bytes remain intact and the caller cannot falsely mark the newer state saved.
+
+## Readable issue grouping (2026-12-08)
+
+The local constexpr code/QName table supplies readable headings/details for the currently reported spacing, inline, columns, ligature, numbering and header/footer cases. Grouping and severity filtering precede display; duplicate heading/detail text is suppressed. Only table matches invoke the optional translator, so arbitrary source details cannot accidentally become message IDs. The mapping does not change import acceptance or omission consent.

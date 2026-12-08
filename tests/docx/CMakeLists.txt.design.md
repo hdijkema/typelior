@@ -28,3 +28,7 @@ insertion. Writer 0.3 routes document selection/geometry to that authority. All
 static consumers rebuild together; recovery/DOCX wire formats are unchanged.
 The host adds core-only block-selection contracts and a serial native Ctrl+A/
 physical-drag regression without private document fixtures.
+
+## Signed-indent consumer baseline (2026-12-08)
+
+Standalone installed DOCX tests require Turjan 0.22.3. The independent package script now checks signed physical side properties as strict admitted content; no GUI or private document is needed.

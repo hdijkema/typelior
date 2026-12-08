@@ -240,3 +240,7 @@ remain renderer/DOCX-free; ordinary builds never start Word or download files.
 Installed layout/renderer discovery now requires SDK 0.22.2. The rotated-frame
 producer receives the owned compact auto-row source fixture as an explicit path;
 its existing offline Word verifier also checks the compact source hash/columns.
+
+## Signed-indent layout baseline (2026-12-08)
+
+Installed layout consumers require Turjan 0.22.3. Existing raster/PDF and offline Word controls remain independent of native widgets; the paragraph producer includes an outdent origin/hit regression.

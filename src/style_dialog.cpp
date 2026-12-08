@@ -193,7 +193,7 @@ void Form::change(int operation) {
         else if (operation == 7) value.character = {};
         else {
             const auto current = style_draft_values(state, value).layout.left_indent;
-            value.layout.left_indent = std::clamp(current + (operation == 5 ? -240 : 240), 0, 14400);
+            value.layout.left_indent = static_cast<Twips>(std::clamp<std::int64_t>(std::int64_t(current) + (operation == 5 ? -240 : 240), std::min<Twips>(0,current), std::max<Twips>(14400,current)));
         }
         draft = std::move(value); sync_formatting(); refresh_preview();
     } catch (const std::exception& error) { fl_alert("%s", presentation.tr(error.what()).c_str()); }

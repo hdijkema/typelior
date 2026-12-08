@@ -204,14 +204,15 @@ void apply_preset_to(Document& document,const std::vector<ParagraphId>& targets,
 }
 
 // Relative indent keeps differences across a mixed selection; clamp the authored
-// nonnegative property without overflowing. Layout still enforces usable width.
+// toolbar range without overflowing. Preserve preexisting negative outdents;
+// the Paragraph dialog can author them. Layout still enforces usable width.
 void change_indent(Document& document, TextRange range, Twips delta) { change_indent_to(document,paragraph_targets(document.snapshot(),range),delta); }
 void change_indent_to(Document& document,const std::vector<ParagraphId>& targets, Twips delta) {
     const auto source = document.snapshot();
     document.edit("Change paragraph indent", [&](Edit& edit) {
         for (auto id : targets) {
             auto style = find_paragraph(*source, id).style;
-            const auto next = static_cast<Twips>(std::clamp<std::int64_t>(std::int64_t(style.layout.left_indent) + delta, 0, 14400));
+            const auto next = static_cast<Twips>(std::clamp<std::int64_t>(std::int64_t(style.layout.left_indent) + delta, std::min<Twips>(0,style.layout.left_indent), std::max<Twips>(14400,style.layout.left_indent)));
             if (next == style.layout.left_indent) continue;
             style.layout.left_indent = next;
             style.layout_origin = StyleOrigin::direct; edit.set_style(id, style);

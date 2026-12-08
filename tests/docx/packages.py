@@ -77,7 +77,30 @@ def qualify(executable, folder):
     qualify_theme_fallbacks(executable, folder)
     qualify_percentage_compatibility(executable, folder)
     qualify_outline_levels(executable, folder)
+    qualify_signed_indents(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
+
+
+def qualify_signed_indents(executable, folder):
+    """Signed physical paragraph sides survive direct/named export unchanged."""
+    properties='<x:ind x:start="-142" x:end="-284" x:hanging="72"/>'
+    rel=f'<Relationships xmlns="{R}"><Relationship Id="styles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'
+    styles=f'<x:styles xmlns:x="{W}"><x:style x:type="paragraph" x:styleId="Outdent"><x:name x:val="Outdent"/><x:pPr>{properties}</x:pPr></x:style></x:styles>'
+    for name,ppr,extra in [('direct',properties,[]),('named','<x:pStyle x:val="Outdent"/>',[("content/_rels/main.xml.rels",rel),("content/styles.xml",styles)])]:
+        source=folder/('signed-'+name+'.docx'); saved=folder/('signed-'+name+'-saved.docx')
+        source.write_bytes(package(f'<x:p><x:pPr>{ppr}</x:pPr><x:r><x:t>Margin text</x:t></x:r></x:p>',extra=extra))
+        result=run(executable,'inspect',source,saved)
+        assert 'negative-paragraph-indent' not in result
+        run(executable,'compare',source,saved)
+        with zipfile.ZipFile(saved) as archive:
+            found=[]
+            for part in ['word/document.xml','word/styles.xml']:
+                root=ET.fromstring(archive.read(part))
+                found.extend(root.findall(f'.//{{{W}}}ind'))
+            assert any(n.get(f'{{{W}}}left')=='-142' and n.get(f'{{{W}}}right')=='-284' and n.get(f'{{{W}}}hanging')=='72' for n in found)
+    for name,ppr in [('overflow','<x:ind x:start="-2147483649"/>'),('invalid','<x:ind x:end="oops"/>'),('spacing','<x:spacing x:before="-1"/>')]:
+        source=folder/('signed-bad-'+name+'.docx'); source.write_bytes(package(f'<x:p><x:pPr>{ppr}</x:pPr></x:p>'))
+        run(executable,'inspect',source,expected=1)
 
 
 def qualify_character_styles(executable, folder):

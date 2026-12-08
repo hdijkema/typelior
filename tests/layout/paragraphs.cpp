@@ -123,6 +123,21 @@ void scenarios(const FontFace& face, const FontFace& latin_only, const FontFace&
     require(std::abs(spaced_lines[2]->left + spaced_lines[2]->width / 2 - 11906 / 2.) < .001,
             "Center alignment did not use physical page coordinates");
 
+    // Signed side indents extend into the page margins; caret/hit geometry must
+    // use those same coordinates without clipping at the ordinary body origin.
+    Document outdent;
+    outdent.edit("Signed paragraph margins",[](Edit& edit) {
+        edit.insert({1,0},"Margin text\nSecond line");
+        auto style=find_paragraph(edit.state(),1).style;
+        style.layout.left_indent=-142; style.layout.right_indent=-284; style.layout.first_line_indent=-72;
+        edit.set_style(1,style);
+    });
+    const auto outside=layout_document(outdent.snapshot(),fonts); const auto outside_lines=lines(outside);
+    require(outside.issues.empty() && outside_lines.size()==2 && outside_lines[0]->left==1226 && outside_lines[1]->left==1298,
+        "Signed side/first-line indents did not preserve physical origins");
+    const auto hit=hit_test(outside,0,1226,outside_lines[0]->top+outside_lines[0]->height/2);
+    require(hit.at.paragraph==1 && hit.at.byte_offset==0,"Margin outdent cannot be hit at its real origin");
+
     Document bidi;
     bidi.edit("Mixed bidi", [](Edit& e) { e.insert({1, 0}, "abc \xD7\xA9\xD7\x9C\xD7\x95\xD7\x9D 123"); });
     const std::vector<FontBinding> fallback{{"Liberation Serif", false, false, {latin_only, face}}};

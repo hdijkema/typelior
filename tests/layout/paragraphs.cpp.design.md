@@ -40,3 +40,7 @@ explicitly. Existing body pagination/geometry assertions remain unchanged.
 The former nested rejection now requires successful two-cell geometry. Rejection
 is tested with an explicit page break inside the inner cell instead, maintaining
 the unsupported-cell-break contract without treating supported nesting as an error.
+
+## Outdent geometry (2026-12-08)
+
+A two-line synthetic paragraph with left=-142, right=-284 and first=-72 must produce first origin 1226 and second origin 1298 twips in the default page frame. Hit-testing at the actual margin origin resolves byte zero and layout emits no issue. This establishes physical side coordinates, not full Word paragraph fidelity.

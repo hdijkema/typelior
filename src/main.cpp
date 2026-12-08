@@ -291,8 +291,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     less->resize(0, 0, 36, 28); less->tooltip("Decrease selected paragraph indents");
     auto* more = action_button("", indent_more, typelior::icons::indent_more, 20);
     more->resize(40, 0, 36, 28); more->tooltip("Increase selected paragraph indents");
-    auto* settings = action_button("", paragraph_settings, typelior::icons::paragraph, 20);
-    settings->resize(96, 0, 40, 28); settings->tooltip("Paragraph formatting");
+    auto* settings = action_button("", toggle_formatting_marks, typelior::icons::paragraph, 20);
+    settings->resize(96, 0, 40, 28); settings->tooltip("Show/hide formatting marks (Ctrl+Shift+8)"); settings->type(FL_TOGGLE_BUTTON);
     indent_row->resizable(nullptr); indent_row->end();
     paragraph_column.add_control(*indent_row);
     auto* launcher = new Fl_Css_Widget<fltk_ribbon::DialogLauncher>(presentation_.stylesheet(),0,0,16,16);
@@ -329,6 +329,9 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     menu->add("&View/&Styles pane",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->show_styles(); },this);
     menu->add("&Format/&Paragraph...", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->paragraph_dialog(); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
+    menu->add("&View/Formatting &marks",FL_CTRL|FL_SHIFT|'8',[](Fl_Widget*,void* p) {
+        static_cast<Application*>(p)->execute(toggle_formatting_marks);
+    },this,FL_MENU_TOGGLE);
     auto& insert_page = ribbon_->add_page("&Insert");
     auto& tables = insert_page.add_group("Tables", 156);
     auto* table_action=action_button("Table",table_picker,typelior::icons::table,28,true);
@@ -531,6 +534,10 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
         presentation_.language(std::string_view(tag)=="en" ? "en" : "nl");
         char directory[1024]{}; preferences_->get("docxDirectory",directory,"",sizeof(directory));
         docx_directory_=directory;
+#ifdef TYPELIOR_PAGED_PREVIEW
+        int marks=0; preferences_->get("formattingMarks",marks,0); formatting_marks_=marks!=0;
+        left_->formatting_marks(formatting_marks_);
+#endif
     }
     selection();
     connection_ = document_->observe(changed, this);
@@ -1065,6 +1072,7 @@ void Application::new_window() {
     auto window = std::make_unique<Fl_Double_Window>(800, 750, "Typelior | Shared document");
     auto* view = new Fl_Paged_Writer_View(0, 0, 800, 750, session_);
     configure_table_context(*view);
+    view->formatting_marks(formatting_marks_);
     window->end(); window->resizable(view); window->size_range(400, 300);
     view->callback([](Fl_Widget* widget, void* context) {
         auto& app = *static_cast<Application*>(context);
@@ -1197,6 +1205,7 @@ void Application::status() {
     const auto selected_grid=active_->table_selection();
     for(const auto& [index,id]:menu_ids_) {
         bool controlled=false,enabled=in_table && active_->editable();
+        if(id=="Formatting &marks") menu_->mode(index,FL_MENU_TOGGLE|(formatting_marks_ ? FL_MENU_VALUE : 0));
         if(id=="Delete &row") { menu_->replace(index,(presentation_.tr("Delete selected &rows")+" ("+std::to_string(selected_grid ? selected_grid->rows : 1)+")").c_str()); controlled=true; }
         if(id=="Delete &column") { menu_->replace(index,(presentation_.tr("Delete selected &columns")+" ("+std::to_string(selected_grid ? selected_grid->columns : 1)+")").c_str()); controlled=true; }
         if(id=="&Delete table") { menu_->replace(index,presentation_.tr("&Delete table and contents").c_str()); controlled=true; }
@@ -1252,6 +1261,12 @@ void Application::status() {
 #endif
         }
         if (command == toggle_dark) static_cast<Fl_Button*>(widget)->value(dark_);
+        if (command == toggle_formatting_marks) {
+            static_cast<Fl_Button*>(widget)->value(formatting_marks_);
+#ifndef TYPELIOR_PAGED_PREVIEW
+            enabled=false;
+#endif
+        }
         if (enabled != bool(widget->active())) { if (enabled) widget->activate(); else widget->deactivate(); }
     }
 #ifdef TYPELIOR_PAGED_PREVIEW
@@ -1303,6 +1318,16 @@ void Application::changed(void* context, const Change& change) noexcept {
 void Application::execute(Command command) {
     try {
         if (command == toggle_ribbon) { ribbon_->collapsed(!ribbon_->collapsed()); return; }
+        if (command == toggle_formatting_marks) {
+#ifdef TYPELIOR_PAGED_PREVIEW
+            formatting_marks_=!formatting_marks_;
+            left_->formatting_marks(formatting_marks_);
+            for(auto& extra:extra_windows_) extra.view->formatting_marks(formatting_marks_);
+            if(preferences_) { preferences_->set("formattingMarks",int(formatting_marks_)); preferences_->flush(); }
+            status();
+#endif
+            return;
+        }
         if (command == focus_ribbon) { Fl::focus(&ribbon_->tabs()); ribbon_->tabs().redraw(); return; }
         if (command == undo || command == redo) {
 #ifdef TYPELIOR_PAGED_PREVIEW

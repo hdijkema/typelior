@@ -71,7 +71,8 @@ void change_indent_to(turjan::Document&,const std::vector<turjan::ParagraphId>&,
 ParagraphFormat paragraph_format(const turjan::Snapshot& state, turjan::TextRange range);
 void apply_format(turjan::Document& document, turjan::TextRange range, const ParagraphFormatPatch& patch);
 void apply_preset(turjan::Document& document, turjan::TextRange range, ParagraphPreset preset);
-// Relative left indent, clamped to 0..14400 twips; an unchanged clamp is a no-op.
+// Relative left indent uses 0..14400 twips, extended to retain an existing
+// out-of-range value. An outward clamp is a no-op; inward steps retain precision.
 void change_indent(turjan::Document& document, turjan::TextRange range, turjan::Twips delta);
 // Bundled names first, followed by OS metadata in the native paginated build.
 const std::vector<std::string>& font_families();
