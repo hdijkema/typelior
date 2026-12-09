@@ -223,3 +223,11 @@ v27 only for endnotes, widening enum admission only at that version; v1-v26 byte
 and note-free documents keep their previous profile. DOCX, numbering, layout and
 native note navigation remain explicit later gates; no file admission is added.
 See ADR 103 and the synthetic typelior-endnote-model regression.
+
+## Atomic inline note references (2026-12-09)
+
+Managed inline note references select conditional v28 and all preceding blocks.
+A final count/unique-note-ID list marks ownership explicitly; the placeholder alone
+is not enough. Decoder rejects unknown/duplicate/non-note IDs, malformed markers/
+anchors through canonical validation, truncated/trailing data and older versions.
+Unmanaged notes/ordinary text retain v1-v27 byte profiles. SQLite is unchanged.

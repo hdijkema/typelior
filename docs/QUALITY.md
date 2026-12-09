@@ -2647,3 +2647,59 @@ its separate section above; no new live Word/PDF fidelity claim is added.
 Installed viewport regressions **14/14**, 30.88 s
 (build/viewport/endnotes-qualified.log), rebuilt against installed engine 0.27 /
 writer 0.9. Dependency deliveries: engine **21ad1ca**, writer **057681b**.
+
+
+## Source-addressable note references (2026-12-09)
+
+SDK 0.28 / writer 0.10 provide owned U+FFFC note atoms with ordinary UTF-8 source
+positions. A matching explicit object flag and exclusive after-affinity bookmark
+are required; literal replacement characters do not create ownership. Source erase
+and explicit object removal use the canonical note closure/history. Conditional v28
+persists unique managed note IDs; older profiles/SQLite remain unchanged.
+
+Final Windows qualification:
+
+- Complete source application/model suite **46/46**, 106.57 s
+  (build/Release/note-references-qualified.log).
+- Focused model **1/1**, 0.39 s
+  (build/Release/note-references-focused-final.log).
+- Installed public core/layout consumer **1/1**, 0.19 s
+  (build/layout/note-references-boundary.log): source sides, deletion/Undo/Redo,
+  a late note-content range and conservative note-layout rejection between
+  successful ordinary layout controls using the pinned font. The other layout
+  executables were not rerun or counted as new SDK 0.28 evidence.
+- Rebuilt installed viewport suite **14/14**, 16.85 s
+  (build/viewport/note-references-qualified.log).
+- Installed DOCX roundtrip/independent packages/mutations/pinned corpus **4/4**,
+  77.92 s (build/docx-io/note-references-qualified.log).
+- Standalone installed-engine writer contracts/example **2/2**, 0.68 s
+  (fltk-writer/build/ui-split/note-references-qualified.log).
+- Standalone engine **1/1**, 0.21 s
+  (turjan-docengine/build/full/note-references-final.log).
+
+The initial focused model failed at the common-story selection endpoint validator,
+which still used untailored Unicode boundaries near Prepend/Extend neighbors
+(build/Release/note-references-focused.log). Production selection validation now
+shares editing_boundaries with editor motion/normalization. A newly unused local
+was removed; local anchor-ID sets avoid quadratic lookup in the boundary/erase
+selection scans. Final focused/full runs above use the corrected production code.
+Existing source-build intermediate-directory and legacy test warnings remain;
+no warning-free/clean-machine qualification is claimed.
+
+The source probe covers two independent editors and note-content live ranges,
+Shift/ordinary motion, both deletion keys, replacement, explicit removal, adjacent
+notes, mixed Ctrl+A and nested cell clearing, exact Undo, immutable readers,
+left/right insertion, split/join and UTF-8 case maps. Prepend/Extend tailoring is
+separate from unchanged Unicode segmentation of plain/literal text. Malformed slot/
+anchor roles, partial scalar erasure, aborted allocation, caller-name collisions,
+downgraded/truncated/duplicate/unknown v28 data and literal-copy behavior are covered.
+
+Plain copying retains only U+FFFC, without cloning note body/appearance/reference
+metadata. Rich note clipboard remains open. Actual note numbering/layout/PDF,
+native note contexts and DOCX admission remain explicitly unsupported; strict DOCX
+export and installed layout negative controls keep those boundaries enforced.
+No private source content/media was published, no private-corpus preservation score
+was refreshed, and no new actual-input or live Word/PDF parity is claimed. The
+next D8 work is reference numbering/appearance and retained inline/note flow geometry.
+
+Dependency deliveries: engine **e1b8371 (0.28.0)**, writer **01bd29d (0.10.0)**.

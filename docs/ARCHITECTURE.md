@@ -326,3 +326,17 @@ roles. Numbering, inline reference geometry, note navigation/editing UI and DOCX
 mapping are still separate gates. The renderer and strict DOCX path continue to
 report/reject unimplemented note content; no invisible note is called supported.
 The preceding ligature preview remains an independently qualified delivery.
+
+## Atomic note references (2026-12-09)
+
+SDK 0.28 / writer 0.10 match the enlarged AnchoredObject inline-reference flag.
+Headless TextEditor body/cell selection and deletion use one source-addressable
+U+FFFC atom; ownership and Undo remain in Turjan. Typelior checkpoint v28 persists
+managed note IDs explicitly. Plain copy/paste retains only a literal object scalar,
+without cloning note bodies or reference metadata. No clipboard access is performed
+by the engine tests.
+
+This completes the source/edit prerequisite only. The paginated view still rejects
+note documents until generated marker geometry, note flow and editing contexts are
+implemented; DOCX strict admission remains unchanged. No native note UI or complete
+Word support is claimed. See ADR 104, the shared ROADMAP and QUALITY evidence.

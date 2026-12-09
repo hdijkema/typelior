@@ -91,3 +91,10 @@ Endnote ownership selects a complete v26-shaped payload with version 27; only th
 are appended StoryKind 4 and AnchoredKind 3 admitted. Earlier enum bounds and
 ordinary/footnote-only bytes remain unchanged. The public codec signatures and
 SQLite schema do not change; decoded topology is validated before publication.
+
+## Managed inline reference ownership v28
+
+The public signatures are unchanged. A final unique managed-note ID set enables
+source-slot ownership; literal U+FFFC alone carries none. Canonical decode validates
+exclusive anchors/slots and note topology before publication. Prior profiles and
+SQLite remain unchanged. See the implementation design and recovery contract.

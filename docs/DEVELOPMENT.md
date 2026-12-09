@@ -1027,3 +1027,17 @@ CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE to build/Release/table-spans, while an ol
 executable can remain at the conventional path. BUILD.txt records the source and
 dependency revisions, scope and binary hash. Never launch or replace user windows
 automatically. A preview is published only after its owning campaign succeeds.
+
+## Atomic note references (2026-12-09)
+
+SDK 0.28 / writer 0.10 match the enlarged AnchoredObject inline-reference flag.
+Headless TextEditor body/cell selection and deletion use one source-addressable
+U+FFFC atom; ownership and Undo remain in Turjan. Typelior checkpoint v28 persists
+managed note IDs explicitly. Plain copy/paste retains only a literal object scalar,
+without cloning note bodies or reference metadata. No clipboard access is performed
+by the engine tests.
+
+This completes the source/edit prerequisite only. The paginated view still rejects
+note documents until generated marker geometry, note flow and editing contexts are
+implemented; DOCX strict admission remains unchanged. No native note UI or complete
+Word support is claimed. See ADR 104, the shared ROADMAP and QUALITY evidence.

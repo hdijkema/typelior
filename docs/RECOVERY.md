@@ -375,3 +375,14 @@ A downgraded payload containing endnote roles rejects, as do missing owners,
 mismatched note kinds, cycles, truncation and trailing bytes. Ordinary/footnote-only
 states keep their earlier exact profile. SQLite and background recovery are unchanged.
 There is no new file-import or render admission implied by decoding these values.
+
+## Conditional managed-reference profile v28
+
+An inline_reference flag selects v28 plus all preceding extension blocks. The last
+block contains only a count and unique note object IDs. Decoder bounds the count,
+rejects missing/duplicate/non-note identities and sets their flags before full
+canonical validation of the slot bytes, exclusive anchor, role and ownership.
+Truncation/trailing bytes and downgraded payloads reject. A literal U+FFFC without
+a flag is plain text and cannot recreate a note. Unmanaged notes and ordinary
+states keep their v1-v27 profiles. SQLite and the recovery worker/CAS policy are
+unchanged; older applications reject v28.

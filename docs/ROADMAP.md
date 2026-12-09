@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-09**. The current increment is Turjan++ **0.27.0**, writer
-**0.9.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-09**. The current increment is Turjan++ **0.28.0**, writer
+**0.10.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -2069,16 +2069,19 @@ DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
    - [x] Distinct appended endnote object/story roles, matching ownership validation,
      body reference maps, independent edits, deletion/Undo and conditional recovery
      v27. Existing footnote values and older payloads retain their meaning (SDK 0.27).
-   - [ ] Define atomic, source-addressable inline reference slots with before/after
+   - [x] Define atomic, source-addressable inline reference slots with before/after
      caret positions and deletion semantics; a collapsed attachment alone is not
-     sufficient for normal Backspace/Delete, selection and copy behavior.
+     sufficient for normal Backspace/Delete, selection and copy behavior. SDK 0.28
+     uses owned U+FFFC slots, tailored editing boundaries and conditional recovery
+     v28. Plain UTF-8 copy retains the character only; rich note cloning stays open.
    - [ ] Preserve reference appearance, effective numbering/start/restart/placement
      and separators needed by the actual document; distinguish Word defaults
      (endnote lowerRoman) from the OOXML specification's default.
 2. Shared geometry and editing.
    - [ ] Generated inline number slots with stable source positions, wrapping,
      caret/hit/selection, note-body flow, PDF and revision-bound navigation.
-   - [ ] Native note editing/return-to-reference and atomic insertion/removal.
+   - [ ] Native note editing/return-to-reference and insertion/removal UI.
+   - [ ] Rich note copy/paste preserving owned bodies, appearance and references.
 3. File and acceptance qualification.
    - [ ] Resolve note parts/relationships, note IDs and own-marker runs without
      flattening body text; malformed/missing/duplicate references reject.
@@ -4501,3 +4504,20 @@ The first source run was 44/45 because the new fixture assumed TextEditor note
 selection was already enabled. The corrected ownership-scope probe passes and
 explicitly guards that pending interface. See ADR 103 and QUALITY for full evidence;
 no full 45/45 rerun or actual-document note admission is implied.
+
+
+## Atomic note references delivered (2026-12-09)
+
+- [x] SDK 0.28 managed U+FFFC source slots with exclusive after-affinity anchors;
+  distinct caret sides, selection, Backspace/Delete and source replacement.
+- [x] Shared ownership deletion/Undo, nested table and mixed Ctrl+A cleanup,
+  literal-copy distinction, Unicode-adjacent boundaries and conditional recovery v28.
+- [x] Full source 46/46, installed boundary 1/1, viewport 14/14, DOCX 4/4,
+  writer 2/2 and standalone core 1/1. Evidence/initial selection-path failure are
+  retained in QUALITY. Static consumers now match writer 0.10 / SDK 0.28.
+- [ ] Numbering/appearance policy, generated reference geometry, note flow and
+  native note-body contexts remain D8's next gates. Rich note clipboard and strict
+  DOCX note mapping are not implied by raw UTF-8 copy or canonical source editing.
+
+This completes the source/edit prerequisite; note rendering still explicitly rejects
+unsupported flow. No real-document note or fresh Word/PDF parity claim is added.
