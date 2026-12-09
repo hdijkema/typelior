@@ -79,7 +79,28 @@ def qualify(executable, folder):
     qualify_outline_levels(executable, folder)
     qualify_signed_indents(executable, folder)
     qualify_contextual(executable, folder)
+    qualify_hyperlinks(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
+
+
+def qualify_hyperlinks(executable, folder):
+    """Independent external/internal XML, UTF-8 ranges and hostile relationship data."""
+    office='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    rel=f'<Relationships xmlns="{R}"><Relationship Id="mail" Type="{office}/hyperlink" Target="mailto:example@example.invalid?subject=A&amp;body=B" TargetMode="External"/></Relationships>'
+    body=f'<x:p xmlns:h="{office}"><x:r><x:t>Before </x:t></x:r><x:hyperlink h:id="mail" x:tooltip="Mail info" x:history="1"><x:r><x:t>caf&#233;</x:t></x:r><x:r><x:rPr><x:i/></x:rPr><x:t> link</x:t></x:r></x:hyperlink><x:r><x:t> after</x:t></x:r></x:p>'
+    source=folder/'hyperlinks.docx';saved=folder/'hyperlinks-saved.docx'
+    source.write_bytes(package(body,extra=[('content/_rels/main.xml.rels',rel)]))
+    run(executable,'inspect',source,saved);run(executable,'compare',source,saved)
+    with zipfile.ZipFile(saved) as archive:
+        doc=ET.fromstring(archive.read('word/document.xml'));nodes=doc.findall(f'.//{{{W}}}hyperlink')
+        assert nodes and all(n.get(f'{{{W}}}tooltip')=='Mail info' for n in nodes)
+        relationships=ET.fromstring(archive.read('word/_rels/document.xml.rels'))
+        links=[n for n in relationships if n.get('Type')==office+'/hyperlink']
+        assert len(links)==1 and links[0].get('Target')=='mailto:example@example.invalid?subject=A&body=B' and links[0].get('TargetMode')=='External'
+    internal=folder/'internal-hyperlink.docx';internal.write_bytes(package('<x:p><x:bookmarkStart x:id="0" x:name="top"/><x:r><x:t>Top</x:t></x:r><x:bookmarkEnd x:id="0"/><x:hyperlink x:anchor="top"><x:r><x:t>Jump</x:t></x:r></x:hyperlink></x:p>'))
+    run(executable,'inspect',internal,folder/'internal-saved.docx');run(executable,'compare',internal,folder/'internal-saved.docx')
+    for name,value in [('missing',rel.replace('Id="mail"','Id="other"')),('duplicate',rel.replace('</Relationships>',rel[rel.index('<Relationship Id='):rel.index('</Relationships>')]+'</Relationships>')),('wrong-role',rel.replace('/hyperlink','/image')),('internal-target',rel.replace('TargetMode="External"','TargetMode="Internal"'))]:
+        bad=folder/('hyperlink-'+name+'.docx');bad.write_bytes(package(body,extra=[('content/_rels/main.xml.rels',value)]));run(executable,'inspect',bad,expected=1)
 
 
 def qualify_contextual(executable, folder):

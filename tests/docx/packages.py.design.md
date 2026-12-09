@@ -38,3 +38,7 @@ Synthetic alternate-prefix packages check empty/true/0 on-off spellings, indepen
 ## Default-byte preservation (2026-12-09)
 
 A default false may be omitted by export; XML assertions accept absence or val=0 while strict semantic comparison still requires false. The inherited-true cancellation case remains covered by model/DOCX tests.
+
+## Independent hyperlink OPC checks (2026-12-09)
+
+Alternate-prefix inputs check external mailto relationships, escaped query data, styled runs, tooltip and internal bookmark anchors. Emitted ZIP/XML is inspected independently and strict semantic reimport compared. Missing/duplicate/wrong-role/internal-mode relationships must reject; no test launches a URI or contacts the target.

@@ -329,6 +329,8 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     menu->add("&View/&Styles pane",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->show_styles(); },this);
     menu->add("&Format/&Paragraph...", 0, [](Fl_Widget*, void* p) { static_cast<Application*>(p)->paragraph_dialog(); }, this);
 #ifdef TYPELIOR_PAGED_PREVIEW
+    menu->add("&Insert/&Hyperlink...",FL_CTRL|'k',[](Fl_Widget*,void* p) { static_cast<Application*>(p)->hyperlink_dialog(); },this);
+    menu->add("&Insert/Remove hyperlink",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->remove_hyperlink(); },this);
     menu->add("&View/Formatting &marks",FL_CTRL|FL_SHIFT|'8',[](Fl_Widget*,void* p) {
         static_cast<Application*>(p)->execute(toggle_formatting_marks);
     },this,FL_MENU_TOGGLE);

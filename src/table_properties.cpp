@@ -383,6 +383,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
 // Native menu composition stays with the host; embedding applications replace the
 // entire callback. Both ribbon and context actions use Application::execute.
 void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& view) {
+    configure_content_context(view);
     view.table_context_menu([this](auto& source,const auto& context) {
         active_=&source; Fl_Widget_Tracker alive(&source);
         auto* parent=Fl_Group::current(); Fl_Group::current(nullptr);

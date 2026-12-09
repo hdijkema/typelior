@@ -397,3 +397,8 @@ Installed builds now require writer 0.4.0 for the public formatting_marks view A
 ## Contextual spacing SDK baseline (2026-12-09)
 
 Installed consumers require engine 0.23.0 and, where used, rebuilt writer 0.5.0. The enlarged public layout aggregate must match all static object code. The headless layout suite additionally qualifies actual contextual spacing through contextual.cpp.
+
+
+## Hyperlink ABI baseline (2026-12-09)
+
+Installed consumers require engine 0.24 and rebuilt writer 0.6 where used. Source mode uses matching sibling targets. New model/input executables qualify semantic link ranges and native host callback routing. No dependency download or application database enters these consumers.

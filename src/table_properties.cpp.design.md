@@ -93,3 +93,7 @@ materialized before the table-default change in both preflight and final commit,
 so a later default edit cannot change sides already shown as explicit. Side edits
 then apply after new defaults, affecting only their requested sides. The native
 regression checks an untouched explicit side as well as edited/default top values.
+
+## Coordinated context hooks (2026-12-09)
+
+configure_table_context first installs the independent content/link hook, then retains existing table actions. A body/link context can be handled before cell fallback; ordinary nonlink cells keep the complete table menu. Presentation stays in fltk-css.

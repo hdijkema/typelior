@@ -2439,3 +2439,60 @@ child captures). English and Dutch Paragraph spacing views in light/dark were
 visually inspected: the added checkbox fits within the existing compact tab and
 uses the shared tri-state/themed control. No capture is checked into source.
 Delivery: engine dca47a6 (0.23.0), writer 21b654a (0.5.0).
+
+## Evaluation target: semantic hyperlinks (2026-12-09)
+
+The requested local evaluation document now drives the consolidated ROADMAP.
+The read-only inventory is 40 body paragraphs, 2932 body text characters, 12 list
+paragraphs, two mail links, one endnote and a default header with two PNG images.
+The target is **not yet fully supported**: lists, ligature policy, endnote and
+header/inline-image semantics remain required. No adjacent Word PDF is available;
+roundtrip evidence does not establish visual equivalence.
+
+Engine 0.24/writer 0.6 add semantic scalar-byte spans, text edit projections and
+host-owned activation/context hooks. Conditional recovery v24 retains targets and
+tooltips; previous link-free byte profiles remain unchanged. Ctrl+K native drafts,
+unlink/Undo, mocked Ctrl-click/readonly activation and replaceable context handlers
+are tested without launching a URI or using the system clipboard.
+
+Qualification:
+
+- Engine document contracts **1/1**, 0.16 s
+  (turjan-docengine/build/full/hyperlinks-qualified.log).
+- Standalone installed-engine writer contracts/example **2/2**, 0.76 s
+  (fltk-writer/build/ui-split/hyperlinks-qualified.log).
+- Source application/model suite **42/42**, 100.66 s
+  (build/Release/hyperlinks-qualified.log).
+- Installed strict DOCX, independent ZIP/XML, mutations and pinned corpus **4/4**,
+  44.15 s (build/docx-io/hyperlinks-full.log). Cases include styled external mailto,
+  internal bookmarks and missing/duplicate/wrong-role/nonexternal relationships.
+- Installed viewport/input consumer **14/14**, 22.06 s
+  (build/viewport/hyperlinks-qualified.log).
+- Installed headless layout/PDF/reference suite **50/50**, 71.48 s
+  (build/layout/hyperlinks-qualified.log). This retains existing source-hashed
+  Word observations; no new live Word comparison is claimed.
+
+The initial modal test timed out because post-edit selection required still-pending
+layout. Fail-fast smoke diagnostics exposed that error; selecting canonical text
+directly fixes it. A final focused native probe also exercises a link ending inside
+a combining grapheme: **1/1**, 1.30 s
+(build/Release/hyperlink-ui-final.log), after the full source run above. This is
+combined evidence, not a second full-suite run. Earlier failure logs remain local.
+The DOCX-only wrapper now uses the existing test-process NativeEvents boundary;
+this isolates physical input but does not prove a cause for the earlier unrelated
+intermittent Open/Redo observation.
+
+The first installed viewport build found an obsolete engine header under the old
+combined install-paged prefix. Reconfiguration to the separate install-ui writer
+and install-full engine packages removes that stale header shadow. The successful
+14-test campaign above uses those separate installed packages.
+
+Local build/evaluation-compatibility/hyperlinks-report.json checks both actual mail
+targets, tooltips and link text against an explicitly partial saved copy: all equal,
+original SHA-256 unchanged. Strict import still exits 3 for the remaining features;
+the partial copy is not counted as complete preservation. Private inputs, target
+URLs, media, filenames and reports are ignored/local and never published.
+General multi-paragraph link creation, rich clipboard and PDF annotations remain
+open; the next target slice is actual decimal/bullet list semantics and layout.
+
+Dependency deliveries: engine **5503f86** (0.24.0), writer **77c5805** (0.6.0).

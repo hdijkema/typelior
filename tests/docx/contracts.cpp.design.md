@@ -15,3 +15,7 @@ Exit codes: 0 success, 1 invalid/failed operation, 3 unsupported feature with a 
 ## Relationships and qualification
 
 Links `turjan::docx` from an installed SDK or an explicit engine source checkout. Driven by packages.py, corpora.py, mutations.py and verify-word.py. Passing roundtrips cover the declared strict profile only, not arbitrary Word fidelity.
+
+## Semantic hyperlink comparison (2026-12-09)
+
+The independent canonical compare now includes complete hyperlink ranges, targets and tooltips in each paragraph. Equality is independent of relationship IDs and XML segmentation; existing character/layout/bookmark/table checks remain.

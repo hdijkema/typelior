@@ -71,6 +71,15 @@ private:
     void font_dialog();
     void choose_style(typelior::ParagraphPreset preset);
     void paragraph_dialog();
+#ifdef TYPELIOR_PAGED_PREVIEW
+    void hyperlink_dialog();
+#ifdef TYPELIOR_TEST_CAPTURE
+    void test_hyperlinks();
+#endif
+    void remove_hyperlink();
+    void open_hyperlink(std::string target);
+    void configure_content_context(fltk_writer::Fl_Paged_Writer_View&);
+#endif
     void manage_styles(std::string key = {},bool create = false);
     void show_styles();
     void refresh_style_pane();

@@ -198,3 +198,7 @@ re-encoding and malformed outline rejection.
 ## Conditional contextual payload v23 (2026-12-09)
 
 contextual_spacing selects v23 when any resolved paragraph is true or any definition authors true/false. All prior extension blocks are emitted first, followed by complete ID-keyed paragraph booleans and definition presence/value pairs. Decode checks counts, IDs, duplicates, boolean values, truncation/trailing data and canonical style-cache consistency before publication. Old payloads decode false/absent. Documents without the property retain their previous byte profile; SQLite schema is unchanged. Older applications reject v23 explicitly.
+
+## Conditional hyperlink payload v24 (2026-12-09)
+
+Links select v24, emitting all prior extension blocks then complete paragraph-ID link arrays with bounded scalar offsets and UTF-8 target/tooltip strings. Decoder rejects missing/duplicate/unknown IDs, outside ranges, noncanonical spans, truncation and trailing bytes before canonical publication. Empty-link documents keep their prior byte profile. SQLite schema is unchanged; old binaries reject new payloads explicitly.

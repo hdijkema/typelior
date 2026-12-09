@@ -283,3 +283,7 @@ canonical semantics and remain open in the single roadmap.
 ## Contextual paragraph flow (2026-12-09)
 
 Paragraph dialog -> optional direct/style flag -> immutable canonical source -> one story-local measured spacing vector -> body/cell/rotated/keep flow -> retained geometry -> screen/PDF. The flag never rewrites authored before/after amounts. Fragment units retain effective gaps rather than recomputing adjacency after splitting. Host codec v23 preserves true/false/absence; the engine stays independent of the UI/recovery database.
+
+## Evaluation target and hyperlink slice
+
+Ctrl+K/context action -> native private draft -> one canonical Edit::set_hyperlink/text edit -> immutable Paragraph spans -> shared history/recovery/DOCX. Native input uses canonical hit geometry and host callbacks for activation/context. Typelior alone owns http/https/mailto/internal-bookmark policy; no import/paint fetches a URI. The complete supplied evaluation target also needs lists, ligatures, endnote and header pictures, tracked in the single ROADMAP.

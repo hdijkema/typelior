@@ -168,3 +168,7 @@ The new alinea spacing checkbox has an English source ID and a Dutch label. This
 ## Contextual spacing qualification (2026-12-09)
 
 The separately unsupported legacy table contextual-spacing switch also has a Dutch diagnostic heading.
+
+## Hyperlink labels (2026-12-09)
+
+English menu/dialog/error IDs have Dutch labels for insertion, editing, removing, opening and address copying. URI/text values are authored data and never translated.

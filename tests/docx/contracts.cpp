@@ -153,6 +153,7 @@ void compare_story(const DocumentState &a, StoryId ai, const DocumentState &b, S
             const auto &p = find_paragraph(a, x.id);
             const auto &q = find_paragraph(b, y.id);
             require(p.text == q.text, "UTF-8 text changed");
+            require(p.hyperlinks == q.hyperlinks,"Hyperlink ranges/targets changed");
             require(p.style.layout == q.style.layout, "Paragraph layout changed: " + p.text);
             for (std::size_t byte = 0; byte <= p.text.size(); ++byte)
                 require(character_style_at(p, byte) == character_style_at(q, byte),

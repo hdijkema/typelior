@@ -128,3 +128,7 @@ docx_test is exposed only in native-test paged-view builds; it is a synthetic qu
 ## Formatting-mark preference (2026-12-08)
 
 Application owns a bool and toggle_formatting_marks command for its coordinated windows. The writer API remains per-view; Typelior chooses to apply the preference to all current and subsequently opened shared views. This is UI state, separate from document snapshots/history.
+
+## Hyperlink workflows (2026-12-09)
+
+Private application methods own the native link draft, removal, URI activation policy and per-view generic content handlers. The writer holds callbacks borrowing this Application, which outlives its owned views. Test-only modal probes stay behind the existing capture build definition.

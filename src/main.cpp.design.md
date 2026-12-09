@@ -218,3 +218,7 @@ The Home pilcrow button and View menu route to toggle_formatting_marks; Ctrl+Shi
 ## Contextual direct/style actions (2026-12-09)
 
 Paragraph-dialog drafts read contextual_spacing from mixed state, write accepted patches and preserve it when updating a named style from selection. Paragraph-only command routing includes the new flag. Canonical engine layout determines spacing; the application does not compute neighbor gaps.
+
+## Discoverable hyperlink actions (2026-12-09)
+
+Insert/Hyperlink (Ctrl+K) and Remove hyperlink use the existing translated menu routing. New and current shared views receive content hooks through configure_table_context. Document state/undo remain canonical; URI launch is only an explicit application action.

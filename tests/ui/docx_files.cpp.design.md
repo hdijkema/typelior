@@ -34,3 +34,7 @@ or Word. Tests run only in isolated application smoke state.
 ## Redo diagnostic (2026-12-09)
 
 The synthetic Open/Undo/Redo assertion includes expected/current source text and history labels on failure, to investigate an intermittent native workflow failure rather than attributing it to a layout change without evidence. Only test-generated text is included; user content is never read. Repeated serial qualification is recorded in QUALITY.md.
+
+## Native fixture input isolation (2026-12-09)
+
+docx_test now owns a NativeEvents input boundary, preventing unsolicited physical keys/mouse from editing the synthetic fixture while timers/layout/native paint run. The same wrapper exercises actual link modal Cancel/OK/unlink/Undo before the original strict DOCX workflow. Source/history diagnostics remain on Open/Redo failure.

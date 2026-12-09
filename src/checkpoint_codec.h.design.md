@@ -66,3 +66,10 @@ SQLite schema is unchanged. Engine 0.21/writer 0.2 require rebuilt consumers.
 ## Conditional contextual spacing
 
 The unchanged encode/decode API additionally supports conditional v23. False/absent defaults retain old payload meaning; explicit false definitions are preserved. See the implementation design and RECOVERY.md. No SQLite migration occurs.
+
+## Semantic hyperlinks
+
+Conditional v24 appends complete per-paragraph UTF-8 link ranges, target and tooltip
+values. Earlier payloads remain readable and link-free states keep their previous
+exact bytes. Invalid/truncated/duplicate records reject before publishing a
+DocumentCheckpoint; the SQLite container is unchanged.

@@ -6,6 +6,15 @@ namespace {
 // The English source ID stays stable. Native menus copy returned UTF-8 labels;
 // this small built-in catalog requires no installation/runtime search path.
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
+    {"&Hyperlink...","&Koppeling..."}, {"Hyperlink...","Koppeling..."}, {"Hyperlink","Koppeling"},
+    {"Remove hyperlink","Koppeling verwijderen"}, {"Open hyperlink","Koppeling openen"}, {"Edit hyperlink...","Koppeling bewerken..."},
+    {"Copy link address","Koppelingsadres kopieren"}, {"Address","Adres"}, {"Tooltip","Scherminfo"},
+    {"The link target was not found.","Het doel van de koppeling is niet gevonden."},
+    {"This link type cannot be opened here.","Dit type koppeling kan hier niet worden geopend."},
+    {"The link could not be opened.","De koppeling kon niet worden geopend."},
+    {"Select link text within one paragraph.","Selecteer koppelingstekst binnen een alinea."},
+    {"Enter link text and an address.","Vul koppelingstekst en een adres in."},
+    {"Invalid hyperlink target or tooltip","Ongeldig koppelingsadres of ongeldige scherminfo"},
     {"Legacy same-style spacing in tables","Oude instelling voor afstand tussen tabelalinea's"},
     {"No space between paragraphs of the same style","Geen afstand tussen alinea's met dezelfde stijl"},
     {"Spacing between paragraphs of the same style","Afstand tussen alinea's met dezelfde stijl"},

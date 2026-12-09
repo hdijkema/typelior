@@ -341,3 +341,7 @@ by the existing conditional profiles. The v22 outline payload remains unchanged.
 ## Conditional contextual spacing payload v23
 
 v23 is selected only when a resolved paragraph enables contextual spacing or a definition explicitly authors true/false. All prior blocks precede complete paragraph-ID booleans and style-ID presence/value records. Unknown/duplicate/missing IDs, invalid flags, truncation and trailing bytes reject before validated publication. Earlier bytes decode false/absent and documents without the property keep their exact prior byte profile. SQLite schema and recovery worker policy are unchanged. Older binaries reject v23; engine 0.23/writer 0.5 require rebuilt consumers.
+
+## Conditional hyperlinks payload v24
+
+Documents containing semantic links select v24: all prior extension blocks, then complete paragraph-ID link arrays with first/last byte offsets and target/tooltip strings. Decoder checks complete unique IDs, range/text bounds and canonical UTF-8 metadata before publication. No-link documents retain prior bytes and SQLite schema is unchanged. Older binaries reject v24; engine 0.24/writer 0.6 require rebuilt consumers.

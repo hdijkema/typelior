@@ -44,3 +44,7 @@ The fixture tests true in a base, explicit false in a derived style, absence inh
 ## Default-byte preservation (2026-12-09)
 
 An ordinary root-style DOCX import must not manufacture an explicitly authored contextual false; this prevents unrelated imports from unnecessarily selecting recovery v23.
+
+## Link recovery and strict DOCX (2026-12-09)
+
+Synthetic two-mail-link state, mixed appearance and tooltip data pass through host recovery bytes and strict file save/reopen. Interior typing/Undo retains targets; truncated v24 data rejects. Tests use explicit temporary outputs.

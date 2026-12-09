@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-09**. The current increment is Turjan++ **0.23.0**, writer
-**0.5.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-09**. The current increment is Turjan++ **0.24.0**, writer
+**0.6.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -130,6 +130,11 @@ and a table command must not create parallel document or geometry models.
 <a id="shared-current-execution-order"></a>
 
 ## Current execution order
+
+**Current user-selected acceptance target:** the local evaluation corpus document.
+Its complete read/edit/save/reopen gate below takes precedence over unrelated
+sparse-table work. Implement each missing semantic feature in its owning engine/
+widget/host modules; do not make a per-file permissive importer.
 
 Finish one reviewable increment at a time. Broad legacy gates such as TABLE:1.2,
 TABLE:1.3 and TABLE:2.1 stay open until their remaining scope is actually qualified;
@@ -1774,7 +1779,8 @@ Corpora research: [DOCX-COMPATIBILITY-CORPORA.md](DOCX-COMPATIBILITY-CORPORA.md)
 | Tables | yes | yes | nested, spans, borders, shading, rows, headers, margins; see table plan |
 | Bookmarks | yes | yes | same-story ranges |
 | Page setup | one section | one section | size and margins |
-| Fields, hyperlinks, lists | reported | reported | not in the model or not laid out yet |
+| Hyperlinks | yes | yes | semantic UTF-8 ranges, external/bookmark targets, tooltip; host editing and explicit activation |
+| Fields, lists | reported | reported | not in the model or not laid out yet |
 | Headers/footers, sections, columns | reported | n/a | no model |
 | Images, text boxes, floating tables | reported | reported | no layout |
 | Footnotes, comments, revisions | reported | reported | no complete model |
@@ -1905,6 +1911,43 @@ and [QUALITY](QUALITY.md) for the actual scope and evidence.
   pass/unsupported/information report instead of one score.
 
 
+<a id="docx-evaluation-target"></a>
+
+### Evaluation-document acceptance target (2026-12-09)
+
+The private supplied evaluation document is the current driver. Its generic local
+snapshot manifest lives at build/evaluation-compatibility/source.json; the original
+is read-only. Private text, URLs, media and filenames are never checked in.
+
+1. Main text and semantics.
+   - [x] Inventory: 40 body paragraphs, 2932 body text characters, 12 list
+     paragraphs, two mail hyperlinks, one endnote reference.
+   - [x] Existing signed indents and contextual spacing support.
+   - [x] Qualify hyperlinks across canonical edits, strict DOCX, recovery,
+     native activation/editing and the actual local targets (D4, 2026-12-09).
+   - [ ] Numbering/bullets: the actual single-level decimal and bullet instances,
+     with live counter/label layout, indentation, edit and export behavior (D5).
+   - [ ] Explicit standard/contextual ligature policy through style inheritance,
+     shaping, recovery and DOCX (D10/book typography).
+2. All referenced visible content.
+   - [ ] Endnote anchor/number/body, its 38 text characters, navigation, editing,
+     layout and strict export/reimport (D8; no flattening into body text).
+   - [ ] Default header: two paragraphs, 82 text characters and two embedded PNG
+     images. Requires owned inline image layout first, then header story placement/
+     editing and relationships/media preservation (D6/D7).
+3. Complete document gate.
+   - [ ] Strict Open without unsupported/loss approval, with all text/list labels/
+     links/note/header/images present and editable in the correct context.
+   - [ ] Save As and two reopen cycles retain canonical content, targets, note/
+     header/media, formatting, recovery and stable layout; original hashes unchanged.
+   - [ ] Qualified Word/PDF comparison for this actual input. No adjacent PDF is
+     currently supplied, so visual equivalence is not inferred from roundtrip.
+
+Completing hyperlinks alone does not close this document gate. Avoid turning
+unknown content into silent omissions or presenting a lossy copy as the original.
+General limitations remain in D3-D14; this target does not require full support for
+every unrelated Word object before these concrete features can be qualified.
+
 <a id="docx-d3-inline-fields"></a>
 
 ### D3 Inline fields
@@ -1929,8 +1972,21 @@ Model: semantic hyperlink ranges with an external target or a bookmark, plus too
 them and decides on any URL launch policy (the engine never fetches). DOCX:
 `w:hyperlink` with `r:id` relationships and `w:anchor`; external targets stay strings.
 
-- [ ] Model and history; [ ] layout/hit test; [ ] host activation and editing;
-  [ ] DOCX mapping; [ ] recovery payload extension.
+- [x] Model and history; [x] layout/hit test; [x] host activation and editing;
+  [x] DOCX mapping; [x] recovery payload extension.
+
+Initial profile delivered 2026-12-09: paragraph-owned scalar-byte spans independent
+of appearance; typing/deletion/case/split/join/Undo; external relationships and
+internal anchors; tooltip, strict save/reopen and conditional recovery v24.
+Ctrl+K edits one paragraph range or the current link; Ctrl+click and link context
+actions use host-owned navigation. Generic context callbacks are replaceable for
+embedding. Native selections enclose whole graphemes without changing imported
+scalar-aligned metadata. See ADR 100 and QUALITY for evidence.
+
+- [ ] General multi-paragraph creation, rich clipboard and PDF link annotations.
+- [ ] Full Word hyperlink/navigation-frame/docLocation compatibility beyond the
+  declared profile. Missing/wrong/duplicate relationships reject; nested links and
+  unsupported navigation metadata remain explicit reports.
 
 
 <a id="docx-d5-lists-and-numbering"></a>

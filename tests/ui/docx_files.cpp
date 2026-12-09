@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "../../src/application.h"
 #include "../docx/fixtures.h"
+#include "native_events.h"
 #ifdef TYPELIOR_PAGED_PREVIEW
 #include <FL/Fl.H>
 #include <FL/Fl_Menu_Item.H>
@@ -124,7 +125,9 @@ void Application::test_docx_files() {
 // The smoke constructor uses synthetic content, bundled fonts and no user settings.
 int Application::docx_test() {
     try {
+        typelior_test::NativeEvents input;
         window_.show();
+        test_hyperlinks();
         document_->edit("Synthetic DOCX workflow", [](Edit& edit) {
             edit.insert({1, 0}, "Before the table");
             const auto table = edit.insert_table(body_story, 1, 2, 2);

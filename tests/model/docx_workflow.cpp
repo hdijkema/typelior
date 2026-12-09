@@ -294,6 +294,23 @@ void contextual_roundtrip(const fs::path& folder) {
     rejects<std::invalid_argument>([&] { (void)decode_checkpoint(payload); },"Invalid contextual recovery flag accepted");
 }
 
+// Link targets are independent of visible style and survive text edits/recovery.
+void hyperlink_roundtrip(const fs::path& folder) {
+    Document d;d.edit("Mail links",[](Edit& e) {
+        e.insert({1,0},"Mail first and second");e.set_hyperlink(1,5,10,"mailto:first@example.invalid","First mail");
+        e.set_hyperlink(1,15,21,"mailto:second@example.invalid");
+        CharacterFormatPatch format;format.underline=TextLine::single;format.color=0x0000ff;e.format_characters(1,5,7,format);
+    });
+    const auto payload=encode_checkpoint(d.checkpoint());Document recovered(decode_checkpoint(payload));
+    require(encode_checkpoint(recovered.checkpoint())==payload,"Link recovery bytes changed");
+    save_docx(d,folder/"links.docx",[](const auto&) {return false;});
+    const auto result=import_docx(read_docx_file(folder/"links.docx"));require(result.issues.empty(),"Supported mail link was reported as loss");
+    require(result.checkpoint.state->paragraphs[0]->hyperlinks==find_paragraph(*d.snapshot(),1).hyperlinks,"DOCX lost link targets/ranges/tooltips");
+    d.edit("Inside link",[](Edit& e) {e.insert({1,8},"x");});d.undo();
+    require(find_paragraph(*d.snapshot(),1).hyperlinks==result.checkpoint.state->paragraphs[0]->hyperlinks,"Link edit Undo lost target");
+    auto truncated=payload;truncated.pop_back();rejects<std::invalid_argument>([&] {(void)decode_checkpoint(truncated);},"Truncated link recovery accepted");
+}
+
 int main(int argc, char** argv) {
     try {
         if (argc != 2) throw std::invalid_argument("Usage: typelior-docx-workflow OUTPUT_DIR");
@@ -304,6 +321,7 @@ int main(int argc, char** argv) {
         outline_roundtrip(folder);
         signed_indents(folder);
         contextual_roundtrip(folder);
+        hyperlink_roundtrip(folder);
         readable_reports();
         unsupported_policy(folder);
         failures_leave_things_intact(folder);
