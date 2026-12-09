@@ -32,3 +32,7 @@ physical-drag regression without private document fixtures.
 ## Signed-indent consumer baseline (2026-12-08)
 
 Standalone installed DOCX tests require Turjan 0.22.3. The independent package script now checks signed physical side properties as strict admitted content; no GUI or private document is needed.
+
+## Contextual spacing SDK baseline (2026-12-09)
+
+Installed consumers require engine 0.23.0 and, where used, rebuilt writer 0.5.0. The enlarged public layout aggregate must match all static object code. The headless layout suite additionally qualifies actual contextual spacing through contextual.cpp.

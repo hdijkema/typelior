@@ -2351,3 +2351,91 @@ layout fidelity. No private filename/content/artifact is committed or packaged.
 Delivery revisions: engine **59d9943** (0.22.3), writer **05ff4b1** (0.4.0).
 The separate preview contains the qualified source application executable;
 normal startup/recovery preferences are unchanged apart from formattingMarks.
+
+
+## Contextual spacing increment: qualification journal (2026-12-09)
+
+Engine 0.23/writer 0.5 rebuild the public paragraph-layout aggregate. Actual source
+application/direct-dialog and installed-font UI smoke cases pass **2/2**, 55.37 s
+(build/Release/contextual-native.log): the real contextual checkbox, explicit off,
+Cancel/Undo and existing formatting/theme/shared-window workflows are exercised.
+Standalone engine document contracts pass **1/1**, 0.23 s
+(turjan-docengine/build/full/contextual-qualified.log).
+
+The first installed DOCX campaign passes roundtrip, mutation/fuzz and pinned corpus
+controls; its new legacy-compatibility probe initially supplies the expected exit
+code to the wrong Python helper keyword. The engine correctly reports unsupported
+exit 3. Correcting only the probe invocation yields independent contracts **1/1**,
+8.02 s (build/docx-io/contextual-contracts-final.log). The initial four-test log is
+retained at build/docx-io/contextual-qualified.log: 3/4, 90.36 s. This is combined
+coverage, not a single all-green full-run log. Empty/true/0 XML spellings and strict
+semantic export/reimport are covered. Enabled legacy allowSpaceOfSameStyleInTable
+remains a separately reported loss.
+
+The initial dedicated layout probe fails before spacing assertions because it
+requests a bold face while supplying only the regular pinned binding. It must use
+a direct tracking change for the same-style/different-appearance test; this fixture
+correction and the final geometric evidence are recorded below. An unexecuted or
+failed geometry assertion is not a passed Word fidelity claim.
+
+Private read-only campaign build/user-docx-2026-12-09/contextual/report.json:
+**1 preserved, 7 unsupported, 0 unexpected errors**, eight unchanged DOCX hashes.
+Removing contextual-spacing reports does not eliminate remaining links/endnotes,
+header/list/ligature, section/column or table-profile gaps. The admitted case retains
+strict two-cycle semantics/recovery/reopened geometry checks. Private inputs,
+filenames, reports and Word PDFs remain local/ignored and are not packaged.
+
+
+### Final contextual geometry and reference evidence
+
+The rotated fixture now measures from the preceding paragraph's last line, since
+compact rotated words may wrap into several columns. Its first-line assertion had
+incorrectly counted remaining columns as inter-paragraph spacing. The corrected
+installed probe passes **1/1**, 0.14 s (build/layout/contextual-qualified.log),
+including both one-sided residual directions, split-row paragraph order/gaps/page
+counts and nested table/separate-cell boundaries. one-sided.pdf was rendered with
+Poppler and visually inspected; pypdf verifies text and embedded font resources.
+
+Final full source suite: **41/41**, 104.23 s
+(build/Release/contextual-qualified.log). Installed viewport consumer: **13/13**,
+17.94 s (build/viewport/contextual-qualified.log), including the existing marks,
+selection, repaint, nested flow, rotations and shared-view contracts.
+
+Initial full installed headless layout/PDF: **48/50**, 92.95 s
+(build/layout/contextual-regressions.log). The two failures were retained DOCX
+source hashes: export unnecessarily added contextualSpacing=0 at ordinary defaults
+and equal inherited values. Reader root materialization also manufactured an
+optional false. Export now omits equal/default values while preserving false over
+inherited true; reader keeps an unauthored ordinary false absent. No reference
+hash/PDF/oracle was modified. Focused contextual/rotated producer+Word oracle
+**4/4**, 2.78 s (build/layout/contextual-word-final.log); percent-width producer+
+Word oracle **2/2**, 10.30 s (build/layout/contextual-percent-word-final.log).
+This covers all 50 cases across the retained campaigns, not one all-green full log.
+Final installed strict DOCX/independent package pair: **2/2**, 10.32 s
+(build/docx-io/contextual-default-final.log).
+
+After the byte-preservation correction the model DOCX workflow passes, including
+ordinary-root absence and explicit false inheritance. One native Open/Undo/Redo
+attempt reports a Redo content mismatch (build/Release/contextual-docx-final.log);
+a focused repeat immediately passes (contextual-docx-native-recheck.log). The
+synthetic failure now prints source text/history labels; 20 serial runs pass in
+24.15 s (contextual-docx-native-repeat.log). This does not establish a cause or
+claim that an intermittent failure is fixed. Extended repetition is recorded below.
+
+Final eight-file private campaign is at
+build/user-docx-2026-12-09/contextual-final/report.json: **1 preserved,
+7 unsupported, 0 unexpected errors**, all input hashes unchanged. The counts do
+not measure global Word fidelity, and unsupported inputs are not counted as passes.
+Windows/synthetic/installed scope only; live Word, every device/DPI/script and
+large-document p95 qualification remain open.
+
+Extended native Open/Undo/Redo repetition: **100/100** serial runs, 132.08 s
+(build/Release/contextual-docx-native-stress.log), after the 20-run check above.
+No recurrence was captured, so the isolated earlier failure remains an open
+observation with diagnostic source/history output, not a claimed production fix.
+
+Final source smoke with captures also passes (build/contextual-ui/main.png and
+child captures). English and Dutch Paragraph spacing views in light/dark were
+visually inspected: the added checkbox fits within the existing compact tab and
+uses the shared tri-state/themed control. No capture is checked into source.
+Delivery: engine dca47a6 (0.23.0), writer 21b654a (0.5.0).

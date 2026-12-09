@@ -244,3 +244,7 @@ its existing offline Word verifier also checks the compact source hash/columns.
 ## Signed-indent layout baseline (2026-12-08)
 
 Installed layout consumers require Turjan 0.22.3. Existing raster/PDF and offline Word controls remain independent of native widgets; the paragraph producer includes an outdent origin/hit regression.
+
+## Contextual spacing SDK baseline (2026-12-09)
+
+Installed consumers require engine 0.23.0 and, where used, rebuilt writer 0.5.0. The enlarged public layout aggregate must match all static object code. The headless layout suite additionally qualifies actual contextual spacing through contextual.cpp.

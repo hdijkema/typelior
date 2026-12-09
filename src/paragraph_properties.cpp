@@ -76,6 +76,7 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
     int amount_unit=initial && initial->rule!=LineSpacingRule::multiple ? 1 : 0;
     line_amount->range(0,32760); line_amount->precision(6); line_amount->step(.05);
     line_amount->value(initial ? std::optional<double>{initial->value/(amount_unit ? 20. : 240.)} : std::nullopt);
+    auto* contextual=boolean(28,300,504,"No space between paragraphs of the same style",current.layout.contextual_spacing,text);
     spacing_page->end();
     auto* flow_page=new Fl_Group(14,36,532,294); flow_page->copy_label(text.tr("Text flow").c_str());
     section(46,"Pagination");
@@ -113,6 +114,7 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
         }
         value.layout.keep_with_next=optional(*keep_next); value.layout.keep_lines=optional(*keep_lines);
         value.layout.widow_control=optional(*widow);
+        value.layout.contextual_spacing=optional(*contextual);
         value.layout.page_break_before=optional(*page_break); return value;
     };
     std::function<void()> update=[&] {
@@ -146,7 +148,7 @@ bool edit_paragraph_properties(NamedStyle& draft, const Snapshot& state, Present
             preview->image(nullptr); preview->copy_label(text.tr(error.what()).c_str());
         }
     };
-    for(auto* field : std::array<Fl_Widget*,12>{alignment,left,right,special,first_by,before,after,page_break,line_amount,widow,keep_next,keep_lines}) on_change(*field,update);
+    for(auto* field : std::array<Fl_Widget*,13>{alignment,left,right,special,first_by,before,after,page_break,line_amount,widow,keep_next,keep_lines,contextual}) on_change(*field,update);
     on_change(*line_mode,change_line_mode);
     auto* tabs=new Fl_Button(24,509,100,28); tabs->copy_label(text.tr("Tabs...").c_str());
     std::function<void()> edit_tabs=[&] {

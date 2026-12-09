@@ -90,3 +90,7 @@ Named paragraph_format_for/apply_format_to/apply_preset_to/change_indent_to APIs
 ## Relative indentation contract (2026-12-08)
 
 The toolbar interval is 0..14400 twips extended to include the current value; this preserves imported outdents and avoids an outward button moving text inward. Inward steps retain their actual delta. Signed values are supported by explicit ParagraphFormatPatch edits and the paragraph dialog.
+
+## Contextual patch/query (2026-12-09)
+
+ParagraphFormat and ParagraphFormatPatch include optional contextual_spacing. Query absence means mixed; patch absence means no change. Explicit false is an edit. Existing canonical targets, group provenance and atomic history apply.

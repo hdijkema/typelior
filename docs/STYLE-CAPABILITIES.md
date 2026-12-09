@@ -13,7 +13,7 @@ state, layout/export and recovery before they are presented as functional.
 | Underline, strikeout, color, highlight, superscript/subscript | Authored properties and common RGB/PDF/ink bounds | 18 underline profiles and own color, restricted strike/scripts implemented; font-specific metrics remain open |
 | Capitals, hidden, shadow/outline/relief and advanced fonts | Display/shaping/paint/visibility policy | Canonical initial effect profiles and Font checkboxes implemented; advanced OpenType/visibility remains open |
 | Alignment, spacing before/after, side/first-line indents | Inherited paragraph geometry | Definition properties and dialog; existing canonical geometry applies |
-| Line spacing, keep next, keep lines, widows/orphans, outline levels | Line metrics, paragraph groups, page-break decisions | Later engine work with screen/PDF pagination fixtures |
+| Line spacing, keep next, keep lines, widows/orphans, outline levels | Line metrics, paragraph groups, page-break decisions | Implemented metrics/keeps/widow and outline metadata with fixtures; outline navigation remains open |
 | Page break before | Definition property plus explicit paragraph override | Implemented; changing a style does not erase explicit paragraph boundaries |
 | Tabs | Authored stops, alignment and leader shaping | Inherited positive increasing left stops; list/Set/Delete/Clear all in points; aligned/decimal/bar tabs and leaders later |
 | Borders/shading and distance to text | Paragraph/page borders, fill, geometry and paint precedence | Later; distinguish document appearance from UI theme CSS |
@@ -140,3 +140,13 @@ are functional throughout inheritance, mixed selection, history, cells, paginati
 PDF and conditional v8 recovery. Text flow currently exposes page-break-before;
 keep/widow controls await their actual engine rules. No Word parity is claimed.
 See [architecture and open work](ARCHITECTURE.md).
+
+
+## Contextual spacing (2026-12-09)
+
+The shared Paragraph spacing tab supports same-style spacing through one canonical
+optional style property, direct/mixed edits, atomic Undo and recovery v23. The
+engine derives body/cell/rotated/fragment gaps without rewriting before/after
+amounts; strict DOCX preserves true/false/inheritance. The legacy reverse-in-tables
+switch, general noncontextual Word spacing and auto-spacing remain outside this
+slice. See the single ROADMAP formatting 2.2 entry and ADR 099.

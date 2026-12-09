@@ -160,3 +160,11 @@ by an outside press while retaining authored state/layout/selection.
 ## Diagnostic labels (2026-12-08)
 
 Dutch message IDs cover formatting marks and the reported DOCX spacing, columns, inline, numbering, ligature and header/footer features. describe_issues translates only its known English IDs; unknown diagnostics and authored details are retained verbatim. This is scoped coverage, not translation of every importer diagnostic.
+
+## Same-style spacing label (2026-12-09)
+
+The new alinea spacing checkbox has an English source ID and a Dutch label. This does not imply full translation of all remaining importer diagnostics.
+
+## Contextual spacing qualification (2026-12-09)
+
+The separately unsupported legacy table contextual-spacing switch also has a Dutch diagnostic heading.

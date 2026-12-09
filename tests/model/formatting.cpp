@@ -50,6 +50,12 @@ int main() {
         require(document->snapshot() == unchanged, "Invalid format patch published partial state");
         apply_format(*document, range, {});
         require(document->snapshot() == unchanged, "Empty format patch added a revision");
+        ParagraphFormatPatch context; context.contextual_spacing=true;
+        apply_format(*document,range,context);
+        require(paragraph_format(document->snapshot(),range).contextual_spacing==true && !paragraph_format(document->snapshot(),{{{1,0}},{{third,1}}}).contextual_spacing,"Contextual mixed query lost state");
+        context.contextual_spacing=false; apply_format(*document,range,context);
+        require(paragraph_format(document->snapshot(),range).contextual_spacing==false,"Explicit contextual false treated as absent");
+        document->undo(); document->undo();
         ParagraphFormatPatch flow; flow.page_break_before=true; flow.tabs=std::vector<Twips>{720,1440};
         apply_format(*document,range,flow);
         summary=paragraph_format(document->snapshot(),range);

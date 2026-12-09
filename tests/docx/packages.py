@@ -78,7 +78,29 @@ def qualify(executable, folder):
     qualify_percentage_compatibility(executable, folder)
     qualify_outline_levels(executable, folder)
     qualify_signed_indents(executable, folder)
+    qualify_contextual(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
+
+
+def qualify_contextual(executable, folder):
+    """Independent XML true/false/inherited contextual mapping and legacy guard."""
+    for value in ['', ' x:val="true"', ' x:val="0"']:
+        source=folder/('context-'+str(len(value))+'.docx'); saved=source.with_name(source.stem+'-saved.docx')
+        source.write_bytes(package(f'<x:p><x:pPr><x:contextualSpacing{value}/></x:pPr><x:r><x:t>Context</x:t></x:r></x:p>'))
+        result=run(executable,'inspect',source,saved)
+        assert 'UNSUPPORTED' not in result
+        run(executable,'compare',source,saved)
+        with zipfile.ZipFile(saved) as archive:
+            nodes=ET.fromstring(archive.read('word/document.xml')).findall(f'.//{{{W}}}contextualSpacing')
+            if '"0"' in value:
+                assert not nodes or nodes[0].get(f'{{{W}}}val')=='0'  # May omit the ordinary default.
+            else:
+                assert nodes and nodes[0].get(f'{{{W}}}val')=='1'
+    settings=f'<x:settings xmlns:x="{W}"><x:compat><x:allowSpaceOfSameStyleInTable/></x:compat></x:settings>'
+    rel=f'<Relationships xmlns="{R}"><Relationship Id="settings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>'
+    source=folder/'context-legacy.docx'
+    source.write_bytes(package('<x:p/>',extra=[('content/_rels/main.xml.rels',rel),('content/settings.xml',settings)]))
+    run(executable,'inspect',source,expected=3,code='contextual-spacing-table-compatibility')
 
 
 def qualify_signed_indents(executable, folder):

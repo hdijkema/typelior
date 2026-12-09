@@ -214,3 +214,7 @@ preflights the same range on a private candidate and commits once.
 ## Formatting marks end to end (2026-12-08)
 
 The Home pilcrow button and View menu route to toggle_formatting_marks; Ctrl+Shift+8 is registered on the menu. The command updates the paged views, existing ribbon/menu checks and the formattingMarks preference, without editing the document. New shared windows inherit the flag. Smoke runs use isolated state and do not read/write the normal preference store. The paragraph dialog remains accessible through its launcher/menu.
+
+## Contextual direct/style actions (2026-12-09)
+
+Paragraph-dialog drafts read contextual_spacing from mixed state, write accepted patches and preserve it when updating a named style from selection. Paragraph-only command routing includes the new flag. Canonical engine layout determines spacing; the application does not compute neighbor gaps.

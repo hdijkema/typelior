@@ -194,3 +194,7 @@ requiring outlines retain exact v1-v21 bytes. SQLite schema/user_version and CAS
 policy do not change. No font resources, widgets or derived geometry are stored.
 The model DOCX workflow covers inheritance, explicit body override, Undo, exact
 re-encoding and malformed outline rejection.
+
+## Conditional contextual payload v23 (2026-12-09)
+
+contextual_spacing selects v23 when any resolved paragraph is true or any definition authors true/false. All prior extension blocks are emitted first, followed by complete ID-keyed paragraph booleans and definition presence/value pairs. Decode checks counts, IDs, duplicates, boolean values, truncation/trailing data and canonical style-cache consistency before publication. Old payloads decode false/absent. Documents without the property retain their previous byte profile; SQLite schema is unchanged. Older applications reject v23 explicitly.

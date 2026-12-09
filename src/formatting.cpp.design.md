@@ -87,3 +87,7 @@ Ordinary range wrappers delegate to explicit-target implementations. Structural 
 ## Relative indentation of imported outdents (2026-12-08)
 
 change_indent_to uses widened arithmetic and the usual 0..14400 toolbar interval extended to retain each existing outside value. An outward step at an already negative value is a no-op; an inward step adds 240 twips without snapping to zero. Explicit paragraph patches can author signed side indents. History and mixed selections retain the existing atomic edit boundary.
+
+## Contextual paragraph commands (2026-12-09)
+
+Aggregate contextual_spacing across touched targets with the existing mixed-state rule; apply present true/false and mark the layout group direct. The stored spacing amounts are retained, and one atomic edit/Undo covers the command. No widget or neighbor geometry enters this module.

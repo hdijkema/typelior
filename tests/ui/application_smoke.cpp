@@ -649,6 +649,9 @@ int Application::run_smoke(const char* capture) {
             }
             line_mode->value(probe.spacing_mode); line_mode->do_callback();
             line_amount->input().value(probe.spacing_mode==6 ? "1,25" : probe.spacing_mode==4 ? "18" : "14,5"); line_amount->do_callback();
+            auto* contextual=dynamic_cast<Fl_Tristate_Check_Button*>(font_control(*modal,"No space between paragraphs of the same style"));
+            if(!contextual) throw std::runtime_error("Contextual spacing field is missing");
+            contextual->state(probe.signed_indent ? Fl_Tristate_Check_Button::State::off : Fl_Tristate_Check_Button::State::on); contextual->do_callback();
             auto* page_break=dynamic_cast<Fl_Tristate_Check_Button*>(font_control(*modal,"Page break before"));
             auto* pages=dynamic_cast<Fl_Tabs*>(page_break->parent()->parent());
             pages->value(page_break->parent());
@@ -696,7 +699,7 @@ int Application::run_smoke(const char* capture) {
             if (!cancel) {
                 const auto& applied = find_paragraph(*document_->snapshot(), 1).style.layout;
                 if (applied.space_before != 240 || applied.space_after != 120 || applied.left_indent != (mode==8 ? -180 : 180) || applied.right_indent != (mode==8 ? -360 : 0) || applied.first_line_indent != -180 ||
-                    !applied.page_break_before || !applied.keep_with_next || !applied.keep_lines || !applied.widow_control || applied.tabs!=std::vector<Twips>{720,1440} || applied.line_spacing!=expected_spacing)
+                    applied.contextual_spacing!=(mode!=8) || !applied.page_break_before || !applied.keep_with_next || !applied.keep_lines || !applied.widow_control || applied.tabs!=std::vector<Twips>{720,1440} || applied.line_spacing!=expected_spacing)
                     throw std::runtime_error("Paragraph dialog did not apply authored point values");
                 execute(undo); wait_layout();
             }

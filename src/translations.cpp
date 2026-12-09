@@ -6,6 +6,8 @@ namespace {
 // The English source ID stays stable. Native menus copy returned UTF-8 labels;
 // this small built-in catalog requires no installation/runtime search path.
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
+    {"Legacy same-style spacing in tables","Oude instelling voor afstand tussen tabelalinea's"},
+    {"No space between paragraphs of the same style","Geen afstand tussen alinea's met dezelfde stijl"},
     {"Spacing between paragraphs of the same style","Afstand tussen alinea's met dezelfde stijl"},
     {"Inline document elements","Onderdelen in de tekst"},
     {"Additional document properties","Overige documenteigenschappen"},

@@ -969,3 +969,7 @@ layout supplies margin origins/hit geometry. Strict import still reports columns
 contextual spacing, links/notes/headers/lists and other missing semantics. Selected
 report labels now translate through Presentation; technical IDs remain visible.
 See adjacent source designs, ARCHITECTURE.md, QUALITY.md and the single ROADMAP.md.
+
+## Contextual paragraph editing
+
+The shared Paragraph spacing tab now exposes No space between paragraphs of the same style, with Dutch translation and tri-state direct/style semantics. Application patch/query and update-style-from-selection propagate it through existing atomic edits. Engine 0.23/writer 0.5 and conditional recovery v23 must be built together. Canonical layout owns the measured behavior, including table row heights, rotations and keep reservations; see ADR 099 and QUALITY for scope.

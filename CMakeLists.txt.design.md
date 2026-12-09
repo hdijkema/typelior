@@ -393,3 +393,7 @@ and bounded overlapping-hex repaint; source builds consume the same component.
 ## SDK requirements (2026-12-08)
 
 Installed builds now require writer 0.4.0 for the public formatting_marks view API and Turjan 0.22.3 for signed physical paragraph side indents. Source builds use the sibling checkouts. No new dependency or network fetch is introduced.
+
+## Contextual spacing SDK baseline (2026-12-09)
+
+Installed consumers require engine 0.23.0 and, where used, rebuilt writer 0.5.0. The enlarged public layout aggregate must match all static object code. The headless layout suite additionally qualifies actual contextual spacing through contextual.cpp.

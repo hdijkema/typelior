@@ -62,3 +62,7 @@ The existing encode/decode API additionally supports conditional payload v22 for
 heading/body outline semantics. The wire extension is described in the codec
 implementation design and RECOVERY.md. Default documents keep older exact bytes;
 SQLite schema is unchanged. Engine 0.21/writer 0.2 require rebuilt consumers.
+
+## Conditional contextual spacing
+
+The unchanged encode/decode API additionally supports conditional v23. False/absent defaults retain old payload meaning; explicit false definitions are preserved. See the implementation design and RECOVERY.md. No SQLite migration occurs.

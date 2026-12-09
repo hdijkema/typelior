@@ -81,7 +81,9 @@ void Application::test_docx_files() {
     // bypass Application::execute; the observer must enforce the same policy.
     document_->redo();
     wait_layout();
-    require(flatten(*document_->snapshot(), body_story) == original, "Redo of Open lost the opened document");
+    const auto reopened=flatten(*document_->snapshot(),body_story);
+    if(reopened!=original) throw std::runtime_error("Redo of Open lost the opened document; expected="+original+"; actual="+reopened+
+        "; undo="+document_->undo_label()+"; redo="+document_->redo_label());
     require(docx_path_.empty() && !save_item_->active(), "Redo of Open silently reassociated a file");
     const auto copy = folder / "restored-copy.docx";
     require(store_docx(copy, accept) && docx_path_ == copy, "Save As did not associate the restored document");

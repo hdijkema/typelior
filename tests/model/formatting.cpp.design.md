@@ -25,3 +25,7 @@ Additional synthetic cases verify target-wide tab/page-break patches, independen
 The fixture applies left=-142 and right=-284 through the normal paragraph patch. Outdent at that imported bound is a snapshot no-op; indent adds 240 to become 98, and Undo restores both the signed and original states. Existing formatting tests continue afterward.
 
 Negative before-spacing retains the invalid-patch/atomic rollback check now that signed side indents are admitted.
+
+## Contextual mixed/direct edits (2026-12-09)
+
+A normal paragraph patch sets true across touched paragraphs, verifies mixed aggregation with an untouched paragraph, sets explicit false and undoes both edits. Existing invalid-before-spacing and empty-patch assertions remain.

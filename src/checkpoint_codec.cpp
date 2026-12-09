@@ -126,7 +126,9 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool outline_levels=std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return p->style.layout.outline_level!=9; }) ||
+    const bool contextual_spacing=std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return p->style.layout.contextual_spacing; }) ||
+        std::any_of(s.styles.begin(),s.styles.end(),[](const auto& definition) { return definition.layout.contextual_spacing.has_value(); });
+    const bool outline_levels=contextual_spacing || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return p->style.layout.outline_level!=9; }) ||
         std::any_of(s.styles.begin(),s.styles.end(),[](const auto& definition) { return definition.layout.outline_level.has_value(); });
     const bool cell_options=outline_levels || std::any_of(s.tables.begin(),s.tables.end(),[](const auto& t) { return t.properties.cell_margins!=CellMargins{}; }) ||
         std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) {
@@ -173,7 +175,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -395,6 +397,15 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             if(definition.layout.outline_level) e.number(*definition.layout.outline_level);
         }
     }
+    if(contextual_spacing) {
+        e.number(s.paragraphs.size());
+        for(const auto& p:s.paragraphs) { e.number(p->id); e.number(p->style.layout.contextual_spacing); }
+        e.number(s.styles.size());
+        for(const auto& definition:s.styles) {
+            e.number(definition.id); e.number(definition.layout.contextual_spacing.has_value());
+            if(definition.layout.contextual_spacing) e.number(*definition.layout.contextual_spacing);
+        }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -406,7 +417,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 22) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 23) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -775,6 +786,22 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number(); auto at=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& definition) { return definition.id==id; });
             if(at==s->styles.end() || !styles.insert(id).second) throw std::invalid_argument("Unknown/duplicate outline style");
             if(d.flag()) at->layout.outline_level=d.kind(9);
+        }
+    }
+    if(version>=23) {
+        if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete contextual paragraph set");
+        std::unordered_set<ParagraphId> paragraphs;
+        for(std::size_t n=0;n<s->paragraphs.size();++n) {
+            const auto id=d.number(); auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id==id; });
+            if(at==s->paragraphs.end() || !paragraphs.insert(id).second) throw std::invalid_argument("Unknown/duplicate contextual paragraph");
+            auto value=std::make_shared<Paragraph>(**at); value->style.layout.contextual_spacing=d.flag(); *at=std::move(value);
+        }
+        if(d.count()!=s->styles.size()) throw std::invalid_argument("Incomplete contextual style set");
+        std::unordered_set<StyleId> styles;
+        for(std::size_t n=0;n<s->styles.size();++n) {
+            const auto id=d.number(); auto at=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& definition) { return definition.id==id; });
+            if(at==s->styles.end() || !styles.insert(id).second) throw std::invalid_argument("Unknown/duplicate contextual style");
+            if(d.flag()) at->layout.contextual_spacing=d.flag();
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

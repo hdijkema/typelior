@@ -23,3 +23,7 @@ After any modal omission approval, save_docx verifies that its exported immutabl
 ## Readable issue grouping (2026-12-08)
 
 The local constexpr code/QName table supplies readable headings/details for the currently reported spacing, inline, columns, ligature, numbering and header/footer cases. Grouping and severity filtering precede display; duplicate heading/detail text is suppressed. Only table matches invoke the optional translator, so arbitrary source details cannot accidentally become message IDs. The mapping does not change import acceptance or omission consent.
+
+## Contextual spacing qualification (2026-12-09)
+
+The new unsupported legacy same-style table compatibility code/detail maps to a readable translated heading while retaining its technical code, count and explicit omission decision.

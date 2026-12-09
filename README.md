@@ -22,6 +22,11 @@ Use the Home **pilcrow** button, **View / Formatting marks** (Dutch:
 manual line breaks, spaces/NBSP, tabs and cell ends. This screen-only preference
 is remembered and shared with new windows; it does not change layout or export.
 
+Paragraph formatting now includes **No space between paragraphs of the same style**
+(Dutch: **Geen afstand tussen alinea's met dezelfde stijl**). Direct/style edits,
+DOCX, recovery, pagination and table row measurement share this property. Its gray
+state retains existing values or inherits from the base style.
+
 Normal startup restores one local working document automatically from
 `%LOCALAPPDATA%/Typelior/recovery/document.sqlite`, or starts empty. Recovery is
 unencrypted SQLite with recent full checkpoints. Closing flushes the current

@@ -113,3 +113,7 @@ and all existing dialog workflows remain in the same fixture.
 ## Actual mark command and signed dialog (2026-12-08)
 
 The shared-window probe invokes the actual Home pilcrow callback, verifies menu binding/check and view-local state, opens a shared window inheriting the preference, then turns it off in all windows without changing source/layout identities. DialogProbe adds a signed-indent mode that enters negative cm values and verifies exact Twips through accepted formatting and Undo. Input is confined to the synthetic test application; physical OS shortcut dispatch is not claimed.
+
+## Actual contextual checkbox (2026-12-09)
+
+DialogProbe finds the actual tri-state checkbox and exercises on and explicit off through accepted Paragraph formatting. Existing Cancel and Undo checks surround each probe, with the signed-indent mode testing false. No physical input/user recovery is involved.

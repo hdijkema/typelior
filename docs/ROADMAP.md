@@ -1,6 +1,6 @@
 # Shared roadmap: Turjan++, fltk-writer and Typelior
 
-Updated 2026-12-08. **This is the single planning document.** It contains the
+Updated 2026-12-09. **This is the single planning document.** It contains the
 shared development phases, detailed table/formatting/floating/DOCX plans and the
 phase-delivery journals. The superseded plan files have been removed.
 Test evidence remains in [QUALITY.md](QUALITY.md); API contracts and architecture
@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-08**. The current baseline is Turjan++ **0.22.3**, writer
-**0.4.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-09**. The current increment is Turjan++ **0.23.0**, writer
+**0.5.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -142,7 +142,7 @@ their open state does not erase the delivered increments.
 | 3 - delivered (writer 0.1.16) | Stabilize the known rotated-cell navigation failure and its failing diagnostic | Main 4.1 + TABLE:1.3/2.2, evidence in QUALITY | Controlled stale-text reproduction; complete synthetic key payloads; source-invariant null-safe smoke; explicit placement clears old physical goal; repeated installed two-window/zoom regression. Full physical-input/stress gates remain open |
 | 4a - delivered (0.22 / writer 0.3) | Make Ctrl+A and mixed table/paragraph selection consistent | Main 4.1 + TABLE:1.3 + DOCX:D2 usability | One canonical block scope for pointer/keyboard, formatting/copy and atomic replacement; controlled native failure and source/installed regressions |
 | 4b - implemented; qualification below | Stabilize supplied DOCX save/reopen before new editing features | DOCX:D2 + D10 outline; TABLE:1.2 rotated flow | Preserve heading/body outline in model/DOCX/recovery, safe Save As after partial import, reduced native rotated-wrap/mouse tests, explicit local DOCX/PDF copies and two-cycle geometry checks |
-| 4c - in progress (0.22.3) | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolved peer-height frames and non-overflowing compact auto rows delivered; clipped long/all-rotated Word rows and border differences remain, then real input blockers: sparse rows, contextual spacing, conditional styles; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
+| 4c - in progress (0.22.3) | Expand admitted real-document coverage and explain remaining losses | Remaining DOCX:D2; D6/D9/D10 dependencies | Resolved peer-height frames and non-overflowing compact auto rows delivered; clipped long/all-rotated Word rows and border differences remain, then real input blockers: sparse rows and conditional styles; contextual spacing is delivered in SDK 0.23; section/header/field/image semantics require their coordinated model/layout slices. Localized reports, missing fonts, settings and cancellable background I/O stay open |
 | 5 | Add ordinary semantic text features | DOCX:D4 hyperlinks, then D5 lists, then D3 inline fields; main 4.2/6.1 | Each feature lands across model/history, layout/input, recovery and DOCX with scoped reference evidence; fields need actual inline layout before normal Open exposes them |
 | 6 | Add usable images, then shared floating placement | DOCX:D7 inline slice, then FLOAT:2-4 and its FLOAT:5/DOCX:D7 mappings | Owned resources already exist; deliver image layout before paste/import UI. Reuse shared placement for images, text frames and tables; do not require floating completion before inline images |
 | 7 | Extend document structure and typography | DOCX:D6/D8/D9/D10 + relevant FMT/TABLE packages; main 5/6 | Fields precede numbered headers/footers and captions. Each missing style/paragraph behavior is implemented once, then mapped to DOCX |
@@ -1523,8 +1523,13 @@ are the interaction/layout reference; matching labels alone is not functional pa
 
 ### 2.2 Remaining paragraph and tabs behavior
 
-- [ ] Contextual spacing (same-style paragraphs), mirrored indents and outline level;
-  preserve absent/inherit versus explicit false/zero. Add navigation behavior with outline.
+- [x] Contextual spacing (same-style paragraphs) across model, inheritance,
+  native direct/style UI, recovery, body/cell/rotated/fragment flow and strict DOCX
+  (SDK 0.23). Preserve absent/inherit versus false; before/after amounts remain
+  authored. Unrelated boundaries retain the basic additive profile. The legacy
+  reverse-in-tables setting and full Word spacing compatibility remain open.
+- [ ] Mirrored indents and outline navigation. Outline metadata itself is already
+  preserved through canonical state/DOCX/recovery (SDK 0.21).
 - [ ] Right/center/decimal/bar tab stops and leaders, in the engine and nested Tabs editor.
 - [ ] Tie no-hyphenation and line-number suppression to actual implemented systems.
   Text-box wrapping is a separate context-specific object-layout feature.
@@ -4338,3 +4343,29 @@ See QUALITY.md for qualified results and retained original failures.
   mark formatting or advanced typing geometry.
 
 Evidence and the unchanged strict private-corpus boundary are in QUALITY.md.
+
+
+### Contextual paragraph spacing delivered (2026-12-09)
+
+- [x] Canonical bool and optional definition property, inherited true, explicit
+  false, mixed/direct style commands, ordinary history and conditional recovery v23.
+- [x] One story-local effective gap for body, table measurement, rotated text,
+  AutoFit, keep reservations and row fragments. Same named identity survives
+  direct appearance changes; different derived styles and nested table/story
+  boundaries do not become equal-style adjacency.
+- [x] Strict DOCX empty/true/0 mapping, document defaults and inherited false
+  override. Ordinary export bytes retain the existing source-hashed Word oracles.
+- [x] Shared Paragraph spacing-tab checkbox and Dutch label, private preview/Cancel,
+  native accepted true/false and Undo. Existing reusable controls are sufficient.
+- [x] One/both-sided residual geometry, cell/rotation/auto height, split rows,
+  nesting boundaries, keep lookahead, strict semantic reopen and embedded-font PDF.
+- [ ] Legacy allowSpaceOfSameStyleInTable reversal, general Word noncontextual
+  spacing/auto-spacing compatibility, mirrored indents and advanced outline/tab UI.
+- [ ] Investigate an intermittent native Open/Redo assertion if it recurs; retain
+  synthetic source/history diagnostics and serial repetition evidence in QUALITY.
+
+This completes one formatting/DOCX slice, not broad D2 or full Word parity.
+Multiple page text columns, hyperlinks, lists, fields, notes and headers remain in
+D3-D10. The next real-input correctness work includes sparse/omitted table grid
+rows and conditional table styles; keep semantic hyperlink work in its existing
+position after the active correctness gate. See ADR 099 and QUALITY for evidence.

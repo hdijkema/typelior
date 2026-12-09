@@ -104,6 +104,8 @@ std::string describe_issues(const std::vector<turjan::DocxIssue>& issues, turjan
     const std::function<std::string(std::string_view)>& translate) {
     constexpr std::pair<std::string_view,std::string_view> labels[]{
         {"contextual-spacing","Spacing between paragraphs of the same style"},
+        {"contextual-spacing-table-compatibility","Legacy same-style spacing in tables"},
+        {"Allow same-style spacing in table cells","Legacy same-style spacing in tables"},
         {"Same-style paragraph spacing","Spacing between paragraphs of the same style"},
         {"inline-feature","Inline document elements"}, {"unsupported-property","Additional document properties"},
         {"multiple-columns","Page text columns"}, {"Multiple text columns","Page text columns"},

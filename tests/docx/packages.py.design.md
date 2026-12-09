@@ -29,3 +29,12 @@ Independent XML cases exercise outline levels 0/1/8/9, invalid -1/10 and legal n
 ## Signed paragraph DOCX coverage (2026-12-08)
 
 qualify_signed_indents produces direct and inherited-style packages with alternate namespace prefixes, start=-142/end=-284 and hanging=72. Strict import/export and semantic comparisons must pass, and XML inspection independently verifies emitted negative left/right properties. Invalid/out-of-int32 indents and negative paragraph spacing must reject. All cases use synthetic packages and isolated output paths.
+
+## Independent contextual XML (2026-12-09)
+
+Synthetic alternate-prefix packages check empty/true/0 on-off spellings, independently parse emitted XML and compare strict canonical roundtrips. An enabled legacy table spacing compatibility switch must remain explicitly unsupported. This suite is independent of native widgets.
+
+
+## Default-byte preservation (2026-12-09)
+
+A default false may be omitted by export; XML assertions accept absence or val=0 while strict semantic comparison still requires false. The inherited-true cancellation case remains covered by model/DOCX tests.

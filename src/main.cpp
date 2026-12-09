@@ -728,7 +728,7 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().break_group();
         const bool character = patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum;
-        const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first || patch.page_break_before || patch.tabs || patch.line_spacing || patch.keep_with_next || patch.keep_lines || patch.widow_control;
+        const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first || patch.page_break_before || patch.tabs || patch.line_spacing || patch.keep_with_next || patch.keep_lines || patch.widow_control || patch.contextual_spacing;
         if (character && paragraph) throw std::logic_error("Character and paragraph controls require separate commands");
         if (character) {
             // Validate exact resources on a private candidate before changing authored state.
@@ -967,7 +967,7 @@ void Application::style_action(typelior::StyleCommand command,const std::string&
             definition.character = character_patch(p.style.character); const auto& layout = p.style.layout;
 #endif
             definition.layout = {layout.alignment,layout.space_before,layout.space_after,layout.left_indent,layout.right_indent,layout.first_line_indent,layout.tabs,layout.page_break_before};
-            definition.layout.line_spacing=layout.line_spacing; definition.layout.keep_with_next=layout.keep_with_next;
+            definition.layout.contextual_spacing=layout.contextual_spacing; definition.layout.line_spacing=layout.line_spacing; definition.layout.keep_with_next=layout.keep_with_next;
             definition.layout.keep_lines=layout.keep_lines; definition.layout.widow_control=layout.widow_control;
         }
         const auto targets = command == Action::apply ? format_targets() : std::vector<ParagraphId>{};
@@ -1040,13 +1040,13 @@ void Application::paragraph_dialog() {
         draft.layout.alignment=values.alignment; draft.layout.space_before=values.before; draft.layout.space_after=values.after;
         draft.layout.left_indent=values.left; draft.layout.right_indent=values.right; draft.layout.first_line_indent=values.first;
         draft.layout.page_break_before=values.page_break_before; draft.layout.tabs=values.tabs; draft.layout.line_spacing=values.line_spacing;
-        draft.layout.keep_with_next=values.keep_with_next; draft.layout.keep_lines=values.keep_lines; draft.layout.widow_control=values.widow_control;
+        draft.layout.contextual_spacing=values.contextual_spacing; draft.layout.keep_with_next=values.keep_with_next; draft.layout.keep_lines=values.keep_lines; draft.layout.widow_control=values.widow_control;
         if(typelior::edit_style_properties(typelior::StylePropertyPage::paragraph,draft,document_->snapshot(),presentation_,dark_,true)) {
             const auto& layout=draft.layout; typelior::ParagraphFormatPatch patch;
             patch.alignment=layout.alignment; patch.before=layout.space_before; patch.after=layout.space_after;
             patch.left=layout.left_indent; patch.right=layout.right_indent; patch.first=layout.first_line_indent;
             patch.page_break_before=layout.page_break_before; patch.tabs=layout.tabs; patch.line_spacing=layout.line_spacing;
-            patch.keep_with_next=layout.keep_with_next; patch.keep_lines=layout.keep_lines; patch.widow_control=layout.widow_control;
+            patch.contextual_spacing=layout.contextual_spacing; patch.keep_with_next=layout.keep_with_next; patch.keep_lines=layout.keep_lines; patch.widow_control=layout.widow_control;
             formatting(patch);
         }
 #ifdef TYPELIOR_PAGED_PREVIEW

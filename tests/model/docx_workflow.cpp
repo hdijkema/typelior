@@ -259,6 +259,41 @@ void readable_reports() {
     require(describe_issues(issues,DocxIssueKind::information).empty(),"Report mixed issue severities");
 }
 
+// Contextual spacing is authored state, independent of stored before/after amounts.
+void contextual_roundtrip(const fs::path& folder) {
+    Document document; StyleId base=0,child=0; ParagraphId second=0;
+    Document plain;
+    plain.edit("Ordinary style",[](Edit& edit) { NamedStyle s;s.name="Ordinary";const auto id=edit.add_named_style(s);edit.apply_named_style(1,id); });
+    const auto ordinary=import_docx(export_docx(plain.snapshot()).bytes);
+    for(const auto& definition:ordinary.checkpoint.state->styles)
+        require(!definition.layout.contextual_spacing,"Importer manufactured an authored contextual false");
+    const auto legacy=encode_checkpoint(document.checkpoint());
+    Document legacy_copy(decode_checkpoint(legacy));
+    require(encode_checkpoint(legacy_copy.checkpoint())==legacy,"Legacy recovery bytes changed without contextual spacing");
+    document.edit("Contextual inheritance",[&](Edit& edit) {
+        NamedStyle a; a.name="Spacing base"; a.layout.contextual_spacing=true;
+        a.layout.space_before=240; a.layout.space_after=200; base=edit.add_named_style(a);
+        NamedStyle b; b.name="Spacing child"; b.based_on=base; b.layout.contextual_spacing=false;
+        child=edit.add_named_style(b); edit.apply_named_style(1,base); edit.insert({1,0},"First");
+        second=edit.append_paragraph("Second"); edit.apply_named_style(second,child);
+    });
+    require(resolve_named_style(*document.snapshot(),base).layout.contextual_spacing && !resolve_named_style(*document.snapshot(),child).layout.contextual_spacing,"Explicit false did not override inherited contextual spacing");
+    auto payload=encode_checkpoint(document.checkpoint()); Document recovered(decode_checkpoint(payload));
+    require(encode_checkpoint(recovered.checkpoint())==payload,"Contextual recovery did not roundtrip exactly");
+    save_docx(document,folder/"contextual.docx",[](const auto&) { return false; });
+    const auto imported=import_docx(read_docx_file(folder/"contextual.docx"));
+    require(imported.issues.empty(),"Supported contextual spacing still reported a loss");
+    require(imported.checkpoint.state->paragraphs[0]->style.layout.contextual_spacing && !imported.checkpoint.state->paragraphs[1]->style.layout.contextual_spacing,"DOCX lost contextual true/false");
+    document.edit("Inherited child",[&](Edit& edit) { auto b=find_named_style(edit.state(),child); b.layout.contextual_spacing.reset(); edit.update_named_style(b); });
+    require(find_paragraph(*document.snapshot(),second).style.layout.contextual_spacing,"Absent child did not inherit contextual true");
+    document.undo(); require(!find_paragraph(*document.snapshot(),second).style.layout.contextual_spacing,"Contextual Undo lost explicit false");
+    document.edit("Direct false",[](Edit& edit) { auto s=find_paragraph(edit.state(),1).style; s.layout.contextual_spacing=false; s.layout_origin=StyleOrigin::direct; edit.set_style(1,s); });
+    const auto direct=import_docx(export_docx(document.snapshot()).bytes);
+    require(!direct.checkpoint.state->paragraphs[0]->style.layout.contextual_spacing,"Direct false inherited true after DOCX reopen");
+    payload.back()=2;
+    rejects<std::invalid_argument>([&] { (void)decode_checkpoint(payload); },"Invalid contextual recovery flag accepted");
+}
+
 int main(int argc, char** argv) {
     try {
         if (argc != 2) throw std::invalid_argument("Usage: typelior-docx-workflow OUTPUT_DIR");
@@ -268,6 +303,7 @@ int main(int argc, char** argv) {
         write_open_roundtrip(folder);
         outline_roundtrip(folder);
         signed_indents(folder);
+        contextual_roundtrip(folder);
         readable_reports();
         unsupported_policy(folder);
         failures_leave_things_intact(folder);

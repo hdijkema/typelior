@@ -44,3 +44,7 @@ Text flow now composes existing native tri-state controls for widow/orphan, keep
 ## Signed side indents (2026-12-08)
 
 Left/right fields accept signed centimeter values and round once into signed Twips at the model boundary. The range is set before loading the value, preserving imported negative outdents. Other spacing and first-line magnitude fields remain nonnegative. Blank values retain inheritance/mixed semantics; a local draft and existing Cancel/OK transactions remain unchanged. The application smoke test enters negative values through the actual dialog.
+
+## Same-style spacing option (2026-12-09)
+
+The spacing tab adds a reusable tri-state checkbox at y=300. On/off/gray mean explicit true/false versus inherit or keep existing. read/update include it in the local draft and live preview. OK applies only validated local state; Cancel and nested dialogs retain their existing private behavior.

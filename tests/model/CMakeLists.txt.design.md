@@ -198,3 +198,7 @@ physical-drag regression without private document fixtures.
 ## Signed-indent model baseline (2026-12-08)
 
 Installed model consumers require Turjan 0.22.3 for the newly admitted signed side-indent values. Existing source/installed build ownership is unchanged.
+
+## Contextual spacing SDK baseline (2026-12-09)
+
+Installed consumers require engine 0.23.0 and, where used, rebuilt writer 0.5.0. The enlarged public layout aggregate must match all static object code. The headless layout suite additionally qualifies actual contextual spacing through contextual.cpp.

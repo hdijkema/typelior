@@ -279,3 +279,7 @@ retaining unknown detail text and technical identifiers. Acceptance/loss consent
 still belongs to the existing strict DOCX workflow. Multiple page text columns,
 contextual spacing, hyperlinks, notes, headers and numbering require their own
 canonical semantics and remain open in the single roadmap.
+
+## Contextual paragraph flow (2026-12-09)
+
+Paragraph dialog -> optional direct/style flag -> immutable canonical source -> one story-local measured spacing vector -> body/cell/rotated/keep flow -> retained geometry -> screen/PDF. The flag never rewrites authored before/after amounts. Fragment units retain effective gaps rather than recomputing adjacency after splitting. Host codec v23 preserves true/false/absence; the engine stays independent of the UI/recovery database.

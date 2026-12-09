@@ -29,3 +29,8 @@ bundled font. Decline preserves the document. Approved omission clears the file
 association and disables Save; Save As writes a new file while the input bytes
 stay unchanged. The shared ZIP helper creates no dependency on external documents
 or Word. Tests run only in isolated application smoke state.
+
+
+## Redo diagnostic (2026-12-09)
+
+The synthetic Open/Undo/Redo assertion includes expected/current source text and history labels on failure, to investigate an intermittent native workflow failure rather than attributing it to a layout change without evidence. Only test-generated text is included; user content is never read. Repeated serial qualification is recorded in QUALITY.md.
