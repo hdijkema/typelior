@@ -137,3 +137,8 @@ Private application methods own the native link draft, removal, URI activation p
 ## Single-level lists (2026-12-09)
 
 The paged host declares numbering_command plus a test-owned native probe. Commands are the shared ribbon/menu authority; semantic definitions stay in Turjan, and chapter numbering is deferred.
+
+
+## Explicit ligature policy (2026-12-09)
+
+The test-only paged Application declares test_ligatures so the actual modal workflow is tested in the existing isolated DOCX wrapper. No production widget or source ownership is added to Application.

@@ -91,3 +91,8 @@ change_indent_to uses widened arithmetic and the usual 0..14400 toolbar interval
 ## Contextual paragraph commands (2026-12-09)
 
 Aggregate contextual_spacing across touched targets with the existing mixed-state rule; apply present true/false and mark the layout group direct. The stored spacing amounts are retained, and one atomic edit/Undo covers the command. No widget or neighbor geometry enters this module.
+
+
+## Explicit ligature policy (2026-12-09)
+
+Query aggregation, direct paragraph patching and provenance checks include ligatures. It remains a character property, never a paragraph spacing rule or typed ligature Unicode replacement.

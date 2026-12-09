@@ -78,3 +78,8 @@ DocumentCheckpoint; the SQLite container is unchanged.
 ## Single-level lists (2026-12-09)
 
 The existing API supports conditional v25 semantic numbering without a SQLite migration. Earlier payloads decode with empty definitions and ordinary paragraph membership; older readers explicitly reject v25.
+
+
+## Explicit ligature policy (2026-12-09)
+
+The unchanged codec API supports conditional v26 ligatures. Earlier v1-v25 inputs remain readable; older binaries reject v26 rather than dropping shaping choices. This is a document payload change, not a SQLite migration.

@@ -94,3 +94,8 @@ The toolbar interval is 0..14400 twips extended to include the current value; th
 ## Contextual patch/query (2026-12-09)
 
 ParagraphFormat and ParagraphFormatPatch include optional contextual_spacing. Query absence means mixed; patch absence means no change. Explicit false is an edit. Existing canonical targets, group provenance and atomic history apply.
+
+
+## Explicit ligature policy (2026-12-09)
+
+ParagraphFormat query/patch append optional LigatureMode, preserving mixed/keep semantics and explicit none. The paged host still delegates character changes to canonical TextEditor; diagnostic paragraph formatting uses the same property.

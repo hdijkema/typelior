@@ -722,6 +722,7 @@ typelior::ParagraphFormat Application::format_values() const {
     values.baseline_raise = characters.baseline_raise;
     values.kerning = characters.kerning;
     values.kerning_minimum = characters.kerning_minimum;
+    values.ligatures = characters.ligatures;
 #endif
     return values;
 }
@@ -739,7 +740,7 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
     try {
 #ifdef TYPELIOR_PAGED_PREVIEW
         active_->editor().break_group();
-        const bool character = patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum;
+        const bool character = patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum || patch.ligatures;
         const bool paragraph = patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first || patch.page_break_before || patch.tabs || patch.line_spacing || patch.keep_with_next || patch.keep_lines || patch.widow_control || patch.contextual_spacing;
         if (character && paragraph) throw std::logic_error("Character and paragraph controls require separate commands");
         if (character) {
@@ -753,11 +754,11 @@ void Application::formatting(const typelior::ParagraphFormatPatch& patch) {
             const auto insertion = active_->editor().insertion_style();
             if (!editor.table_selection() && editor.selection().first.position.paragraph == editor.selection().last.position.paragraph && editor.selection().first.position.byte_offset == editor.selection().last.position.byte_offset)
                 editor.format_characters(character_patch(insertion));
-            editor.format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden,patch.scale_percent,patch.tracking,patch.baseline_raise,patch.kerning,patch.kerning_minimum});
+            editor.format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden,patch.scale_percent,patch.tracking,patch.baseline_raise,patch.kerning,patch.kerning_minimum,patch.ligatures});
             typelior::font_catalog().ensure(editor.insertion_style());
             typelior::font_catalog().ensure_document(validation->snapshot());
             sync_font_resources();
-            active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden,patch.scale_percent,patch.tracking,patch.baseline_raise,patch.kerning,patch.kerning_minimum});
+            active_->editor().format_characters({patch.family, patch.size, patch.bold, patch.italic,patch.underline,patch.strike,patch.color,patch.highlight,patch.script,patch.underline_color,patch.shadow,patch.outline,patch.emboss,patch.engrave,patch.small_caps,patch.all_caps,patch.hidden,patch.scale_percent,patch.tracking,patch.baseline_raise,patch.kerning,patch.kerning_minimum,patch.ligatures});
         }
         else typelior::apply_format_to(*document_, format_targets(), patch);
 #else
@@ -796,7 +797,7 @@ void Application::font_dialog() {
     try {
         const auto values = format_values(); NamedStyle draft; draft.name = "Selected text";
         draft.character = {values.family,values.size,values.bold,values.italic,values.underline,values.strike,values.color,values.highlight,values.script,
-            values.underline_color,values.shadow,values.outline,values.emboss,values.engrave,values.small_caps,values.all_caps,values.hidden,values.scale_percent,values.tracking,values.baseline_raise,values.kerning,values.kerning_minimum};
+            values.underline_color,values.shadow,values.outline,values.emboss,values.engrave,values.small_caps,values.all_caps,values.hidden,values.scale_percent,values.tracking,values.baseline_raise,values.kerning,values.kerning_minimum,values.ligatures};
         if (!typelior::edit_style_properties(typelior::StylePropertyPage::font,draft,document_->snapshot(),presentation_,dark_,true)) return;
         const auto& c = draft.character; typelior::ParagraphFormatPatch patch;
         patch.family = c.family; patch.size = c.size; patch.bold = c.bold; patch.italic = c.italic;
@@ -814,6 +815,7 @@ void Application::font_dialog() {
         patch.baseline_raise = c.baseline_raise;
         patch.kerning = c.kerning;
         patch.kerning_minimum = c.kerning_minimum;
+        patch.ligatures = c.ligatures;
         formatting(patch);
     } catch (const std::exception& error) { report_error(error); }
 }

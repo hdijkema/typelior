@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-09**. The current increment is Turjan++ **0.25.0**, writer
-**0.7.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-09**. The current increment is Turjan++ **0.26.0**, writer
+**0.8.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -1928,7 +1928,7 @@ is read-only. Private text, URLs, media and filenames are never checked in.
      native activation/editing and the actual local targets (D4, 2026-12-09).
    - [x] Numbering/bullets: the actual single-level decimal and bullet instances,
      with live counter/label layout, indentation, edit and export behavior (D5).
-   - [ ] Explicit standard/contextual ligature policy through style inheritance,
+   - [x] Explicit standard/contextual ligature policy through style inheritance,
      shaping, recovery and DOCX (D10/book typography).
 2. All referenced visible content.
    - [ ] Endnote anchor/number/body, its 38 text characters, navigation, editing,
@@ -4447,3 +4447,18 @@ Multiple page text columns, hyperlinks, lists, fields, notes and headers remain 
 D3-D10. The next real-input correctness work includes sparse/omitted table grid
 rows and conditional table styles; keep semantic hyperlink work in its existing
 position after the active correctness gate. See ADR 099 and QUALITY for evidence.
+
+## Optional ligatures delivered (2026-12-09)
+
+- [x] Four independent optional features, explicit none/inherit, canonical edits,
+  native Font/Advanced choices, NL labels, Undo and conditional recovery v26.
+- [x] Exact Word 2010 namespace mapping of all 16 values, strict roundtrip and
+  explicit malformed/unsupported/reset handling; legacy package bytes retained.
+- [x] Reused HarfBuzz policy, absent-feature fallback, tracking suppression and
+  retained wrapping/caret/hit/selection/PDF, tested through a renamed GSUB fixture.
+- [ ] Endnote anchor/body and default-header text/pictures remain the next target
+  blockers; strict complete-document acceptance and actual Word/PDF parity stay open.
+
+Engine 0.26 / writer 0.8 require rebuilt static consumers. See ADR 102 and QUALITY.
+The read-only actual-target check preserves standardContextual and removes its
+ligature diagnostic; an explicitly partial saved copy is not complete admission.

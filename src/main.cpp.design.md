@@ -227,3 +227,8 @@ Insert/Hyperlink (Ctrl+K) and Remove hyperlink use the existing translated menu 
 ## Single-level lists (2026-12-09)
 
 Paragraph ribbon adds compact themed SVG bullet/numbering toggles. Format/Lists exposes remove/restart/continue; Ctrl+Shift+L and Ctrl+Shift+7 share the same command path. Status derives toggle state from canonical membership across the selected paragraph scope. Readonly disables modifications.
+
+
+## Explicit ligature policy (2026-12-09)
+
+format_values, Font draft construction and formatting commit include ligature mode in complete character patches. Direct selected-text formatting and named-style workflows share the existing command/Undo authority; optional keep never becomes an implicit off.

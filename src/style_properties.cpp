@@ -158,7 +158,16 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
     kerning->value(draft.character.kerning ? static_cast<int>(*draft.character.kerning)+1 : 0);
     auto* minimum = input(412,224,96,"From (pt)",text); minimum->copy_tooltip(text.tr("Kerning minimum (pt)").c_str());
     minimum->value(point_text(draft.character.kerning_minimum).c_str());
-    auto* note = new Fl_Box(32,266,476,48); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    caption(24,260,126,"OpenType features");auto* open_type_rule=new Fl_Box(158,268,350,1);open_type_rule->box(FL_DOWN_FRAME);
+    auto* ligatures=choice(154,288,354,"Ligatures",text);ligatures->copy_tooltip(text.tr("Ligature policy").c_str());
+    option(*ligatures,text.tr(selection ? "Keep existing" : "Inherit"));
+    const char* ligature_labels[]{"None","Standard","Contextual","Standard and contextual",
+        "Historical","Standard and historical","Contextual and historical","Standard, contextual and historical",
+        "Discretionary","Standard and discretionary","Contextual and discretionary","Standard, contextual and discretionary",
+        "Historical and discretionary","Standard, historical and discretionary","Contextual, historical and discretionary","All ligatures"};
+    for(const auto* label:ligature_labels) option(*ligatures,text.tr(label));
+    ligatures->value(draft.character.ligatures && *draft.character.ligatures!=LigatureMode::font_default ? 1+static_cast<int>(*draft.character.ligatures) : 0);
+    auto* note = new Fl_Box(32,326,476,38); note->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
     note->copy_label(text.tr(selection ? "Empty values keep existing selected formatting. Spacing and position are in points." :
         "Empty values inherit from the base style. Spacing and position are in points.").c_str());
     section(386,"Preview");
@@ -202,6 +211,7 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         value.character.baseline_raise=read_signed(*position,*position_by);
         value.character.kerning=kerning->value() ? std::optional{static_cast<KerningMode>(kerning->value()-1)} : std::nullopt;
         value.character.kerning_minimum=parse_points(minimum->value());
+        value.character.ligatures=ligatures->value() ? std::optional{static_cast<LigatureMode>(ligatures->value()-1)} : std::nullopt;
         // The marker is a separate ribbon command. Preserve its existing patch.
         return value;
     };
@@ -219,7 +229,7 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         if(kerning->value()==0 || kerning->value()==3) minimum->activate(); else minimum->deactivate();
         try {
             const auto resolved=style_draft_values(state,read());
-            rendering.update(resolved); advanced_rendering.update(resolved);
+            rendering.update(resolved); advanced_rendering.update(resolved,"office affinity fi fl st");
         } catch (const std::exception& error) {
             for(auto* widget : {preview,advanced_preview}) { widget->image(nullptr); widget->copy_label(text.tr(error.what()).c_str()); }
         }
@@ -236,6 +246,7 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
     for (auto* field : std::array<Fl_Widget*,6>{font,size,underline,shadow,outline,hidden}) on_change(*field,update);
     for(auto* field : std::array<Fl_Widget*,6>{scale,spacing,spacing_by,position,position_by,kerning}) on_change(*field,update);
     on_change(*minimum,update);
+    on_change(*ligatures,update);
     std::array<std::function<void()>,8> pairs;
     int pair_index = 0;
     auto pair = [&](Check* a,Check* b,bool one_property) {
@@ -260,6 +271,7 @@ bool font_dialog(NamedStyle& draft, const Snapshot& state, Presentation& text, b
         underline->value(0); ink.reset(); line_color.reset();
         scale->value(""); spacing->value(0); spacing_by->value(""); position->value(0); position_by->value("");
         kerning->value(0); minimum->value("");
+        ligatures->value(0);
         for (auto* check : {strike,double_strike,super,sub,shadow,outline,emboss,engrave,small,caps,hidden}) check->state(Check::State::mixed);
         update();
     };

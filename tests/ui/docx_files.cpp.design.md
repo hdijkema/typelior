@@ -52,3 +52,8 @@ rules. Its old numId pointed to a nonexistent numbering part, which is now corre
 malformed rather than a generic unimplemented property. Missing-list-package
 rejection is retained in the independent DOCX contracts; loss approval remains a
 separate valid-file scenario.
+
+
+## Explicit ligature policy (2026-12-09)
+
+The isolated DOCX wrapper additionally runs the actual ligature modal probe after hyperlink/list probes, with the same test-owned NativeEvents boundary and source restoration.

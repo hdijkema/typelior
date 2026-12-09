@@ -355,3 +355,13 @@ bindings. Counts, enum/start limits, patterns, global ID uniqueness and referenc
 are validated before publication. Truncated/trailing data rejects. Earlier payloads
 remain readable and list-free states retain their exact prior bytes. SQLite schema,
 background-worker ownership and CAS policy do not change; older readers reject v25.
+
+## Conditional ligature payload v26
+
+Resolved nondefault ligature policies or an explicitly authored style optional
+select v26. All preceding blocks remain, followed by complete paragraph-ID/default/
+span policy records and complete style-ID/presence/value records. The span count
+must match the canonical character spans. Duplicate/missing IDs, invalid values,
+truncation and trailing bytes reject before publication. Old versions decode to
+font_default/absent. Unauthored documents retain their previous bytes; SQLite,
+worker ownership and CAS policy do not change. Older readers reject v26.

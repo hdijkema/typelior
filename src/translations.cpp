@@ -6,6 +6,14 @@ namespace {
 // The English source ID stays stable. Native menus copy returned UTF-8 labels;
 // this small built-in catalog requires no installation/runtime search path.
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
+    {"OpenType features","OpenType-functies"}, {"Ligatures","Ligaturen"}, {"Ligature policy","Ligatuurinstelling"},
+    {"Contextual","Contextueel"}, {"Historical","Historisch"}, {"Discretionary","Discretionair"},
+    {"Standard and contextual","Standaard en contextueel"}, {"Standard and historical","Standaard en historisch"},
+    {"Contextual and historical","Contextueel en historisch"}, {"Standard, contextual and historical","Standaard, contextueel en historisch"},
+    {"Standard and discretionary","Standaard en discretionair"}, {"Contextual and discretionary","Contextueel en discretionair"},
+    {"Standard, contextual and discretionary","Standaard, contextueel en discretionair"}, {"Historical and discretionary","Historisch en discretionair"},
+    {"Standard, historical and discretionary","Standaard, historisch en discretionair"}, {"Contextual, historical and discretionary","Contextueel, historisch en discretionair"},
+    {"All ligatures","Alle ligaturen"}, {"Unknown ligature policy","Onbekende ligatuurinstelling"},
     {"&Lists","&Lijsten"}, {"&Bullets","&Opsommingstekens"}, {"Bullets","Opsommingstekens"},
     {"&Numbering","&Nummering"}, {"Numbering","Nummering"}, {"Remove numbering","Nummering verwijderen"},
     {"Restart at 1","Opnieuw beginnen bij 1"}, {"Continue previous list","Doorgaan met vorige lijst"},

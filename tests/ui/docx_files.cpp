@@ -129,6 +129,7 @@ int Application::docx_test() {
         window_.show();
         test_hyperlinks();
         test_numbering();
+        test_ligatures();
         document_->edit("Synthetic DOCX workflow", [](Edit& edit) {
             edit.insert({1, 0}, "Before the table");
             const auto table = edit.insert_table(body_story, 1, 2, 2);

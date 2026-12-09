@@ -30,3 +30,8 @@ three effect columns, common preview positioning and the shared native dialog sc
 Font/Advanced tabs remain standard Fl_Tabs. Dutch text uses the same tr boundary;
 font family names and stored character values are never localized. Unsupported
 OpenType controls/default-template actions remain in the explicit formatting plan.
+
+
+## Explicit ligature policy (2026-12-09)
+
+Font/Advanced adds the native Ligatures choice under OpenType features. Index zero is Inherit/Keep existing; sixteen explicit modes include none. The old legacy shaper default displays as unauthored. Read/update/reset preserve optional semantics; the advanced preview uses office/affinity/fi/fl/st through canonical rendering. The form remains compact; color/font controls retain their existing shared components.

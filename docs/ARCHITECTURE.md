@@ -301,3 +301,19 @@ numbering parts/relationships; recovery v25 owns complete definitions/membership
 The host supplies initial hanging indentation and translated actions. Counter
 resolution and all file semantics remain in Turjan; there is no second list model
 in the ribbon or widget. Chapter/heading hierarchy is a later milestone.
+
+## Ligatures (2026-12-09)
+
+Font / Advanced now exposes optional ligature policy through existing Fl_Choice,
+style draft and canonical character commands. Inherit/Keep existing stays distinct
+from explicit None; translated choices cover all 16 combinations. Cancel only
+changes the private draft, OK commits once and Undo restores canonical formatting.
+Recovery adds conditional v26; DOCX mapping and shaping belong solely to Turjan
+0.26 (writer 0.8 rebuilt aggregate consumer). No new widget/library is needed.
+
+The controlled test font is generated locally by optional FontTools/feaLib from
+the pinned Liberation Serif input. It has a distinct family/PostScript name,
+preserves upstream license notices, and uses unique cloned glyph identities to
+discriminate liga/clig/hlig/dlig independently. Source hash is guarded; binaries
+and private inputs are not committed. These deliberately mechanical ligature
+outlines prove feature routing, not professional typography or Word parity.

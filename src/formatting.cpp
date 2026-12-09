@@ -82,7 +82,7 @@ ParagraphFormat paragraph_format_for(const Snapshot& state,const std::vector<Par
         common(result.style, style.name, first); common(result.bold, style.character.bold, first); common(result.italic, style.character.italic, first);
         common(result.scale_percent,style.character.scale_percent,first); common(result.tracking,style.character.tracking,first);
         common(result.baseline_raise,style.character.baseline_raise,first); common(result.kerning,style.character.kerning,first);
-        common(result.kerning_minimum,style.character.kerning_minimum,first);
+        common(result.kerning_minimum,style.character.kerning_minimum,first); common(result.ligatures,style.character.ligatures,first);
         common(result.alignment, style.layout.alignment, first);
         common(result.before, style.layout.space_before, first); common(result.after, style.layout.space_after, first);
         common(result.left, style.layout.left_indent, first); common(result.right, style.layout.right_indent, first);
@@ -126,6 +126,7 @@ void apply_format_to(Document& document,const std::vector<ParagraphId>& targets,
             if (patch.baseline_raise) style.character.baseline_raise = *patch.baseline_raise;
             if (patch.kerning) style.character.kerning = *patch.kerning;
             if (patch.kerning_minimum) style.character.kerning_minimum = *patch.kerning_minimum;
+            if (patch.ligatures) style.character.ligatures = *patch.ligatures;
             if (patch.alignment) style.layout.alignment = *patch.alignment;
             if (patch.before) style.layout.space_before = *patch.before;
             if (patch.after) style.layout.space_after = *patch.after;
@@ -143,7 +144,7 @@ void apply_format_to(Document& document,const std::vector<ParagraphId>& targets,
             if(patch.contextual_spacing) style.layout.contextual_spacing=*patch.contextual_spacing;
             if(patch.keep_lines) style.layout.keep_lines=*patch.keep_lines;
             if(patch.widow_control) style.layout.widow_control=*patch.widow_control;
-            if (patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum) style.character_origin = StyleOrigin::direct;
+            if (patch.family || patch.size || patch.bold || patch.italic || patch.underline || patch.strike || patch.color || patch.highlight || patch.script || patch.underline_color || patch.shadow || patch.outline || patch.emboss || patch.engrave || patch.small_caps || patch.all_caps || patch.hidden || patch.scale_percent || patch.tracking || patch.baseline_raise || patch.kerning || patch.kerning_minimum || patch.ligatures) style.character_origin = StyleOrigin::direct;
             if (patch.alignment || patch.before || patch.after || patch.left || patch.right || patch.first || patch.page_break_before || patch.tabs || patch.line_spacing || patch.keep_with_next || patch.keep_lines || patch.widow_control || patch.contextual_spacing) style.layout_origin = StyleOrigin::direct;
             edit.set_style(id, style);
         }

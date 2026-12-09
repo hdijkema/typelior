@@ -126,7 +126,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool numbering=!s.lists.empty();
+    const bool ligatures=std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {
+        return p->style.character.ligatures!=LigatureMode::font_default || std::any_of(p->characters.begin(),p->characters.end(),[](const auto& run) {return run.style.ligatures!=LigatureMode::font_default;});
+    }) || std::any_of(s.styles.begin(),s.styles.end(),[](const auto& definition) {return definition.character.ligatures.has_value();});
+    const bool numbering=ligatures || !s.lists.empty();
     const bool hyperlinks=numbering || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return !p->hyperlinks.empty(); });
     const bool contextual_spacing=hyperlinks || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return p->style.layout.contextual_spacing; }) ||
         std::any_of(s.styles.begin(),s.styles.end(),[](const auto& definition) { return definition.layout.contextual_spacing.has_value(); });
@@ -177,7 +180,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -421,6 +424,18 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(s.paragraphs.size());
         for(const auto& p:s.paragraphs) {e.number(p->id);e.number(p->list);}
     }
+    if(ligatures) {
+        e.number(s.paragraphs.size());
+        for(const auto& p:s.paragraphs) {
+            e.number(p->id);e.number(static_cast<unsigned>(p->style.character.ligatures));e.number(p->characters.size());
+            for(const auto& run:p->characters) e.number(static_cast<unsigned>(run.style.ligatures));
+        }
+        e.number(s.styles.size());
+        for(const auto& definition:s.styles) {
+            e.number(definition.id);e.number(definition.character.ligatures.has_value());
+            if(definition.character.ligatures) e.number(static_cast<unsigned>(*definition.character.ligatures));
+        }
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -432,7 +447,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 25) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 26) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -846,6 +861,25 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number();const auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
             if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate numbered paragraph");
             auto p=std::make_shared<Paragraph>(**at);p->list=d.number();*at=std::move(p);
+        }
+    }
+    if(version>=26) {
+        if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete ligature paragraph set");
+        std::unordered_set<ParagraphId> seen;
+        for(std::size_t n=0;n<s->paragraphs.size();++n) {
+            const auto id=d.number();auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate ligature paragraph");
+            auto p=std::make_shared<Paragraph>(**at);p->style.character.ligatures=static_cast<LigatureMode>(d.kind(16));
+            if(d.count()!=p->characters.size()) throw std::invalid_argument("Incomplete ligature character set");
+            for(auto& run:p->characters) run.style.ligatures=static_cast<LigatureMode>(d.kind(16));
+            *at=std::move(p);
+        }
+        if(d.count()!=s->styles.size()) throw std::invalid_argument("Incomplete ligature style set");
+        std::unordered_set<StyleId> styles;
+        for(std::size_t n=0;n<s->styles.size();++n) {
+            const auto id=d.number();auto at=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& definition) {return definition.id==id;});
+            if(at==s->styles.end() || !styles.insert(id).second) throw std::invalid_argument("Unknown/duplicate ligature style");
+            if(d.flag()) at->character.ligatures=static_cast<LigatureMode>(d.kind(16));
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

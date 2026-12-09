@@ -207,3 +207,8 @@ Links select v24, emitting all prior extension blocks then complete paragraph-ID
 ## Single-level lists (2026-12-09)
 
 Conditional v25 extends v24 with complete ListDefinition records and unique per-paragraph membership. Earlier blocks are forced when necessary, preserving decoder order. Counts/kinds/start/IDs/references/patterns validate before publication; truncation/trailing bytes reject. List-free states retain their exact prior profile and SQLite schema is unchanged.
+
+
+## Explicit ligature policy (2026-12-09)
+
+Conditional v26 extends the complete v25 blocks with per-paragraph default/character-span masks and per-style presence/value records. Enabling v26 forces prior extension blocks, even when their arrays are empty. Counts/order/unique IDs/enums validate before canonical publication. Old payloads decode with font_default and old unauthored states retain their exact prior bytes; SQLite schema/worker CAS are unchanged.

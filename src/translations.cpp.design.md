@@ -177,3 +177,8 @@ English menu/dialog/error IDs have Dutch labels for insertion, editing, removing
 ## Single-level lists (2026-12-09)
 
 List command labels/tooltips and missing-previous-list errors have Dutch catalog entries. Counter patterns and authored text remain document data, never translated.
+
+
+## Explicit ligature policy (2026-12-09)
+
+The OpenType section, ligature selector and category combinations have Dutch labels. Authored Word tokens and document text are never translated.

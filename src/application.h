@@ -77,6 +77,7 @@ private:
 #ifdef TYPELIOR_TEST_CAPTURE
     void test_hyperlinks();
     void test_numbering();
+    void test_ligatures();
 #endif
     void remove_hyperlink();
     void open_hyperlink(std::string target);

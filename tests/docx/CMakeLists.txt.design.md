@@ -46,3 +46,8 @@ Installed consumers require engine 0.24 and rebuilt writer 0.6 where used. Sourc
 ## Numbering SDK baseline
 
 Engine 0.25/writer 0.7 require rebuilt document/layout aggregate consumers. New host model/native/installed layout tests cover single-level lists. Existing source/installed dependency boundaries remain unchanged.
+
+
+## Ligature SDK baseline
+
+Engine 0.26/writer 0.8 require rebuilt character/shaping aggregates. Host model/native and installed layout/DOCX consumers qualify explicit OpenType policy. The optional layout verification Python additionally supplies FontTools for a renamed generated GSUB test fixture; normal builds never download dependencies.

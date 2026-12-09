@@ -47,3 +47,8 @@ Alternate-prefix inputs check external mailto relationships, escaped query data,
 ## Single-level lists (2026-12-09)
 
 Independent packages cover used level-zero hybrid definitions, interrupted counters, restart override, Symbol bullet normalization and absent/duplicate/unsupported instances/levels/suffixes. Export checks confirm labels are numbering metadata, not typed w:t prefixes. The previous empty-numPr control now expects the specific style-numbering diagnostic.
+
+
+## Explicit ligature policy (2026-12-09)
+
+Independent XML packages use alternate extension prefixes, all sixteen tokens, defaults/base/explicit-none inheritance, and invalid namespace/attribute/duplicate/future-value controls. Exported namespaced values, MC compatibility and unchanged text are inspected independently of C++ structures.

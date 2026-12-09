@@ -2561,3 +2561,44 @@ label fonts/RTL/alternative suffixes, advanced tab/large-counter geometry, list-
 clipboard and host custom starts. Existing plain text copy contains authored text,
 not generated labels. Windows/synthetic/installed scope only; broad physical-input,
 performance and live Word fidelity gates remain in the consolidated ROADMAP.
+
+
+## Optional ligature policy: qualification (2026-12-09)
+
+SDK 0.26 / writer 0.8 retain canonical inheritance and explicit None for all 16
+standard/contextual/historical/discretionary combinations. Native Font/Advanced
+accept/Cancel/None/Undo, resolved style edits, mixed selection, typing, malformed
+recovery and strict DOCX are covered. Independent XML probes cover all tokens,
+namespace aliases, missing/duplicate values, unknown modes and extra attributes.
+An empty legacy-default reset above an explicit base reports loss as intended.
+
+Final campaigns:
+
+- Source application/model **44/44**, 96.56 s (build/Release/ligatures-qualified.log).
+- Installed layout/PDF/reference **53/53**, 69.62 s
+  (build/layout/ligatures-qualified.log), including generated font setup and all
+  16 feature masks, tracking suppression, absent features, combining graphemes,
+  wrap/caret/hit/selection and strict DOCX geometry preservation.
+- Installed viewport **14/14**, 27.59 s (build/viewport/ligatures-qualified.log).
+- Installed DOCX roundtrip/package/mutations/pinned corpus **4/4**, 47.64 s
+  (build/docx-io/ligatures-qualified.log).
+- Standalone installed-engine writer **2/2**, 1.06 s
+  (fltk-writer/build/ui-split/ligatures-qualified.log); standalone core **1/1**,
+  0.28 s (turjan-docengine/build/full/ligatures-qualified.log).
+
+Poppler-rendered ligatures.pdf page 1 was visually inspected. The deliberately
+mechanical renamed GSUB fixture distinguishes features through cloned outlines;
+this is routing/geometry evidence, not a typographic beauty or Word parity claim.
+pypdf verifies all four logical paragraph texts after Unicode compatibility
+normalization (fi/fl ligature codepoints) and both embedded font subsets. FontTools
+is optional test tooling only; the original font hash and notices are retained.
+
+The local actual-target report build/evaluation-compatibility/ligatures-report.json
+finds standardContextual in the explicitly partial saved copy, with original
+SHA-256 unchanged. Strict import still exits 3 for header and endnote; the ligature
+diagnostic is removed. Fresh read-only eight-file campaign
+build/user-docx-2026-12-09/ligatures/report.json remains **1 preserved, 7 unsupported,
+0 unexpected errors**. Private content/media/paths/reports are ignored, never
+committed. No new live Word reference or broader OpenType completion is claimed.
+
+Dependency deliveries: engine **a358844 (0.26.0)**, writer **77e54ff (0.8.0)**.

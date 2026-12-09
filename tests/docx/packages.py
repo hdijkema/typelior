@@ -81,7 +81,39 @@ def qualify(executable, folder):
     qualify_contextual(executable, folder)
     qualify_hyperlinks(executable, folder)
     qualify_numbering(executable, folder)
+    qualify_ligatures(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
+
+
+def qualify_ligatures(executable, folder):
+    """Independent w14 namespaces, explicit none, defaults and inherited policies."""
+    extended='http://schemas.microsoft.com/office/word/2010/wordml'
+    names=['none','standard','contextual','standardContextual','historical','standardHistorical','contextualHistorical',
+           'standardContextualHistorical','discretional','standardDiscretional','contextualDiscretional',
+           'standardContextualDiscretional','historicalDiscretional','standardHistoricalDiscretional','contextualHistoricalDiscretional','all']
+    body=lambda prop:f'<x:p><x:r><x:rPr xmlns:q="{extended}">{prop}</x:rPr><x:t>office affinity</x:t></x:r></x:p>'
+    for mode in names:
+        source=folder/('ligature-'+mode+'.docx');saved=folder/('ligature-'+mode+'-saved.docx')
+        source.write_bytes(package(body(f'<q:ligatures q:val="{mode}"/>')));run(executable,'inspect',source,saved);run(executable,'compare',source,saved)
+        with zipfile.ZipFile(saved) as archive:
+            doc=ET.fromstring(archive.read('word/document.xml'));nodes=doc.findall('.//{'+extended+'}ligatures')
+            assert nodes and nodes[-1].get('{'+extended+'}val')==mode
+            assert 'w14' in doc.get('{http://schemas.openxmlformats.org/markup-compatibility/2006}Ignorable','').split()
+            assert ''.join(doc.itertext())=='office affinity'
+    office='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    rel=f'<Relationships xmlns="{R}"><Relationship Id="s" Type="{office}/styles" Target="styles.xml"/></Relationships>'
+    styles=f'<x:styles xmlns:x="{W}" xmlns:q="{extended}"><x:docDefaults><x:rPrDefault><x:rPr><q:ligatures q:val="standardContextual"/></x:rPr></x:rPrDefault></x:docDefaults><x:style x:type="paragraph" x:styleId="Base"><x:name x:val="Base"/><x:rPr><q:ligatures q:val="all"/></x:rPr></x:style><x:style x:type="paragraph" x:styleId="Child"><x:name x:val="Child"/><x:basedOn x:val="Base"/><x:rPr><q:ligatures q:val="none"/></x:rPr></x:style></x:styles>'
+    source=folder/'ligature-inherited.docx';saved=folder/'ligature-inherited-saved.docx'
+    source.write_bytes(package('<x:p><x:r><x:t>Default</x:t></x:r></x:p><x:p><x:pPr><x:pStyle x:val="Child"/></x:pPr><x:r><x:t>Override</x:t></x:r></x:p>',extra=[('content/_rels/main.xml.rels',rel),('content/styles.xml',styles)]))
+    run(executable,'inspect',source,saved);run(executable,'compare',source,saved)
+    for label,prop,expected,code in [
+        ('missing','<q:ligatures/>',1,None),
+        ('duplicate','<q:ligatures q:val="none"/><q:ligatures q:val="all"/>',1,None),
+        ('unknown','<q:ligatures q:val="future"/>',3,'ligature-mode'),
+        ('extra','<q:ligatures q:val="none" q:future="1"/>',3,'ligature-property'),
+        ('wrong-word-namespace','<x:ligatures x:val="none"/>',3,'unsupported-property'),
+        ('wrong-value-namespace','<q:ligatures x:val="none"/>',1,None)]:
+        source=folder/('ligature-'+label+'.docx');source.write_bytes(package(body(prop)));run(executable,'inspect',source,expected=expected,code=code)
 
 
 def qualify_numbering(executable, folder):
