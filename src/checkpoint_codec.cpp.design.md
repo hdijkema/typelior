@@ -212,3 +212,14 @@ Conditional v25 extends v24 with complete ListDefinition records and unique per-
 ## Explicit ligature policy (2026-12-09)
 
 Conditional v26 extends the complete v25 blocks with per-paragraph default/character-span masks and per-style presence/value records. Enabling v26 forces prior extension blocks, even when their arrays are empty. Counts/order/unique IDs/enums validate before canonical publication. Old payloads decode with font_default and old unauthored states retain their exact prior bytes; SQLite schema/worker CAS are unchanged.
+
+## Endnote ownership increment (2026-12-09)
+
+SDK 0.27 / writer 0.9 append distinct endnote object/story roles while retaining
+all historical enum values. Existing collapsed-bookmark ownership, text editing,
+structure deletion, live ranges and Undo remain authoritative. Validation requires
+a matching note role and forbids floating placement. Typelior selects checkpoint
+v27 only for endnotes, widening enum admission only at that version; v1-v26 bytes
+and note-free documents keep their previous profile. DOCX, numbering, layout and
+native note navigation remain explicit later gates; no file admission is added.
+See ADR 103 and the synthetic typelior-endnote-model regression.

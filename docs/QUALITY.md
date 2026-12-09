@@ -2602,3 +2602,48 @@ build/user-docx-2026-12-09/ligatures/report.json remains **1 preserved, 7 unsupp
 committed. No new live Word reference or broader OpenType completion is claimed.
 
 Dependency deliveries: engine **a358844 (0.26.0)**, writer **77e54ff (0.8.0)**.
+
+
+## Distinct endnote ownership prerequisite (2026-12-09)
+
+SDK 0.27 / writer 0.9 append distinct endnote object/story kinds and preserve old
+values. Existing Edit primitives, collapsed reference maps, ownership-closure
+deletion, tracked ranges and history are reused. Conditional recovery v27 enables
+only the new enum values; plain and legacy footnote documents retain v1 bytes.
+
+Qualification:
+
+- Standalone engine **1/1**, 0.43 s (turjan-docengine/build/full/endnotes-qualified.log).
+- Installed-engine writer contracts/example **2/2**, 1.80 s
+  (fltk-writer/build/ui-split/endnotes-qualified.log).
+- Initial complete source campaign **44/45**, 163.98 s
+  (build/Release/endnotes-qualified.log). The new test incorrectly tried to use
+  TextEditor to select a note story, which its existing contract intentionally
+  rejects. Production behavior was not relaxed to bypass that boundary.
+- Corrected ownership-scope probe **1/1**, 0.43 s
+  (build/Release/endnotes-focused.log): explicitly checks TextEditor rejection,
+  uses public atomic Edit primitives to edit note text, and adds a legacy footnote
+  exact-byte recovery control. The other 44 initial tests passed; the complete
+  45-test suite was not repeated after this test-only correction.
+
+The new probe covers independent footnote/endnote ownership, body reference shifts,
+separate note text, object/table closure deletion, exact live-range/identity Undo,
+v27 roundtrip, downgraded/truncated payload rejection, mismatched note roles,
+cycles, rejected floating placement and conservative strict-DOCX loss reporting.
+No numbering/layout/native note-context or DOCX endnote admission is claimed.
+Those remain separate D8 gates, including an atomic source-addressable reference
+contract before generated marker paint. No new private input/content was committed;
+the actual evaluation source SHA-256 is still unchanged. The importer was not
+changed by this ownership slice, so the prior private corpus boundary remains.
+
+Preview audit caught a stale executable at the conventional Release/Release path.
+The erroneous preview-de861e7 copy was withdrawn before delivery. Actual CTest/
+MSBuild metadata resolve build/Release/table-spans/typelior.exe; the new preview
+copies this qualified file and verifies identical SHA-256. Build output included
+existing MSBuild intermediate-directory and C4456 warnings; no clean-machine or
+warning-free qualification is claimed. The broader ligature evidence remains in
+its separate section above; no new live Word/PDF fidelity claim is added.
+
+Installed viewport regressions **14/14**, 30.88 s
+(build/viewport/endnotes-qualified.log), rebuilt against installed engine 0.27 /
+writer 0.9. Dependency deliveries: engine **21ad1ca**, writer **057681b**.

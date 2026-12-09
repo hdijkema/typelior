@@ -365,3 +365,13 @@ must match the canonical character spans. Duplicate/missing IDs, invalid values,
 truncation and trailing bytes reject before publication. Old versions decode to
 font_default/absent. Unauthored documents retain their previous bytes; SQLite,
 worker ownership and CAS policy do not change. Older readers reject v26.
+
+## Conditional endnote-role profile v27
+
+Endnote objects or stories select v27 and all prior extension blocks. The layout
+of those blocks is unchanged; v27 permits appended StoryKind 4 and AnchoredKind 3
+in the existing structural records. Versions 1..26 keep their old enum bounds.
+A downgraded payload containing endnote roles rejects, as do missing owners,
+mismatched note kinds, cycles, truncation and trailing bytes. Ordinary/footnote-only
+states keep their earlier exact profile. SQLite and background recovery are unchanged.
+There is no new file-import or render admission implied by decoding these values.

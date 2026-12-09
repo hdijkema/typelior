@@ -83,3 +83,11 @@ The existing API supports conditional v25 semantic numbering without a SQLite mi
 ## Explicit ligature policy (2026-12-09)
 
 The unchanged codec API supports conditional v26 ligatures. Earlier v1-v25 inputs remain readable; older binaries reject v26 rather than dropping shaping choices. This is a document payload change, not a SQLite migration.
+
+
+## Endnote structural enum gate v27
+
+Endnote ownership selects a complete v26-shaped payload with version 27; only then
+are appended StoryKind 4 and AnchoredKind 3 admitted. Earlier enum bounds and
+ordinary/footnote-only bytes remain unchanged. The public codec signatures and
+SQLite schema do not change; decoded topology is validated before publication.

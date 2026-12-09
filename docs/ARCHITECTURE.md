@@ -317,3 +317,12 @@ preserves upstream license notices, and uses unique cloned glyph identities to
 discriminate liga/clig/hlig/dlig independently. Source hash is guarded; binaries
 and private inputs are not committed. These deliberately mechanical ligature
 outlines prove feature routing, not professional typography or Word parity.
+
+## Endnote ownership prerequisite (2026-12-09)
+
+SDK 0.27 / writer 0.9 distinguish endnote ownership while reusing existing note
+stories, anchor maps and atomic history. Typelior recovery v27 preserves the new
+roles. Numbering, inline reference geometry, note navigation/editing UI and DOCX
+mapping are still separate gates. The renderer and strict DOCX path continue to
+report/reject unimplemented note content; no invisible note is called supported.
+The preceding ligature preview remains an independently qualified delivery.

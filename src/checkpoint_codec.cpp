@@ -126,7 +126,9 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool ligatures=std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {
+    const bool endnotes=std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.kind==AnchoredKind::endnote;}) ||
+        std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) {return story.kind==StoryKind::endnote;});
+    const bool ligatures=endnotes || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {
         return p->style.character.ligatures!=LigatureMode::font_default || std::any_of(p->characters.begin(),p->characters.end(),[](const auto& run) {return run.style.ligatures!=LigatureMode::font_default;});
     }) || std::any_of(s.styles.begin(),s.styles.end(),[](const auto& definition) {return definition.character.ligatures.has_value();});
     const bool numbering=ligatures || !s.lists.empty();
@@ -180,7 +182,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -447,7 +449,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 26) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 27) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -467,7 +469,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         s->paragraphs.push_back(std::move(p));
     }
     for (auto count = d.count(); count; --count) {
-        Story story{d.number(), static_cast<StoryKind>(d.kind(3)), d.number(), {}};
+        Story story{d.number(), static_cast<StoryKind>(d.kind(version>=27 ? 4 : 3)), d.number(), {}};
         for (auto blocks = d.count(); blocks; --blocks) story.blocks.push_back({static_cast<BlockKind>(d.kind(1)), d.number()});
         s->stories.push_back(std::move(story));
     }
@@ -477,7 +479,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         s->tables.push_back(std::move(t));
     }
     for (auto count = d.count(); count; --count) {
-        AnchoredObject o{d.number(), static_cast<AnchoredKind>(d.kind(2)), d.number(), d.number()};
+        AnchoredObject o{d.number(), static_cast<AnchoredKind>(d.kind(version>=27 ? 3 : 2)), d.number(), d.number()};
         o.geometry = {d.integer(), d.integer(), d.integer(), d.integer(), static_cast<Wrap>(d.kind(1)), d.integer()};
         o.next_frame = d.number(); s->objects.push_back(o);
     }

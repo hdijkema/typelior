@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-09**. The current increment is Turjan++ **0.26.0**, writer
-**0.8.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-09**. The current increment is Turjan++ **0.27.0**, writer
+**0.9.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -2059,8 +2059,31 @@ parts and relationships (embedded only), alternative text, text boxes
 
 ### D8 Footnotes and endnotes
 
-The model has footnote stories; layout, numbering and editing do not. DOCX:
-`footnotes.xml`, `endnotes.xml`, separators and references.
+The model has distinct footnote/endnote stories and collapsed bookmark references.
+Canonical Edit primitives/history already operate on these owned stories. TextEditor
+still restricts its selection/typing interface to body/cell stories. User-facing
+note editing contexts, marker layout, numbering and pagination are not implemented.
+DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
+
+1. Canonical prerequisites.
+   - [x] Distinct appended endnote object/story roles, matching ownership validation,
+     body reference maps, independent edits, deletion/Undo and conditional recovery
+     v27. Existing footnote values and older payloads retain their meaning (SDK 0.27).
+   - [ ] Define atomic, source-addressable inline reference slots with before/after
+     caret positions and deletion semantics; a collapsed attachment alone is not
+     sufficient for normal Backspace/Delete, selection and copy behavior.
+   - [ ] Preserve reference appearance, effective numbering/start/restart/placement
+     and separators needed by the actual document; distinguish Word defaults
+     (endnote lowerRoman) from the OOXML specification's default.
+2. Shared geometry and editing.
+   - [ ] Generated inline number slots with stable source positions, wrapping,
+     caret/hit/selection, note-body flow, PDF and revision-bound navigation.
+   - [ ] Native note editing/return-to-reference and atomic insertion/removal.
+3. File and acceptance qualification.
+   - [ ] Resolve note parts/relationships, note IDs and own-marker runs without
+     flattening body text; malformed/missing/duplicate references reject.
+   - [ ] Strict export/reimport, recovery, independent XML and note Word/PDF probes.
+     Until these gates pass, existing unsupported/render rejection remains active.
 
 
 <a id="docx-d9-the-remaining-style-system"></a>
@@ -4462,3 +4485,19 @@ position after the active correctness gate. See ADR 099 and QUALITY for evidence
 Engine 0.26 / writer 0.8 require rebuilt static consumers. See ADR 102 and QUALITY.
 The read-only actual-target check preserves standardContextual and removes its
 ligature diagnostic; an explicitly partial saved copy is not complete admission.
+
+
+## Endnote ownership prerequisite delivered (2026-12-09)
+
+- [x] SDK 0.27 distinct endnote object/story kinds; legacy enum values retained.
+- [x] Existing collapsed reference maps, canonical Edit text, ownership deletion,
+  live ranges and Undo; footnotes/endnotes cannot own the wrong story role.
+- [x] Conditional recovery v27, malformed/downgraded payload rejection and exact
+  v1 legacy-footnote control. Installed writer 0.9/viewport consumers qualified.
+- [ ] Source-addressable atomic reference slots, appearance/numbering policy,
+  actual note flow, TextEditor/native contexts and DOCX parts remain D8 work.
+
+The first source run was 44/45 because the new fixture assumed TextEditor note
+selection was already enabled. The corrected ownership-scope probe passes and
+explicitly guards that pending interface. See ADR 103 and QUALITY for full evidence;
+no full 45/45 rerun or actual-document note admission is implied.
