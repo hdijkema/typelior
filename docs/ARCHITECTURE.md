@@ -287,3 +287,17 @@ Paragraph dialog -> optional direct/style flag -> immutable canonical source -> 
 ## Evaluation target and hyperlink slice
 
 Ctrl+K/context action -> native private draft -> one canonical Edit::set_hyperlink/text edit -> immutable Paragraph spans -> shared history/recovery/DOCX. Native input uses canonical hit geometry and host callbacks for activation/context. Typelior alone owns http/https/mailto/internal-bookmark policy; no import/paint fetches a URI. The complete supplied evaluation target also needs lists, ligatures, endnote and header pictures, tracked in the single ROADMAP.
+
+
+## Single-level list workflow
+
+Paragraph ribbon/Format Lists -> Application::numbering_command -> one revision-
+checked Edit with document-owned counter IDs -> immutable source/history. TextEditor
+continues items on Enter and exits an empty item; layout derives labels from authored
+reading order after line/page flow. Generated glyphs use existing ink, raster/PDF,
+rotation and clip paths without creating selectable source bytes. DOCX owns proper
+numbering parts/relationships; recovery v25 owns complete definitions/membership.
+
+The host supplies initial hanging indentation and translated actions. Counter
+resolution and all file semantics remain in Turjan; there is no second list model
+in the ribbon or widget. Chapter/heading hierarchy is a later milestone.

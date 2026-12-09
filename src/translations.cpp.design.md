@@ -172,3 +172,8 @@ The separately unsupported legacy table contextual-spacing switch also has a Dut
 ## Hyperlink labels (2026-12-09)
 
 English menu/dialog/error IDs have Dutch labels for insertion, editing, removing, opening and address copying. URI/text values are authored data and never translated.
+
+
+## Single-level lists (2026-12-09)
+
+List command labels/tooltips and missing-previous-list errors have Dutch catalog entries. Counter patterns and authored text remain document data, never translated.

@@ -7,6 +7,9 @@
 #include <sstream>
 
 namespace typelior::icons {
+// Original compact list artwork; theme tokens match the shared ribbon icons.
+inline constexpr const char* list_bullets=R"(<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="#212121"><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></g><path d="M9 6H21M9 12H21M9 18H21" stroke="#212121" stroke-width="1.4"/></svg>)";
+inline constexpr const char* list_numbered=R"(<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M3 3L5 2V7M3 7H7M3 11C3 8 7 8 7 11L3 14H7M3 18C7 16 8 20 5 20C8 20 7 24 3 22M10 5H22M10 12H22M10 19H22" fill="none" stroke="#212121" stroke-width="1.2"/></svg>)";
 // Keep checked-in MIT artwork unchanged. Recolor its theme tokens at runtime for
 // contrast; SvgButton retains DPI/disabled/selected rendering and image ownership.
 inline std::string themed(const char* svg, bool dark) {

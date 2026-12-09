@@ -59,7 +59,7 @@ def qualify(executable, folder):
         "duplicate-case": (package('<x:p/>', extra=[("CONTENT/MAIN.XML", "bad")]), 1, None),
         "macro": (package('<x:p/>', extra=[("word/vbaProject.bin", "bad")]), 1, None),
         "doctype": (package('<x:p/>', main_prefix='<!DOCTYPE x:document [<!ENTITY x "bad">]>'), 1, None),
-        "numbering": (package('<x:p><x:pPr><x:numPr/></x:pPr></x:p>'), 3, "unsupported-property"),
+        "numbering": (package('<x:p><x:pPr><x:numPr/></x:pPr></x:p>'), 3, "style-numbering"),
         "image": (package('<x:p><x:r><x:drawing/></x:r></x:p>'), 3, "inline-feature"),
         "floating": (package('<x:tbl><x:tblPr><x:tblpPr/></x:tblPr><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid><x:tr><x:tc><x:p/></x:tc></x:tr></x:tbl>'), 3, "floating-table"),
         # Normalizations that keep the visible result are information, not omissions.
@@ -71,7 +71,7 @@ def qualify(executable, folder):
         path.write_bytes(data)
         run(executable, "inspect", path, expected=expected, code=code)
     # Explicit opt-in still reports omissions; strict remains the default.
-    run(executable, "inspect", folder / "numbering.docx", folder / "lossy.docx", "lossy", code="unsupported-property")
+    run(executable, "inspect", folder / "numbering.docx", folder / "lossy.docx", "lossy", code="style-numbering")
     qualify_character_styles(executable, folder)
     qualify_saved_grids(executable, folder)
     qualify_theme_fallbacks(executable, folder)
@@ -80,7 +80,36 @@ def qualify(executable, folder):
     qualify_signed_indents(executable, folder)
     qualify_contextual(executable, folder)
     qualify_hyperlinks(executable, folder)
+    qualify_numbering(executable, folder)
     print("PASS independent ZIP/XML, alternate OPC/prefix, hostile inputs and explicit omission contracts")
+
+
+def qualify_numbering(executable, folder):
+    """Independent used-level XML and semantic continuation, not literal numbers."""
+    office='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    rel=f'<Relationships xmlns="{R}"><Relationship Id="n" Type="{office}/numbering" Target="lists.xml"/></Relationships>'
+    definitions=f'<x:numbering xmlns:x="{W}"><x:abstractNum x:abstractNumId="2"><x:multiLevelType x:val="hybridMultilevel"/><x:lvl x:ilvl="0"><x:start x:val="7"/><x:numFmt x:val="decimal"/><x:lvlText x:val="(%1)"/><x:pPr><x:ind x:left="720" x:hanging="360"/></x:pPr></x:lvl><x:lvl x:ilvl="1"><x:numFmt x:val="lowerRoman"/></x:lvl></x:abstractNum><x:num x:numId="8"><x:abstractNumId x:val="2"/></x:num><x:num x:numId="9"><x:abstractNumId x:val="2"/><x:lvlOverride x:ilvl="0"><x:startOverride x:val="1"/></x:lvlOverride></x:num></x:numbering>'
+    paragraph=lambda text,num: f'<x:p><x:pPr><x:numPr><x:ilvl x:val="0"/><x:numId x:val="{num}"/></x:numPr></x:pPr><x:r><x:t>{text}</x:t></x:r></x:p>'
+    body=paragraph('First',8)+'<x:p><x:r><x:t>Gap</x:t></x:r></x:p>'+paragraph('Second',8)+paragraph('Restart',9)
+    source=folder/'numbered.docx';saved=folder/'numbered-saved.docx'
+    extras=lambda data:[('content/_rels/main.xml.rels',rel),('content/lists.xml',data)]
+    source.write_bytes(package(body,extra=extras(definitions)));run(executable,'inspect',source,saved);run(executable,'compare',source,saved)
+    with zipfile.ZipFile(saved) as archive:
+        doc=ET.fromstring(archive.read('word/document.xml'));nodes=doc.findall(f'.//{{{W}}}numPr')
+        assert len(nodes)==3 and nodes[0].find(f'{{{W}}}numId').attrib==nodes[1].find(f'{{{W}}}numId').attrib
+        assert ''.join(doc.itertext())=='FirstGapSecondRestart'
+        num=ET.fromstring(archive.read('word/numbering.xml'));assert len(num.findall(f'{{{W}}}num'))==2
+    # A Symbol round bullet is intentionally normalized to a Unicode bullet.
+    bullet=definitions.replace('x:val="decimal"','x:val="bullet"').replace('x:val="(%1)"','x:val="&#xf0b7;"').replace('<x:pPr>','<x:rPr><x:rFonts x:ascii="Symbol" x:hAnsi="Symbol"/></x:rPr><x:pPr>')
+    source=folder/'bulleted.docx';source.write_bytes(package(paragraph('Bullet',8),extra=extras(bullet)));run(executable,'inspect',source,folder/'bulleted-saved.docx');run(executable,'compare',source,folder/'bulleted-saved.docx')
+    for name,data,expected,code in [
+        ('missing-instance',definitions.replace('x:numId="8"','x:numId="80"'),1,None),
+        ('duplicate',definitions.replace('</x:numbering>','<x:num x:numId="8"><x:abstractNumId x:val="2"/></x:num></x:numbering>'),1,None),
+        ('omitted-start',definitions.replace('<x:start x:val="7"/>',''),3,'numbering-format'),
+        ('roman',definitions.replace('x:val="decimal"','x:val="upperRoman"'),3,'numbering-format'),
+        ('suffix',definitions.replace('<x:start x:val="7"/>','<x:start x:val="7"/><x:suff x:val="space"/>'),3,'numbering-format')]:
+        path=folder/('numbering-'+name+'.docx');path.write_bytes(package(body,extra=extras(data)));run(executable,'inspect',path,expected=expected,code=code)
+    path=folder/'multilevel.docx';path.write_bytes(package(body.replace('x:val="0"','x:val="1"'),extra=extras(definitions)));run(executable,'inspect',path,expected=3,code='multilevel-numbering')
 
 
 def qualify_hyperlinks(executable, folder):

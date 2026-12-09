@@ -222,3 +222,8 @@ Paragraph-dialog drafts read contextual_spacing from mixed state, write accepted
 ## Discoverable hyperlink actions (2026-12-09)
 
 Insert/Hyperlink (Ctrl+K) and Remove hyperlink use the existing translated menu routing. New and current shared views receive content hooks through configure_table_context. Document state/undo remain canonical; URI launch is only an explicit application action.
+
+
+## Single-level lists (2026-12-09)
+
+Paragraph ribbon adds compact themed SVG bullet/numbering toggles. Format/Lists exposes remove/restart/continue; Ctrl+Shift+L and Ctrl+Shift+7 share the same command path. Status derives toggle state from canonical membership across the selected paragraph scope. Readonly disables modifications.

@@ -73,3 +73,8 @@ Conditional v24 appends complete per-paragraph UTF-8 link ranges, target and too
 values. Earlier payloads remain readable and link-free states keep their previous
 exact bytes. Invalid/truncated/duplicate records reject before publishing a
 DocumentCheckpoint; the SQLite container is unchanged.
+
+
+## Single-level lists (2026-12-09)
+
+The existing API supports conditional v25 semantic numbering without a SQLite migration. Earlier payloads decode with empty definitions and ordinary paragraph membership; older readers explicitly reject v25.

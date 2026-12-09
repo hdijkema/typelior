@@ -143,6 +143,10 @@ CellBorder edge_at(const Table &table, bool horizontal, std::size_t row, std::si
 // Compare semantic source order and resolved properties, independent of IDs,
 // registry allocation order and sparse-vs-materialized border storage.
 void compare_story(const DocumentState &a, StoryId ai, const DocumentState &b, StoryId bi) {
+    if(ai==body_story && bi==body_story) {
+        const auto x=list_labels(a),y=list_labels(b);require(x.size()==y.size(),"List label count changed");
+        for(std::size_t i=0;i<x.size();++i) require(x[i].second==y[i].second,"List continuation/restart changed");
+    }
     const auto &left = find_story(a, ai);
     const auto &right = find_story(b, bi);
     require(left.blocks.size() == right.blocks.size(), "Story block count changed");
@@ -154,6 +158,11 @@ void compare_story(const DocumentState &a, StoryId ai, const DocumentState &b, S
             const auto &q = find_paragraph(b, y.id);
             require(p.text == q.text, "UTF-8 text changed");
             require(p.hyperlinks == q.hyperlinks,"Hyperlink ranges/targets changed");
+            require(bool(p.list)==bool(q.list),"List membership changed");
+            if(p.list) {
+                const auto& pl=find_list(a,p.list);const auto& ql=find_list(b,q.list);
+                require(pl.kind==ql.kind && pl.start==ql.start && pl.pattern==ql.pattern,"List definition changed");
+            }
             require(p.style.layout == q.style.layout, "Paragraph layout changed: " + p.text);
             for (std::size_t byte = 0; byte <= p.text.size(); ++byte)
                 require(character_style_at(p, byte) == character_style_at(q, byte),

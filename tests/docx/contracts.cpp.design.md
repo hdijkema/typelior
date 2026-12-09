@@ -19,3 +19,8 @@ Links `turjan::docx` from an installed SDK or an explicit engine source checkout
 ## Semantic hyperlink comparison (2026-12-09)
 
 The independent canonical compare now includes complete hyperlink ranges, targets and tooltips in each paragraph. Equality is independent of relationship IDs and XML segmentation; existing character/layout/bookmark/table checks remain.
+
+
+## Single-level lists (2026-12-09)
+
+Semantic comparison checks membership, definition kind/start/pattern and source-order derived label values, independently of reallocated IDs. This catches accidental restart/continuation changes across paragraphs and nested tables.

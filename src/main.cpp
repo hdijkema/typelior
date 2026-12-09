@@ -271,6 +271,11 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& paragraph = home.add_group("Paragraph");
     paragraph.collapse_priority(20);
     auto& paragraph_column = paragraph.add_column(144, 2);
+    auto& list_column=paragraph.add_column(34,2);
+    auto* bullets=action_button("",list_bullets,typelior::icons::list_bullets,20);
+    bullets->resize(0,0,32,28);bullets->type(FL_TOGGLE_BUTTON);bullets->tooltip("Bullets");list_column.add_control(*bullets);
+    auto* numbered=action_button("",list_numbered,typelior::icons::list_numbered,20);
+    numbered->resize(0,0,32,28);numbered->type(FL_TOGGLE_BUTTON);numbered->tooltip("Numbering");list_column.add_control(*numbered);
     auto* alignment_row = new Fl_Group(0, 0, 144, 28);
     int align_index = 0;
     for (const auto& item : {std::pair{align_left, Alignment::left}, {align_center, Alignment::center},
@@ -331,6 +336,11 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
 #ifdef TYPELIOR_PAGED_PREVIEW
     menu->add("&Insert/&Hyperlink...",FL_CTRL|'k',[](Fl_Widget*,void* p) { static_cast<Application*>(p)->hyperlink_dialog(); },this);
     menu->add("&Insert/Remove hyperlink",0,[](Fl_Widget*,void* p) { static_cast<Application*>(p)->remove_hyperlink(); },this);
+    menu->add("&Format/&Lists/&Bullets",FL_CTRL|FL_SHIFT|'l',[](Fl_Widget*,void* p) {static_cast<Application*>(p)->execute(list_bullets);},this);
+    menu->add("&Format/&Lists/&Numbering",FL_CTRL|FL_SHIFT|'7',[](Fl_Widget*,void* p) {static_cast<Application*>(p)->execute(list_numbered);},this);
+    menu->add("&Format/&Lists/Remove numbering",0,[](Fl_Widget*,void* p) {static_cast<Application*>(p)->execute(list_none);},this);
+    menu->add("&Format/&Lists/Restart at 1",0,[](Fl_Widget*,void* p) {static_cast<Application*>(p)->execute(list_restart);},this);
+    menu->add("&Format/&Lists/Continue previous list",0,[](Fl_Widget*,void* p) {static_cast<Application*>(p)->execute(list_continue);},this);
     menu->add("&View/Formatting &marks",FL_CTRL|FL_SHIFT|'8',[](Fl_Widget*,void* p) {
         static_cast<Application*>(p)->execute(toggle_formatting_marks);
     },this,FL_MENU_TOGGLE);
@@ -1219,6 +1229,16 @@ void Application::status() {
     for (const auto& [widget, command] : command_buttons_) {
         bool enabled = true;
         if (command == undo) enabled = document_->can_undo();
+        if(command==list_bullets || command==list_numbered) {
+            const auto targets=format_targets();const auto kind=command==list_bullets ? ListKind::bullet : ListKind::decimal;
+            const bool checked=!targets.empty() && std::all_of(targets.begin(),targets.end(),[&](auto id) {const auto list=find_paragraph(*state,id).list;return list && find_list(*state,list).kind==kind;});
+            static_cast<Fl_Button*>(widget)->value(checked);
+#ifdef TYPELIOR_PAGED_PREVIEW
+            enabled=active_->editable();
+#else
+            enabled=false;
+#endif
+        }
         if (command == redo) enabled = document_->can_redo();
         if (command == table_remove || command == row_above || command == row_below || command == column_left || command == column_right || command == row_remove || command == column_remove || command == automatic_columns || command == select_cell || command == select_row || command == select_column || command == select_table_all || command == table_properties || command == distribute_columns || command == cells_merge || command == cells_split) enabled = in_table;
         if(command==cells_merge) enabled=in_table && selected_cells>1;
@@ -1319,6 +1339,12 @@ void Application::changed(void* context, const Change& change) noexcept {
 // All entry points share transaction/undo authority; app callbacks own error UI.
 void Application::execute(Command command) {
     try {
+        if(command>=list_bullets && command<=list_continue) {
+#ifdef TYPELIOR_PAGED_PREVIEW
+            numbering_command(command);
+#endif
+            return;
+        }
         if (command == toggle_ribbon) { ribbon_->collapsed(!ribbon_->collapsed()); return; }
         if (command == toggle_formatting_marks) {
 #ifdef TYPELIOR_PAGED_PREVIEW

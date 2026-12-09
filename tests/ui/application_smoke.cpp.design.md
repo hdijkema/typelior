@@ -117,3 +117,13 @@ The shared-window probe invokes the actual Home pilcrow callback, verifies menu 
 ## Actual contextual checkbox (2026-12-09)
 
 DialogProbe finds the actual tri-state checkbox and exercises on and explicit off through accepted Paragraph formatting. Existing Cancel and Undo checks surround each probe, with the signed-indent mode testing false. No physical input/user recovery is involved.
+
+
+## Expanded gallery prerequisite after list controls
+
+The full-gallery popup probe explicitly widens the test-owned window to at least
+1400 logical pixels and lays out the ribbon before opening the expander. Its
+contract requires an expanded Styles group; the narrower default may legitimately
+fold it when the real Paragraph group gains list buttons. Existing narrow-width
+responsive tests still run separately. No production popup/visibility guard is
+removed and no normal startup geometry is changed.

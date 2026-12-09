@@ -2496,3 +2496,68 @@ General multi-paragraph link creation, rich clipboard and PDF annotations remain
 open; the next target slice is actual decimal/bullet list semantics and layout.
 
 Dependency deliveries: engine **5503f86** (0.24.0), writer **77c5805** (0.6.0).
+
+
+## Single-level decimal/bullet lists: qualification (2026-12-09)
+
+Engine **1d7571f (0.25.0)** and writer **da704f8 (0.7.0)** implement the first
+simple-list profile. Chapter/heading hierarchy remains a separate later milestone.
+Canonical definitions/membership, source-order counters, split/join/history,
+list-aware Enter/Backspace, generated marker runs and conditional recovery v25 are
+covered. Host ribbon/menu actions include toggle/remove/restart/continue; native
+probes use those actual commands and verify Undo and restored synthetic state.
+
+Final campaigns:
+
+- Source application/model suite **43/43**, 85.61 s
+  (build/Release/numbering-final.log).
+- Installed layout/PDF/reference suite **51/51**, 67.95 s
+  (build/layout/numbering-qualified.log), including the new wrapped, multipage,
+  cell-list, marker-hit/caret isolation and strict DOCX reimport probe.
+- Installed viewport regressions **14/14**, 15.01 s
+  (build/viewport/numbering-qualified.log).
+- Installed DOCX roundtrip/independent package/mutations/pinned corpus **4/4**,
+  40.41 s (build/docx-io/numbering-final.log).
+- Standalone installed-engine writer contracts/example **2/2**, 0.67 s
+  (fltk-writer/build/ui-split/numbering-qualified.log); standalone core contracts
+  **1/1**, 0.14 s (turjan-docengine/build/full/numbering-qualified.log).
+
+The first source run was **40/43** (numbering-qualified.log): the two full-gallery
+smokes tried to open a legitimately responsive-folded Styles group after adding
+list controls, and the partial-import probe supplied numId without a numbering
+part. The gallery fixture now explicitly establishes expanded geometry; the
+partial-file test uses a real unsupported kinsoku property. Missing/duplicate list
+package references remain rejection controls. Focused native **3/3**, 53.78 s,
+then the full 43-test final run above pass. Initial logs are retained, not counted
+as successes. The first independent package probe also needed its expected empty-
+numPr diagnostic updated from generic unsupported-property to style-numbering.
+The final four-test campaign includes that correction and the omitted-start guard.
+
+Independent XML tests cover used level-zero hybrid definitions, interruptions,
+independent restart and startOverride, Symbol-to-Unicode round bullets, malformed
+references and unsupported higher levels, roman format, suffix and omitted start.
+OOXML's omitted start means zero; this positive-start profile reports that limit
+instead of changing it to one. The final guard postdates the full layout campaign;
+its final independent package evidence is in numbering-final.log. No reference
+hash/PDF/oracle was changed and no new live Word automation is claimed.
+
+Synthetic lists.pdf pages 1/2 were rendered with Poppler and visually inspected.
+Counters 9..17, wrapped hanging indentation, continuation without repeated labels
+and a table-cell bullet are visible. pypdf independently finds those labels/table
+text and per-page font resources. This is native output evidence, not proof of
+Word pixel/layout equivalence.
+
+Read-only actual-target check build/evaluation-compatibility/numbering-report.json:
+all **12** list paragraphs retain independently resolved labels and all body text
+through an explicitly partial saved copy; original SHA-256 unchanged. The partial
+copy renders as two pages with zero native layout issues. Strict original import
+still reports ligatures, endnote and header; it is **not** counted as admitted.
+The full local eight-file campaign (build/user-docx-2026-12-09/numbering/report.json)
+is **1 preserved, 7 unsupported, 0 unexpected errors**, with original hashes guarded.
+Private files, names, targets, media and reports are never checked in or packaged.
+
+Remaining scope: chapter/style-linked numbering, nondecimal/advanced label formats,
+label fonts/RTL/alternative suffixes, advanced tab/large-counter geometry, list-aware
+clipboard and host custom starts. Existing plain text copy contains authored text,
+not generated labels. Windows/synthetic/installed scope only; broad physical-input,
+performance and live Word fidelity gates remain in the consolidated ROADMAP.

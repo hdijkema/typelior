@@ -345,3 +345,13 @@ v23 is selected only when a resolved paragraph enables contextual spacing or a d
 ## Conditional hyperlinks payload v24
 
 Documents containing semantic links select v24: all prior extension blocks, then complete paragraph-ID link arrays with first/last byte offsets and target/tooltip strings. Decoder checks complete unique IDs, range/text bounds and canonical UTF-8 metadata before publication. No-link documents retain prior bytes and SQLite schema is unchanged. Older binaries reject v24; engine 0.24/writer 0.6 require rebuilt consumers.
+
+
+## Conditional numbering payload v25
+
+Documents with ListDefinitions select v25. After all v24 blocks, complete definition
+records contain ID/kind/start/pattern, followed by complete unique paragraph-ID/list
+bindings. Counts, enum/start limits, patterns, global ID uniqueness and references
+are validated before publication. Truncated/trailing data rejects. Earlier payloads
+remain readable and list-free states retain their exact prior bytes. SQLite schema,
+background-worker ownership and CAS policy do not change; older readers reject v25.

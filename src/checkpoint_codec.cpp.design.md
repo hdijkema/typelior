@@ -202,3 +202,8 @@ contextual_spacing selects v23 when any resolved paragraph is true or any defini
 ## Conditional hyperlink payload v24 (2026-12-09)
 
 Links select v24, emitting all prior extension blocks then complete paragraph-ID link arrays with bounded scalar offsets and UTF-8 target/tooltip strings. Decoder rejects missing/duplicate/unknown IDs, outside ranges, noncanonical spans, truncation and trailing bytes before canonical publication. Empty-link documents keep their prior byte profile. SQLite schema is unchanged; old binaries reject new payloads explicitly.
+
+
+## Single-level lists (2026-12-09)
+
+Conditional v25 extends v24 with complete ListDefinition records and unique per-paragraph membership. Earlier blocks are forced when necessary, preserving decoder order. Counts/kinds/start/IDs/references/patterns validate before publication; truncation/trailing bytes reject. List-free states retain their exact prior profile and SQLite schema is unchanged.

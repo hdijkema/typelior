@@ -977,3 +977,17 @@ The shared Paragraph spacing tab now exposes No space between paragraphs of the 
 ## Hyperlink workflow
 
 Insert/Hyperlink (Ctrl+K) edits selected text or the link under a caret. Context menus offer open/edit/remove/address-copy; ordinary body menus retain text actions and nonlink cells keep table actions. New links receive blue underline, but semantic target/tooltip remain independent of authored appearance. Cancel is private, OK/Unlink are canonical history edits. Native tests mock activation; normal explicit launches use host policy only. The evaluation document remains outside the strict admitted profile until all referenced content is modeled.
+
+
+## Simple lists
+
+Home/Paragraph contains bullet/numbering toggles. Format/Lists adds remove, restart
+at one and continue previous list. Ctrl+Shift+L and Ctrl+Shift+7 share the command
+path. Enter continues, empty-item Enter exits, Backspace at item start removes the
+list. Undo includes semantic membership and derived counter changes.
+
+Engine 0.25/writer 0.7 require rebuilt consumers; recovery v25 is conditional and
+leaves list-free payload bytes/schema unchanged. tests/model/numbering.cpp, the
+native DOCX smoke list probe, installed tests/layout/numbering.cpp and independent
+DOCX package tests qualify the first profile. No chapter/style-linked numbering is
+claimed. Original user corpus files stay read-only and untracked.

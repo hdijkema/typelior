@@ -104,7 +104,7 @@ void Application::test_docx_files() {
     try { load_docx(garbage, accept); } catch (const std::invalid_argument&) { rejected = true; }
     require(rejected && document_->snapshot() == before, "A corrupt DOCX changed the document");
     const auto partial=folder/"partial.docx";
-    const auto partial_bytes=typelior_test::package("<w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"1\"/></w:numPr></w:pPr><w:r><w:t>Synthetic numbered text</w:t></w:r></w:p>","Liberation Serif");
+    const auto partial_bytes=typelior_test::package("<w:p><w:pPr><w:kinsoku/></w:pPr><w:r><w:t>Synthetic limited-profile text</w:t></w:r></w:p>","Liberation Serif");
     { std::ofstream output(partial,std::ios::binary); output.write(reinterpret_cast<const char*>(partial_bytes.data()),static_cast<std::streamsize>(partial_bytes.size())); }
     require(!load_docx(partial,[](const auto&) { return false; }) && document_->snapshot()==before,"Declined partial Open changed source");
     require(load_docx(partial,accept),"Approved partial Open failed"); wait_layout();
@@ -128,6 +128,7 @@ int Application::docx_test() {
         typelior_test::NativeEvents input;
         window_.show();
         test_hyperlinks();
+        test_numbering();
         document_->edit("Synthetic DOCX workflow", [](Edit& edit) {
             edit.insert({1, 0}, "Before the table");
             const auto table = edit.insert_table(body_story, 1, 2, 2);

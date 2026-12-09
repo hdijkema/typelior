@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-09**. The current increment is Turjan++ **0.24.0**, writer
-**0.6.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-09**. The current increment is Turjan++ **0.25.0**, writer
+**0.7.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -1780,7 +1780,8 @@ Corpora research: [DOCX-COMPATIBILITY-CORPORA.md](DOCX-COMPATIBILITY-CORPORA.md)
 | Bookmarks | yes | yes | same-story ranges |
 | Page setup | one section | one section | size and margins |
 | Hyperlinks | yes | yes | semantic UTF-8 ranges, external/bookmark targets, tooltip; host editing and explicit activation |
-| Fields, lists | reported | reported | not in the model or not laid out yet |
+| Simple lists | yes | yes | level-zero positive decimal/Unicode bullets; derived labels and independent counters |
+| Fields, chapter numbering | reported | reported | inline fields/multilevel and style-linked numbering remain open |
 | Headers/footers, sections, columns | reported | n/a | no model |
 | Images, text boxes, floating tables | reported | reported | no layout |
 | Footnotes, comments, revisions | reported | reported | no complete model |
@@ -1925,7 +1926,7 @@ is read-only. Private text, URLs, media and filenames are never checked in.
    - [x] Existing signed indents and contextual spacing support.
    - [x] Qualify hyperlinks across canonical edits, strict DOCX, recovery,
      native activation/editing and the actual local targets (D4, 2026-12-09).
-   - [ ] Numbering/bullets: the actual single-level decimal and bullet instances,
+   - [x] Numbering/bullets: the actual single-level decimal and bullet instances,
      with live counter/label layout, indentation, edit and export behavior (D5).
    - [ ] Explicit standard/contextual ligature policy through style inheritance,
      shaping, recovery and DOCX (D10/book typography).
@@ -1991,14 +1992,35 @@ scalar-aligned metadata. See ADR 100 and QUALITY for evidence.
 
 <a id="docx-d5-lists-and-numbering"></a>
 
-### D5 Lists and numbering
+### D5 Lists and numbering (simple lists first)
 
 Model: numbering definitions (levels, formats, start, restart), a paragraph numbering
 property and style-linked numbering; layout generates labels with hanging indents;
 editing commands (toggle, promote/demote, restart/continue). DOCX: `numbering.xml`,
 `numPr`, style-linked numbering, bullet fonts.
 
-- [ ] Model; [ ] layout labels; [ ] editing UI; [ ] DOCX; [ ] Word comparison.
+The user-selected sequence is **simple lists first, chapter numbering later**.
+The current slice uses the actual decimal/bullet level-zero evaluation paragraphs;
+unused Word hybrid-gallery levels do not become applied chapter semantics.
+
+1. Simple lists (initial profile delivered 2026-12-09).
+   - [x] Model/history and conditional recovery v25: independent counter IDs,
+     positive start/pattern, paragraph membership, split/join and Undo.
+   - [x] Generated marker shaping/screen/PDF without extra text bytes/carets;
+     wrapped lines, pages and cell lists retain source-order counter values.
+   - [x] Native ribbon/menu toggle, remove, restart/continue; Enter continues,
+     empty-item Enter exits and Backspace at start unbinds.
+   - [x] Strict numPr/numbering.xml roundtrip and actual twelve-paragraph target
+     check, with explicit loss for unsupported numbering semantics.
+2. Chapter/advanced numbering (later).
+   - [ ] Multiple used levels, chapter/heading style links, restart dependencies,
+     roman/alphabetic/legal formats and promote/demote commands.
+   - [ ] List-aware rich/plain clipboard and user-selected custom start values.
+   - [ ] Arbitrary label fonts/alignment/suffixes, RTL lists and advanced tab/label
+     geometry, including large counters without hanging-space overflow.
+   - [ ] Qualified live Word comparison for declared simple and chapter profiles.
+
+See ADR 101 and QUALITY for architecture and actual evidence.
 
 
 <a id="docx-d6-sections-headers-footers-and-page-numbering"></a>

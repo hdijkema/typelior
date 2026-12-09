@@ -6,6 +6,10 @@ namespace {
 // The English source ID stays stable. Native menus copy returned UTF-8 labels;
 // this small built-in catalog requires no installation/runtime search path.
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
+    {"&Lists","&Lijsten"}, {"&Bullets","&Opsommingstekens"}, {"Bullets","Opsommingstekens"},
+    {"&Numbering","&Nummering"}, {"Numbering","Nummering"}, {"Remove numbering","Nummering verwijderen"},
+    {"Restart at 1","Opnieuw beginnen bij 1"}, {"Continue previous list","Doorgaan met vorige lijst"},
+    {"No preceding list to continue","Er is geen voorgaande lijst om mee door te gaan"},
     {"&Hyperlink...","&Koppeling..."}, {"Hyperlink...","Koppeling..."}, {"Hyperlink","Koppeling"},
     {"Remove hyperlink","Koppeling verwijderen"}, {"Open hyperlink","Koppeling openen"}, {"Edit hyperlink...","Koppeling bewerken..."},
     {"Copy link address","Koppelingsadres kopieren"}, {"Address","Adres"}, {"Tooltip","Scherminfo"},

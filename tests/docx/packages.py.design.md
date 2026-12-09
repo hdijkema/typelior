@@ -42,3 +42,8 @@ A default false may be omitted by export; XML assertions accept absence or val=0
 ## Independent hyperlink OPC checks (2026-12-09)
 
 Alternate-prefix inputs check external mailto relationships, escaped query data, styled runs, tooltip and internal bookmark anchors. Emitted ZIP/XML is inspected independently and strict semantic reimport compared. Missing/duplicate/wrong-role/internal-mode relationships must reject; no test launches a URI or contacts the target.
+
+
+## Single-level lists (2026-12-09)
+
+Independent packages cover used level-zero hybrid definitions, interrupted counters, restart override, Symbol bullet normalization and absent/duplicate/unsupported instances/levels/suffixes. Export checks confirm labels are numbering metadata, not typed w:t prefixes. The previous empty-numPr control now expects the specific style-numbering diagnostic.

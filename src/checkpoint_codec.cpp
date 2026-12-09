@@ -126,7 +126,8 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool hyperlinks=std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return !p->hyperlinks.empty(); });
+    const bool numbering=!s.lists.empty();
+    const bool hyperlinks=numbering || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return !p->hyperlinks.empty(); });
     const bool contextual_spacing=hyperlinks || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return p->style.layout.contextual_spacing; }) ||
         std::any_of(s.styles.begin(),s.styles.end(),[](const auto& definition) { return definition.layout.contextual_spacing.has_value(); });
     const bool outline_levels=contextual_spacing || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) { return p->style.layout.outline_level!=9; }) ||
@@ -176,7 +177,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -414,6 +415,12 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             for(const auto& link:p->hyperlinks) {e.number(link.first);e.number(link.last);e.text(link.target);e.text(link.tooltip);}
         }
     }
+    if(numbering) {
+        e.number(s.lists.size());
+        for(const auto& list:s.lists) {e.number(list.id);e.number(static_cast<unsigned>(list.kind));e.number(list.start);e.text(list.pattern);}
+        e.number(s.paragraphs.size());
+        for(const auto& p:s.paragraphs) {e.number(p->id);e.number(p->list);}
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -425,7 +432,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 24) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 25) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -825,6 +832,20 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
                 p->hyperlinks.push_back({static_cast<std::size_t>(first),static_cast<std::size_t>(last),d.text(),d.text()});
             }
             validate_hyperlink_spans(*p);*at=std::move(p);
+        }
+    }
+    if(version>=25) {
+        for(auto count=d.count();count;--count) {
+            const auto id=d.number();const auto kind=static_cast<ListKind>(d.kind(1));const auto start=d.number();
+            if(!start || start>1000000000) throw std::invalid_argument("Invalid recovered list start");
+            s->lists.push_back({id,kind,static_cast<std::uint32_t>(start),d.text()});
+        }
+        if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete numbered paragraph set");
+        std::unordered_set<ParagraphId> seen;
+        for(std::size_t n=0;n<s->paragraphs.size();++n) {
+            const auto id=d.number();const auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate numbered paragraph");
+            auto p=std::make_shared<Paragraph>(**at);p->list=d.number();*at=std::move(p);
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

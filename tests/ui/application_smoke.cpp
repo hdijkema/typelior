@@ -563,6 +563,11 @@ int Application::run_smoke(const char* capture) {
             throw std::runtime_error("Word/letter formatting did not undo exactly");
         left_->select({{{1, 0}}, {{second, 5}}}); selection();
         enter_stage("style gallery");
+        // This probe requires the expanded gallery, not its responsive compact
+        // group button. List controls add width to the actual paragraph group.
+        const auto gallery_window_width=window_.w();
+        window_.resize(window_.x(),window_.y(),std::max(1400,gallery_window_width),window_.h());
+        ribbon_->layout();Fl::check();
         style_buttons_[1].first->do_callback(); wait_layout();
         if (find_paragraph(*document_->snapshot(), 1).style.name != "Heading 1" ||
             find_paragraph(*document_->snapshot(), second).style.character.size != 400 || !style_buttons_[1].first->value())

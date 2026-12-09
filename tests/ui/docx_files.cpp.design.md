@@ -38,3 +38,17 @@ The synthetic Open/Undo/Redo assertion includes expected/current source text and
 ## Native fixture input isolation (2026-12-09)
 
 docx_test now owns a NativeEvents input boundary, preventing unsolicited physical keys/mouse from editing the synthetic fixture while timers/layout/native paint run. The same wrapper exercises actual link modal Cancel/OK/unlink/Undo before the original strict DOCX workflow. Source/history diagnostics remain on Open/Redo failure.
+
+
+## Single-level lists (2026-12-09)
+
+The isolated DOCX wrapper additionally drives test_numbering before its existing document workflow, restoring all synthetic edits first. NativeEvents remains test-process-only and never blocks normal application input.
+
+
+## Partial-file fixture after semantic numbering
+
+The partial Open/Save protection case uses unsupported East Asian kinsoku paragraph
+rules. Its old numId pointed to a nonexistent numbering part, which is now correctly
+malformed rather than a generic unimplemented property. Missing-list-package
+rejection is retained in the independent DOCX contracts; loss approval remains a
+separate valid-file scenario.

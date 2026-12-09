@@ -55,7 +55,7 @@ public:
     int run(const char* capture=nullptr);
 private:
     int run_smoke(const char* capture);
-    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_picker, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_select_menu, table_delete_menu, table_properties, table_style_set, table_style_header, table_style_total, table_style_first, table_style_last, table_style_rows, table_style_columns, row_height_settings, header_rows_settings, distribute_columns, distribute_rows, fit_contents, fit_window, fixed_columns, cell_properties, table_appearance, clear_cells, cells_merge, cells_split, cell_top, cell_middle, cell_bottom, table_split, tables_join, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_formatting_marks, toggle_ribbon, focus_ribbon };
+    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_picker, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_select_menu, table_delete_menu, table_properties, table_style_set, table_style_header, table_style_total, table_style_first, table_style_last, table_style_rows, table_style_columns, row_height_settings, header_rows_settings, distribute_columns, distribute_rows, fit_contents, fit_window, fixed_columns, cell_properties, table_appearance, clear_cells, cells_merge, cells_split, cell_top, cell_middle, cell_bottom, table_split, tables_join, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_formatting_marks, toggle_ribbon, focus_ribbon, list_bullets, list_numbered, list_none, list_restart, list_continue };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
@@ -73,8 +73,10 @@ private:
     void paragraph_dialog();
 #ifdef TYPELIOR_PAGED_PREVIEW
     void hyperlink_dialog();
+    void numbering_command(Command command);
 #ifdef TYPELIOR_TEST_CAPTURE
     void test_hyperlinks();
+    void test_numbering();
 #endif
     void remove_hyperlink();
     void open_hyperlink(std::string target);

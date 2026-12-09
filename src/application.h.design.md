@@ -132,3 +132,8 @@ Application owns a bool and toggle_formatting_marks command for its coordinated 
 ## Hyperlink workflows (2026-12-09)
 
 Private application methods own the native link draft, removal, URI activation policy and per-view generic content handlers. The writer holds callbacks borrowing this Application, which outlives its owned views. Test-only modal probes stay behind the existing capture build definition.
+
+
+## Single-level lists (2026-12-09)
+
+The paged host declares numbering_command plus a test-owned native probe. Commands are the shared ribbon/menu authority; semantic definitions stay in Turjan, and chapter numbering is deferred.
