@@ -72,6 +72,7 @@ def qualify(executable, folder):
         run(executable, "inspect", path, expected=expected, code=code)
     # Explicit opt-in still reports omissions; strict remains the default.
     run(executable, "inspect", folder / "numbering.docx", folder / "lossy.docx", "lossy", code="style-numbering")
+    qualify_note_policy(executable, folder)
     qualify_character_styles(executable, folder)
     qualify_saved_grids(executable, folder)
     qualify_theme_fallbacks(executable, folder)
@@ -355,6 +356,67 @@ def qualify_outline_levels(executable, folder):
     fixed.write_bytes(package('<x:p/><x:sectPr><x:pgMar x:top="-720"/></x:sectPr>'))
     run(executable, 'inspect', fixed, expected=3, code='fixed-page-margins')
     run(executable, 'inspect', fixed, folder / 'fixed-partial.docx', 'lossy', expected=3, code='fixed-page-margins')
+
+
+def qualify_note_policy(executable, folder):
+    """Independent globals/section overrides, Word defaults and strict loss controls."""
+    def source(properties, section='', body='<x:p/>'):
+        rels = f'<Relationships xmlns="{R}"><Relationship Id="notes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="note-settings.xml"/></Relationships>'
+        settings = f'<x:settings xmlns:x="{W}">{properties}</x:settings>'
+        return package(body + ('<x:sectPr>' + section + '</x:sectPr>' if section else ''), extra=[
+            ('content/_rels/main.xml.rels', rels), ('content/note-settings.xml', settings)])
+
+    cases = [
+        ('default', '<x:footnotePr/><x:endnotePr><x:endnote x:id="-1"/><x:endnote x:id="0"/></x:endnotePr>', '',
+         ('decimal', 1, 'continuous', 'pageBottom'), ('lowerRoman', 1, 'continuous', 'sectEnd')),
+        ('explicit', '<x:footnotePr><x:pos x:val="beneathText"/><x:numFmt x:val="lowerRoman"/><x:numStart x:val="7"/><x:numRestart x:val="eachPage"/></x:footnotePr><x:endnotePr><x:pos x:val="docEnd"/><x:numFmt x:val="upperRoman"/><x:numStart x:val="49"/><x:numRestart x:val="eachSect"/></x:endnotePr>', '',
+         ('lowerRoman', 7, 'eachPage', 'beneathText'), ('upperRoman', 49, 'eachSect', 'docEnd')),
+        ('section', '<x:footnotePr><x:numFmt x:val="upperRoman"/><x:numStart x:val="8"/></x:footnotePr>',
+         '<x:footnotePr><x:numStart x:val="9"/><x:numRestart x:val="eachSect"/></x:footnotePr><x:endnotePr><x:numFmt x:val="decimal"/></x:endnotePr>',
+         ('upperRoman', 9, 'eachSect', 'pageBottom'), ('decimal', 1, 'continuous', 'sectEnd')),
+        ('namespace', f'<x:footnotePr><x:numStart xmlns:q="{W}" q:val="65535"/></x:footnotePr>', '',
+         ('decimal', 65535, 'continuous', 'pageBottom'), ('lowerRoman', 1, 'continuous', 'sectEnd')),
+        ('word-alias', '<x:footnotePr><x:pos x:val="sectEnd"/></x:footnotePr>', '',
+         ('decimal', 1, 'continuous', 'beneathText'), ('lowerRoman', 1, 'continuous', 'sectEnd')),
+    ]
+    for name, properties, section, foot, end in cases:
+        path = folder / ('note-policy-' + name + '.docx'); path.write_bytes(source(properties, section))
+        output = folder / ('note-policy-' + name + '-saved.docx')
+        run(executable, 'inspect', path, output)
+        run(executable, 'inspect', output)
+        with zipfile.ZipFile(output) as z:
+            settings = ET.fromstring(z.read('word/settings.xml'))
+        for kind, expected in [('footnote', foot), ('endnote', end)]:
+            group = settings.find(f'{{{W}}}{kind}Pr')
+            def value(key, default):
+                n = group.find(f'{{{W}}}{key}') if group is not None else None
+                return n.get(f'{{{W}}}val') if n is not None else default
+            actual = (value('numFmt', 'decimal' if kind == 'footnote' else 'lowerRoman'), int(value('numStart', '1')),
+                      value('numRestart', 'continuous'), value('pos', 'pageBottom' if kind == 'footnote' else 'sectEnd'))
+            assert actual == expected, (name, kind, actual, expected)
+    invalid = [
+        ('missing', '<x:numStart/>', 1, None),
+        ('negative', '<x:numStart x:val="-1"/>', 1, None),
+        ('too-large', '<x:numStart x:val="65536"/>', 1, None),
+        ('zero', '<x:numStart x:val="0"/>', 3, 'note-start'),
+        ('format', '<x:numFmt x:val="lowerLetter"/>', 3, 'note-format'),
+        ('restart', '<x:numRestart x:val="unknown"/>', 3, 'note-restart'),
+        ('position', '<x:pos x:val="docEnd"/>', 3, 'note-position'),
+        ('duplicate', '<x:numStart x:val="2"/><x:numStart x:val="3"/>', 1, None),
+        ('extra', '<x:numStart x:val="2" x:extra="1"/>', 3, 'note-property'),
+        ('wrong-ns', '<x:numStart xmlns:q="urn:wrong" q:val="2"/>', 1, None),
+        ('duplicate-val', f'<x:numStart xmlns:q="{W}" x:val="2" q:val="3"/>', 1, None),
+    ]
+    for name, prop, status, code in invalid:
+        path = folder / ('note-policy-bad-' + name + '.docx'); path.write_bytes(source('<x:footnotePr>' + prop + '</x:footnotePr>'))
+        run(executable, 'inspect', path, expected=status, code=code)
+    path = folder / 'note-policy-duplicate-group.docx'; path.write_bytes(source('<x:footnotePr/><x:footnotePr/>'))
+    run(executable, 'inspect', path, expected=1)
+    path = folder / 'note-policy-endnote-page.docx'; path.write_bytes(source('<x:endnotePr><x:numRestart x:val="eachPage"/></x:endnotePr>'))
+    run(executable, 'inspect', path, expected=3, code='note-restart')
+    path = folder / 'note-policy-still-unsupported.docx'
+    path.write_bytes(source('<x:endnotePr/>', body='<x:p><x:r><x:endnoteReference x:id="1"/></x:r></x:p>'))
+    run(executable, 'inspect', path, expected=3, code='inline-feature')
 
 
 if __name__ == "__main__":

@@ -235,3 +235,9 @@ The enlarged AnchoredObject carries managed inline note ownership. Require rebui
 matching static packages. The host model suite adds typelior-note-reference-model,
 covering ordinary and mixed/table selection, Unicode tailoring, history, immutable
 readers and conditional v28 recovery. No runtime library/download/widget is added.
+
+## Note policy/appearance increment (2026-12-09)
+
+typelior-note-numbering-tests links the existing DOCX/recovery facilities. Its
+synthetic headless CTest covers canonical labels, reference typing isolation,
+current page contexts, history, v29 bytes and strict DOCX settings/gap contracts.

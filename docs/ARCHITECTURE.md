@@ -340,3 +340,29 @@ This completes the source/edit prerequisite only. The paginated view still rejec
 note documents until generated marker geometry, note flow and editing contexts are
 implemented; DOCX strict admission remains unchanged. No native note UI or complete
 Word support is claimed. See ADR 104, the shared ROADMAP and QUALITY evidence.
+
+## Note numbering / appearance policy (2026-12-09)
+
+SDK 0.29 / writer 0.11 match the enlarged DocumentState and installed notes.h API.
+Canonical settings and derived source-order decimal/Roman labels remain in Turjan;
+reference appearance uses ordinary spans, with new superscript defaults isolated
+from prose typing/replacement. Current/complete page contexts are required for page
+restarts. The host persists nondefault policy via conditional v29 and translates
+new DOCX diagnostic groups. Actual note paint/pagination, native note contexts,
+body-marker/separator mapping and rich clipboard remain explicit roadmap gates.
+No runtime dependency or new widget is introduced. See ADR 105 and QUALITY.
+
+```mermaid
+flowchart LR
+    Edit["Turjan Edit / history"] --> Policy["Canonical NoteSettings"]
+    Edit --> Slots["Owned source slots + character spans"]
+    Policy --> Labels["notes.h: derived NoteLabel values"]
+    Slots --> Labels
+    Context["Revision-bound primary page occurrences"] --> Labels
+    Policy <--> DOCX["Bounded DOCX settings mapper"]
+    Policy <--> Recovery["Typelior checkpoint v29"]
+    Labels -. "next D8 gate" .-> Flow["Shared note layout / screen / PDF"]
+```
+
+Physical note geometry remains deliberately unadmitted until the next D8 slice;
+no UI-owned numeral cache or duplicated numbering authority is introduced.

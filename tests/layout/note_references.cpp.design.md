@@ -14,3 +14,7 @@ layout controls around the negative note-layout check.
 This qualifies installed headers, aggregate/library matching and conservative
 admission. It does not render a note, create native windows or claim Word/PDF note
 compatibility. The richer ownership/recovery scenarios live in tests/model.
+
+SDK 0.29 also qualifies installed notes.h: derived lower-Roman defaults, authored
+superscript and an upper-Roman start override (IX). The layout negative gate is
+unchanged; successful label projection does not admit physical note rendering.

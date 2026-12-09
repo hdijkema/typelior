@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-09**. The current increment is Turjan++ **0.28.0**, writer
-**0.10.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-09**. The current increment is Turjan++ **0.29.0**, writer
+**0.11.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -2074,9 +2074,12 @@ DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
      sufficient for normal Backspace/Delete, selection and copy behavior. SDK 0.28
      uses owned U+FFFC slots, tailored editing boundaries and conditional recovery
      v28. Plain UTF-8 copy retains the character only; rich note cloning stays open.
-   - [ ] Preserve reference appearance, effective numbering/start/restart/placement
-     and separators needed by the actual document; distinguish Word defaults
-     (endnote lowerRoman) from the OOXML specification's default.
+   - [x] Canonical effective numbering/start/restart/placement, source-order labels,
+     independent counters and complete revision-bound page-context policy (SDK 0.29).
+     Word defaults, effective DOCX globals/single-section overrides and recovery v29.
+   - [x] New reference superscript/source formatting and prose typing isolation.
+   - [ ] Preserve note-body marker formatting and separators needed by the actual
+     document; custom marks/other numbering formats and multi-section flow remain open.
 2. Shared geometry and editing.
    - [ ] Generated inline number slots with stable source positions, wrapping,
      caret/hit/selection, note-body flow, PDF and revision-bound navigation.
@@ -4521,3 +4524,28 @@ no full 45/45 rerun or actual-document note admission is implied.
 
 This completes the source/edit prerequisite; note rendering still explicitly rejects
 unsupported flow. No real-document note or fresh Word/PDF parity claim is added.
+
+
+## Note numbering and reference policy delivered (2026-12-09)
+
+- [x] SDK 0.29 core NoteSettings and installed notes.h: independent source-order
+  decimal/lower-Roman/upper-Roman labels, positive starts, placement intent and
+  explicit single-section/page-context restart policy. No typed numeral prefixes.
+- [x] New superscript references through ordinary source spans; surrounding prose
+  and mixed Ctrl+A replacement retain ordinary typing appearance. Explicit typing
+  attributes still win; recovered old reference styles are not migrated.
+- [x] Effective DOCX settings and one-section overrides, strict value/namespace/
+  duplicate probes and independent ZIP/XML checks. Word defaults and footnote
+  sectEnd normalization are explicit. Actual note parts remain unadmitted.
+- [x] Conditional checkpoint v29, unchanged default profiles and SQLite schema;
+  policy no-op/Undo, deletion renumbering and immutable-reader controls.
+- [x] Writer 0.11 / SDK 0.29 package boundaries, adjacent designs and ADR 105.
+- [ ] Next: shared generated reference geometry and note-body flow, followed by
+  native note contexts and strict note-part import/export. Body-marker formatting,
+  separators, custom formats, rich clipboard and multi-section flow remain open.
+
+QUALITY records the focused regression failure/correction and exact campaigns,
+including any native timing failures/retries. No new private-document admission,
+physical note pagination or Word/PDF parity is implied by settings support.
+
+Dependency deliveries: engine **b358d56 (0.29.0)**, writer **66ac1b0 (0.11.0)**.

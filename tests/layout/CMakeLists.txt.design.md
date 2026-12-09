@@ -287,3 +287,9 @@ The always-available typelior-note-reference-boundary target links installed lay
 core only and uses the pinned font. It qualifies the new public API/aggregate and
 keeps unsupported note layout as a negative control between successful ordinary
 layout controls. No Cairo or additional dependency is required for this probe.
+
+## Note policy/appearance increment (2026-12-09)
+
+Installed layout and optional renderer/DOCX discovery require SDK 0.29. The
+note-reference-boundary target also consumes installed notes.h/settings, while
+retaining positive ordinary-layout controls and negative physical note admission.

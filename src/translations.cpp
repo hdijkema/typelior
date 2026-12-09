@@ -6,6 +6,9 @@ namespace {
 // The English source ID stays stable. Native menus copy returned UTF-8 labels;
 // this small built-in catalog requires no installation/runtime search path.
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
+    {"Note numbering format","Nummernotatie voor noten"}, {"Note numbering restart","Opnieuw nummeren van noten"},
+    {"Note starting number","Beginnummer van noten"}, {"Note placement","Plaatsing van noten"},
+    {"Additional note properties","Aanvullende nooteigenschappen"}, {"Normalized Word note placement","Aangepaste Word-nootplaatsing"},
     {"OpenType features","OpenType-functies"}, {"Ligatures","Ligaturen"}, {"Ligature policy","Ligatuurinstelling"},
     {"Contextual","Contextueel"}, {"Historical","Historisch"}, {"Discretionary","Discretionair"},
     {"Standard and contextual","Standaard en contextueel"}, {"Standard and historical","Standaard en historisch"},

@@ -69,3 +69,9 @@ The enlarged AnchoredObject carries managed inline note ownership. Require rebui
 matching static packages. The host model suite adds typelior-note-reference-model,
 covering ordinary and mixed/table selection, Unicode tailoring, history, immutable
 readers and conditional v28 recovery. No runtime library/download/widget is added.
+
+## Note policy/appearance increment (2026-12-09)
+
+Installed DOCX discovery requires SDK 0.29. The existing independent-contracts
+target now includes related note-settings/section-override ZIP/XML probes; mutation
+and corpus suites remain unchanged and use isolated output paths.

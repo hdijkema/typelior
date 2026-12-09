@@ -386,3 +386,12 @@ Truncation/trailing bytes and downgraded payloads reject. A literal U+FFFC witho
 a flag is plain text and cannot recreate a note. Unmanaged notes and ordinary
 states keep their v1-v27 profiles. SQLite and the recovery worker/CAS policy are
 unchanged; older applications reject v28.
+
+## Conditional note policy v29
+
+Nondefault DocumentState.notes selects v29 and all earlier extension blocks. The last
+eight numbers store foot/end format/start/restart followed by both placement enums.
+Decode bounds enum/start values and validates the complete graph before publication.
+Default policy retains previous versions/bytes, including unmodified recovered
+reference formatting. SQLite schema and background worker/CAS policy are unchanged;
+older binaries reject v29.

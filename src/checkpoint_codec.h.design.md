@@ -98,3 +98,10 @@ The public signatures are unchanged. A final unique managed-note ID set enables
 source-slot ownership; literal U+FFFC alone carries none. Canonical decode validates
 exclusive anchors/slots and note topology before publication. Prior profiles and
 SQLite remain unchanged. See the implementation design and recovery contract.
+
+## Note policy/appearance increment (2026-12-09)
+
+The unchanged encode/decode signatures now support conditional checkpoint v29 for
+nondefault NoteSettings. Decoder still validates before returning an owned
+DocumentCheckpoint. Defaults retain former bytes; older readers reject v29. See
+checkpoint_codec.cpp.design.md for the eight-value tail and failure contract.

@@ -182,3 +182,9 @@ List command labels/tooltips and missing-previous-list errors have Dutch catalog
 ## Explicit ligature policy (2026-12-09)
 
 The OpenType section, ligature selector and category combinations have Dutch labels. Authored Word tokens and document text are never translated.
+
+## Note policy/appearance increment (2026-12-09)
+
+The Dutch catalog adds labels for bounded DOCX note format, start, restart,
+position, property and alias diagnostics. Existing tr ownership and fallback
+behavior remain unchanged; no language-dependent engine text is introduced.

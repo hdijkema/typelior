@@ -430,3 +430,9 @@ The enlarged AnchoredObject carries managed inline note ownership. Require rebui
 matching static packages. The host model suite adds typelior-note-reference-model,
 covering ordinary and mixed/table selection, Unicode tailoring, history, immutable
 readers and conditional v28 recovery. No runtime library/download/widget is added.
+
+## Note policy/appearance increment (2026-12-09)
+
+Installed application builds require writer 0.11 / engine 0.29, matching the
+DocumentState note-policy ABI. Source builds reuse existing component discovery.
+The application gains no new native widget or dependency.

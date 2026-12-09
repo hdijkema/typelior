@@ -27,3 +27,10 @@ The local constexpr code/QName table supplies readable headings/details for the 
 ## Contextual spacing qualification (2026-12-09)
 
 The new unsupported legacy same-style table compatibility code/detail maps to a readable translated heading while retaining its technical code, count and explicit omission decision.
+
+## Note policy/appearance increment (2026-12-09)
+
+describe_issues names note-format, note-start, note-restart, note-position,
+note-property and the informational Word footnote-position alias. Conversion
+continues through existing strict/explicit-loss workflow; settings support cannot
+silently admit actual note references/parts.

@@ -103,6 +103,9 @@ std::optional<std::vector<turjan::DocxIssue>> save_docx(const turjan::Document& 
 std::string describe_issues(const std::vector<turjan::DocxIssue>& issues, turjan::DocxIssueKind kind,
     const std::function<std::string(std::string_view)>& translate) {
     constexpr std::pair<std::string_view,std::string_view> labels[]{
+        {"note-format","Note numbering format"}, {"note-restart","Note numbering restart"},
+        {"note-start","Note starting number"}, {"note-position","Note placement"},
+        {"note-property","Additional note properties"}, {"note-position-alias","Normalized Word note placement"},
         {"contextual-spacing","Spacing between paragraphs of the same style"},
         {"contextual-spacing-table-compatibility","Legacy same-style spacing in tables"},
         {"Allow same-style spacing in table cells","Legacy same-style spacing in tables"},

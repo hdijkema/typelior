@@ -126,7 +126,8 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool inline_notes=std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.inline_reference;});
+    const bool note_policy=s.notes!=NoteSettings{};
+    const bool inline_notes=note_policy || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.inline_reference;});
     const bool endnotes=inline_notes || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.kind==AnchoredKind::endnote;}) ||
         std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) {return story.kind==StoryKind::endnote;});
     const bool ligatures=endnotes || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {
@@ -183,7 +184,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -443,6 +444,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(std::count_if(s.objects.begin(),s.objects.end(),[](const auto& object) {return object.inline_reference;}));
         for(const auto& object:s.objects) if(object.inline_reference) e.number(object.id);
     }
+    if(note_policy) {
+        for(const auto& p:{s.notes.footnotes,s.notes.endnotes}) {e.number(static_cast<unsigned>(p.format));e.number(p.start);e.number(static_cast<unsigned>(p.restart));}
+        e.number(static_cast<unsigned>(s.notes.footnote_placement));e.number(static_cast<unsigned>(s.notes.endnote_placement));
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -454,7 +459,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 28) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 29) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -899,6 +904,14 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
                 throw std::invalid_argument("Unknown/duplicate/non-note inline reference");
             object->inline_reference=true;
         }
+    }
+    if(version>=29) {
+        for(auto* p:{&s->notes.footnotes,&s->notes.endnotes}) {
+            p->format=static_cast<NoteNumberFormat>(d.kind(2));
+            const auto start=d.number();if(!start || start>65535) throw std::invalid_argument("Invalid recovered note start");
+            p->start=static_cast<std::uint32_t>(start);p->restart=static_cast<NoteRestart>(d.kind(2));
+        }
+        s->notes.footnote_placement=static_cast<FootnotePlacement>(d.kind(1));s->notes.endnote_placement=static_cast<EndnotePlacement>(d.kind(1));
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");
     Document validated({s, next_id});

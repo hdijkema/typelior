@@ -2703,3 +2703,69 @@ was refreshed, and no new actual-input or live Word/PDF parity is claimed. The
 next D8 work is reference numbering/appearance and retained inline/note flow geometry.
 
 Dependency deliveries: engine **e1b8371 (0.28.0)**, writer **01bd29d (0.10.0)**.
+
+
+## Note numbering / reference policy (2026-12-09)
+
+SDK 0.29 / writer 0.11 add canonical NoteSettings and the installed core notes.h
+projector. Independent foot/end counters follow body/nested-table source order,
+with decimal/lower-Roman/upper-Roman strings and effective source reference styles.
+Page restarts require a complete current primary-reference context. Single-section
+restart preserves intent within the existing one-section model. Secondary-story
+notes remain explicit unsupported_story values. Actual note geometry is still gated.
+
+New references receive superscript source spans. Typing/replacement selects ordinary
+surrounding appearance unless a pending typing style was explicitly set. An added
+mixed Ctrl+A regression failed before correction (note-policy-block-repro.log):
+structural selection returned early with marker superscript. It now resolves its
+first source interval through the same insertion-style path. The corrected focused
+probe passes **1/1**, 0.33 s (build/Release/note-policy-block-fixed.log), including
+note/table ownership cleanup and normal replacement script.
+
+Windows campaigns:
+
+- Initial source suite **47/47**, 164.32 s
+  (build/Release/note-policy-qualified.log). This predates the additional mixed
+  Ctrl+A regression/correction and is not final-code evidence for that path.
+- Final rebuilt source suite **45/47**, 429.47 s
+  (build/Release/note-policy-final.log). All headless/model/recovery/package checks,
+  including note numbering/reference tests, pass. application-smoke and
+  system-font-ui hit their existing 90-second budgets. An isolated retry without
+  concurrent builds also timed out **0/2**, 180.78 s
+  (build/Release/note-policy-ui-retry.log). The full UI campaign is NOT green.
+  The machine reported 99% total CPU during qualification; this observation does
+  not prove the timeouts are unrelated to the change. No timeout was increased and
+  no incomplete probe is counted as passing. Native dialog timing remains open.
+- Rebuilt installed viewport suite **14/14**, 107.44 s
+  (build/viewport/note-policy-qualified.log): all existing native input/repaint,
+  selection, tables, formatting marks and independent ordinary PDF checks pass.
+- Installed public core/layout boundary **1/1**, 0.26 s
+  (build/layout/note-policy-qualified.log): installed numbering defaults, upper-Roman
+  start, superscript, source sides/deletion/history and strict negative note layout.
+  Other layout executables were not rerun or counted as new SDK 0.29 evidence.
+- Installed writer contracts/example **2/2**, 5.19 s
+  (fltk-writer/build/ui-split/note-policy-qualified.log).
+- Standalone engine **1/1**, 0.25 s
+  (turjan-docengine/build/full/note-policy-final.log).
+- Installed DOCX roundtrip/independent packages/mutations/pinned corpus **4/4**,
+  132.61 s (build/docx-io/note-policy-qualified.log). This campaign predates only
+  the TextEditor structural-selection correction; the DOCX policy mapper did not
+  change afterwards. Related settings parts, single-section overrides, exact
+  namespaces, duplicates, malformed/unsupported policies and independent saved XML
+  are covered. Actual note references remain a negative admission control.
+
+Conditional checkpoint v29 retains nondefault policy and source reference appearance;
+ordinary default profiles keep former bytes/versions. SQLite schema is unchanged.
+Tests cover immutable readers, settings no-op/Undo, deletion renumbering, combined
+reference/policy recovery, malformed payloads and incomplete/stale page contexts.
+No runtime dependency or native widget is added. Existing MSBuild intermediate-
+directory and legacy test warnings remain; no warning-free/clean-machine or broad
+performance qualification is claimed.
+
+This completes D8's bounded numbering/reference-policy slice, not physical note
+pagination, note-body marker/separator mapping, native note contexts, rich clipboard
+or strict note-part import/export. No private source content/media was published,
+no private corpus admission score was refreshed, and no new actual-input or live
+Word/PDF note fidelity is claimed. Next work is shared reference/note-flow geometry.
+
+Dependency deliveries: engine **b358d56 (0.29.0)**, writer **66ac1b0 (0.11.0)**.

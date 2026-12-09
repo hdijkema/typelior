@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <turjan/layout.h>
 #include <turjan/text_editor.h>
+#include <turjan/notes.h>
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -34,6 +35,10 @@ int main(int argc,char** argv) {
             e.insert({body,0},"Note text");
         });
         require(find_object(*d->snapshot(),note).inline_reference,"Installed aggregate/library mismatch");
+        auto labels=note_labels(*d->snapshot());
+        require(labels.size()==1 && labels.front().text=="i" && labels.front().reference_style.script==ScriptPosition::superscript,"Installed numbering/style projection is wrong");
+        d->edit("Installed note settings",[](Edit& e) {auto s=e.state().notes;s.endnotes.format=NoteNumberFormat::upper_roman;s.endnotes.start=9;e.set_note_settings(s);});
+        require(note_labels(*d->snapshot()).front().text=="IX","Installed note policy command failed");
         const auto stops=editing_boundaries(*d->snapshot(),1);
         require(std::binary_search(stops.begin(),stops.end(),6) && std::binary_search(stops.begin(),stops.end(),9),"Installed source sides are missing");
         note_layout_rejects(d->snapshot(),fonts);

@@ -52,3 +52,12 @@ Independent packages cover used level-zero hybrid definitions, interrupted count
 ## Explicit ligature policy (2026-12-09)
 
 Independent XML packages use alternate extension prefixes, all sixteen tokens, defaults/base/explicit-none inheritance, and invalid namespace/attribute/duplicate/future-value controls. Exported namespaced values, MC compatibility and unchanged text are inspected independently of C++ structures.
+
+## Note policy/appearance increment (2026-12-09)
+
+qualify_note_policy generates synthetic related settings parts and section
+overrides. It inspects saved ZIP/XML independently, verifies Word defaults, supported
+policies, namespace aliases, starts and placement normalization, and rejects malformed
+values/duplicates. Unsupported formats, attributes, zero starts and endnote eachPage
+report explicit loss. Actual note references remain a negative admission control.
+All artifacts stay under the existing isolated generated-output directory.

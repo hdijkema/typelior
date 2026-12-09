@@ -231,3 +231,11 @@ A final count/unique-note-ID list marks ownership explicitly; the placeholder al
 is not enough. Decoder rejects unknown/duplicate/non-note IDs, malformed markers/
 anchors through canonical validation, truncated/trailing data and older versions.
 Unmanaged notes/ordinary text retain v1-v27 byte profiles. SQLite is unchanged.
+
+## Note policy/appearance increment (2026-12-09)
+
+Nondefault NoteSettings select conditional v29 and force all preceding blocks.
+The eight trailing unsigned values encode each kind's format/start/restart and both
+placements. Decode bounds enums and positive unsignedShort starts before canonical
+Document validation. Default policy retains former v1-v28 byte profiles and the
+SQLite schema/worker contract does not change.
