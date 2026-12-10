@@ -106,3 +106,8 @@ paragraph_targets now admits footnote/endnote stories as well as body/cells. Rib
 ## Header/image integration
 
 Header paragraph targets are admitted alongside body/cell/note contexts. The actual host ribbon/status regression covers selection, formatting and edit/save/reopen instead of relying only on standalone widget tests.
+
+
+## Memo compatibility increment (qualified Windows profile)
+
+Owned text-box stories accept the same story-local selected/typing formatting operations as headers and notes. Cross-story selections remain rejected; no frame content is moved into the body.

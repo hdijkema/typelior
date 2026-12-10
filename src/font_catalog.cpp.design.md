@@ -52,3 +52,8 @@ background document layout. The synthetic font probe asserts this separation.
 ## Note-part integration (2026-12-10)
 
 ensure_document now retains explicit NoteMarker fonts as well as paragraph/default spans. A family used only by the generated numeral must be present in shared layout resources; unused style definitions remain metadata.
+
+
+## Memo compatibility increment (qualified Windows profile)
+
+Used list marker appearance now participates in explicit immutable font resolution alongside paragraph runs and note markers. Font availability remains a host concern; the standalone engine receives concrete bytes/faces.

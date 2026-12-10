@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include <algorithm>
 #include <fltk_writer/paged_view.h>
 #include <turjan/notes.h>
 #include <turjan/docx.h>
@@ -73,6 +74,25 @@ int main(int argc,char** argv) {
         const auto reopened=import_docx(export_docx(d->snapshot()).bytes).checkpoint.state;
         require(reopened->header!=body_story && reopened->objects.size()==1 && find_paragraph(*reopened,find_story(*reopened,reopened->header).blocks.front().id).text.starts_with("Shared "),"Edited header failed strict save/reopen");
         require(find_paragraph(*d->snapshot(),1).text=="Body text","Header input changed body text");
+        // Distinct first-header frames participate in ordinary physical input,
+        // independent source selection, shared layout and strict save/reopen.
+        ObjectId frame=0;ParagraphId frame_text=0;
+        d->edit("First page frame",[&](Edit& edit) {
+            const auto first=edit.ensure_header(240,true),anchor_text=find_story(edit.state(),first).blocks.front().id;
+            const auto anchor=edit.add_bookmark("NativeFrame",{{{anchor_text,0}},{{anchor_text,0}}});FrameGeometry box;box.x=2000;box.y=1500;box.width=2500;box.height=1400;box.relative_to_page=true;
+            frame=edit.add_anchored_object(AnchoredKind::text_box,anchor,box);frame_text=find_story(edit.state(),find_object(edit.state(),frame).content).blocks.front().id;edit.insert({frame_text,0},"Frame text");
+        });ready(*left,*right);
+        for(double zoom:{.8,1.,1.25}) {
+            // Use an interior glyph so pixel rounding stays inside the frame.
+            left->zoom(zoom);Fl::check();const auto [x,y]=point(*left,frame_text,1);
+            mouse(*canvas,FL_PUSH,x,y);mouse(*canvas,FL_RELEASE,x,y);
+            require(left->selected_paragraph()==frame_text,"Page-frame hit selected body/header root");
+        }
+        typelior_test::NativeEvents::key(*canvas,'a',FL_CTRL);require(left->editor().selected_text()=="Frame text","Frame Ctrl+A escaped its story");
+        left->insert_text("Changed frame");ready(*left,*right);require(find_paragraph(*right->layout()->document,frame_text).text=="Changed frame","Frame edit did not reach second view");
+        d->undo();ready(*left,*right);require(find_paragraph(*d->snapshot(),frame_text).text=="Frame text","Frame Undo lost source content");
+        const auto frames=import_docx(export_docx(d->snapshot()).bytes).checkpoint.state;
+        require(frames->different_first_header && std::any_of(frames->paragraphs.begin(),frames->paragraphs.end(),[](const auto& p) {return p->text=="Frame text";}),"First-page frame failed DOCX save/reopen");
         window.hide();other.hide();std::cout<<"PASS native header pointer/key/zoom, inline-image deletion, Undo and two shared views\n";
     }catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}
 }

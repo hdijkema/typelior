@@ -97,7 +97,7 @@ def qualify(executable, folder):
         ('rotation', 'headers/default.xml', '<g:xfrm />', '<g:xfrm rot="5400000"/>', 3, 'picture-transform'),
         ('cropping', 'headers/default.xml', '<g:stretch>', '<g:srcRect l="50"/><g:stretch>', 3, 'picture-transform'),
         ('floating', 'headers/default.xml', 'd:inline', 'd:anchor', 3, 'floating-picture'),
-        ('first-page', 'content/main.xml', 'q:type="default"', 'q:type="first"', 3, 'header-variant'),
+        ('even-page', 'content/main.xml', 'q:type="default"', 'q:type="even"', 3, 'header-variant'),
     ]
     for name, part, old, new, expected, code in cases:
         parts = fixture()

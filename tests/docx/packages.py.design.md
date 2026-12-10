@@ -71,3 +71,8 @@ The dangling endnote reference control now expects malformed-target rejection (e
 ## Drawing diagnostic specialization
 
 The intentionally empty unsupported drawing still rejects with exit 3; its precise diagnostic is now floating-picture rather than the former generic inline-feature. Valid default-header/inline-picture behavior is independently qualified in headers.py.
+
+
+## Memo integration qualification
+
+The used nondecimal higher-level negative case now expects numbering-format, since decimal hierarchy itself is supported. The independent memo fixture supplies positive style-bound hierarchy coverage; Roman formats remain explicitly unsupported.

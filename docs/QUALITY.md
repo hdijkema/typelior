@@ -3112,3 +3112,85 @@ actual-Word comparison remains unchecked in ROADMAP.
 
 
 Dependency delivery for the complete default-header/image gate: engine **a5eb0bc (0.33.0)** and writer **294bdeb (0.15.0)**. Both are committed/pushed before the Typelior consumer delivery. No original private input, media, PDF or recovery artifact is checked in.
+
+
+## Seven-page memo compatibility gate (2026-12-11)
+
+Turjan++ 0.34 and writer 0.16 qualify the supplied private horizontal memo profile.
+The original DOCX and its adjacent Word PDF remain read-only and untracked. Source
+SHA256 is 5e98f5d119ebc1a0f37419b4e14cb5b46bb0a6bc36a530c5747111047023e893;
+reference PDF SHA256 is 52edbca07a24ed3149fd85e82ce90affb628ded00ea9d074b432ef299b235d41.
+No source filename, text, URL, image, rendered page or recovery artifact is committed.
+
+The complete original imports through the normal strict DOCX path, without loss
+approval or a reduced body-only derivative. Informational normalizations on the
+original are distinct from omitted content; saved exports reimport with no notices.
+The canonical graph contains 218 paragraphs across stories, 11 body tables, 12
+header-owned page-relative text frames, three inline PNG resources and one inline
+structured OMML equation. First/default headers remain distinct. Heading numbering
+is style-bound and hierarchical; ordinary bullets, discretionary hyphens, table
+style defaults, PAGE/NUMPAGES, a custom string property field and a static date
+control remain authored model data. AlternateContent fallbacks are not duplicated.
+
+Independent ZIP/XML/Pillow checks compare selected source text, math text, tabs,
+soft hyphens and caches across body and both headers, plus every table/frame and
+all three decoded RGBA image resources. Visible source content and decoded pixels
+are preserved exactly. This does not promise original OPC bytes, relationship
+ordering, compressed images or unmodeled nonvisual Word metadata.
+
+Both unmodified and edited workflows render seven pages with zero layout issues.
+Each workflow passes checkpoint v32 byte roundtrip and two additional strict DOCX
+save/reopen cycles with exactly equal retained geometry within its own route.
+The edit route changes body, header/frame and a table cell, updates image sizes,
+formats text and exercises Undo/Redo. Original source hash remains unchanged.
+Evidence stays in ignored build/review-compatibility: final-full-1..3,
+final-edited-1..3, final-evidence.json, source-text-preservation.json and
+semantic-inventory-7.json. The latter is the earlier inventory snapshot; the final
+cycle/native conclusions are in final-evidence.json and the logs below.
+Full geometry SHA256 is 3fc1b4a8063b395974f2da83a84234b4a82e404ccf85dedc41be100b4e2a5fca;
+edited geometry is 85eb9421b2002ac95f19b3a0cb48733533c15ebf12b4ba695e3924794817377a.
+
+All seven supplied Word PDF pages and native rendered pages were visually inspected
+using Poppler, including enlarged first-page branding, subsequent headers, tables,
+sidebars, generated page fields and the equation. Pagination and table page choices
+agree. Small leading, wrapping, border and final reference-table position differences
+remain; this is not pixel-identical Word output. The previous evaluation target
+still renders two pages/43 canonical paragraphs/zero layout issues in ignored
+build/evaluation-compatibility/review-regression-final.
+
+Windows/MSVC Release: **135/135 CTest entries passed**, across these independent
+consumer configurations. Tests are serial; compilation is complete before native
+windows run. No timeout or global user preference was changed.
+
+| Suite | Passed | Time | Ignored evidence log |
+|---|---:|---:|---|
+| Source application/model/recovery | 49/49 | 76.80 s | build/Release/review-complete-qualified.log |
+| Installed layout/renderer | 59/59 | 97.40 s | build/layout/review-complete-qualified.log |
+| Installed native two-view/input | 17/17 | 16.52 s | build/viewport/review-complete-qualified.log |
+| Independent DOCX/hostile corpus | 7/7 | 87.07 s | build/docx-io/review-complete-qualified.log |
+| Writer contracts/example | 2/2 | 0.70 s | fltk-writer/build/ui-split/review-complete-qualified.log |
+| Standalone core contracts | 1/1 | 0.10 s | turjan-docengine/build/full/review-complete-qualified.log |
+
+New committed synthetic fixtures exercise scoped/relocated OPC parts, hierarchy
+counters and explicit style-list cancellation, first/default headers, static date
+metadata, field recomputation/deletion, page-frame hit precedence, structured math
+replacement/deletion/Undo, exact recovery and repeated DOCX geometry. Hostile frame,
+property, field and math inputs fail explicitly. Native owned-window tests cover
+frame pointer hits at 80/100/125 percent, local Ctrl+A, replacement, shared-view
+publication and Undo. Actual Application Open/format/Save/Open is also exercised.
+The final native test correction restored mouse dispatch accidentally swallowed by
+an inline test comment; no production hit-test change was needed for that finding.
+These are process-local FLTK event tests, not a full OS input/DPI stress campaign.
+
+The equation has semantic OMML export, an atomic source slot, SDK replacement and
+shared shaped screen/PDF layout. A dedicated formula-editing dialog, full OpenType
+MATH assembly, arbitrary mathematical structures, generic wrapping/rotated/filled
+frames, body page-field fixed-point flow, multiple sections/even headers, general
+review metadata and non-Windows/clean-machine qualification remain open. No new
+external dependency or office-process requirement is introduced. See ADR 110 and
+the one shared ROADMAP for ownership and bounded acceptance.
+
+
+Dependency delivery for the bounded memo gate: engine **c9e79a7 (0.34.0)**
+and writer **fae2754 (0.16.0)**. Private input and generated comparison artifacts
+remain outside version control.

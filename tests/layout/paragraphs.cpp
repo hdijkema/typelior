@@ -225,9 +225,17 @@ void scenarios(const FontFace& face, const FontFace& latin_only, const FontFace&
     require(controls.snapshot() == control_source, "Unsupported layout control rewrote source text");
     controls.edit("Discretionary hyphen", [](Edit& e) {
         e.erase(1, 0, e.state().paragraphs.front()->text.size());
-        e.insert({1, 0}, "soft\xC2\xADhyphen");
+        e.insert({1, 0}, "alpha\xC2\xAD" "beta");
     });
-    rejects<std::invalid_argument>([&] { layout_document(controls.snapshot(), fonts); });
+    const auto unbroken=layout_document(controls.snapshot(),fonts);const auto plain=shape_run(face,"alphabeta",220);
+    double plain_width=0;for(const auto& glyph:plain.glyphs) plain_width+=glyph.advance_x;
+    require(unbroken.pages.front().lines.size()==1 && std::abs(unbroken.pages.front().lines.front().width-plain_width)<.001,"An interior discretionary hyphen painted or changed word advance");
+    const auto hyphenated=shape_run(face,"alpha-",220);double break_width=0;for(const auto& glyph:hyphenated.glyphs) break_width+=glyph.advance_x;
+    controls.edit("Constrain discretionary break",[&](Edit& e) {auto page=e.state().page;page.margin_left=page.margin_right=100;page.width=static_cast<Twips>(std::ceil(break_width))+202;e.set_page(page);});
+    const auto conditional=layout_document(controls.snapshot(),fonts);const auto discretionary=lines(conditional);
+    require(discretionary.size()==2 && discretionary[0]->last==7 && discretionary[1]->first==7,"Discretionary break lost its source UTF-8 coordinates");
+    const auto hyphen=shape_run(face,"-",220).glyphs.front().id;
+    require(discretionary[0]->runs.back().shaped.glyphs.back().id==hyphen && find_paragraph(*controls.snapshot(),1).text=="alpha\xC2\xAD" "beta","Conditional hyphen did not paint or rewrote authored text");
     rejects<std::invalid_argument>([&] { layout_document(pagination.snapshot(), {}); });
     rejects<std::out_of_range>([&] { hit_test(layout, layout.pages.size(), 0, 0); });
     Document rich;

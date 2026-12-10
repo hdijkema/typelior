@@ -94,3 +94,8 @@ Requires SDK 0.32 and adds a bounded independent notes.py package test using the
 ## Header/image integration
 
 headers.py independently generates header/body pictures with part-local duplicate names, note parts and hostile relationships. It verifies standard package output over two cycles and explicit failures. No private fixtures are added to CTest.
+
+
+## Memo compatibility increment (qualified Windows profile)
+
+Independent review-profile OPC tests inspect generated output with Python zipfile/ElementTree and two cycles. Private fixtures are excluded.

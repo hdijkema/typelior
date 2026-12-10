@@ -249,3 +249,8 @@ Optional explicit note markers select conditional v30 and force preceding v29 bl
 ## Header/image integration
 
 Conditional v31 adds default-header binding/distance, image accessibility metadata and resolved/named aligned-tab policy. Managed image atoms use the existing v28 ownership-ID records with v31-only kind admission. Header role is admitted only by v31 decoders; all historical v1-v30 documents retain their previous version/bytes. Full graph validation rejects orphan owners, invalid text, conflicting tabs and malformed pixel/geometry payloads before publication.
+
+
+## Memo compatibility increment (qualified Windows profile)
+
+Conditional v32 appends list family/level/marker records, named list bindings and paragraph policies, first-header binding, page-relative frame flags, inline field instruction/cache/property/static-date metadata, custom string properties and bounded semantic math trees. Unique IDs/counts/enums/arity/resource bounds are checked before complete Document validation. Unaffected states keep exact v1-v31 encodings; SQLite schema and background recovery ownership remain unchanged.

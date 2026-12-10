@@ -26,3 +26,8 @@ stdout structural diagnostics contain only sizes/identities, not document text.
 ## Header/image integration
 
 Optional --edit applies one atomic body/header/note text-and-format edit plus inline-image width change to an isolated imported graph. Undo/Redo must preserve source ownership, then existing recovery/PDF/geometry/export outputs qualify the edited document. Input is always read-only and output requires a fresh directory.
+
+
+## Memo integration qualification
+
+--edit additionally exercises one table cell and every owned page-frame story. Image resizing shrinks width slightly so a full-width header logo remains feasible inside its fixed frame; pixels are retained. The source remains read-only. Stage diagnostics distinguish import from recovery failures.

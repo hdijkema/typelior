@@ -313,3 +313,6 @@ Requires SDK 0.32. Existing endnote layout consumer now reopens its exported DOC
 ## Header/image integration
 
 The installed header-image consumer links renderer/docx plus the host recovery codec, uses the pinned font and isolated output, and qualifies atomic image edits, v31, repeated header geometry, aligned tabs and two DOCX cycles.
+
+
+SDK 0.34 is the required installed model/geometry ABI for this compatibility package. Native consumers additionally require writer 0.16. Source fixtures and generated outputs remain isolated beneath the supplied build tree.

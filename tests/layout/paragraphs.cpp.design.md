@@ -44,3 +44,8 @@ the unsupported-cell-break contract without treating supported nesting as an err
 ## Outdent geometry (2026-12-08)
 
 A two-line synthetic paragraph with left=-142, right=-284 and first=-72 must produce first origin 1226 and second origin 1298 twips in the default page frame. Hit-testing at the actual margin origin resolves byte zero and layout emits no issue. This establishes physical side coordinates, not full Word paragraph fidelity.
+
+
+## Additional compatibility boundaries
+
+The former blanket rejection of discretionary hyphens is replaced by positive geometry evidence: an interior soft hyphen has no advance/ink, a constrained break paints the actual hyphen glyph while preserving the original UTF-8 byte interval and text. Other unsupported break controls still reject without rewriting source.

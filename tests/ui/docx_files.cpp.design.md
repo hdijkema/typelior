@@ -67,3 +67,8 @@ The real Application DOCX probe now imports synthetic footnote/endnote graphs an
 ## Header/image integration
 
 The real Application workflow now includes a synthetic imported header with two images. Native Ctrl+A, ribbon Bold/alignment, typing and Enter/Undo remain inside the header; body text stays intact. Save/reopen must preserve header text, formatting and both image owners.
+
+
+## Memo integration qualification
+
+The real application smoke workflow opens a synthetic first-page frame, queries the ribbon context, selects/replaces/formats frame text, then Save/Open verifies text and effective bold appearance. It runs with isolated test data and never loads the private acceptance document.

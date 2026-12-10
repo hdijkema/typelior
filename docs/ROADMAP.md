@@ -1,6 +1,6 @@
 # Shared roadmap: Turjan++, fltk-writer and Typelior
 
-Updated 2026-12-10. **This is the single planning document.** It contains the
+Updated 2026-12-11. **This is the single planning document.** It contains the
 shared development phases, detailed table/formatting/floating/DOCX plans and the
 phase-delivery journals. The superseded plan files have been removed.
 Test evidence remains in [QUALITY.md](QUALITY.md); API contracts and architecture
@@ -11,6 +11,28 @@ established IDs and supported scope. Dated delivery records later in this file
 are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
+
+## Document compatibility package delivered (2026-12-11)
+
+The current private DOCX/PDF reference received a coordinated model/layout package.
+Original fixtures remain read-only and untracked; automated regressions use
+synthetic equivalents. An import-only or body-only derivative is not acceptance.
+
+1. Preserve and edit the full source structure.
+   - [x] Hierarchical style-bound numbering, marker appearance, custom table defaults and discretionary hyphens.
+   - [x] Distinct first/default headers, editable page-relative nonwrapping text frames, scoped images, typed fields/date controls and custom properties.
+   - [x] Structured inline mathematics with faithful DOCX export and source-slot editing.
+2. Qualify rendering and editing.
+   - [x] Compare every reference PDF page, pagination, table flow, sidebar geometry and generated page fields.
+   - [x] Exercise frame/body/table edits, atomic source objects, Undo/Redo, recovery and two save/reopen cycles without loss.
+3. Deliver the integrated component.
+   - [x] Source and installed consumers, targeted native regressions, updated API/source designs and a fresh Typelior preview.
+
+The delivered scope is the seven-page horizontal memo profile. Source content,
+images and structure survive strict editing/recovery/save/reopen. All reference
+pages were visually checked. Minor Word typography differences and a full formula
+editor remain open; the equation is structured OMML and an atomic editable source
+object. Detailed qualification and limits are in QUALITY.
 
 ## Contents
 
@@ -71,13 +93,14 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-10**. The current increment is Turjan++ **0.32.0**, writer
-**0.14.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
-read/save/reopen reliability on the supplied documents now takes priority over
-additional editing UI. The outline/recovery and partial-file-safety increment is
-implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
-exceed the admitted profile; Word layout differences remain explicit.** A completed model, a working native command and a Word-compatible file are
-separate results.
+Updated **2026-12-11**. The current increment is Turjan++ **0.34.0**, writer
+**0.16.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
+preview. **DOCX read/save/reopen reliability takes priority over additional UI.
+The evaluation document and the new seven-page reference both pass their strict
+file/edit gates. The latter preserves hierarchy, first/default headers, page
+frames, fields, images and structured inline mathematics.** This does not close
+all corpus or general Word-fidelity gates. A completed model, a working native
+command and a Word-compatible file remain separate results.
 
 | Phase | Current scoped status | Delivered / remaining |
 | --- | --- | --- |
@@ -131,18 +154,17 @@ and a table command must not create parallel document or geometry models.
 
 ## Current execution order
 
-**Current user-selected acceptance target:** the local evaluation corpus document.
-Its complete read/edit/save/reopen gate below takes precedence over unrelated
-sparse-table work. Implement each missing semantic feature in its owning engine/
-widget/host modules; do not make a per-file permissive importer.
+**Current user-selected acceptance target:** the supplied seven-page review/memo
+reference. Its bounded read/edit/save/reopen gate is now delivered (SDK 0.34,
+writer 0.16), including first/default headers, page-relative text frames, scoped
+images, hierarchical numbering, fields/date properties and structured inline OMML.
+The preceding evaluation document remains a passing two-page regression.
 
-Current D8 slice includes both kinds at Hans's explicit request. SDK 0.32 maps
-managed footnote/endnote parts, references, resolved marker formatting and standard
-rule templates. Conditional v30 recovery and contextual outbound/return navigation
-reuse the source model. The actual original now has only its header blocker; a
-note-only diagnostic derivative passes two strict cycles without text loss. Next
-target work is inline images and owned header placement/editing/DOCX relationships,
-then the complete original-file acceptance gate. Custom note profiles remain open.
+Next extend this shared admitted profile from concrete compatibility findings:
+refine remaining Word typography/table placement differences, add a dedicated
+formula editor before claiming full equation authoring, then broaden frame/field
+and corpus coverage. Do not introduce per-file permissive import or mark broad
+floating/review/OS-input gates complete from this bounded document.
 
 Finish one reviewable increment at a time. Broad legacy gates such as TABLE:1.2,
 TABLE:1.3 and TABLE:2.1 stay open until their remaining scope is actually qualified;
@@ -4736,3 +4758,8 @@ features are not inferred from this concrete-document acceptance.
 
 
 Dependency delivery for the complete default-header/image gate: engine **a5eb0bc (0.33.0)** and writer **294bdeb (0.15.0)**. Both are committed/pushed before the Typelior consumer delivery. No original private input, media, PDF or recovery artifact is checked in.
+
+
+Dependency delivery for the bounded memo gate: engine **c9e79a7 (0.34.0)**
+and writer **fae2754 (0.16.0)**. Private input and generated comparison artifacts
+remain outside version control.

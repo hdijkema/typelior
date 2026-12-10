@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include <algorithm>
 #include "../../src/application.h"
 #include "../docx/fixtures.h"
 #include "native_events.h"
@@ -185,6 +186,25 @@ void Application::test_docx_files() {
     require(store_docx(header_edited,accept) && load_docx(header_edited,accept),"Edited header did not save/reopen");wait_layout();
     const auto h=find_story(*document_->snapshot(),document_->snapshot()->header).blocks.front().id;
     require(find_paragraph(*document_->snapshot(),h).text.starts_with("Header text edited") && document_->snapshot()->objects.size()==2 && character_style_at(find_paragraph(*document_->snapshot(),h),0).bold && find_paragraph(*document_->snapshot(),h).style.layout.alignment==Alignment::center,"Header text/images/formatting changed after reopen");
+    // The host ribbon adapter must accept owned text-frame stories too.
+    Document frame_fixture;
+    frame_fixture.edit("Native frame fixture",[](Edit& edit) {
+        edit.insert({1,0},"Main frame fixture");const auto first=edit.ensure_header(240,true),p=find_story(edit.state(),first).blocks.front().id;
+        const auto anchor=edit.add_bookmark("FrameAnchor",{{{p,0}},{{p,0}}});FrameGeometry box;box.relative_to_page=true;box.x=2000;box.y=1500;box.width=3000;box.height=1400;
+        const auto object=edit.add_anchored_object(AnchoredKind::text_box,anchor,box);const auto text=find_story(edit.state(),find_object(edit.state(),object).content).blocks.front().id;edit.insert({text,0},"Owned frame text");
+    });
+    const auto frame_file=folder/"frame.docx";const auto frame_bytes=export_docx(frame_fixture.snapshot()).bytes;
+    {std::ofstream output(frame_file,std::ios::binary);output.write(reinterpret_cast<const char*>(frame_bytes.data()),static_cast<std::streamsize>(frame_bytes.size()));}
+    require(load_docx(frame_file,accept),"Frame fixture Open failed");wait_layout();
+    const auto frame=std::find_if(document_->snapshot()->objects.begin(),document_->snapshot()->objects.end(),[](const auto& o) {return o.kind==AnchoredKind::text_box;});
+    require(frame!=document_->snapshot()->objects.end(),"Imported frame disappeared");const auto fp=find_story(*document_->snapshot(),frame->content).blocks.front().id;
+    active_->select({{{fp,0}},{{fp,0}}});active_->do_callback();require(format_targets()==std::vector<ParagraphId>{fp},"Frame ribbon query failed");
+    typelior_test::NativeEvents::key(*active_->child(0),'a',FL_CTRL);require(active_->editor().selected_text()=="Owned frame text","Host frame Ctrl+A escaped its story");
+    execute(bold);wait_layout();active_->insert_text("Edited frame");wait_layout();active_->do_callback();
+    const auto frame_edited=folder/"frame-edited.docx";require(store_docx(frame_edited,accept) && load_docx(frame_edited,accept),"Edited frame failed Save/Open");wait_layout();
+    const auto edited_frame=std::find_if(document_->snapshot()->objects.begin(),document_->snapshot()->objects.end(),[](const auto& o) {return o.kind==AnchoredKind::text_box;});
+    const auto& edited_frame_text=find_paragraph(*document_->snapshot(),find_story(*document_->snapshot(),edited_frame->content).blocks.front().id);
+    require(edited_frame_text.text=="Edited frame" && character_style_at(edited_frame_text,0).bold,"Frame text/ribbon formatting changed after reopen");
     fs::remove_all(folder);
 }
 #ifdef TYPELIOR_TEST_CAPTURE

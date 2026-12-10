@@ -283,3 +283,6 @@ The two note modes additionally link the optional turjan::docx target and begin 
 ## Header/image integration
 
 The new header-input fixture runs serially with test-owned native windows, local event injection and bundled font; it exercises zoom/hit/key input, image deletion, Undo and two shared views.
+
+
+SDK 0.34 is the required installed model/geometry ABI for this compatibility package. Native consumers additionally require writer 0.16. Source fixtures and generated outputs remain isolated beneath the supplied build tree.

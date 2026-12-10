@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "checkpoint_codec.h"
 #include <algorithm>
+#include <functional>
 #include <bit>
 #include <iomanip>
 #include <sstream>
@@ -146,7 +147,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool header_images=std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return !p->style.layout.aligned_tabs.empty();}) || std::any_of(s.styles.begin(),s.styles.end(),[](const auto& style) {return style.layout.aligned_tabs.has_value();}) || s.header!=body_story || s.header_distance!=720 || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return (o.kind==AnchoredKind::image && o.inline_reference) || !o.title.empty() || !o.description.empty();});
+    const bool review_features=!s.properties.empty() || s.first_header!=body_story || s.different_first_header || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.geometry.relative_to_page || bool(o.math);}) || std::any_of(s.fields.begin(),s.fields.end(),[](const auto& f) {return f.inline_value;}) ||std::any_of(s.lists.begin(),s.lists.end(),[](const auto& list) {return list.root || list.level || list.marker.has_value();}) ||
+        std::any_of(s.styles.begin(),s.styles.end(),[](const auto& style) {return style.list.has_value() || style.layout.auto_space_dn.has_value() || style.layout.baseline_alignment.has_value();}) ||
+        std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return !p->style.layout.auto_space_dn || p->style.layout.baseline_alignment;});
+    const bool header_images=review_features ||std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return !p->style.layout.aligned_tabs.empty();}) || std::any_of(s.styles.begin(),s.styles.end(),[](const auto& style) {return style.layout.aligned_tabs.has_value();}) || s.header!=body_story || s.header_distance!=720 || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return (o.kind==AnchoredKind::image && o.inline_reference) || !o.title.empty() || !o.description.empty();});
     const bool note_markers=header_images ||std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.note_marker.has_value();});
     const bool note_policy=note_markers || s.notes!=NoteSettings{};
     const bool inline_notes=note_policy || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.inline_reference;});
@@ -206,7 +210,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -481,6 +485,26 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(s.paragraphs.size());for(const auto& p:s.paragraphs) {e.number(p->id);tabs(p->style.layout.aligned_tabs);}
         e.number(s.styles.size());for(const auto& style:s.styles) {e.number(style.id);e.number(style.layout.aligned_tabs.has_value());if(style.layout.aligned_tabs) tabs(*style.layout.aligned_tabs);}
     }
+    if(review_features) {
+        e.number(s.lists.size());for(const auto& list:s.lists) {e.number(list.id);e.number(list.root);e.number(list.level);e.number(list.marker.has_value());if(list.marker) e.marker({*list.marker,false});}
+        e.number(s.styles.size());for(const auto& style:s.styles) {
+            e.number(style.id);e.number(style.list.has_value());if(style.list) e.number(*style.list);
+            for(const auto flag:{style.layout.auto_space_dn,style.layout.baseline_alignment}) {e.number(flag.has_value());if(flag) e.number(*flag);}
+        }
+        e.number(s.paragraphs.size());for(const auto& p:s.paragraphs) {e.number(p->id);e.number(p->style.layout.auto_space_dn);e.number(p->style.layout.baseline_alignment);}
+        e.number(s.first_header);e.number(s.different_first_header);
+        e.number(s.objects.size());for(const auto& object:s.objects) {e.number(object.id);e.number(object.geometry.relative_to_page);}
+        e.number(s.fields.size());for(const auto& field:s.fields) {e.number(field.id);e.number(field.inline_value);e.text(field.instruction);e.text(field.cached);e.text(field.property);e.number(field.date.has_value());if(field.date) for(const auto& text:{field.date->iso,field.date->format,field.date->language,field.date->calendar,field.date->mapping}) e.text(text);}
+        e.number(s.properties.size());for(const auto& [name,text]:s.properties) {e.text(name);e.text(text);}
+        std::function<void(const MathNode&)> math=[&](const MathNode& node) {
+            e.number(static_cast<unsigned>(node.kind));e.text(node.text);e.number(node.normal);e.number(node.children.size());for(const auto& child:node.children) math(child);
+        };
+        e.number(std::count_if(s.objects.begin(),s.objects.end(),[](const auto& o) {return bool(o.math);}));
+        for(const auto& object:s.objects) if(object.math) {e.number(object.id);math(*object.math);}
+
+
+
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -492,7 +516,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 31) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 32) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -522,7 +546,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         s->tables.push_back(std::move(t));
     }
     for (auto count = d.count(); count; --count) {
-        AnchoredObject o{d.number(), static_cast<AnchoredKind>(d.kind(version>=27 ? 3 : 2)), d.number(), d.number()};
+        AnchoredObject o{d.number(), static_cast<AnchoredKind>(d.kind(version>=32 ? 5 : version>=27 ? 3 : 2)), d.number(), d.number()};
         o.geometry = {d.integer(), d.integer(), d.integer(), d.integer(), static_cast<Wrap>(d.kind(1)), d.integer()};
         o.next_frame = d.number(); s->objects.push_back(o);
     }
@@ -531,7 +555,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         s->bookmarks.push_back(std::move(b));
     }
     for (auto count = d.count(); count; --count) {
-        Field f{d.number(), static_cast<FieldKind>(d.kind(3)), d.anchor(), d.number()};
+        Field f{d.number(), static_cast<FieldKind>(d.kind(version>=32 ? 4 : 3)), d.anchor(), d.number()};
         s->fields.push_back(f);
     }
     if (version >= 2) for (auto count = d.count(); count; --count) {
@@ -933,7 +957,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number();
             const auto object=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& o) {return o.id==id;});
             if(object==s->objects.end() || !seen.insert(id).second ||
-                (object->kind!=AnchoredKind::footnote && object->kind!=AnchoredKind::endnote && !(version>=31 && object->kind==AnchoredKind::image)))
+                (object->kind!=AnchoredKind::footnote && object->kind!=AnchoredKind::endnote && !(version>=31 && object->kind==AnchoredKind::image) && !(version>=32 && object->kind==AnchoredKind::math)))
                 throw std::invalid_argument("Unknown/duplicate/non-note inline reference");
             object->inline_reference=true;
         }
@@ -975,6 +999,53 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             if(at==s->styles.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid aligned tab style");
             if(d.flag()) at->layout.aligned_tabs=tabs();
         }
+    }
+    if(version>=32) {
+        std::unordered_set<ObjectId> seen;if(d.count()!=s->lists.size()) throw std::invalid_argument("List family count mismatch");
+        for(std::size_t i=0;i<s->lists.size();++i) {
+            const auto id=d.number();auto at=std::find_if(s->lists.begin(),s->lists.end(),[&](const auto& value) {return value.id==id;});
+            if(at==s->lists.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid list family owner");at->root=d.number();at->level=static_cast<std::uint8_t>(d.kind(8));
+            if(d.flag()) {const auto marker=d.marker();if(marker.gap) throw std::invalid_argument("Invalid list marker record");at->marker=marker.style;}
+        }
+        seen.clear();if(d.count()!=s->styles.size()) throw std::invalid_argument("Style list binding count mismatch");
+        for(std::size_t i=0;i<s->styles.size();++i) {
+            const auto id=d.number();auto at=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& value) {return value.id==id;});
+            if(at==s->styles.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid numbered style owner");
+            if(d.flag()) at->list=d.number();if(d.flag()) at->layout.auto_space_dn=d.flag();if(d.flag()) at->layout.baseline_alignment=d.flag();
+        }
+        seen.clear();if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Paragraph policy count mismatch");
+        for(std::size_t i=0;i<s->paragraphs.size();++i) {
+            const auto id=d.number();auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& value) {return value->id==id;});
+            if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid paragraph policy owner");
+            auto value=std::make_shared<Paragraph>(**at);value->style.layout.auto_space_dn=d.flag();value->style.layout.baseline_alignment=d.flag();*at=value;
+        }
+        s->first_header=d.number();s->different_first_header=d.flag();seen.clear();if(d.count()!=s->objects.size()) throw std::invalid_argument("Frame origin count mismatch");
+        for(std::size_t i=0;i<s->objects.size();++i) {
+            const auto id=d.number();auto at=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& value) {return value.id==id;});
+            if(at==s->objects.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid frame origin owner");at->geometry.relative_to_page=d.flag();
+        }
+        seen.clear();if(d.count()!=s->fields.size()) throw std::invalid_argument("Inline field count mismatch");
+        for(std::size_t i=0;i<s->fields.size();++i) {
+            const auto id=d.number();auto at=std::find_if(s->fields.begin(),s->fields.end(),[&](const auto& value) {return value.id==id;});
+            if(at==s->fields.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid inline field owner");at->inline_value=d.flag();at->instruction=d.text();at->cached=d.text();at->property=d.text();if(d.flag()) at->date=DateControl{d.text(),d.text(),d.text(),d.text(),d.text()};
+        }
+        const auto property_count=d.count();for(std::size_t i=0;i<property_count;++i) {
+            auto name=d.text();auto value=d.text();if(!s->properties.emplace(std::move(name),std::move(value)).second) throw std::invalid_argument("Duplicate recovered property");
+        }
+        std::size_t node_count=0;std::function<MathNode(unsigned)> math=[&](unsigned depth) {
+            if(++node_count>512 || depth>16) throw std::invalid_argument("Recovered mathematics exceeds bounded profile");
+            MathNode node;node.kind=static_cast<MathKind>(d.kind(4));node.text=d.text();node.normal=d.flag();const auto count=d.count();
+            if(count>512) throw std::invalid_argument("Too many mathematical operands");for(std::size_t i=0;i<count;++i) node.children.push_back(math(depth+1));return node;
+        };
+        const auto equations=d.count();seen.clear();if(equations>s->objects.size()) throw std::invalid_argument("Too many recovered equations");
+        for(std::size_t i=0;i<equations;++i) {
+            const auto id=d.number();auto at=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& o) {return o.id==id;});
+            if(at==s->objects.end() || at->kind!=AnchoredKind::math || !seen.insert(id).second) throw std::invalid_argument("Invalid recovered math owner");
+            node_count=0;auto node=math(0);validate_math(node);at->math=std::make_shared<const MathNode>(std::move(node));
+        }
+
+
+
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");
     Document validated({s, next_id});

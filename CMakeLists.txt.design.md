@@ -455,3 +455,8 @@ Installed discovery requires SDK 0.32 / writer 0.14 for authored note markers. S
 ## Header/image integration
 
 Header/image editing requires installed SDK 0.33 and writer 0.15 or corresponding source targets; host font/document and test workflows rebuild against those layouts.
+
+
+## Memo compatibility increment (qualified Windows profile)
+
+The Windows synthetic review-profile consumer reuses the ordinary renderer, font catalog, DOCX file reader and checkpoint codec. Python fixture setup is headless and explicitly supplies its owned source/output paths. Source/installed consumers require SDK 0.34 and writer 0.16 for the appended graph/line layouts.

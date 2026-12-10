@@ -142,7 +142,7 @@ def qualify_numbering(executable, folder):
         ('roman',definitions.replace('x:val="decimal"','x:val="upperRoman"'),3,'numbering-format'),
         ('suffix',definitions.replace('<x:start x:val="7"/>','<x:start x:val="7"/><x:suff x:val="space"/>'),3,'numbering-format')]:
         path=folder/('numbering-'+name+'.docx');path.write_bytes(package(body,extra=extras(data)));run(executable,'inspect',path,expected=expected,code=code)
-    path=folder/'multilevel.docx';path.write_bytes(package(body.replace('x:val="0"','x:val="1"'),extra=extras(definitions)));run(executable,'inspect',path,expected=3,code='multilevel-numbering')
+    path=folder/'multilevel.docx';path.write_bytes(package(body.replace('x:val="0"','x:val="1"'),extra=extras(definitions)));run(executable,'inspect',path,expected=3,code='numbering-format')
 
 
 def qualify_hyperlinks(executable, folder):
