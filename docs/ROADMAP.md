@@ -1940,18 +1940,23 @@ is read-only. Private text, URLs, media and filenames are never checked in.
      shaping, recovery and DOCX (D10/book typography).
 2. All referenced visible content.
    - [x] Endnote anchor/number/body, its 38 text characters, canonical navigation,
-     editing/layout and strict note-part export/reimport (D8, SDK 0.32). The original
-     no longer reports its endnote; a diagnostic copy with only the header reference
-     removed preserves all 2932 main/38 note characters over two strict cycles.
-     This does not admit the original's header or close its full-document gate.
-   - [ ] Default header: two paragraphs, 82 text characters and two embedded PNG
-     images. Requires owned inline image layout first, then header story placement/
-     editing and relationships/media preservation (D6/D7).
+     editing/layout and strict note-part export/reimport (D8, SDK 0.32). SDK 0.33
+     completes the original target route with its header and both images present;
+     the earlier header-stripped diagnostic is no longer the acceptance input.
+   - [x] Default header model/import/layout: two paragraphs, 82 text characters
+     and two embedded pictures (one PNG-named resource actually contains JPEG).
+     SDK 0.33 owns the repeating story, image atoms/pixels and part-local resources;
+     synthetic recovery/layout/strict two-cycle, real host and two-window native
+     contracts pass. Complete original/edited acceptance is recorded below.
 3. Complete document gate.
-   - [ ] Strict Open without unsupported/loss approval, with all text/list labels/
+   - [x] Strict Open without unsupported/loss approval, with all text/list labels/
      links/note/header/images present and editable in the correct context.
-   - [ ] Save As and two reopen cycles retain canonical content, targets, note/
-     header/media, formatting, recovery and stable layout; original hashes unchanged.
+     The untouched original, independent native fixtures and real host ribbon/
+     selection workflow are qualified (SDK 0.33 / writer 0.15).
+   - [x] Save As and two reopen cycles retain canonical content, targets, note/
+     header/media, formatting, recovery and stable layout; original hash unchanged.
+     Both the original and an atomically edited copy retain identical geometry and
+     independent Poppler pixels across two cycles; both remain two pages, no issues.
    - [ ] Qualified Word/PDF comparison for this actual input. No adjacent PDF is
      currently supplied, so visual equivalence is not inferred from roundtrip.
 
@@ -2044,12 +2049,24 @@ See ADR 101 and QUALITY for architecture and actual evidence.
   These are page columns, independent of table columns. The supplied two-column
   input remains strictly unsupported; a readable report is not implementation.
 
-Needs D3. Model: sections (page setup, break type, columns later), header/footer
+The initial default-header profile is independent of page fields (D3). Model:
+sections (page setup, break type, columns later), header/footer
 stories per section (default, first, even/odd) and page-number restart. Layout draws
 them per page with field values; DOCX: `sectPr`, `headerReference`/`footerReference`,
 `titlePg`, `evenAndOddHeaders`.
 
-- [ ] Model; [ ] layout; [ ] editing UI; [ ] DOCX; [ ] Word comparison.
+1. One default repeating header (SDK 0.33 / writer 0.15).
+   - [x] Independent owned header story/distance, text editing/formatting/history,
+     body separation and conditional recovery v31.
+   - [x] Repeated physical paragraphs/pictures; automatic body start below header,
+     including a reduced shared footnote budget and header continuation checks.
+   - [x] Native pointer/keyboard/zoom, local Ctrl+A, two shared windows and real
+     host ribbon/edit/Save As/reopen integration.
+   - [x] Strict headerReference/part-local links/media and centered/right tab policy.
+2. Full section/header/footer profile.
+   - [ ] Multiple sections, first/even/odd header/footer variants and inheritance.
+   - [ ] Footer stories, header tables, page fields/restarts and insertion UI.
+   - [ ] Qualified live Word comparison for the declared profiles.
 
 
 <a id="docx-d7-images-and-floating-objects"></a>
@@ -2062,8 +2079,15 @@ exclusion, floating tables). DOCX: DrawingML pictures (inline and anchored), med
 parts and relationships (embedded only), alternative text, text boxes
 (`mc:AlternateContent` with a DrawingML choice).
 
-- [ ] Inline image layout; [ ] anchored layout; [ ] DOCX pictures; [ ] text boxes;
-  [ ] floating tables through `tblpPr`.
+- [x] Bounded inline PNG/JPEG picture profile: owned source atoms, immutable pixels,
+  physical line geometry, deletion/Undo, shared view invalidation, raster/PDF,
+  metadata, strict embedded DrawingML and part-local resources. Initial JPEG pixels
+  export losslessly as PNG; conditional v31 retains ownership/metadata.
+- [x] Header/body pictures, identity-equivalent transform normalization and explicit
+  malformed/missing/external resource rejection; independently generated OPC tests.
+- [ ] Arbitrary image formats/effects/crops/rotations, image insertion/property UI
+  and rich image copy/paste; unsupported profiles remain explicit.
+- [ ] Anchored picture layout; [ ] text boxes; [ ] floating tables through `tblpPr`.
 
 
 <a id="docx-d8-footnotes-and-endnotes"></a>
@@ -2073,7 +2097,8 @@ parts and relationships (embedded only), alternative text, text boxes
 The model has distinct footnote/endnote stories and managed source-addressable
 reference slots. Canonical Edit/history and TextEditor operate on owned note
 paragraphs. Numbering, endnote flow and bounded footnote footer reservation are
-implemented; actual note-part DOCX mapping and insertion/return UI remain open.
+implemented; actual note-part DOCX mapping and contextual return/navigation are
+qualified. Note insertion/removal controls and broader note profiles remain open.
 DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
 
 1. Canonical prerequisites.
@@ -2132,7 +2157,9 @@ real style round trips.
 
 ### D10 Remaining paragraph and character features
 
-Paragraph borders and shading, frames, drop caps, tab alignments and leaders, line
+Centered/right tab stops are now canonical through inheritance, layout, DOCX and
+v31 recovery (SDK 0.33), including unused header-style stops. Decimal/bar tabs and
+leaders remain open. Paragraph borders and shading, frames, drop caps, line
 numbering, East Asian and complex-script properties (`bCs`, `szCs`, bidi), language
 metadata. Each lands with model, layout, PDF and DOCX together.
 
@@ -4644,8 +4671,10 @@ Dependency deliveries: engine **18a868f (0.31.0)**, writer **065cf72 (0.13.0)**.
   issues and exact reopen line geometry/independent pixels. Both pages inspected.
   Only a header reference was removed in an ignored owned derivative; the original
   is unchanged and still rejects its header. No full-original or Word parity claim.
-- [ ] Next actual-target gate: inline image layout, owned header placement/editing
-  and full header/media DOCX preservation, then the original's complete acceptance.
+- [x] Subsequent actual-target gate delivered by SDK 0.33: inline image layout,
+  owned header placement/editing and strict header/media DOCX preservation. The
+  untouched original and edited complete copies now pass two-cycle acceptance.
+  The actual Word-reference PDF comparison remains open in the target checklist.
 - [ ] Custom rules/marks, note tables, rich clipboard, insertion controls and broader
   note numbering/layout profiles remain D8 work. Existing independent gates stand.
 
@@ -4677,3 +4706,33 @@ No engine/API, dependency, persistence format or note layout profile changes.
 
 Final source application/model qualification: **47/47**, including the imported
 note keyboard/ribbon/Open/Save regression (QUALITY retains the failing reproduction).
+
+
+### Default-header/inline-image complete-target delivery (2026-12-10)
+
+SDK 0.33 / writer 0.15 add one independently editable repeating header, owned image
+atoms, immutable RGBA pixels and metadata, LodePNG PNG decode/encode and JPEG-only
+stb_image decode, real DrawingML and part-local header/image relationships. The
+observed PNG/JPEG naming mismatch is informational; export is lossless from decoded
+pixels. Center/right header-style tab policy is canonical and survives inheritance,
+DOCX and conditional recovery v31. Full first/even/multiple-section variants,
+arbitrary image crops/rotations/effects and general Word parity remain separate.
+
+The original now imports strictly with 43 owned paragraphs and no unsupported issue.
+Two independent XML inspections confirm all 40/2932 body, 2/82 header and 1/38 normal
+endnote text through two strict saves. Exported pixels match on repeated saves;
+source PNG pixels match exactly and the initial JPEG decoding differs from Pillow's
+independent decoder by at most 2/255 per RGB channel, alpha unchanged. The source
+file is never written. Standalone header/image recovery/layout contracts, independent OPC tests,
+two-window native input and actual host/ribbon workflows pass. Both complete routes
+(original and atomically edited body/header/note/image) survive v31 and two strict
+reopens with exact geometry and independent 100-DPI Poppler pixel equality. Both
+pages contain two embedded pictures; visual inspection finds no clipping/overlap.
+The last job-local image index optimization retains identical recovery, DOCX and
+geometry bytes. Broad suite counts/timings and installed-consumer evidence are in
+QUALITY. Private details/artifacts remain only in ignored build output. No actual
+Word PDF is supplied, so that comparison stays unchecked; full generic Word
+features are not inferred from this concrete-document acceptance.
+
+
+Dependency delivery for the complete default-header/image gate: engine **a5eb0bc (0.33.0)** and writer **294bdeb (0.15.0)**. Both are committed/pushed before the Typelior consumer delivery. No original private input, media, PDF or recovery artifact is checked in.

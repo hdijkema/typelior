@@ -450,3 +450,8 @@ Source mode consumes the same shared allocator; no application painter/state is 
 ## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
 
 Installed discovery requires SDK 0.32 / writer 0.14 for authored note markers. Source mode consumes the same canonical/DOCX code and conditional v30 recovery. No host-owned painter/widget is added.
+
+
+## Header/image integration
+
+Header/image editing requires installed SDK 0.33 and writer 0.15 or corresponding source targets; host font/document and test workflows rebuild against those layouts.

@@ -89,3 +89,8 @@ existing roundtrip/packages/mutations/corpus gates guard against silent flatteni
 ## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
 
 Requires SDK 0.32 and adds a bounded independent notes.py package test using the existing installed CLI. Five tests now cover roundtrips, independent packages/notes, mutation and pinned corpus. No user/Word input is implicit.
+
+
+## Header/image integration
+
+headers.py independently generates header/body pictures with part-local duplicate names, note parts and hostile relationships. It verifies standard package output over two cycles and explicit failures. No private fixtures are added to CTest.

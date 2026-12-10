@@ -3020,3 +3020,95 @@ system-font-ui passes 38.28 s. Existing timeouts remain unchanged. Other compone
 suites were not repeated because this fix changes only host story admission and
 host regression coverage; SDK 0.32 / writer 0.14 are unchanged. No general Word,
 platform, custom-profile or performance qualification is added.
+
+
+## Complete default-header/image document route (2026-12-10)
+
+SDK 0.33 / writer 0.15 implement the concrete target's default repeating header and
+inline images, without removing its header reference or using a lossy input.
+DocumentState owns one independently editable header story/distance; each picture
+owns an exclusive U+FFFC atom, immutable RGBA pixels and accessibility metadata.
+Existing source editing/history and part-local OPC conversion are reused. Center/
+right header-style tab policy survives inheritance and conditional recovery v31.
+No SQLite schema changes. Historical v1-v30 profiles remain conditional/unchanged.
+
+The source contains 40 body paragraphs/2932 characters, two header paragraphs/82
+characters, one normal endnote/38 characters, twelve list paragraphs, two mail links
+and two pictures. One PNG-named resource contains JPEG bytes. Import recognizes its
+signature and reports the normalization as information, not an omitted picture.
+PNG matches an independent decoder exactly; the initial JPEG decoding differs
+from Pillow by at most 2/255 per RGB channel, alpha unchanged. Subsequent saves
+preserve decoded pixels exactly and export lossless PNG. Original compressed JPEG
+bytes/names, sub-twip EMU remainders and unmodeled proofing/character-style identity
+are not promised as a byte-preserving Word package.
+
+The untouched original strictly imports without an unsupported issue/loss approval.
+Independent ZIP/XML checks preserve every body/header/note paragraph and character,
+list membership, note reference, and visible hyperlink text/target association over
+two saves. Relationship ordering changes harmlessly; association checks resolve IDs
+rather than comparing relationship array order. An isolated optional --edit render
+route appends/bolds text in body/header/note and changes both image widths, then
+checks atomic Undo/Redo. Both original and edited routes pass v31 byte roundtrip
+and two subsequent strict saves/reopens. Retained geometry and independent 100-DPI
+Poppler pixels match exactly between cycles. Each render is two pages with zero
+layout issues; pypdf sees two embedded images on each page. Both pages were visually
+inspected: logos/header, list text, links and endnote are present without clipping
+or header/body overlap. The original source SHA256 remains unchanged.
+
+Private inputs, source names/text/URLs/media and rendered artifacts remain only in
+the ignored build/evaluation-compatibility directory (full-final-*, full-index-*,
+full-final-report.json). No private fixture is committed. A final job-local image
+index removes a per-grapheme registry scan; original/edited geometry, checkpoint
+and DOCX bytes remain exactly identical after that optimization. No large-document
+performance claim is inferred from this targeted indexing change.
+
+Committed independent tests cover relocated/arbitrarily prefixed header/body image
+parts, part-local relationship IDs shared across parts, actual RGBA pixels and alpha,
+PNG/JPEG decoding (including a synthetic JPEG with a PNG name), standard DrawingML,
+aligned tab stops and two strict cycles. Missing/corrupt pixels, invalid resource
+MIME/type, duplicate/external/traversal edges and unsupported crop/rotation/floating/
+first-page profiles fail or report explicitly. Renderer contracts sample RGB corner
+colors/transparency, test repeated header/body bounds, long footnote continuation
+under a tall header and valid short header-free pages.
+
+Native header-input uses only test-owned windows and local event injection: physical
+pointer hits at multiple zooms, vertical/Home/End/local Ctrl+A, image removal/Undo,
+Enter/Undo and editing from a second shared view. The actual Application DOCX probe
+adds imported-header selection/ribbon/status callbacks, Bold/alignment, typing and
+Enter/Undo, checks body isolation, then saves/reopens with both image owners. The
+existing note host probe and document/table selection suites remain enabled.
+
+Initial qualification corrections are retained in logs: the empty-drawing negative
+fixture still rejected with exit 3 but its code became the more specific
+floating-picture, so its obsolete inline-feature expectation was updated. The first
+new host fixture compared its helper's separator-terminated flattened body against
+an unterminated literal; the oracle now compares the loaded immutable body's own
+flattened value. The corrected host probe passes. No timeouts were increased.
+
+Release qualification on Windows: **132/132** current CTest contracts qualified.
+
+| Suite | Passed | Time | Ignored evidence log |
+|---|---:|---:|---|
+| Rebuilt source application/model/recovery | 47/47 | 97.87 s | build/Release/header-release-qualified.log |
+| Installed layout/renderer/DOCX consumer | 59/59 | 95.74 s | build/layout/header-release-qualified.log |
+| Installed native two-view/input consumer | 17/17 | 19.70 s | build/viewport/header-release-qualified.log |
+| Independent DOCX/hostile corpus | 6/6 | 92.85 s | build/docx-io/header-release-qualified.log |
+| Writer contracts/example | 2/2 | 0.84 s | fltk-writer/build/header-qualified.log |
+| Standalone core contracts | 1/1 | 0.21 s | turjan-docengine/build/header-qualified.log |
+
+A final import guard caps aggregate decoded RGBA at 64 MiB (including repeated
+resource uses), independent of compressed OPC sizes; a highly compressible large
+grayscale fixture hits the exact budget rejection. After relinking the optional
+DOCX/application targets, the strengthened independent header/picture contract is
+**1/1**, 2.43 s (header-budget-qualified.log), and the actual host DOCX/native route
+is **1/1**, 2.41 s (header-budget-native-qualified.log). Other passed geometry/core
+contracts are unaffected by this import-only guard. No test timeout changed.
+The existing Word baselines remain useful regression tests; no adjacent Word PDF
+for this actual target is supplied. Therefore exact Word visual equivalence,
+first/even/multiple-section variants, arbitrary image effects/formats, full image
+insertion/properties/rich clipboard, non-Windows and clean-machine distribution
+remain unqualified. The concrete strict file/edit gate is closed; its separate
+actual-Word comparison remains unchecked in ROADMAP.
+
+
+Dependency delivery for the complete default-header/image gate: engine **a5eb0bc (0.33.0)** and writer **294bdeb (0.15.0)**. Both are committed/pushed before the Typelior consumer delivery. No original private input, media, PDF or recovery artifact is checked in.

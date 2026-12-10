@@ -255,3 +255,8 @@ retain the same canonical representation and conditional checkpoint v27-v29.
 ## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
 
 Requires SDK 0.32; existing note-numbering model target also qualifies authored marker history/no-op, DOCX and conditional v30 recovery without a new dependency.
+
+
+## SDK 0.33 consumer boundary
+
+Standalone model/recovery consumers require SDK 0.33 because the shared host codec now addresses default-header/image/tab v31 fields. Existing source-tree targets are reused without a second package discovery.

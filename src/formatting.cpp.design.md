@@ -101,3 +101,8 @@ Query aggregation, direct paragraph patching and provenance checks include ligat
 ## Host note formatting regression (2026-12-10)
 
 paragraph_targets now admits footnote/endnote stories as well as body/cells. Ribbon/status querying and paragraph commands use the same local owned block traversal. Reversed/half-open scope and cross-story/table rejection are unchanged; text-box and page-break limits do not expand.
+
+
+## Header/image integration
+
+Header paragraph targets are admitted alongside body/cell/note contexts. The actual host ribbon/status regression covers selection, formatting and edit/save/reopen instead of relying only on standalone widget tests.

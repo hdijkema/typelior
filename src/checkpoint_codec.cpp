@@ -146,7 +146,8 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool note_markers=std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.note_marker.has_value();});
+    const bool header_images=std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return !p->style.layout.aligned_tabs.empty();}) || std::any_of(s.styles.begin(),s.styles.end(),[](const auto& style) {return style.layout.aligned_tabs.has_value();}) || s.header!=body_story || s.header_distance!=720 || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return (o.kind==AnchoredKind::image && o.inline_reference) || !o.title.empty() || !o.description.empty();});
+    const bool note_markers=header_images ||std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.note_marker.has_value();});
     const bool note_policy=note_markers || s.notes!=NoteSettings{};
     const bool inline_notes=note_policy || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.inline_reference;});
     const bool endnotes=inline_notes || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.kind==AnchoredKind::endnote;}) ||
@@ -205,7 +206,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -473,6 +474,13 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(std::count_if(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.note_marker.has_value();}));
         for(const auto& o:s.objects) if(o.note_marker) {e.number(o.id);e.marker(*o.note_marker);}
     }
+    if(header_images) {
+        e.number(s.header);e.number(s.header_distance);e.number(s.objects.size());
+        for(const auto& object:s.objects) {e.number(object.id);e.text(object.title);e.text(object.description);}
+        auto tabs=[&](const auto& values) {e.number(values.size());for(const auto& tab:values) {e.integer(tab.position);e.number(static_cast<unsigned>(tab.alignment));}};
+        e.number(s.paragraphs.size());for(const auto& p:s.paragraphs) {e.number(p->id);tabs(p->style.layout.aligned_tabs);}
+        e.number(s.styles.size());for(const auto& style:s.styles) {e.number(style.id);e.number(style.layout.aligned_tabs.has_value());if(style.layout.aligned_tabs) tabs(*style.layout.aligned_tabs);}
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -484,7 +492,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 30) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 31) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -504,7 +512,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         s->paragraphs.push_back(std::move(p));
     }
     for (auto count = d.count(); count; --count) {
-        Story story{d.number(), static_cast<StoryKind>(d.kind(version>=27 ? 4 : 3)), d.number(), {}};
+        Story story{d.number(), static_cast<StoryKind>(d.kind(version>=31 ? 5 : version>=27 ? 4 : 3)), d.number(), {}};
         for (auto blocks = d.count(); blocks; --blocks) story.blocks.push_back({static_cast<BlockKind>(d.kind(1)), d.number()});
         s->stories.push_back(std::move(story));
     }
@@ -925,7 +933,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number();
             const auto object=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& o) {return o.id==id;});
             if(object==s->objects.end() || !seen.insert(id).second ||
-                (object->kind!=AnchoredKind::footnote && object->kind!=AnchoredKind::endnote))
+                (object->kind!=AnchoredKind::footnote && object->kind!=AnchoredKind::endnote && !(version>=31 && object->kind==AnchoredKind::image)))
                 throw std::invalid_argument("Unknown/duplicate/non-note inline reference");
             object->inline_reference=true;
         }
@@ -944,6 +952,28 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number();auto at=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& o) {return o.id==id;});
             if(at==s->objects.end() || !at->inline_reference || !seen.insert(id).second) throw std::invalid_argument("Invalid recovered note marker owner");
             at->note_marker=d.marker();
+        }
+    }
+    if(version>=31) {
+        s->header=d.number();s->header_distance=d.integer();std::unordered_set<ObjectId> seen;
+        if(d.count()!=s->objects.size()) throw std::invalid_argument("Image metadata count mismatch");
+        for(std::size_t i=0;i<s->objects.size();++i) {
+            const auto id=d.number();auto at=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& o) {return o.id==id;});
+            if(at==s->objects.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid image metadata owner");
+            at->title=d.text();at->description=d.text();
+        }
+        auto tabs=[&] {std::vector<AlignedTab> result;for(auto count=d.count();count;--count) result.push_back({d.integer(),static_cast<TabAlignment>(d.kind(1))});return result;};
+        seen.clear();if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Aligned tab paragraph count mismatch");
+        for(std::size_t i=0;i<s->paragraphs.size();++i) {
+            const auto id=d.number();auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid aligned tab paragraph");
+            auto p=std::make_shared<Paragraph>(**at);p->style.layout.aligned_tabs=tabs();*at=p;
+        }
+        seen.clear();if(d.count()!=s->styles.size()) throw std::invalid_argument("Aligned tab style count mismatch");
+        for(std::size_t i=0;i<s->styles.size();++i) {
+            const auto id=d.number();auto at=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& style) {return style.id==id;});
+            if(at==s->styles.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid aligned tab style");
+            if(d.flag()) at->layout.aligned_tabs=tabs();
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

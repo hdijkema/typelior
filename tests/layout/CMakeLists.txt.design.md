@@ -308,3 +308,8 @@ check reuses verify-endnotes.py --footnotes. No new library or live Word is requ
 ## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
 
 Requires SDK 0.32. Existing endnote layout consumer now reopens its exported DOCX and requires stable pagination; all other source/font/table/PDF gates remain active.
+
+
+## Header/image integration
+
+The installed header-image consumer links renderer/docx plus the host recovery codec, uses the pinned font and isolated output, and qualifies atomic image edits, v31, repeated header geometry, aligned tabs and two DOCX cycles.

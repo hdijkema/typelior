@@ -21,3 +21,8 @@ allocated IDs because reopening may reallocate them. The harness requires exact
 line-geometry equality after two exports, separately from semantic IO comparison.
 Import-notice counts are informational and may fall after RGB normalization.
 stdout structural diagnostics contain only sizes/identities, not document text.
+
+
+## Header/image integration
+
+Optional --edit applies one atomic body/header/note text-and-format edit plus inline-image width change to an isolated imported graph. Undo/Redo must preserve source ownership, then existing recovery/PDF/geometry/export outputs qualify the edited document. Input is always read-only and output requires a fresh directory.

@@ -244,3 +244,8 @@ SQLite schema/worker contract does not change.
 ## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
 
 Optional explicit note markers select conditional v30 and force preceding v29 blocks. The trailing unique managed-note-ID list stores every resolved CharacterStyle field plus gap with symmetric bounded Encoder/Decoder methods. Invalid owners, enums, style values, duplicates, truncation and trailing bytes reject before Document validation/publication. Unmarked/default documents retain prior versions/bytes; SQLite schema and background worker contract are unchanged.
+
+
+## Header/image integration
+
+Conditional v31 adds default-header binding/distance, image accessibility metadata and resolved/named aligned-tab policy. Managed image atoms use the existing v28 ownership-ID records with v31-only kind admission. Header role is admitted only by v31 decoders; all historical v1-v30 documents retain their previous version/bytes. Full graph validation rejects orphan owners, invalid text, conflicting tabs and malformed pixel/geometry payloads before publication.

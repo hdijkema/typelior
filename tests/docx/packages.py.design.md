@@ -66,3 +66,8 @@ All artifacts stay under the existing isolated generated-output directory.
 ## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
 
 The dangling endnote reference control now expects malformed-target rejection (exit 1), rather than unsupported generic inline content. Existing note-free settings/normalization and hostile-package probes remain unchanged.
+
+
+## Drawing diagnostic specialization
+
+The intentionally empty unsupported drawing still rejects with exit 3; its precise diagnostic is now floating-picture rather than the former generic inline-feature. Valid default-header/inline-picture behavior is independently qualified in headers.py.

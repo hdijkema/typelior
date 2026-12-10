@@ -278,3 +278,8 @@ Requires SDK 0.32 / writer 0.14. Both serial note modes additionally resolve and
 ## Note interchange qualification (2026-12-10)
 
 The two note modes additionally link the optional turjan::docx target and begin from strict exported/reimported synthetic documents. This is a host test dependency, not a fltk-writer runtime dependency.
+
+
+## Header/image integration
+
+The new header-input fixture runs serially with test-owned native windows, local event injection and bundled font; it exercises zoom/hit/key input, image deletion, Undo and two shared views.

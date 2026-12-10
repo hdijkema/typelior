@@ -60,7 +60,7 @@ def qualify(executable, folder):
         "macro": (package('<x:p/>', extra=[("word/vbaProject.bin", "bad")]), 1, None),
         "doctype": (package('<x:p/>', main_prefix='<!DOCTYPE x:document [<!ENTITY x "bad">]>'), 1, None),
         "numbering": (package('<x:p><x:pPr><x:numPr/></x:pPr></x:p>'), 3, "style-numbering"),
-        "image": (package('<x:p><x:r><x:drawing/></x:r></x:p>'), 3, "inline-feature"),
+        "image": (package('<x:p><x:r><x:drawing/></x:r></x:p>'), 3, "floating-picture"),
         "floating": (package('<x:tbl><x:tblPr><x:tblpPr/></x:tblPr><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid><x:tr><x:tc><x:p/></x:tc></x:tr></x:tbl>'), 3, "floating-table"),
         # Normalizations that keep the visible result are information, not omissions.
         "theme-color": (package('<x:p><x:r><x:rPr><x:color x:val="2F5496" x:themeColor="accent1"/></x:rPr><x:t>Heading</x:t></x:r></x:p>'), 0, "INFO theme-color"),

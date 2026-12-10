@@ -158,6 +158,33 @@ void Application::test_docx_files() {
         require(find_paragraph(*document_->snapshot(),p).text=="Note text edited" && find_paragraph(*document_->snapshot(),p).style.layout.alignment==Alignment::center && character_style_at(find_paragraph(*document_->snapshot(),p),0).bold,"Reopened note lost text or ribbon formatting");
         active_->select({{{p,0}},{{p,0}}});active_->do_callback();
     }
+    // Exercise the real host adapter for the independent header story, including
+    // inline-image ownership while typing, splitting and applying ribbon styles.
+    Document header_fixture;
+    header_fixture.edit("Native header fixture",[](Edit& edit) {
+        edit.insert({1,0},"Unchanged main text");const auto header=edit.ensure_header(240);
+        const auto p=find_story(edit.state(),header).blocks.front().id;edit.insert({p,0},"Header text");
+        std::vector<std::uint8_t> pixels(16,255);pixels[0]=0;pixels[5]=0;
+        FrameGeometry size;size.width=360;size.height=240;
+        edit.insert_image({p,11},size,2,2,pixels);edit.insert_image({p,14},size,2,2,pixels);
+    });
+    const auto header_file=folder/"header.docx";const auto header_bytes=export_docx(header_fixture.snapshot()).bytes;
+    {std::ofstream output(header_file,std::ios::binary);output.write(reinterpret_cast<const char*>(header_bytes.data()),static_cast<std::streamsize>(header_bytes.size()));}
+    require(load_docx(header_file,accept),"Header fixture Open failed");wait_layout();
+    const auto header_body=flatten(*document_->snapshot(),body_story);
+    const auto header=document_->snapshot()->header;const auto hp=find_story(*document_->snapshot(),header).blocks.front().id;
+    active_->select({{{hp,0}},{{hp,0}}});active_->do_callback();require(format_targets()==std::vector<ParagraphId>{hp},"Header ribbon query failed");
+    typelior_test::NativeEvents::key(*active_->child(0),'a',FL_CTRL);
+    require(active_->editor().selected_text()==std::string("Header text")+std::string(note_reference_character)+std::string(note_reference_character),"Header Ctrl+A escaped to body");
+    execute(bold);wait_layout();execute(align_center);wait_layout();
+    active_->select({{{hp,11}},{{hp,11}}});active_->insert_text(" edited");wait_layout();active_->do_callback();
+    typelior_test::NativeEvents::key(*active_->child(0),FL_Enter);wait_layout();active_->do_callback();execute(undo);wait_layout();
+    require(document_->snapshot()->objects.size()==2 && paragraph_story(*document_->snapshot(),active_->selected_paragraph())==header,"Header split/Undo lost image/context");
+    require(flatten(*document_->snapshot(),body_story)==header_body,"Header editing changed body");
+    const auto header_edited=folder/"header-edited.docx";
+    require(store_docx(header_edited,accept) && load_docx(header_edited,accept),"Edited header did not save/reopen");wait_layout();
+    const auto h=find_story(*document_->snapshot(),document_->snapshot()->header).blocks.front().id;
+    require(find_paragraph(*document_->snapshot(),h).text.starts_with("Header text edited") && document_->snapshot()->objects.size()==2 && character_style_at(find_paragraph(*document_->snapshot(),h),0).bold && find_paragraph(*document_->snapshot(),h).style.layout.alignment==Alignment::center,"Header text/images/formatting changed after reopen");
     fs::remove_all(folder);
 }
 #ifdef TYPELIOR_TEST_CAPTURE
