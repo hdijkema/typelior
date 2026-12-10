@@ -12,3 +12,7 @@ context callback receives the real note position. Removing/Undoing the reference
 collapses/restores the other view's live selection. Every wait is bounded and both
 windows are hidden before exit. Full application insertion/return controls and
 actual DOCX note parts remain separate gates.
+
+An optional third argument selects footnotes using the identical fixture and input
+assertions. CTest invokes the two modes serially. Both consume real retained note
+geometry; synthetic input is process-local and never controls the user's windows.

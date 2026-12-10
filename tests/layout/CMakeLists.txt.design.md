@@ -297,3 +297,9 @@ retaining positive ordinary-layout controls and negative physical note admission
 ## Managed endnote profile (2026-12-10)
 
 Installed SDK 0.30 tests add endnotes.cpp for source glyph/story/page contracts and a Poppler/pypdf fixture-dependent verification of its PDF/raster artifacts. Existing body/table/font/layout gates remain active.
+
+## Managed footnote profile (2026-12-10)
+
+Installed discovery requires SDK 0.31. footnotes.cpp adds reservation/continuation,
+keeps, source/Undo, placement and table-reference probes; its fixture-dependent PDF
+check reuses verify-endnotes.py --footnotes. No new library or live Word is required.

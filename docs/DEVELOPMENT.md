@@ -1060,3 +1060,12 @@ ordinary pagination and retained raster/PDF output. Source and installed suites
 qualify real story clipping, independent note input/history and default separator
 flow. No new recovery format/widget exists. Actual DOCX note parts remain the next
 file gate; see the single ROADMAP, QUALITY and writer ADR 106.
+
+## Shared footnote component (2026-12-10)
+
+SDK 0.31 / writer 0.13 add job-local footer reservation over existing owned note
+paragraphs and source references. The engine owns placement/continuation, while
+the unchanged paged-view note input shares local selection and history across
+views. Source/installed consumers rebuild together. No new recovery version,
+SQLite schema, widget or dependency is introduced. Actual DOCX footnote/endnote
+parts remain the next joint file gate; see ROADMAP, QUALITY and writer ADR 107.

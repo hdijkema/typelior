@@ -74,7 +74,8 @@ void qualify(const std::vector<FontBinding>& fonts,const std::filesystem::path& 
     }
     bool unsupported=false;try {export_docx(frozen);}catch(const DocxUnsupported&) {unsupported=true;}
     require(unsupported,"Geometry support silently enabled incomplete note DOCX export");
-    d->edit("Footnote not yet laid out",[](Edit& e) {e.insert_note({1,0},AnchoredKind::footnote);});rejects([&] {layout_document(d->snapshot(),fonts);});
+    d->edit("Footnote with endnotes",[](Edit& e) {e.insert_note({1,0},AnchoredKind::footnote);});
+    require(layout_document(d->snapshot(),fonts).profile.find("managed-footnotes-v1")!=std::string::npos,"Mixed footnote/endnote layout missing");
     d->undo();d->edit("Page-dependent endnotes",[](Edit& e) {auto s=e.state().notes;s.endnotes.restart=NoteRestart::each_page;e.set_note_settings(s);});rejects([&] {layout_document(d->snapshot(),fonts);});
 }
 // Empty note bodies still expose exactly one source caret after their generated

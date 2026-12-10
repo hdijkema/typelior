@@ -79,3 +79,8 @@ and corpus suites remain unchanged and use isolated output paths.
 ## Managed endnote profile (2026-12-10)
 
 Installed discovery advances to SDK 0.30. Actual note-part admission remains unchanged; existing roundtrip/packages/mutations/corpus gates retain their strict negative controls.
+
+## Managed footnote profile (2026-12-10)
+
+Installed discovery advances to SDK 0.31. Note-part DOCX admission remains unchanged;
+existing roundtrip/packages/mutations/corpus gates guard against silent flattening.

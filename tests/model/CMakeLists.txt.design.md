@@ -245,3 +245,8 @@ current page contexts, history, v29 bytes and strict DOCX settings/gap contracts
 ## Managed endnote profile (2026-12-10)
 
 Source consumers require SDK 0.30 behavior. The existing endnote model probe now checks a positive owned note text selection and negative cross-story range; ownership/recovery/DOCX rejection stay unchanged.
+
+## Managed footnote profile (2026-12-10)
+
+Installed discovery advances to SDK 0.31; source model/history/recovery fixtures
+retain the same canonical representation and conditional checkpoint v27-v29.

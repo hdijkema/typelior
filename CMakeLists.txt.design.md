@@ -440,3 +440,8 @@ The application gains no new native widget or dependency.
 ## Managed endnote profile (2026-12-10)
 
 Installed application builds now require writer 0.12 / SDK 0.30, matching note geometry/context behavior. Source targets retain the same dependency ownership; no host-owned painter or new persistence field is added.
+
+## Managed footnote profile (2026-12-10)
+
+Installed application discovery requires writer 0.13 / SDK 0.31 footer behavior.
+Source mode consumes the same shared allocator; no application painter/state is added.

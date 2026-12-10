@@ -8,7 +8,7 @@ page has default separator geometry; prefixes occur once per owned note.
 
 The source editor changes a note body independently and Undo restores source
 allocations/pagination. Empty notes have one editable offset after their generated
-prefix. Footnotes and page-dependent numbering remain negative layout controls;
+prefix. Mixed footnotes now admit the SDK 0.31 profile; page-dependent numbering remains a negative layout control;
 actual DOCX note export stays strictly unsupported. Outputs are owned test PDF and
 Cairo page PPMs for independent Poppler verification, using the supplied pinned
 font. No native window, user document or clipboard is accessed.

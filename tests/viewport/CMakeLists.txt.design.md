@@ -263,3 +263,8 @@ than claiming new physical note rendering.
 ## Managed endnote profile (2026-12-10)
 
 Writer 0.12 / SDK 0.30 consumers add a serial two-window endnote-input probe. It exercises actual retained note hits, local navigation/selection, typing/history and callback identity without desktop input or clipboard use.
+
+## Managed footnote profile (2026-12-10)
+
+Writer 0.13 / SDK 0.31 consumers run the same two-window input fixture in footnote
+mode via a third argument. CTest keeps both modes serial with unchanged timeouts.

@@ -38,14 +38,15 @@ std::pair<int,int> point(Fl_Paged_Writer_View& view,ParagraphId id,std::size_t o
 }
 int main(int argc,char** argv) {
     try {
-        require(argc==2,"Supply explicit pinned font");typelior_test::NativeEvents boundary;
+        require(argc==2 || argc==3,"Supply explicit pinned font and optional footnote mode");
+        const auto kind=argc==3 ? AnchoredKind::footnote : AnchoredKind::endnote;typelior_test::NativeEvents boundary;
         std::ifstream input(argv[1],std::ios::binary);FontFace face(std::vector<std::uint8_t>{std::istreambuf_iterator<char>(input),{}});
         auto d=std::make_shared<Document>();ObjectId note=0;ParagraphId text=0;
         d->edit("Native notes",[&](Edit& e) {
             auto page=e.state().page;page.width=6000;page.height=7000;page.margin_left=page.margin_right=500;page.margin_top=page.margin_bottom=500;e.set_page(page);
-            e.insert({1,0},"Body text");note=e.insert_note({1,4},AnchoredKind::endnote);text=find_story(e.state(),find_object(e.state(),note).content).blocks.front().id;
+            e.insert({1,0},"Body text");note=e.insert_note({1,4},kind);text=find_story(e.state(),find_object(e.state(),note).content).blocks.front().id;
             e.insert({text,0},"Note line one.\nNote line two.");
-            const auto next=e.insert_note({1,0},AnchoredKind::endnote);e.insert({find_story(e.state(),find_object(e.state(),next).content).blocks.front().id,0},"Other note.");
+            const auto next=e.insert_note({1,0},kind);e.insert({find_story(e.state(),find_object(e.state(),next).content).blocks.front().id,0},"Other note.");
         });
         auto session=std::make_shared<LayoutSession>(d,std::vector<FontBinding>{{"Liberation Serif",false,false,{face}}});
         Fl_Double_Window window(560,600,"Owned endnote input proof");auto* left=new Fl_Paged_Writer_View(0,0,560,600,session);window.end();

@@ -2838,3 +2838,69 @@ and no live Word automation was used. Next D8 work is strict note-part mapping;
 footnote page reservation and authored marker/separator fidelity remain open.
 
 Dependency deliveries: engine **51bc86b (0.30.0)**, writer **b4958b3 (0.12.0)**.
+
+## Shared managed footnote allocation (2026-12-10)
+
+At Hans's request this D8 increment includes footnotes alongside endnotes. SDK 0.31
+/ writer 0.13 reuse canonical note stories/labels, shared paragraph shaping and
+retained glyphs. A private job-local FootnoteFlow reserves footer height before
+main-text placement. Short feasible notes stay with references, long notes continue
+in source order, and page-bottom/beneath-text settings have physical effects.
+Impossible co-located starts defer later notes rather than losing/reordering text.
+Joint paragraph keep/header/data/whole-table trials include footer costs. Repeated
+headers never clone note bodies. Reference-bearing table bands stay intact;
+oversized bands reject. Long carry drains before table or endnote continuation.
+
+Focused installed cases cover edits/Undo, immutable readers, real story/caret IDs,
+unique source lines, overlap/page bounds, mixed note kinds, repeated headers and
+impossible geometry/counters. A keep-with-next fixture first reproduced a stranded
+heading (footnote-keeps-repro.log); joint reservations and locked allocation fix it.
+The focused PDF initially rejected an interrupted repeated phrase: physical PDF
+reading order interleaves main text between footer continuations. The oracle now
+counts all 180 occurrences of each retained/footnote/words token independently;
+font, ToUnicode, note order and full-page ink checks remain unchanged. The original
+failure is retained in footnote-focused-fixed.log; footnote-pdf-qualified.log passes
+2/2 (10.24 s), and the later adjacent-reference fixture passes (0.82 s).
+
+The synthetic footnote PDF spans ten pages. Independent Poppler/pypdf checks find
+both body reference/prefix pairs, exactly one body per note and all note tokens.
+Embedded fonts/ToUnicode are checked. Retained Cairo and independent Poppler images
+match within the existing three-pixel/3% ink allowance; maximum unmatched ink is
+0.276%. First, continuation and final pages were visually inspected. This is
+cross-renderer evidence, not a live Word comparison or DOCX note-part admission.
+
+Installed DOCX roundtrip/packages/mutations/pinned corpus pass **4/4**, 90.77 s
+(build/docx-io/footnote-flow-qualified.log). Standalone engine passes **1/1**, 0.49 s
+(turjan-docengine/build/full/footnote-flow-qualified.log). Native focused two-view
+endnote/footnote input passes **2/2**, 1.39 s, using synthetic process-local events.
+
+Final complete campaigns after rebuilding source and installed consumers:
+
+- Application/model **47/47**, 140.68 s (build/Release/footnote-flow-qualified.log).
+  Application-smoke and system-font-ui pass in 48.36 / 45.34 s under unchanged
+  90-second budgets. No timing/root-cause fix or warning-free build is inferred.
+- Layout/renderer **58/58**, 209.71 s (build/layout/footnote-flow-qualified.log),
+  including the new footnote geometry/PDF cases, existing font/bidi/table/row-split
+  coverage and frozen Word reference gates. This campaign overlapped source
+  compilation initially; those timings are not performance benchmarks.
+- Native viewport **16/16**, 24.06 s (build/viewport/footnote-flow-qualified.log),
+  with endnote/footnote input at 0.65 / 0.71 s. Native campaigns ran serially after
+  compilation, without OS clipboard or external application control.
+- Installed writer contracts/example **2/2**, 1.31 s
+  (fltk-writer/build/ui-split/footnote-flow-qualified.log).
+
+Together with DOCX and standalone core above, all **128** full-suite tests pass.
+Only public header comments/documentation changed after the production build;
+the new preview uses the tested executable from the generated Release OutDir.
+
+No authored property, public aggregate, checkpoint version, SQLite schema, runtime
+dependency or widget is added. Recovery remains conditional v27-v29. Actual DOCX
+footnote/endnote parts, authored marker/separator fidelity and insertion/return UI
+are the next joint file/workflow gates. Page counters, explicit footnote page breaks,
+bidi/hidden/legacy/secondary markers, note tables, rich clipboard and reference-row
+continuation remain open. No private inputs/media/reports were committed, no new
+private-corpus admission score was produced and no user window/clipboard was used.
+Windows qualification does not imply other platforms, clean-machine delivery or
+whole-processor performance. Existing MSBuild intermediate-directory warnings remain.
+
+Dependency deliveries: engine **18a868f (0.31.0)**, writer **065cf72 (0.13.0)**.

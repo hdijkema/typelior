@@ -1,6 +1,6 @@
 # Shared roadmap: Turjan++, fltk-writer and Typelior
 
-Updated 2026-12-09. **This is the single planning document.** It contains the
+Updated 2026-12-10. **This is the single planning document.** It contains the
 shared development phases, detailed table/formatting/floating/DOCX plans and the
 phase-delivery journals. The superseded plan files have been removed.
 Test evidence remains in [QUALITY.md](QUALITY.md); API contracts and architecture
@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-10**. The current increment is Turjan++ **0.30.0**, writer
-**0.12.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-10**. The current increment is Turjan++ **0.31.0**, writer
+**0.13.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -135,6 +135,13 @@ and a table command must not create parallel document or geometry models.
 Its complete read/edit/save/reopen gate below takes precedence over unrelated
 sparse-table work. Implement each missing semantic feature in its owning engine/
 widget/host modules; do not make a per-file permissive importer.
+
+Current D8 slice includes footnotes at Hans's explicit request: shared endnote
+geometry is delivered; managed footer reservation/continuation is implemented in
+SDK 0.31. The next file gate maps footnotes and endnotes together, including actual
+note parts, references, marker formatting and separators, before claiming the local
+evaluation document can be read/edited/saved completely. Source/render capability
+alone does not remove strict unsupported-DOCX diagnostics.
 
 Finish one reviewable increment at a time. Broad legacy gates such as TABLE:1.2,
 TABLE:1.3 and TABLE:2.1 stay open until their remaining scope is actually qualified;
@@ -2059,10 +2066,10 @@ parts and relationships (embedded only), alternative text, text boxes
 
 ### D8 Footnotes and endnotes
 
-The model has distinct footnote/endnote stories and collapsed bookmark references.
-Canonical Edit primitives/history already operate on these owned stories. TextEditor
-still restricts its selection/typing interface to body/cell stories. User-facing
-note editing contexts, marker layout, numbering and pagination are not implemented.
+The model has distinct footnote/endnote stories and managed source-addressable
+reference slots. Canonical Edit/history and TextEditor operate on owned note
+paragraphs. Numbering, endnote flow and bounded footnote footer reservation are
+implemented; actual note-part DOCX mapping and insertion/return UI remain open.
 DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
 
 1. Canonical prerequisites.
@@ -2086,9 +2093,14 @@ DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
      (SDK 0.30). Default initial/continuation separators; real note story IDs retained.
    - [x] Independent note paragraph editing, local Ctrl+A/Home/End/vertical motion,
      pointer boundary guards and shared-window history (writer 0.12).
-   - [ ] Footnote page reservation/placement and page-dependent numbering, complete
-     bidi/hidden/legacy note admission, authored body-marker/separator fidelity and
-     note tables. Current endnote defaults do not imply those profiles.
+   - [x] Managed footnote page-bottom/beneath-text reservation and original-paragraph
+     continuation (SDK 0.31); feasible short notes follow references, long notes
+     remain ordered. Keep chains and repeated-header table reservations include
+     footer costs. Reference-bearing bands stay intact; oversized bands reject.
+   - [ ] Reference-bearing row continuation, page-dependent numbering, complete
+     bidi/hidden/legacy note admission, explicit footnote page breaks, authored
+     body-marker/separator fidelity and note tables. Default separators do not
+     imply those profiles; impossible co-located starts may defer later notes.
    - [ ] Return-to-reference and insertion/removal UI, plus complete navigation UI.
    - [ ] Rich note copy/paste preserving owned bodies, appearance and references.
 3. File and acceptance qualification.
@@ -2096,7 +2108,7 @@ DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
      flattening body text; malformed/missing/duplicate references reject.
    - [ ] Strict export/reimport, recovery, independent XML and note Word/PDF probes.
      Until these gates pass, existing unsupported-file and bounded-layout rejection
-     remain active outside the admitted managed endnote profile.
+     remain active outside the admitted managed footnote/endnote component profile.
 
 
 <a id="docx-d9-the-remaining-style-system"></a>
@@ -4581,3 +4593,29 @@ exact synthetic/installed/native campaigns and their limits; no Word comparison 
 new private-corpus preservation score is implied by renderer consistency.
 
 Dependency deliveries: engine **51bc86b (0.30.0)**, writer **b4958b3 (0.12.0)**.
+
+## Shared managed footnotes delivered (2026-12-10)
+
+- [x] SDK 0.31 reuses managed source references, labels and paragraph glyphs for
+  page-bottom/beneath-text footer reservation and ordered original-story continuation.
+- [x] Feasible short notes follow references. Main-text keep groups, whole-table
+  and header/first-data reservations include footer costs. Repeated headers do not
+  clone notes. Impossible co-located starts may defer later notes in source order.
+- [x] Writer 0.13 shares local note selection/navigation, independent two-view
+  typing/history and replaceable context callbacks with the existing endnote path.
+- [x] Complete source 47/47, installed layout/PDF 58/58, viewport 16/16, DOCX 4/4,
+  writer 2/2 and standalone core 1/1. QUALITY retains exact logs, timings, initial
+  keep failure and corrected independent PDF oracle. Adjacent designs and ADR 107
+  document ownership/flow. Recovery remains conditional v27-v29, with no new schema.
+- [ ] Next: map actual DOCX footnote/endnote parts together, including references,
+  marker formatting and separators, then strict export/reopen/independent XML.
+  The local evaluation document's endnote is still not admitted by the importer.
+- [ ] Reference-bearing table-band continuation (currently intact; oversized bands
+  reject), explicit footnote page breaks, page counters, broader bidi/hidden/legacy/
+  secondary references, note tables, rich clipboard and insertion/return UI.
+
+Long footer carry drains before table or endnote continuation. This bounded policy
+is not a new Word fidelity/performance claim. No new private-input preservation
+score was produced. All 128 tests pass; the actual DOCX note file gate stays open.
+
+Dependency deliveries: engine **18a868f (0.31.0)**, writer **065cf72 (0.13.0)**.
