@@ -46,10 +46,11 @@ int main() {
         require(shifted->bookmarks.front().range.first.position.byte_offset==4 &&
             find_paragraph(*shifted,note_text).text=="Separate endnote text","Body typing moved note content");
         document->undo();
-        // Selection/typing contexts remain a separate milestone. Canonical Edit
-        // primitives already operate on owned note text without copying the body.
+        // Owned note paragraphs share the editor context; cross-story ranges still reject.
         TextEditor editor(document);
-        rejects([&] {editor.select({{{note_text,0}},{{note_text,8}}});});
+        editor.select({{{note_text,0}},{{note_text,8}}});
+        require(editor.selected_text()=="Separate","Owned note selection lost source context");
+        rejects([&] {editor.select({{{1,0}},{{note_text,8}}});});
         document->edit("Edit note text",[&](Edit& e) {e.erase(note_text,0,8);e.insert({note_text,0},"Edited");});
         require(find_paragraph(*document->snapshot(),1).text=="Body text" &&
             find_paragraph(*document->snapshot(),note_text).text=="Edited endnote text","Note editing changed body text");

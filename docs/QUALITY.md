@@ -2769,3 +2769,72 @@ no private corpus admission score was refreshed, and no new actual-input or live
 Word/PDF note fidelity is claimed. Next work is shared reference/note-flow geometry.
 
 Dependency deliveries: engine **b358d56 (0.29.0)**, writer **66ac1b0 (0.11.0)**.
+
+
+## Shared managed endnote geometry (2026-12-10)
+
+SDK 0.30 / writer 0.12 reuse original paragraph stories and source-order note labels
+for the bounded managed endnote profile. Generated reference text occupies the
+canonical U+FFFC atom, with two source sides/one selection cluster. Prefixes and
+default separator geometry never become source text or new paragraph IDs. Note
+story owners survive ordinary line/page flow and independent editing/history.
+Footnotes, page counters, bidi/hidden/legacy/secondary markers, note tables and
+other objects remain explicit limits. Actual DOCX note parts stay unadmitted.
+
+Final Windows qualification, using rebuilt source and installed consumers:
+
+- Complete source application/model suite **47/47**, 70.23 s
+  (build/Release/endnote-flow-qualified.log). The former application-smoke and
+  system-font-ui timing failures do not recur: 17.82 s / 21.98 s under the unchanged
+  90-second budgets. No root cause or performance-fix claim is inferred from this
+  fresh passing run. Native campaigns ran serially without concurrent compilation.
+- Installed layout/renderer suite **56/56**, 86.93 s
+  (build/layout/endnote-flow-qualified.log), including existing table/font/bidi/
+  pagination and frozen Word reference gates. New installed endnote boundary,
+  geometry and independent PDF checks pass. The synthetic PDF has six pages;
+  Poppler/pypdf verify exact note/reference text order, ToUnicode and embedded fonts,
+  three-pixel ink bounds and bidirectional ink coverage against retained Cairo
+  images. All six pages have zero unmatched ink at the declared tolerance. First
+  and final rendered pages were visually inspected. This is cross-renderer proof,
+  not a new Word endnote comparison.
+- Installed viewport/native suite **15/15**, 17.25 s
+  (build/viewport/endnote-flow-qualified.log), including the new two-window note
+  input probe (0.40 s): real canvas hits, local Ctrl+A/Home/End/Down, independent
+  typing/Undo, pointer story guards, replaceable context and reference deletion/
+  Undo with the other view's live selection. Test-owned windows/synthetic events
+  do not use the OS clipboard or control an external app.
+- Installed DOCX roundtrip/packages/mutations/pinned corpus **4/4**, 59.51 s
+  (build/docx-io/endnote-flow-qualified.log). Strict actual-note admission/export
+  negative controls remain active; settings support is not note-part support.
+- Installed-engine writer contracts/example **2/2**, 0.76 s
+  (fltk-writer/build/ui-split/endnote-flow-qualified.log).
+- Standalone engine **1/1**, 0.23 s
+  (turjan-docengine/build/full/endnote-flow-qualified.log).
+
+The new synthetic cases cover long-note pagination/continuation rules, exact owned
+source sides for multi-glyph Roman labels, preceding-word attachment, combining
+neighbors, nested/rotated/repeated-header cell references, intrinsic widths, empty
+notes and feasible keep-lines with no orphan separator. A spacing regression guards
+against applying paragraph leading twice through prefix measurement. Literal source
+and frozen readers remain unchanged; ordinary body geometry is rechecked after
+reference removal. Hidden references, page counters and note tables reject.
+
+Initial focused runs exposed an old assumption that every non-body line was a
+cell (unordered-map clipping failure), then a native Ctrl+A path still selecting
+the entire body. Real story kinds now govern clipping and active notes use local
+selection/navigation. Visual QA also caught a collapsed trailing space in generated
+prefix measurement; it now uses a nonbreaking gap. The independent extractor's
+phrase counter was corrected to normalize page/line whitespace. Original failures
+remain in endnote-flow-focused.log, endnote-flow-focused-fixed.log and
+endnote-input-focused.log; final full runs above use the corrections.
+
+No authored field, checkpoint version or SQLite schema was added. Conditional
+v27-v29 restore ownership, source atoms and policy; all note geometry is derived.
+Adjacent source designs, installed API contracts and ADR 106 document ownership,
+flow and limits. Existing MSBuild intermediate-directory warnings remain; this
+is not a warning-free, clean-machine or non-Windows qualification. No private input
+content/media was committed, no actual-document admission score was refreshed,
+and no live Word automation was used. Next D8 work is strict note-part mapping;
+footnote page reservation and authored marker/separator fidelity remain open.
+
+Dependency deliveries: engine **51bc86b (0.30.0)**, writer **b4958b3 (0.12.0)**.

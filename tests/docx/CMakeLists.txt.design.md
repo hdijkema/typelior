@@ -75,3 +75,7 @@ readers and conditional v28 recovery. No runtime library/download/widget is adde
 Installed DOCX discovery requires SDK 0.29. The existing independent-contracts
 target now includes related note-settings/section-override ZIP/XML probes; mutation
 and corpus suites remain unchanged and use isolated output paths.
+
+## Managed endnote profile (2026-12-10)
+
+Installed discovery advances to SDK 0.30. Actual note-part admission remains unchanged; existing roundtrip/packages/mutations/corpus gates retain their strict negative controls.

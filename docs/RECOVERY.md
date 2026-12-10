@@ -395,3 +395,10 @@ Decode bounds enum/start values and validates the complete graph before publicat
 Default policy retains previous versions/bytes, including unmodified recovered
 reference formatting. SQLite schema and background worker/CAS policy are unchanged;
 older binaries reject v29.
+
+## Endnote geometry does not extend the format (2026-12-10)
+
+SDK 0.30 adds derived endnote glyph/story flow and source editor contexts only.
+Source atoms, ownership and effective policy already live in conditional v27-v29;
+no new authored field, SQLite schema or checkpoint byte profile is added. Generated
+numbers, note prefixes and separators are rebuilt from the restored snapshot.

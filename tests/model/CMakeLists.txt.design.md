@@ -241,3 +241,7 @@ readers and conditional v28 recovery. No runtime library/download/widget is adde
 typelior-note-numbering-tests links the existing DOCX/recovery facilities. Its
 synthetic headless CTest covers canonical labels, reference typing isolation,
 current page contexts, history, v29 bytes and strict DOCX settings/gap contracts.
+
+## Managed endnote profile (2026-12-10)
+
+Source consumers require SDK 0.30 behavior. The existing endnote model probe now checks a positive owned note text selection and negative cross-story range; ownership/recovery/DOCX rejection stay unchanged.

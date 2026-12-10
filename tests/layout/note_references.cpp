@@ -9,16 +9,15 @@
 using namespace turjan;
 namespace {
 void require(bool ok,const char* message) {if(!ok) throw std::runtime_error(message);}
-// Positive layout controls use the same pinned font as the negative note case.
-void note_layout_rejects(Snapshot state,const std::vector<FontBinding>& fonts) {
+// Ordinary and managed endnote controls use the same pinned font.
+void note_layout_admitted(Snapshot state,const std::vector<FontBinding>& fonts) {
     validate_structure(*state);
-    bool rejected=false;
-    try {(void)layout_document(state,fonts);} catch(const std::invalid_argument&) {rejected=true;}
-    require(rejected,"Unsupported note flow became silently rendered");
+    const auto layout=layout_document(state,fonts);
+    require(layout.profile.find("managed-endnotes-v1")!=std::string::npos,"Installed endnote layout was not admitted");
 }
 }
 // Compile/link the public note API through installed core/layout packages, while
-// retaining explicit renderer rejection until note geometry is implemented.
+// qualifying shared reference and endnote story geometry.
 int main(int argc,char** argv) {
     try {
         require(argc==2,"Supply the pinned font");
@@ -41,7 +40,7 @@ int main(int argc,char** argv) {
         require(note_labels(*d->snapshot()).front().text=="IX","Installed note policy command failed");
         const auto stops=editing_boundaries(*d->snapshot(),1);
         require(std::binary_search(stops.begin(),stops.end(),6) && std::binary_search(stops.begin(),stops.end(),9),"Installed source sides are missing");
-        note_layout_rejects(d->snapshot(),fonts);
+        note_layout_admitted(d->snapshot(),fonts);
         TextEditor editor(d);editor.select({{{1,6}},{{1,6}}});editor.move_horizontal(1,false);
         require(editor.selection().last.position.byte_offset==9,"Installed editor did not cross one atom");
         editor.erase_backward();
@@ -54,7 +53,7 @@ int main(int argc,char** argv) {
         require(d->redo() && late.value().first.position.paragraph==1,"Redo left a late note range dangling");
         require(d->undo() && late.value().first.position.paragraph==body && late.value().last.position.byte_offset==3 &&
             editor.selection().last.position.byte_offset==9,"Undo lost late range/editor source sides");
-        note_layout_rejects(d->snapshot(),fonts);
-        std::cout<<"PASS installed note API: source sides, deletion/Undo/Redo, late ranges and conservative layout admission\n";
+        note_layout_admitted(d->snapshot(),fonts);
+        std::cout<<"PASS installed note API: source sides, deletion/Undo/Redo, late ranges and endnote geometry admission\n";
     } catch(const std::exception& e) {std::cerr<<e.what()<<'\n';return 1;}
 }

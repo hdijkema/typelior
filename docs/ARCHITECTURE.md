@@ -361,8 +361,9 @@ flowchart LR
     Context["Revision-bound primary page occurrences"] --> Labels
     Policy <--> DOCX["Bounded DOCX settings mapper"]
     Policy <--> Recovery["Typelior checkpoint v29"]
-    Labels -. "next D8 gate" .-> Flow["Shared note layout / screen / PDF"]
+    Labels --> Flow["Shared endnote layout / screen / PDF"]
 ```
 
-Physical note geometry remains deliberately unadmitted until the next D8 slice;
-no UI-owned numeral cache or duplicated numbering authority is introduced.
+Managed LTR endnote geometry now reuses the shared paragraph/table flow. Footnote
+page reservation and actual note DOCX parts remain separate gates. There is no
+UI-owned numeral cache or duplicated numbering authority.

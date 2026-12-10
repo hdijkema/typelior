@@ -436,3 +436,7 @@ readers and conditional v28 recovery. No runtime library/download/widget is adde
 Installed application builds require writer 0.11 / engine 0.29, matching the
 DocumentState note-policy ABI. Source builds reuse existing component discovery.
 The application gains no new native widget or dependency.
+
+## Managed endnote profile (2026-12-10)
+
+Installed application builds now require writer 0.12 / SDK 0.30, matching note geometry/context behavior. Source targets retain the same dependency ownership; no host-owned painter or new persistence field is added.

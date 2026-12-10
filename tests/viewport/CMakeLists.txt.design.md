@@ -259,3 +259,7 @@ readers and conditional v28 recovery. No runtime library/download/widget is adde
 Installed viewport consumers require writer 0.11 / SDK 0.29. Existing native tests
 remain serial and synthetic; this change qualifies ABI-compatible consumers rather
 than claiming new physical note rendering.
+
+## Managed endnote profile (2026-12-10)
+
+Writer 0.12 / SDK 0.30 consumers add a serial two-window endnote-input probe. It exercises actual retained note hits, local navigation/selection, typing/history and callback identity without desktop input or clipboard use.

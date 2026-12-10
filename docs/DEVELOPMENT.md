@@ -1052,3 +1052,11 @@ restarts. The host persists nondefault policy via conditional v29 and translates
 new DOCX diagnostic groups. Actual note paint/pagination, native note contexts,
 body-marker/separator mapping and rich clipboard remain explicit roadmap gates.
 No runtime dependency or new widget is introduced. See ADR 105 and QUALITY.
+
+## Managed endnote component (2026-12-10)
+
+SDK 0.30 / writer 0.12 share note source glyphs, original endnote paragraphs,
+ordinary pagination and retained raster/PDF output. Source and installed suites
+qualify real story clipping, independent note input/history and default separator
+flow. No new recovery format/widget exists. Actual DOCX note parts remain the next
+file gate; see the single ROADMAP, QUALITY and writer ADR 106.

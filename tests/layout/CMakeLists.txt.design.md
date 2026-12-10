@@ -293,3 +293,7 @@ layout controls. No Cairo or additional dependency is required for this probe.
 Installed layout and optional renderer/DOCX discovery require SDK 0.29. The
 note-reference-boundary target also consumes installed notes.h/settings, while
 retaining positive ordinary-layout controls and negative physical note admission.
+
+## Managed endnote profile (2026-12-10)
+
+Installed SDK 0.30 tests add endnotes.cpp for source glyph/story/page contracts and a Poppler/pypdf fixture-dependent verification of its PDF/raster artifacts. Existing body/table/font/layout gates remain active.

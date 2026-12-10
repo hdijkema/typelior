@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-09**. The current increment is Turjan++ **0.29.0**, writer
-**0.11.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-10**. The current increment is Turjan++ **0.30.0**, writer
+**0.12.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -2081,15 +2081,22 @@ DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
    - [ ] Preserve note-body marker formatting and separators needed by the actual
      document; custom marks/other numbering formats and multi-section flow remain open.
 2. Shared geometry and editing.
-   - [ ] Generated inline number slots with stable source positions, wrapping,
-     caret/hit/selection, note-body flow, PDF and revision-bound navigation.
-   - [ ] Native note editing/return-to-reference and insertion/removal UI.
+   - [x] Managed LTR endnote reference glyphs with atomic source sides, wrapping,
+     caret/hit/selection and appended paragraph-story flow across screen/PDF pages
+     (SDK 0.30). Default initial/continuation separators; real note story IDs retained.
+   - [x] Independent note paragraph editing, local Ctrl+A/Home/End/vertical motion,
+     pointer boundary guards and shared-window history (writer 0.12).
+   - [ ] Footnote page reservation/placement and page-dependent numbering, complete
+     bidi/hidden/legacy note admission, authored body-marker/separator fidelity and
+     note tables. Current endnote defaults do not imply those profiles.
+   - [ ] Return-to-reference and insertion/removal UI, plus complete navigation UI.
    - [ ] Rich note copy/paste preserving owned bodies, appearance and references.
 3. File and acceptance qualification.
    - [ ] Resolve note parts/relationships, note IDs and own-marker runs without
      flattening body text; malformed/missing/duplicate references reject.
    - [ ] Strict export/reimport, recovery, independent XML and note Word/PDF probes.
-     Until these gates pass, existing unsupported/render rejection remains active.
+     Until these gates pass, existing unsupported-file and bounded-layout rejection
+     remain active outside the admitted managed endnote profile.
 
 
 <a id="docx-d9-the-remaining-style-system"></a>
@@ -4549,3 +4556,28 @@ including any native timing failures/retries. No new private-document admission,
 physical note pagination or Word/PDF parity is implied by settings support.
 
 Dependency deliveries: engine **b358d56 (0.29.0)**, writer **66ac1b0 (0.11.0)**.
+
+
+## Shared managed endnote geometry delivered (2026-12-10)
+
+- [x] SDK 0.30 reuses source-order labels, original body/note paragraphs, canonical
+  story spacing, HarfBuzz shaping and ordinary paragraph/table pagination. References
+  keep their U+FFFC source extent and two caret sides; numbers never become typed
+  source text. Prefixes and default separator rules have derived geometry only.
+- [x] Shared retained raster/PDF output, long-note continuation pages, keep-lines,
+  empty notes, nested/rotated/repeated-header cell references and word attachment.
+- [x] Writer 0.12 note text contexts, local keyboard/pointer selection, replaceable
+  context callbacks, independent two-window selections and source ownership Undo.
+- [ ] Next target-specific file gate: map actual DOCX note parts/references/body
+  markers/separators with strict export/reopen and independent XML qualification.
+  The supplied evaluation document's endnote is not yet admitted by the importer.
+- [ ] Footnote page-bottom/beneath-text reservation remains a separate layout step;
+  page counters, full bidi/hidden/legacy profiles, custom separators, note tables,
+  insertion/return controls and rich clipboard remain open.
+
+This increment adds no authored field or recovery format. Conditional v27-v29
+already retain source ownership, inline references and policy. QUALITY records
+exact synthetic/installed/native campaigns and their limits; no Word comparison or
+new private-corpus preservation score is implied by renderer consistency.
+
+Dependency deliveries: engine **51bc86b (0.30.0)**, writer **b4958b3 (0.12.0)**.

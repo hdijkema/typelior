@@ -12,12 +12,8 @@ payloads reject. Mismatched roles, cyclic attachment and floating-note placement
 reject without publication. Ordinary checkpoints remain v1. The strict export
 negative control ensures model availability does not silently admit unmapped notes.
 
-This test proves the canonical prerequisite only. There are deliberately no note
-number/layout/PDF/native editing-context or DOCX preservation claims yet.
-
-TextEditor intentionally still rejects note stories; its native/headless note
-selection command surface is outside this ownership-only increment.
-
-The TextEditor boundary is an explicit negative control; edits use an atomic
-Edit::erase/insert transaction. Both an ordinary document and a legacy footnote
-remain v1, and the latter roundtrips to exactly the same bytes.
+The source editor now admits an owned note text range, while a range between body
+and note text still rejects. Atomic Edit primitives and tracked ownership/history
+retain their existing checks. Geometry/PDF/native behavior is qualified separately
+in the installed endnote layout and viewport probes, not inferred from this model
+test. Actual DOCX note-part export remains a strict negative control.

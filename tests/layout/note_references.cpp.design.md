@@ -1,20 +1,11 @@
-# Installed note-reference API / layout admission boundary
+# Installed note-reference API / endnote admission
 
-This standalone layout-suite consumer links only the installed turjan::layout/core
-package, using public Document/Edit/TextEditor and editing_boundaries. It reads the
-already pinned test font, never user documents or a system font catalog.
+This standalone consumer links installed turjan::layout/core and public note APIs.
+The pinned-font ordinary body is a positive control. A managed endnote now admits
+shared reference/story geometry while retaining exact source sides, deletion/Undo,
+upper-Roman settings, late note-content live ranges and ordinary geometry after
+removal. It does not create native windows or claim actual DOCX/Word preservation.
 
-A normal body first lays out successfully. Adding a managed reference must remain
-valid canonical data while layout explicitly rejects unsupported note flow. Moving
-across/deleting the atom through the installed editor restores exactly the original
-body and ordinary line widths. Undo/Redo, including a late note-content live range,
-must preserve identities and source sides. The same font bindings provide positive
-layout controls around the negative note-layout check.
-
-This qualifies installed headers, aggregate/library matching and conservative
-admission. It does not render a note, create native windows or claim Word/PDF note
-compatibility. The richer ownership/recovery scenarios live in tests/model.
-
-SDK 0.29 also qualifies installed notes.h: derived lower-Roman defaults, authored
-superscript and an upper-Roman start override (IX). The layout negative gate is
-unchanged; successful label projection does not admit physical note rendering.
+The richer source/cell/page/rendering proof is endnotes.cpp; native note input and
+independent PDF checks remain separate executable/provider boundaries. Private
+input files and native clipboard are never accessed.
