@@ -2988,3 +2988,35 @@ have passing qualification, with the final complete source run replacing the
 earlier 46/47 result. Remaining profile and actual-header limits above still apply.
 
 Dependency deliveries: engine **981e7d8 (0.32.0)**, writer **fcce179 (0.14.0)**.
+
+## Host note-formatting context regression (2026-12-10)
+
+The user reported Unsupported formatting story on entering a rendered note.
+Typelior paragraph_targets still admitted only body/cell stories; status/ribbon
+format_values used that guard even though the engine/widget accepted independent
+note text. Thus the preceding standalone imported-note input probes missed this
+actual host path. The earlier broad editing claim needs this additional coverage.
+
+New headless and real Application DOCX probes both reproduce the exact error with
+the original guard: **0/2**, 5.73 s
+(build/Release/note-formatting-repro.log). Admitting only the additional footnote/
+endnote kinds fixes both: **2/2**, 4.80 s (note-formatting-focused.log). Cross-story/
+cell/table rejection, scalar endpoints, half-open/reversed ranges and existing page-
+break limits stay unchanged. No source text, marker or layout authority changes.
+
+The host test imports both kinds through real DOCX parts, invokes the registered
+selection callback/ribbon/status path and exercises native Ctrl+A, character bold,
+paragraph alignment, Undo/Redo, typing and native Enter/Undo. Save As/reopen verifies
+note text and both formatting scopes; main text/style is retained. The strengthened
+Ctrl+A case also runs in application-smoke and the standalone native DOCX test.
+All fixtures/windows are synthetic and isolated; no private input, user preferences,
+external application or OS clipboard is used. Documentation now distinguishes
+standalone writer coverage from complete application integration.
+
+Final rebuilt source application/model suite passes **47/47**, 109.71 s
+(build/Release/note-formatting-qualified.log). Application-smoke and native DOCX
+include the strengthened imported-note keyboard/ribbon probe and pass 39.80/2.79 s;
+system-font-ui passes 38.28 s. Existing timeouts remain unchanged. Other component
+suites were not repeated because this fix changes only host story admission and
+host regression coverage; SDK 0.32 / writer 0.14 are unchanged. No general Word,
+platform, custom-profile or performance qualification is added.

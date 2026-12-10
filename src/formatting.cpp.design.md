@@ -96,3 +96,8 @@ Aggregate contextual_spacing across touched targets with the existing mixed-stat
 ## Explicit ligature policy (2026-12-09)
 
 Query aggregation, direct paragraph patching and provenance checks include ligatures. It remains a character property, never a paragraph spacing rule or typed ligature Unicode replacement.
+
+
+## Host note formatting regression (2026-12-10)
+
+paragraph_targets now admits footnote/endnote stories as well as body/cells. Ribbon/status querying and paragraph commands use the same local owned block traversal. Reversed/half-open scope and cross-story/table rejection are unchanged; text-box and page-break limits do not expand.

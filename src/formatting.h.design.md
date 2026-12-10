@@ -6,7 +6,7 @@ It uses public turjan::core types. GUI controls and tests call the same function
 
 paragraph_targets uses owning story blocks, supports reversed ranges and excludes
 a final paragraph when its endpoint is at offset zero. A caret targets one paragraph.
-Endpoints must be scalar-aligned UTF-8 within one body/cell story. A property edit
+Endpoints must be scalar-aligned UTF-8 within one body/cell/footnote/endnote story. A property edit
 does not split text, so it need not reject a scalar endpoint inside a grapheme
 formed by external text changes. Intervening tables and cross-story ranges reject.
 
@@ -29,7 +29,7 @@ to authored twips and rejects malformed/nonfinite/overflow input. Empty means ke
 existing/mixed. point_text returns normalized decimal points or empty for mixed.
 The GUI separately limits font sizes to 1..200 pt; model style validation remains
 the authority for semantic property values. Actual layout still enforces page/cell
-width and overflow limits. Character-run/word-only formatting remains unimplemented.
+width and overflow limits. Character-run selection is owned by TextEditor; the GUI routes character commands there.
 
 Ownership: snapshots are retained owning values; returned IDs/summary values are
 owned. Document commands require its owner thread and publish through Edit::set_style.

@@ -29,3 +29,8 @@ Negative before-spacing retains the invalid-patch/atomic rollback check now that
 ## Contextual mixed/direct edits (2026-12-09)
 
 A normal paragraph patch sets true across touched paragraphs, verifies mixed aggregation with an untouched paragraph, sets explicit false and undoes both edits. Existing invalid-before-spacing and empty-patch assertions remain.
+
+
+## Host note formatting regression (2026-12-10)
+
+Both note kinds exercise local half-open/reversed targets, paragraph alignment/spacing and Undo. The following paragraph, main text and the other note stay excluded. A range crossing notes rejects. The original implementation fails with Unsupported formatting story before the admission correction.

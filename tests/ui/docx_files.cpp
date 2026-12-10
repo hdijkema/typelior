@@ -118,6 +118,46 @@ void Application::test_docx_files() {
     docx_note_.clear();
     update_docx_menu();
     update_title();
+    // Imported note selection must pass the application's ribbon/status adapter,
+    // not only the standalone writer widget's local editing/navigation probes.
+    Document note_fixture;
+    note_fixture.edit("Native note formatting",[](Edit& edit) {
+        edit.insert({1,0},"Main text");
+        for(auto kind:{AnchoredKind::footnote,AnchoredKind::endnote}) {
+            const auto note=edit.insert_note({1,0},kind);const auto owner=find_object(edit.state(),note).content;
+            edit.insert({find_story(edit.state(),owner).blocks.front().id,0},"Note text");
+        }
+    });
+    const auto note_file=folder/"notes.docx";const auto note_bytes=export_docx(note_fixture.snapshot()).bytes;
+    {std::ofstream output(note_file,std::ios::binary);output.write(reinterpret_cast<const char*>(note_bytes.data()),static_cast<std::streamsize>(note_bytes.size()));}
+    require(load_docx(note_file,accept),"Note fixture Open failed");wait_layout();
+    const auto note_source=document_->snapshot();const auto main_text=flatten(*note_source,body_story);
+    const auto main_paragraph=find_story(*note_source,body_story).blocks.front().id;
+    const auto main_style=find_paragraph(*note_source,main_paragraph).style;
+    for(const auto& note:note_source->objects) {
+        const auto p=find_story(*note_source,note.content).blocks.front().id;
+        active_->select({{{p,0}},{{p,0}}});active_->do_callback();
+        require(format_targets()==std::vector<ParagraphId>{p} && format_values().count==1,"Ribbon cannot query an imported note caret");
+        typelior_test::NativeEvents::key(*active_->child(0),'a',FL_CTRL);
+        require(active_->editor().selected_text()=="Note text","Native Ctrl+A escaped the imported note");
+        execute(bold);wait_layout();execute(align_center);wait_layout();
+        require(character_style_at(find_paragraph(*document_->snapshot(),p),0).bold && find_paragraph(*document_->snapshot(),p).style.layout.alignment==Alignment::center,"Ribbon formatting did not reach note text");
+        execute(undo);wait_layout();require(find_paragraph(*document_->snapshot(),p).style.layout.alignment==Alignment::left,"Note alignment Undo failed");
+        execute(redo);wait_layout();
+        active_->select({{{p,9}},{{p,9}}});active_->insert_text(" edited");wait_layout();active_->do_callback();
+        typelior_test::NativeEvents::key(*active_->child(0),FL_Enter);wait_layout();active_->do_callback();
+        require(paragraph_story(*document_->snapshot(),active_->selected_paragraph())==note.content && format_values().count==1,"Enter escaped note context or broke ribbon state");
+        execute(undo);wait_layout();
+        require(find_paragraph(*document_->snapshot(),p).text=="Note text edited","Note typing/Enter Undo lost text");
+        require(flatten(*document_->snapshot(),body_story)==main_text && find_paragraph(*document_->snapshot(),main_paragraph).style==main_style,"Note editing changed main text/formatting");
+    }
+    const auto edited_notes=folder/"notes-edited.docx";
+    require(store_docx(edited_notes,accept) && load_docx(edited_notes,accept),"Edited notes did not save/reopen");wait_layout();
+    for(const auto& note:document_->snapshot()->objects) {
+        const auto p=find_story(*document_->snapshot(),note.content).blocks.front().id;
+        require(find_paragraph(*document_->snapshot(),p).text=="Note text edited" && find_paragraph(*document_->snapshot(),p).style.layout.alignment==Alignment::center && character_style_at(find_paragraph(*document_->snapshot(),p),0).bold,"Reopened note lost text or ribbon formatting");
+        active_->select({{{p,0}},{{p,0}}});active_->do_callback();
+    }
     fs::remove_all(folder);
 }
 #ifdef TYPELIOR_TEST_CAPTURE

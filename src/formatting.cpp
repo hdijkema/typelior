@@ -46,7 +46,9 @@ std::vector<ParagraphId> paragraph_targets(const Snapshot& state, TextRange rang
     const auto owner = paragraph_story(*state, range.first.position.paragraph);
     if (owner != paragraph_story(*state, range.last.position.paragraph)) throw std::invalid_argument("Formatting cannot cross stories/cells");
     const auto& story = find_story(*state, owner);
-    if (story.kind != StoryKind::body && story.kind != StoryKind::table_cell) throw std::invalid_argument("Unsupported formatting story");
+    if (story.kind != StoryKind::body && story.kind != StoryKind::table_cell &&
+        story.kind != StoryKind::footnote && story.kind != StoryKind::endnote)
+        throw std::invalid_argument("Unsupported formatting story");
     const auto& blocks = story.blocks;
     auto locate = [&](Position at) {
         const auto& text = find_paragraph(*state, at.paragraph).text;

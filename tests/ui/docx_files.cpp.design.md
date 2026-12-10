@@ -57,3 +57,8 @@ separate valid-file scenario.
 ## Explicit ligature policy (2026-12-09)
 
 The isolated DOCX wrapper additionally runs the actual ligature modal probe after hyperlink/list probes, with the same test-owned NativeEvents boundary and source restoration.
+
+
+## Host note formatting regression (2026-12-10)
+
+The real Application DOCX probe now imports synthetic footnote/endnote graphs and drives the registered selection callback/ribbon/status path. Native Ctrl+A, bold/alignment, Undo/Redo, typing and native Enter/Undo run inside each note. Main source/style remains unchanged; Save As/reopen must retain each note text, bold span and alignment. The original host guard reproduced the reported error despite passing standalone widget tests. No user file, preferences, clipboard or external application is accessed.

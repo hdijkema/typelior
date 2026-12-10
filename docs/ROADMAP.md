@@ -4659,3 +4659,21 @@ viewport **16/16**, DOCX **5/5**, writer **2/2** and core **1/1**, with affected
 final consumers rechecked as recorded in QUALITY. All 129 current contracts pass.
 
 Dependency deliveries: engine **981e7d8 (0.32.0)**, writer **fcce179 (0.14.0)**.
+
+## Host note-formatting context corrected (2026-12-10)
+
+- [x] Correct Typelior paragraph_targets admission for footnote/endnote stories.
+  The former body/cell-only guard rejected ribbon/status queries when entering a
+  rendered note, despite the standalone writer accepting its text input.
+- [x] Reproduce the reported Unsupported formatting story error in both the
+  headless formatting policy and real Application DOCX workflow before the fix.
+- [x] Real imported-note selection callbacks, ribbon state, native Ctrl+A, bold/
+  alignment, typing, Enter/Undo and Save As/reopen now cover both kinds. Main text
+  and formatting remain unchanged; local/cross-note range contracts are preserved.
+
+This corrects the missing host integration from the preceding D8 delivery. Existing
+widget/engine evidence did not by itself qualify the application's ribbon path.
+No engine/API, dependency, persistence format or note layout profile changes.
+
+Final source application/model qualification: **47/47**, including the imported
+note keyboard/ribbon/Open/Save regression (QUALITY retains the failing reproduction).

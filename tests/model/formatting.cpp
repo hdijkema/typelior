@@ -104,6 +104,28 @@ int main() {
         rejects([&] { (void)paragraph_targets(document->snapshot(), {{{1, 0}}, {{third, 1}}}); });
         Document recovered(document->checkpoint());
         require(find_paragraph(*recovered.snapshot(), a).style == find_paragraph(*document->snapshot(), a).style, "Resolved formatting did not survive checkpoint import");
+        // The application ribbon queries note paragraphs through this policy,
+        // independently of the widget's own text-editing story admission.
+        Document notes;std::vector<ParagraphId> starts,ends;
+        notes.edit("Formatting notes",[&](Edit& edit) {
+            for(auto kind:{AnchoredKind::footnote,AnchoredKind::endnote}) {
+                const auto note=edit.insert_note({1,0},kind);const auto story=find_object(edit.state(),note).content;
+                const auto p=find_story(edit.state(),story).blocks.front().id;edit.insert({p,0},"First");
+                starts.push_back(p);ends.push_back(edit.append_paragraph(story,"Second"));
+            }
+        });
+        const auto body_style=find_paragraph(*notes.snapshot(),1).style;
+        for(std::size_t n=0;n<starts.size();++n) {
+            const TextRange note_range{{{starts[n],1}},{{ends[n],0}}};
+            require(paragraph_targets(notes.snapshot(),note_range)==std::vector<ParagraphId>{starts[n]},"Note formatting lost half-open scope");
+            require(paragraph_targets(notes.snapshot(),{note_range.last,note_range.first})==paragraph_targets(notes.snapshot(),note_range),"Reversed note range lost scope");
+            ParagraphFormatPatch note_patch;note_patch.alignment=Alignment::center;note_patch.after=100;
+            apply_format(notes,note_range,note_patch);
+            require(paragraph_format(notes.snapshot(),note_range).alignment==Alignment::center && find_paragraph(*notes.snapshot(),ends[n]).style.layout.alignment==Alignment::left,"Note formatting escaped its selected paragraphs");
+            notes.undo();require(find_paragraph(*notes.snapshot(),starts[n]).style.layout.alignment==Alignment::left,"Note formatting Undo failed");
+        }
+        require(find_paragraph(*notes.snapshot(),1).style==body_style,"Note formatting changed body style");
+        rejects([&] {paragraph_targets(notes.snapshot(),{{{starts[0],0}},{{starts[1],0}}});});
         std::cout << "PASS paragraph targets, mixed state, formatting/presets, atomic undo, point input and cell boundaries\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
