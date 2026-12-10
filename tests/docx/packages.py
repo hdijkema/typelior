@@ -416,7 +416,7 @@ def qualify_note_policy(executable, folder):
     run(executable, 'inspect', path, expected=3, code='note-restart')
     path = folder / 'note-policy-still-unsupported.docx'
     path.write_bytes(source('<x:endnotePr/>', body='<x:p><x:r><x:endnoteReference x:id="1"/></x:r></x:p>'))
-    run(executable, 'inspect', path, expected=3, code='inline-feature')
+    run(executable, 'inspect', path, expected=1)
 
 
 if __name__ == "__main__":

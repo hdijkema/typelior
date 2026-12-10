@@ -250,3 +250,8 @@ Source consumers require SDK 0.30 behavior. The existing endnote model probe now
 
 Installed discovery advances to SDK 0.31; source model/history/recovery fixtures
 retain the same canonical representation and conditional checkpoint v27-v29.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Requires SDK 0.32; existing note-numbering model target also qualifies authored marker history/no-op, DOCX and conditional v30 recovery without a new dependency.

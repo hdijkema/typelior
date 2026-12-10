@@ -268,3 +268,13 @@ Writer 0.12 / SDK 0.30 consumers add a serial two-window endnote-input probe. It
 
 Writer 0.13 / SDK 0.31 consumers run the same two-window input fixture in footnote
 mode via a third argument. CTest keeps both modes serial with unchanged timeouts.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Requires SDK 0.32 / writer 0.14. Both serial note modes additionally resolve and select canonical outbound/return navigation targets with retained geometry.
+
+
+## Note interchange qualification (2026-12-10)
+
+The two note modes additionally link the optional turjan::docx target and begin from strict exported/reimported synthetic documents. This is a host test dependency, not a fltk-writer runtime dependency.

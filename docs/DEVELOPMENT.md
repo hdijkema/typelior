@@ -1069,3 +1069,8 @@ the unchanged paged-view note input shares local selection and history across
 views. Source/installed consumers rebuild together. No new recovery version,
 SQLite schema, widget or dependency is introduced. Actual DOCX footnote/endnote
 parts remain the next joint file gate; see ROADMAP, QUALITY and writer ADR 107.
+
+
+## Managed DOCX notes (2026-12-10, SDK 0.32)
+
+SDK 0.32 / writer 0.14 reuse canonical managed notes for strict DOCX parts, source marker styling and local input/history. Context menus offer Go to note/Return to note reference with copied positions and snapshot/widget guards. Optional markers use conditional v30 recovery; no SQLite schema changes. The actual target note-only derivative passes two strict cycles, while the original still rejects its header. See ADR 108, ROADMAP and QUALITY.

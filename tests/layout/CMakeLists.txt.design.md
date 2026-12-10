@@ -303,3 +303,8 @@ Installed SDK 0.30 tests add endnotes.cpp for source glyph/story/page contracts 
 Installed discovery requires SDK 0.31. footnotes.cpp adds reservation/continuation,
 keeps, source/Undo, placement and table-reference probes; its fixture-dependent PDF
 check reuses verify-endnotes.py --footnotes. No new library or live Word is required.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Requires SDK 0.32. Existing endnote layout consumer now reopens its exported DOCX and requires stable pagination; all other source/font/table/PDF gates remain active.

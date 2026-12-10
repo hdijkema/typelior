@@ -149,6 +149,7 @@ void FontCatalog::ensure_document(const Snapshot& state) {
         ensure(paragraph->style.character);
         for (const auto& span : paragraph->characters) ensure(span.style);
     }
+    for(const auto& object:state->objects) if(object.note_marker) ensure(object.note_marker->style);
 }
 void use_system_fonts(bool enabled) { discover = enabled; }
 FontCatalog& font_catalog() { static FontCatalog catalog(discover); return catalog; }

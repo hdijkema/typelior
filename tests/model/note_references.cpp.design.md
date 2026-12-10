@@ -19,6 +19,6 @@ malformed markers/anchor affinity, partial UTF-8 edits, rollback/ID reuse and ca
 bookmark name collisions must reject or preserve outside state appropriately.
 A synchronized worker validates immutable snapshots during repeated removal/Undo.
 
-Strict DOCX export remains a negative control. No note number/layout/PDF/native
+Managed DOCX export/reopen now preserves actual source atoms and owned bodies; literal U+FFFC plus a combining mark remains plain text with no invented note. No note number/layout/PDF/native
 note-context or rich clipboard claim follows from these headless checks. Size/DPI,
 physical input and long-running multi-window qualification remain roadmap gates.

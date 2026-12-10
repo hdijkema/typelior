@@ -33,3 +33,8 @@ host. Native synthetic tests exercise modal Cancel/OK/unlink/Undo without actual
 launch or system clipboard. Internal targets with missing bookmarks report a
 host error. General multi-paragraph link creation, rich clipboard and PDF link
 annotations remain later scope.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Generic content menus now also consult canonical note_navigation_target. Managed references offer Go to note; note text offers Return to note reference. Snapshot/widget lifetime is rechecked after popup, then existing select/focus reveals the target without editing source/history. Both kinds use the same path; unrelated cell context still falls through to table menus.

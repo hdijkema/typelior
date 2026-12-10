@@ -22,6 +22,16 @@ struct Encoder {
         number(value.size()); bytes.insert(bytes.end(), value.begin(), value.end());
     }
     void anchor(Anchor value) { number(value.position.paragraph); number(value.position.byte_offset); number(static_cast<unsigned>(value.affinity)); }
+    // v30 owns marker appearance as one complete resolved style, independently
+    // of paragraph/run legacy extensions. Every field has one symmetric decoder.
+    void marker(const NoteMarker& marker) {
+        const auto& c=marker.style;text(c.family);integer(c.size);number(c.bold);number(c.italic);
+        number(static_cast<unsigned>(c.underline));number(static_cast<unsigned>(c.strike));number(c.color);number(c.highlight);
+        number(static_cast<unsigned>(c.script));number(c.underline_color);
+        for(bool flag:{c.shadow,c.outline,c.emboss,c.engrave,c.small_caps,c.all_caps,c.hidden}) number(flag);
+        integer(c.scale_percent);integer(c.tracking);integer(c.baseline_raise);number(static_cast<unsigned>(c.kerning));integer(c.kerning_minimum);
+        number(static_cast<unsigned>(c.ligatures));number(marker.gap);
+    }
 };
 struct Decoder {
     std::span<const unsigned char> bytes;
@@ -72,6 +82,16 @@ struct Decoder {
         Anchor result{{number(), static_cast<std::size_t>(number())}};
         result.affinity = static_cast<Affinity>(kind(1));
         return result;
+    }
+    // Decode the complete v30 value privately; normal model validation rejects
+    // invalid typography before the checkpoint can be published.
+    NoteMarker marker() {
+        NoteMarker marker;auto& c=marker.style;c.family=text();c.size=integer();c.bold=flag();c.italic=flag();
+        c.underline=static_cast<TextLine>(kind(17));c.strike=static_cast<TextLine>(kind(2));c.color=kind(automatic_color);c.highlight=kind(automatic_color);
+        c.script=static_cast<ScriptPosition>(kind(2));c.underline_color=kind(automatic_color);
+        c.shadow=flag();c.outline=flag();c.emboss=flag();c.engrave=flag();c.small_caps=flag();c.all_caps=flag();c.hidden=flag();
+        c.scale_percent=integer();c.tracking=integer();c.baseline_raise=integer();c.kerning=static_cast<KerningMode>(kind(2));c.kerning_minimum=integer();
+        c.ligatures=static_cast<LigatureMode>(kind(16));marker.gap=flag();return marker;
     }
 };
 }
@@ -126,7 +146,8 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool note_policy=s.notes!=NoteSettings{};
+    const bool note_markers=std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.note_marker.has_value();});
+    const bool note_policy=note_markers || s.notes!=NoteSettings{};
     const bool inline_notes=note_policy || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.inline_reference;});
     const bool endnotes=inline_notes || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.kind==AnchoredKind::endnote;}) ||
         std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) {return story.kind==StoryKind::endnote;});
@@ -184,7 +205,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -448,6 +469,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         for(const auto& p:{s.notes.footnotes,s.notes.endnotes}) {e.number(static_cast<unsigned>(p.format));e.number(p.start);e.number(static_cast<unsigned>(p.restart));}
         e.number(static_cast<unsigned>(s.notes.footnote_placement));e.number(static_cast<unsigned>(s.notes.endnote_placement));
     }
+    if(note_markers) {
+        e.number(std::count_if(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.note_marker.has_value();}));
+        for(const auto& o:s.objects) if(o.note_marker) {e.number(o.id);e.marker(*o.note_marker);}
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -459,7 +484,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 29) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 30) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -912,6 +937,14 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             p->start=static_cast<std::uint32_t>(start);p->restart=static_cast<NoteRestart>(d.kind(2));
         }
         s->notes.footnote_placement=static_cast<FootnotePlacement>(d.kind(1));s->notes.endnote_placement=static_cast<EndnotePlacement>(d.kind(1));
+    }
+    if(version>=30) {
+        std::unordered_set<ObjectId> seen;
+        for(auto count=d.count();count;--count) {
+            const auto id=d.number();auto at=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& o) {return o.id==id;});
+            if(at==s->objects.end() || !at->inline_reference || !seen.insert(id).second) throw std::invalid_argument("Invalid recovered note marker owner");
+            at->note_marker=d.marker();
+        }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");
     Document validated({s, next_id});

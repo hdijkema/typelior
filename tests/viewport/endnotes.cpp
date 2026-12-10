@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <fltk_writer/paged_view.h>
 #include <turjan/notes.h>
+#include <turjan/docx.h>
 #include "../ui/native_events.h"
 #include <FL/Fl_Double_Window.H>
 #include <chrono>
@@ -48,10 +49,22 @@ int main(int argc,char** argv) {
             e.insert({text,0},"Note line one.\nNote line two.");
             const auto next=e.insert_note({1,0},kind);e.insert({find_story(e.state(),find_object(e.state(),next).content).blocks.front().id,0},"Other note.");
         });
+        // Native input must operate on actual imported note graphs/marker styles,
+        // not only graphs constructed directly through the in-memory Edit API.
+        d=std::make_shared<Document>(import_docx(export_docx(d->snapshot()).bytes).checkpoint);
+        text=0;
+        for(const auto& object:d->snapshot()->objects) {
+            const auto candidate=find_story(*d->snapshot(),object.content).blocks.front().id;
+            if(find_paragraph(*d->snapshot(),candidate).text=="Note line one.\nNote line two.") {note=object.id;text=candidate;}
+        }
+        require(text!=0,"DOCX lost native note fixture");
         auto session=std::make_shared<LayoutSession>(d,std::vector<FontBinding>{{"Liberation Serif",false,false,{face}}});
         Fl_Double_Window window(560,600,"Owned endnote input proof");auto* left=new Fl_Paged_Writer_View(0,0,560,600,session);window.end();
         Fl_Double_Window other(560,600,"Second independent note view");auto* right=new Fl_Paged_Writer_View(0,0,560,600,session);other.end();
         window.show();other.show();ready(*left,*right);left->focus_editor();
+        const auto reference=note_navigation_target(*d->snapshot(),{text,0});require(reference.has_value(),"Return target missing");
+        const auto destination=note_navigation_target(*d->snapshot(),*reference);require(destination && destination->paragraph==text,"Note target missing");
+        left->select({{*reference},{*reference}});left->select({{*destination},{*destination}});
         auto* canvas=left->child(0);const auto [x,y]=point(*left,text,0);
         mouse(*canvas,FL_PUSH,x,y);mouse(*canvas,FL_RELEASE,x,y);
         require(left->selected_paragraph()==text && left->selection().last.position.byte_offset==0,"Note prefix hit lost source offset zero");

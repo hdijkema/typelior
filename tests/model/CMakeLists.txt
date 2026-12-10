@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(typelior-model-tests LANGUAGES CXX)
 if(NOT TARGET turjan::core)
-    find_package(turjan-docengine 0.31.0 CONFIG REQUIRED COMPONENTS core)
+    find_package(turjan-docengine 0.32.0 CONFIG REQUIRED COMPONENTS core)
 endif()
 add_executable(typelior-model-tests bookmarks.cpp)
 target_compile_features(typelior-model-tests PRIVATE cxx_std_20)

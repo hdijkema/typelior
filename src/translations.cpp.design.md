@@ -188,3 +188,8 @@ The OpenType section, ligature selector and category combinations have Dutch lab
 The Dutch catalog adds labels for bounded DOCX note format, start, restart,
 position, property and alias diagnostics. Existing tr ownership and fallback
 behavior remain unchanged; no language-dependent engine text is introduced.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Adds Dutch labels for note navigation. Existing English source IDs, copied menu labels and catalog lifetime remain unchanged.

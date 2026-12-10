@@ -61,3 +61,8 @@ policies, namespace aliases, starts and placement normalization, and rejects mal
 values/duplicates. Unsupported formats, attributes, zero starts and endnote eachPage
 report explicit loss. Actual note references remain a negative admission control.
 All artifacts stay under the existing isolated generated-output directory.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+The dangling endnote reference control now expects malformed-target rejection (exit 1), rather than unsupported generic inline content. Existing note-free settings/normalization and hostile-package probes remain unchanged.

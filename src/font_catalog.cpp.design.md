@@ -47,3 +47,8 @@ It first reuses a loaded binding where available. ensure returns for known keys 
 publishes load's successful result and increments generation once. Chooser previews
 therefore do not accumulate document font bindings, change its generation or queue
 background document layout. The synthetic font probe asserts this separation.
+
+
+## Note-part integration (2026-12-10)
+
+ensure_document now retains explicit NoteMarker fonts as well as paragraph/default spans. A family used only by the generated numeral must be present in shared layout resources; unused style definitions remain metadata.

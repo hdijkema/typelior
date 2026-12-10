@@ -2904,3 +2904,87 @@ Windows qualification does not imply other platforms, clean-machine delivery or
 whole-processor performance. Existing MSBuild intermediate-directory warnings remain.
 
 Dependency deliveries: engine **18a868f (0.31.0)**, writer **065cf72 (0.13.0)**.
+
+## Managed DOCX footnote/endnote parts (2026-12-10)
+
+SDK 0.32 / writer 0.14 reuse canonical source atoms and owned paragraph stories for
+actual note parts. Related paths/content types, separate per-kind IDs and leading
+marker runs resolve privately; per-part bookmarks/links cannot alias main IDs.
+Optional resolved NoteMarker style/gap is authored state, edited atomically and
+persisted through conditional v30. Standard initial/continuation rules and matching
+document-wide selectors export. Internal ownership bookmarks are excluded. Context
+menus offer outbound/return navigation; marker-only font faces enter shared resources.
+
+Windows source/installed qualification:
+
+- Installed DOCX suite **5/5**, 71.59 s (build/docx-io/notes-qualified.log): ordinary
+  roundtrip/packages, new independent notes, mutations and pinned corpus. Expanded
+  namespace/ID/selector/boolean controls pass 1/1, 2.69 s. A stronger export-selector
+  oracle then exposed missing default rule selectors (notes-selector-repro.log,
+  0/1). Used kinds now emit -1/0 selectors even with default policy; final independent
+  note packages pass **1/1**, 4.18 s (notes-final-qualified.log). Note-free output is
+  unaffected. Custom rule stories/marks, missing own markers and unreferenced normal
+  bodies remain unsupported; malformed references/targets/IDs reject.
+- Installed layout/PDF **58/58**, 149.15 s (build/layout/notes-qualified.log), including
+  long-note DOCX reopen pagination and existing table/font/bidi/Word gates. After
+  the selector correction, the affected installed endnote roundtrip consumer was
+  relinked and passes **1/1**, 0.63 s (notes-final-qualified.log). Rendering code and
+  ordinary flow did not change; these runs overlap compilation and are not latency
+  benchmarks or a new live Word note comparison.
+- Complete source campaign **46/47**, 130.95 s
+  (build/Release/notes-final-qualified.log). The sole failure was a former negative
+  test asserting that managed note DOCX must reject. It now verifies real owned
+  bodies/source atoms and that literal U+FFFC never acquires note ownership; the
+  rebuilt affected test passes **1/1**, 0.25 s (notes-reference-qualified.log).
+  All other source tests, including marker v30/no-op/Undo and marker-only OS-font
+  rendering, pass. Application-smoke/system-font-ui pass 53.12/42.23 s under unchanged
+  90-second budgets. An earlier source run was explicitly interrupted after code
+  review found temporary-vector iterators in the new font test; it was corrected
+  and rebuilt before this campaign. No production timing/root-cause fix is claimed.
+- Installed viewport/native **16/16**, 16.33 s (build/viewport/notes-qualified.log).
+  Both note fixtures then gained real DOCX export/import before native input;
+  rebuilt affected modes pass **2/2**, 0.84 s (notes-imported-qualified.log). They
+  verify owned note navigation, local selection/typing, shared Undo, replaceable
+  context identity and independent views after importing fresh note IDs. Events
+  remain process-local, serial and bounded, with no user app/OS clipboard control.
+- Installed writer contracts/example **2/2**, 0.77 s
+  (fltk-writer/build/ui-split/notes-qualified.log); standalone engine **1/1**, 0.20 s
+  (turjan-docengine/build/full/notes-qualified.log). Static consumers rebuild for
+  enlarged AnchoredObject; no optional runtime library is added to the widget.
+
+Those initial complete/focused runs preceded the final complete source campaign
+below. No failed assertion or interrupted run is hidden by follow-up evidence.
+
+The original local evaluation file is still read-only and has its original hash.
+A fresh strict inspection now reports only the header reference, with no endnote
+unsupported diagnostic. In an ignored diagnostic derivative, only that header
+reference was removed to isolate note coverage. Two strict cycles retain all 2932
+main-text and 38 endnote characters. The existing headless renderer passes v30
+encode/decode byte equality and produces two pages/41 paragraphs/zero layout issues.
+Its saved DOCX reopens with exact retained line geometry and exact independent
+100-DPI Poppler page pixels; extracted note text appears once. Both pages were
+visually inspected with the PDF workflow. Private reports/artifacts remain only in
+build/evaluation-compatibility/notes-report.json and notes-render-*; none are checked
+in. This does not admit/preserve the original header or prove Word visual parity.
+
+Custom separator stories/marks, note tables, full linked character-style identity,
+page-counter/bidi/legacy layout, rich clipboard and insertion UI remain open. Named
+character appearance is still flattened with information, not preserved style links.
+SQLite/schema and old conditional v1-v29 byte profiles remain unchanged. Existing
+MSBuild intermediate-directory/legacy test warnings remain; this is not clean-machine,
+non-Windows or full-processor performance qualification. No private content/media,
+user window, external URL fetch or Word automation was used in published tests.
+
+Final validation also applies canonical UTF-8/NUL/CR checks to marker-only font
+names, both before atomic assignment and for untrusted recovered structure.
+Invalid-name/no-publication controls were added to the marker model test. The
+rebuilt full application/model suite passes **47/47**, 112.37 s
+(build/Release/notes-release-qualified.log); smoke/system-font-ui pass 37.33/39.43 s
+under unchanged limits. Rebuilt standalone core passes **1/1**, 0.20 s
+(turjan-docengine/build/full/notes-final-qualified.log), and the freshly relinked
+installed note-package consumer passes **1/1**, 2.67 s
+(build/docx-io/notes-utf8-qualified.log). Thus all **129** current suite contracts
+have passing qualification, with the final complete source run replacing the
+earlier 46/47 result. Remaining profile and actual-header limits above still apply.
+
+Dependency deliveries: engine **981e7d8 (0.32.0)**, writer **fcce179 (0.14.0)**.

@@ -34,6 +34,16 @@ int system_font_probe(const std::filesystem::path& output) {
         const auto generation = catalog.generation();
         const auto preview = catalog.load({family,240,false,false});
         require(preview.family == family && catalog.generation() == generation,"Preview load changed document font generation");
+        Document marker_fixture;
+        marker_fixture.edit("Marker-only font",[&](Edit& edit) {
+            const auto note=edit.insert_note({1,0},AnchoredKind::footnote);
+            NoteMarker marker;marker.style.family=family;marker.style.italic=true;marker.style.script=ScriptPosition::superscript;
+            edit.set_note_marker(note,marker);
+        });
+        catalog.ensure_document(marker_fixture.snapshot());
+        const auto marker_bindings=catalog.bindings();
+        require(std::any_of(marker_bindings.begin(),marker_bindings.end(),[&](const auto& b) {return b.family==family && b.italic && !b.bold;}),"Marker-only font was not retained");
+        require(!layout_document(marker_fixture.snapshot(),catalog.bindings()).pages.empty(),"Marker-only font did not lay out");
         auto document = std::make_shared<Document>();
         document->edit("Font fixture", [&](Edit& edit) {
             edit.set_page({9000,6000,600,600,600,600}); edit.insert({1,0}, "Regular: caf\xC3\xA9");

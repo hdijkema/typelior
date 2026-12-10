@@ -20,3 +20,8 @@ together without an orphan separator remaining on the body page.
 
 A double-spacing regression requires precisely twice the natural note line height,
 so generated prefix measurement cannot multiply paragraph leading a second time.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Managed note export is now positive: strict DOCX reopen retains the long mixed-table endnote pagination. Existing legacy/hidden/counter/note-table layout limits remain separate controls.

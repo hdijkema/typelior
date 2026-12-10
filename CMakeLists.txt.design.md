@@ -445,3 +445,8 @@ Installed application builds now require writer 0.12 / SDK 0.30, matching note g
 
 Installed application discovery requires writer 0.13 / SDK 0.31 footer behavior.
 Source mode consumes the same shared allocator; no application painter/state is added.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Installed discovery requires SDK 0.32 / writer 0.14 for authored note markers. Source mode consumes the same canonical/DOCX code and conditional v30 recovery. No host-owned painter/widget is added.

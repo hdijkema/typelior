@@ -108,8 +108,26 @@ void recovery_and_docx() {
     d.edit("Actual note",[](Edit& e) {e.insert_note({1,0},AnchoredKind::endnote);});
     const auto combined=typelior::encode_checkpoint(d.checkpoint());Document recovered(typelior::decode_checkpoint(combined));
     const auto labels=note_labels(*recovered.snapshot());require(labels.size()==1 && labels.front().text=="XLIX" && labels.front().reference_style.script==ScriptPosition::superscript && typelior::encode_checkpoint(recovered.checkpoint())==combined,"Combined policy/reference/style recovery changed");
-    bool unsupported=false;
-    try {export_docx(d.snapshot());} catch(const DocxUnsupported&) {unsupported=true;}require(unsupported,"Settings support silently admitted actual notes");
+    Document notes_reopened(import_docx(export_docx(d.snapshot()).bytes).checkpoint);
+    require(note_labels(*notes_reopened.snapshot()).size()==1,"DOCX lost actual note");
+    const auto note=d.snapshot()->objects.front().id;
+    NoteMarker marker;marker.style.family="Times New Roman";marker.style.size=180;marker.style.script=ScriptPosition::superscript;
+    marker.style.color=0x663399;marker.style.tracking=12;marker.style.ligatures=LigatureMode::none;
+    d.edit("Marker appearance",[&](Edit& e) {e.set_note_marker(note,marker);});
+    const auto marked=d.checkpoint();const auto encoded=typelior::encode_checkpoint(marked);
+    require(encoded[8+std::string_view("TypeliorCheckpoint").size()]==30,"Marker did not select v30");
+    Document decoded(typelior::decode_checkpoint(encoded));
+    require(find_object(*decoded.snapshot(),note).note_marker==marker && typelior::encode_checkpoint(decoded.checkpoint())==encoded,"Marker recovery changed appearance");
+    const auto before=d.snapshot();d.edit("Same marker",[&](Edit& e) {e.set_note_marker(note,marker);});require(d.snapshot()==before,"Marker no-op published a revision");
+    d.undo();require(!find_object(*d.snapshot(),note).note_marker,"Marker Undo lost default appearance");d.redo();
+    Document marker_reopened(import_docx(export_docx(d.snapshot()).bytes).checkpoint);
+    require(marker_reopened.snapshot()->objects.front().note_marker==marker,"DOCX lost authored marker appearance");
+    const auto valid=d.snapshot();auto invalid_marker=marker;invalid_marker.style.family="\xff";
+    rejects([&] {d.edit("Invalid marker font",[&](Edit& e) {e.set_note_marker(note,invalid_marker);});});
+    require(d.snapshot()==valid,"Invalid marker UTF-8 published state");
+    auto invalid_state=*valid;invalid_state.objects.front().note_marker=invalid_marker;
+    rejects([&] {validate_structure(invalid_state);});
+    auto broken=encoded;broken.pop_back();rejects([&] {typelior::decode_checkpoint(broken);});
 }
 }
 int main() {

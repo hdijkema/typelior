@@ -38,3 +38,8 @@ layout. The returned owning resource is usable independently of catalog retentio
 ## Style-pane and raster qualification (2026-12-02)
 
 The explicit font probe writes an exact Times New Roman 12pt synthetic sample to PDF and grayscale/LCD-RGB PPM at 100/125/150/200 percent DPI, all from one retained layout. Missing Times skips only that optional comparison; standard system-resource checks still run. These artifacts are not a Word pixel-equivalence assertion.
+
+
+## Note-part integration (2026-12-10)
+
+A marker-only OS family/italic face is retained through ensure_document and must render before any ordinary source uses that face. This catches omissions in the new authored marker resource path without controlling user windows.

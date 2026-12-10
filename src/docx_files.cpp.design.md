@@ -34,3 +34,8 @@ describe_issues names note-format, note-start, note-restart, note-position,
 note-property and the informational Word footnote-position alias. Conversion
 continues through existing strict/explicit-loss workflow; settings support cannot
 silently admit actual note references/parts.
+
+
+## Note-part integration (2026-12-10)
+
+New note profile diagnostics are grouped with readable/localized labels for missing markers, custom rules/marks, extra content, note tables/secondary stories and unreferenced bodies. Import safety and Save As policy are unchanged.

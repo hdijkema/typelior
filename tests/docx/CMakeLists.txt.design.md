@@ -84,3 +84,8 @@ Installed discovery advances to SDK 0.30. Actual note-part admission remains unc
 
 Installed discovery advances to SDK 0.31. Note-part DOCX admission remains unchanged;
 existing roundtrip/packages/mutations/corpus gates guard against silent flattening.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Requires SDK 0.32 and adds a bounded independent notes.py package test using the existing installed CLI. Five tests now cover roundtrips, independent packages/notes, mutation and pinned corpus. No user/Word input is implicit.

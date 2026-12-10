@@ -71,8 +71,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-10**. The current increment is Turjan++ **0.31.0**, writer
-**0.13.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
+Updated **2026-12-10**. The current increment is Turjan++ **0.32.0**, writer
+**0.14.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development preview. **DOCX
 read/save/reopen reliability on the supplied documents now takes priority over
 additional editing UI. The outline/recovery and partial-file-safety increment is
 implemented, with a local DOCX/PDF campaign. Seven of eight supplied documents still
@@ -136,12 +136,13 @@ Its complete read/edit/save/reopen gate below takes precedence over unrelated
 sparse-table work. Implement each missing semantic feature in its owning engine/
 widget/host modules; do not make a per-file permissive importer.
 
-Current D8 slice includes footnotes at Hans's explicit request: shared endnote
-geometry is delivered; managed footer reservation/continuation is implemented in
-SDK 0.31. The next file gate maps footnotes and endnotes together, including actual
-note parts, references, marker formatting and separators, before claiming the local
-evaluation document can be read/edited/saved completely. Source/render capability
-alone does not remove strict unsupported-DOCX diagnostics.
+Current D8 slice includes both kinds at Hans's explicit request. SDK 0.32 maps
+managed footnote/endnote parts, references, resolved marker formatting and standard
+rule templates. Conditional v30 recovery and contextual outbound/return navigation
+reuse the source model. The actual original now has only its header blocker; a
+note-only diagnostic derivative passes two strict cycles without text loss. Next
+target work is inline images and owned header placement/editing/DOCX relationships,
+then the complete original-file acceptance gate. Custom note profiles remain open.
 
 Finish one reviewable increment at a time. Broad legacy gates such as TABLE:1.2,
 TABLE:1.3 and TABLE:2.1 stay open until their remaining scope is actually qualified;
@@ -1938,8 +1939,11 @@ is read-only. Private text, URLs, media and filenames are never checked in.
    - [x] Explicit standard/contextual ligature policy through style inheritance,
      shaping, recovery and DOCX (D10/book typography).
 2. All referenced visible content.
-   - [ ] Endnote anchor/number/body, its 38 text characters, navigation, editing,
-     layout and strict export/reimport (D8; no flattening into body text).
+   - [x] Endnote anchor/number/body, its 38 text characters, canonical navigation,
+     editing/layout and strict note-part export/reimport (D8, SDK 0.32). The original
+     no longer reports its endnote; a diagnostic copy with only the header reference
+     removed preserves all 2932 main/38 note characters over two strict cycles.
+     This does not admit the original's header or close its full-document gate.
    - [ ] Default header: two paragraphs, 82 text characters and two embedded PNG
      images. Requires owned inline image layout first, then header story placement/
      editing and relationships/media preservation (D6/D7).
@@ -2085,8 +2089,10 @@ DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
      independent counters and complete revision-bound page-context policy (SDK 0.29).
      Word defaults, effective DOCX globals/single-section overrides and recovery v29.
    - [x] New reference superscript/source formatting and prose typing isolation.
-   - [ ] Preserve note-body marker formatting and separators needed by the actual
-     document; custom marks/other numbering formats and multi-section flow remain open.
+   - [x] Preserve resolved leading note-marker formatting and standard automatic
+     separator/continuation templates needed by the actual document (SDK 0.32,
+     conditional recovery v30). Derived numerals never become editable source.
+   - [ ] Custom marks/separator stories, other formats and multi-section flow.
 2. Shared geometry and editing.
    - [x] Managed LTR endnote reference glyphs with atomic source sides, wrapping,
      caret/hit/selection and appended paragraph-story flow across screen/PDF pages
@@ -2098,17 +2104,19 @@ DOCX parts: `footnotes.xml`, `endnotes.xml`, separators and references.
      remain ordered. Keep chains and repeated-header table reservations include
      footer costs. Reference-bearing bands stay intact; oversized bands reject.
    - [ ] Reference-bearing row continuation, page-dependent numbering, complete
-     bidi/hidden/legacy note admission, explicit footnote page breaks, authored
-     body-marker/separator fidelity and note tables. Default separators do not
+     bidi/hidden/legacy note admission, explicit footnote page breaks, custom
+     body-marker/separator profiles and note tables. Default separators do not
      imply those profiles; impossible co-located starts may defer later notes.
-   - [ ] Return-to-reference and insertion/removal UI, plus complete navigation UI.
+   - [x] Contextual Go to note / Return to note reference using canonical positions.
+   - [ ] Insertion/removal controls and complete navigation UI.
    - [ ] Rich note copy/paste preserving owned bodies, appearance and references.
 3. File and acceptance qualification.
-   - [ ] Resolve note parts/relationships, note IDs and own-marker runs without
+   - [x] Resolve note parts/relationships, note IDs and own-marker runs without
      flattening body text; malformed/missing/duplicate references reject.
-   - [ ] Strict export/reimport, recovery, independent XML and note Word/PDF probes.
-     Until these gates pass, existing unsupported-file and bounded-layout rejection
-     remain active outside the admitted managed footnote/endnote component profile.
+   - [x] Strict managed paragraph-note export/reimport, v30 recovery and independent
+     OPC/XML two-cycle qualification, with existing shared layout/PDF/native probes.
+   - [ ] New live Word note comparison and the broader custom note profiles. Strict
+     unsupported-file/layout gates remain active outside the admitted profile.
 
 
 <a id="docx-d9-the-remaining-style-system"></a>
@@ -4619,3 +4627,35 @@ is not a new Word fidelity/performance claim. No new private-input preservation
 score was produced. All 128 tests pass; the actual DOCX note file gate stays open.
 
 Dependency deliveries: engine **18a868f (0.31.0)**, writer **065cf72 (0.13.0)**.
+
+## Managed DOCX footnotes/endnotes delivered (2026-12-10)
+
+- [x] SDK 0.32 maps used related footnote/endnote paragraph parts, real reference
+  atoms, package-local IDs and own-marker runs through canonical ownership.
+- [x] Resolved NoteMarker appearance/gap, atomic marker edits/no-op/Undo and
+  conditional recovery v30. Standard rule templates and matching settings selectors
+  roundtrip. Note-local links/bookmarks use their own relationship/ID scope.
+- [x] Strict two-cycle independent OPC/XML qualification, malformed target/ID/
+  namespace/selector/boolean controls and explicit custom-profile loss reports.
+- [x] Contextual Go to note / Return to note reference, marker-only font resources
+  and real imported-DOCX two-window input/history probes for both kinds.
+- [x] Local actual-target note-only diagnostic: all 2932 main/38 note characters
+  retained through two strict cycles, v30 recovery, two rendered pages, zero layout
+  issues and exact reopen line geometry/independent pixels. Both pages inspected.
+  Only a header reference was removed in an ignored owned derivative; the original
+  is unchanged and still rejects its header. No full-original or Word parity claim.
+- [ ] Next actual-target gate: inline image layout, owned header placement/editing
+  and full header/media DOCX preservation, then the original's complete acceptance.
+- [ ] Custom rules/marks, note tables, rich clipboard, insertion controls and broader
+  note numbering/layout profiles remain D8 work. Existing independent gates stand.
+
+QUALITY records full campaigns, focused reruns and the corrected obsolete negative
+DOCX assertion. This closes the managed standard-note file increment, not all D8
+profiles or the header/image target. No new runtime dependency or SQLite schema.
+
+Final source qualification: **47/47**, with the corrected former negative note
+assertion and marker-only invalid-UTF-8 controls. Installed layout/PDF **58/58**,
+viewport **16/16**, DOCX **5/5**, writer **2/2** and core **1/1**, with affected
+final consumers rechecked as recorded in QUALITY. All 129 current contracts pass.
+
+Dependency deliveries: engine **981e7d8 (0.32.0)**, writer **fcce179 (0.14.0)**.

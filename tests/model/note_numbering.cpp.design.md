@@ -16,3 +16,10 @@ visual claim is involved.
 The mixed Ctrl+A regression replaces a leading note plus a table with ordinary
 text and checks normal script, complete ownership cleanup and table removal. It
 failed before the common insertion-style path was applied to structural selection.
+
+
+## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
+
+Actual managed note DOCX is now a positive control. A colored/tracked/explicit-ligature marker survives strict export/reopen and v30 recovery with exact bytes; equal edits are no-ops, Undo restores the default and truncated payloads reject. Existing v1/v29 controls remain unchanged.
+
+Marker-only font names also pass the existing canonical UTF-8/NUL/CR validator. Invalid names reject both atomic marker edits and untrusted recovered structure; the published snapshot stays unchanged.

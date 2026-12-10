@@ -165,8 +165,16 @@ void recovery_and_validation() {
     });
     collision.edit("Remove only owned anchor",[&](Edit& e) {e.remove_anchored_object(collision_note);});
     require(collision.snapshot()->bookmarks.size()==1 && collision.snapshot()->bookmarks.front().name=="_TurjanNote3","Internal anchor collision removed a caller bookmark");
-    bool unsupported=false;try {(void)export_docx(d.snapshot());} catch(const DocxUnsupported&) {unsupported=true;}
-    require(unsupported,"Unmapped inline notes became admitted DOCX");
+    Document reopened(import_docx(export_docx(d.snapshot()).bytes).checkpoint);
+    require(reopened.snapshot()->objects.size()==2,"DOCX lost owned source references");
+    bool retained=false;
+    for(const auto& object:reopened.snapshot()->objects) {
+        require(object.inline_reference,"DOCX restored a legacy attachment instead of an atom");
+        retained |= find_paragraph(*reopened.snapshot(),content(*reopened.snapshot(),object.id)).text=="Persisted body";
+    }
+    require(retained,"DOCX lost the owned note body");
+    Document literal_reopened(import_docx(export_docx(literal.snapshot()).bytes).checkpoint);
+    require(literal_reopened.snapshot()->objects.empty() && find_paragraph(*literal_reopened.snapshot(),1).text==slot+"\xcc\x81","DOCX invented ownership for literal object text");
 }
 
 // Workers see immutable complete states while the owner removes/restores notes.

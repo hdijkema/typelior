@@ -72,8 +72,9 @@ void qualify(const std::vector<FontBinding>& fonts,const std::filesystem::path& 
         std::ofstream file(output/("page-"+std::to_string(page)+".ppm"),std::ios::binary);
         file<<"P6\n"<<image.width<<' '<<image.height<<"\n255\n";file.write(reinterpret_cast<const char*>(image.rgb.data()),image.rgb.size());
     }
-    bool unsupported=false;try {export_docx(frozen);}catch(const DocxUnsupported&) {unsupported=true;}
-    require(unsupported,"Geometry support silently enabled incomplete note DOCX export");
+    Document reopened(import_docx(export_docx(frozen).bytes).checkpoint);
+    const auto saved_layout=layout_document(reopened.snapshot(),fonts);
+    require(saved_layout.pages.size()==layout.pages.size(),"Note DOCX roundtrip changed pagination");
     d->edit("Footnote with endnotes",[](Edit& e) {e.insert_note({1,0},AnchoredKind::footnote);});
     require(layout_document(d->snapshot(),fonts).profile.find("managed-footnotes-v1")!=std::string::npos,"Mixed footnote/endnote layout missing");
     d->undo();d->edit("Page-dependent endnotes",[](Edit& e) {auto s=e.state().notes;s.endnotes.restart=NoteRestart::each_page;e.set_note_settings(s);});rejects([&] {layout_document(d->snapshot(),fonts);});
