@@ -460,3 +460,12 @@ Header/image editing requires installed SDK 0.33 and writer 0.15 or correspondin
 ## Memo compatibility increment (qualified Windows profile)
 
 The Windows synthetic review-profile consumer reuses the ordinary renderer, font catalog, DOCX file reader and checkpoint codec. Python fixture setup is headless and explicitly supplies its owned source/output paths. Source/installed consumers require SDK 0.34 and writer 0.16 for the appended graph/line layouts.
+
+
+## Book compatibility increment (Windows profile qualified)
+
+Requires SDK 0.35 / writer 0.17 for installed mode. The independent small book fixture/model/layout target complements the private read-only acceptance campaign.
+
+The generic typelior-document-input probe is a separately built native test consumer.
+Its CTest input is synthetic; an explicit private path is only a local read-only
+acceptance run. RUN_SERIAL keeps native windows separate from other input tests.

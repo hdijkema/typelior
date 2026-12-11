@@ -263,3 +263,8 @@ Standalone model/recovery consumers require SDK 0.33 because the shared host cod
 
 
 SDK 0.34 is the required installed model/geometry ABI for this compatibility package. Native consumers additionally require writer 0.16. Source fixtures and generated outputs remain isolated beneath the supplied build tree.
+
+
+## Book compatibility increment (Windows profile qualified)
+
+The standalone model consumer discovers SDK 0.35; old recovery/identity contracts remain enabled.

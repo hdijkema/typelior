@@ -254,3 +254,8 @@ Conditional v31 adds default-header binding/distance, image accessibility metada
 ## Memo compatibility increment (qualified Windows profile)
 
 Conditional v32 appends list family/level/marker records, named list bindings and paragraph policies, first-header binding, page-relative frame flags, inline field instruction/cache/property/static-date metadata, custom string properties and bounded semantic math trees. Unique IDs/counts/enums/arity/resource bounds are checked before complete Document validation. Unaffected states keep exact v1-v31 encodings; SQLite schema and background recovery ownership remain unchanged.
+
+
+## Book compatibility increment (Windows profile qualified)
+
+Conditional v33 appends footer/section ownership, mirrored margins and frame appearance. Versions 1..32 retain their prior byte encodings when no new book properties are present. Decode rejects duplicate/missing owners, invalid enum/range/count values and validates the whole graph before return.

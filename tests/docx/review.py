@@ -73,7 +73,7 @@ def qualify(executable, folder):
     source = folder/'source.docx'; source.write_bytes(packed(fixture()))
     for cycle in range(2):
         output = folder/f'saved-{cycle}.docx'; run(executable, 'inspect', source, output); verify(output); source=output
-    for name, old, new, code in [('rotated', '<g:prstGeom', '<g:xfrm rot="1"/><g:prstGeom', 'text-frame-shape'), ('padding', 'lIns="0"', 'lIns="20"', 'text-frame-padding')]:
+    for name, old, new, code in [('rotated', '<g:prstGeom', '<g:xfrm rot="1"/><g:prstGeom', 'text-frame-shape'), ('direction', 'vert="horz"', 'vert="vert"', 'text-frame-direction')]:
         parts=fixture();parts['headers/default.xml']=parts['headers/default.xml'].replace(old,new)
         path=folder/f'{name}.docx';path.write_bytes(packed(parts));run(executable,'inspect',path,expected=3,code=code)
     cases = [

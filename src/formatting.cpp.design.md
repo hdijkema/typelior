@@ -111,3 +111,8 @@ Header paragraph targets are admitted alongside body/cell/note contexts. The act
 ## Memo compatibility increment (qualified Windows profile)
 
 Owned text-box stories accept the same story-local selected/typing formatting operations as headers and notes. Cross-story selections remain rejected; no frame content is moved into the body.
+
+
+## Book compatibility increment (Windows profile qualified)
+
+Footer text uses the same host formatting target boundary as other independently editable stories. Application file policy and engine ownership remain unchanged.

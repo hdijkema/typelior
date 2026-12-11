@@ -205,6 +205,22 @@ void Application::test_docx_files() {
     const auto edited_frame=std::find_if(document_->snapshot()->objects.begin(),document_->snapshot()->objects.end(),[](const auto& o) {return o.kind==AnchoredKind::text_box;});
     const auto& edited_frame_text=find_paragraph(*document_->snapshot(),find_story(*document_->snapshot(),edited_frame->content).blocks.front().id);
     require(edited_frame_text.text=="Edited frame" && character_style_at(edited_frame_text,0).bold,"Frame text/ribbon formatting changed after reopen");
+    // Footer formatting uses the same host ribbon adapter and ordinary file path.
+    auto footer_checkpoint=document_->checkpoint();auto footer_state=std::make_shared<DocumentState>(*footer_checkpoint.state);
+    const auto footer_owner=footer_checkpoint.next_id++,footer_paragraph=footer_checkpoint.next_id++;
+    footer_state->stories.push_back({footer_owner,StoryKind::footer,footer_owner,{{BlockKind::paragraph,footer_paragraph}}});
+    footer_state->paragraphs.push_back(std::make_shared<const Paragraph>(Paragraph{footer_paragraph,"Owned footer"}));
+    SectionProperties footer_section;footer_section.page=footer_state->page;footer_section.footer=footer_section.first_footer=footer_owner;footer_section.different_first_page=footer_state->different_first_header;footer_state->final_section=footer_section;footer_checkpoint.state=footer_state;
+    Document footer_fixture(footer_checkpoint);const auto footer_source=folder/"footer-source.docx";const auto footer_bytes=export_docx(footer_fixture.snapshot()).bytes;
+    {std::ofstream output(footer_source,std::ios::binary);output.write(reinterpret_cast<const char*>(footer_bytes.data()),static_cast<std::streamsize>(footer_bytes.size()));}
+    require(load_docx(footer_source,accept),"Footer source Open failed");wait_layout();
+    const auto footer_loaded_paragraph=find_story(*document_->snapshot(),document_->snapshot()->final_section->footer).blocks.front().id;
+    active_->select({{{footer_loaded_paragraph,0}},{{footer_loaded_paragraph,0}}});active_->do_callback();require(format_targets()==std::vector<ParagraphId>{footer_loaded_paragraph},"Footer ribbon query failed");
+    typelior_test::NativeEvents::key(*active_->child(0),'a',FL_CTRL);require(active_->editor().selected_text()=="Owned footer","Host footer Ctrl+A escaped its story");
+    execute(bold);wait_layout();active_->insert_text("Edited footer");wait_layout();
+    const auto footer_file=folder/"footer-edited.docx";require(store_docx(footer_file,accept) && load_docx(footer_file,accept),"Footer Save/Open failed");wait_layout();
+    const auto& footer_loaded=*document_->snapshot();const auto& footer_result=find_paragraph(footer_loaded,find_story(footer_loaded,footer_loaded.final_section->footer).blocks.front().id);
+    require(footer_result.text=="Edited footer" && character_style_at(footer_result,0).bold,"Footer ribbon formatting changed after reopen");
     fs::remove_all(folder);
 }
 #ifdef TYPELIOR_TEST_CAPTURE

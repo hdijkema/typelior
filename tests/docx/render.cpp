@@ -25,7 +25,7 @@ int main(int argc,char** argv) {
             document.edit("Qualify complete document editing",[](turjan::Edit& edit) {
                 std::vector<turjan::ParagraphId> targets;
                 const auto& state=edit.state();
-                for(const auto& story:state.stories) if(story.kind==turjan::StoryKind::body || story.kind==turjan::StoryKind::header || story.kind==turjan::StoryKind::text_box || story.kind==turjan::StoryKind::footnote || story.kind==turjan::StoryKind::endnote)
+                for(const auto& story:state.stories) if(story.kind==turjan::StoryKind::body || story.kind==turjan::StoryKind::header || story.kind==turjan::StoryKind::footer || story.kind==turjan::StoryKind::text_box || story.kind==turjan::StoryKind::footnote || story.kind==turjan::StoryKind::endnote)
                     for(const auto& block:story.blocks) if(block.kind==turjan::BlockKind::paragraph) {targets.push_back(block.id);break;}
                 if(!state.tables.empty()) {
                     const auto& cell=turjan::find_story(state,state.tables.front().cells.front());
@@ -79,6 +79,13 @@ int main(int argc,char** argv) {
             geometry<<page<<','<<line.first<<','<<line.last<<','<<line.left<<','<<line.top<<','<<line.width<<','<<line.height<<','<<line.baseline
                     <<','<<static_cast<int>(line.rotation.direction)<<','<<line.rotation.x<<','<<line.rotation.y<<','<<line.rotation.width<<','<<line.rotation.height<<'\n';
         std::cout<<"PAGES "<<layout.pages.size()<<" PARAGRAPHS "<<checkpoint.state->paragraphs.size()<<" TABLES "<<checkpoint.state->tables.size()<<" LAYOUT_ISSUES "<<layout.issues.size()<<'\n';
+        for(const auto& issue:layout.issues) {
+            std::cout<<"ISSUE "<<static_cast<unsigned>(issue.kind)<<" PARAGRAPH "<<issue.at.paragraph<<" OFFSET "<<issue.at.byte_offset;
+            const auto& story=turjan::find_story(*checkpoint.state,turjan::paragraph_story(*checkpoint.state,issue.at.paragraph));
+            if(story.kind==turjan::StoryKind::table_cell) {const auto margins=turjan::cell_margins(turjan::find_table(*checkpoint.state,story.owner),story);std::cout<<" MARGINS "<<margins.left<<' '<<margins.right;}
+            for(const auto& page:layout.pages) for(const auto& line:page.lines) if(line.paragraph==issue.at.paragraph && line.first==issue.at.byte_offset) std::cout<<" WIDTH "<<line.width<<" IMAGES "<<line.images.size();
+            std::cout<<'\n';
+        }
         return layout.issues.empty() ? 0 : 4;
     } catch(const turjan::DocxUnsupported& error) {
         for(const auto& issue:error.issues()) std::cout<<"UNSUPPORTED "<<issue.code<<" | "<<issue.part<<'\n';

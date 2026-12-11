@@ -286,3 +286,8 @@ The new header-input fixture runs serially with test-owned native windows, local
 
 
 SDK 0.34 is the required installed model/geometry ABI for this compatibility package. Native consumers additionally require writer 0.16. Source fixtures and generated outputs remain isolated beneath the supplied build tree.
+
+
+## Book compatibility increment (Windows profile qualified)
+
+The installed native consumer requires SDK 0.35 and writer 0.17 to match footer and frame geometry.

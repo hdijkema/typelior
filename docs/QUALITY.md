@@ -3194,3 +3194,103 @@ the one shared ROADMAP for ownership and bounded acceptance.
 Dependency delivery for the bounded memo gate: engine **c9e79a7 (0.34.0)**
 and writer **fae2754 (0.16.0)**. Private input and generated comparison artifacts
 remain outside version control.
+
+
+## Complete long-book file/edit gate (2026-12-11)
+
+Turjan++ 0.35 and writer 0.17 admit the complete private book through normal strict
+DOCX import, without loss approval or a reduced derivative. Original DOCX/PDF files
+remain read-only and untracked. Source SHA256 is
+2665d9caa985f050470fded8e3b9ec2a0a3b87f328c83636aa6a6844c346011d;
+Word PDF SHA256 is 563afc3bec6f9b3a7d6a1485a8e1053aeb4807467e3ce6a08a8c4f634f9f39d9.
+No private filename, prose, URL, image, rendered page or recovery artifact is committed.
+
+The full source contains 4,777 body paragraphs, 475,078 Unicode characters/control
+tokens, 22 footer parts/26 footer paragraphs, nine sections, two tables and four
+PNG occurrences. Effective section/footer bindings, inactive first/even variants,
+explicit empty footers, mirrored margins and page restarts remain canonical data.
+Hard inline page breaks retain source positions. A paragraph-relative rotated
+picture and a legacy wide-wrapped rectangular text frame retain their content,
+appearance and anchors. Legacy VML normalizes to editable DrawingML on export.
+No second text/layout model or per-file admission exception was introduced.
+
+Original and edited workflows each pass the initial save and two further strict
+save/reopen generations. All six produce **309 pages, 4,803 canonical paragraphs,
+two tables and zero layout issues**. Retained geometry is exactly equal within
+each route: full SHA256 d3772122bf3fad938a1d5673eb08c1ccc0af2e4d8a504c5ad553fdc13f8436d6;
+edited SHA256 0340789dd86565e32af3b0fde77dbbc54ba7296ff474fca8808aac0d481fa6e0.
+The original import reports seven informational normalizations; subsequent saved
+imports report no notices. Independent ZIP/XML/Pillow comparisons preserve source
+paragraph strings, tabs, line/page breaks, soft hyphens, field caches, resolved
+section/footer semantics and every decoded RGBA image exactly across the three
+full saves. Edited saves two/three preserve the first edited save's content.
+The source hash is unchanged. This establishes content preservation, not original
+OPC bytes, media compression or unrelated Word metadata.
+
+The edit route changes first paragraphs across owned body/secondary stories, a
+table cell, character formatting and image dimensions, with Undo/Redo and exact
+checkpoint v33 roundtrip. Existing versions 1..32 retain their byte representation
+when the added book features are absent. An explicit-path native test on the full
+private input passes eight rapid text events while layout is pending, grouped Undo,
+whole-document Ctrl+A/replacement/Undo, local footer/frame editing, shared revision
+publication in two owned windows and strict in-memory save/reopen. Actual host
+Open/format/Save/Open has separate synthetic footer coverage. Tests use process-
+local FLTK events, never the system clipboard or desktop input/preferences; these
+are not a complete physical input/DPI stress campaign.
+
+All 309 Word/native page pairs were rendered using Poppler and visually inspected
+on seven contact sheets; enlarged checks cover the colophon, picture, frame and
+typography. The final frame page was checked again after the last export rounding
+correction. The complete content is readable and no layout issue is reported, but
+**Word line/page boundaries do not match throughout**. Part-title/blank pages can
+shift before later resynchronizing. Equal 309-page counts are not Word pagination
+equivalence or publication-ready proof. These differences remain active work.
+
+One quiet full import/recovery/layout/PDF/DOCX diagnostic took **6.79 s** with
+**192,802,816 bytes peak working set (about 184 MiB)** on this Windows machine.
+This is one observed pipeline, not UI-open latency, warm editing p95, a sustained
+multi-view campaign or a performance guarantee. Ignored build/book-compatibility
+contains final-full-1..3, final-edited-1..3, final-cycles.json,
+final-source-preservation.json, native-input.log, performance.json and comparisons.
+Prior evaluation/memo regressions still produce two pages/43 paragraphs and seven
+pages/218 paragraphs respectively, with zero layout issues.
+
+New independent synthetic fixtures cover three sections, generated/restarted page
+numbers, empty/numbered footer parts, facing-page margins, hard breaks, a legacy
+frame, rotated picture, section split/Undo, footer-local selection/replacement,
+exact recovery and repeated strict DOCX saves. Malformed footer relationships fail
+before publication. A trailing page-break source marker retains a visible caret
+without introducing an extra empty line. Source and installed consumers are tested
+separately; no timeout, font file or global user preference was changed.
+
+Continuous/odd/even starts, mixed physical section geometry, general section-local
+headers/note policies, full section-properties UI, narrow side wrapping, frame
+chaining/autofit, arbitrary VML/effects, exact Word typography and non-Windows/
+clean-machine distribution remain unqualified. See ADR 111 for module boundaries
+and Make or Reuse Open Source decisions. No external dependency was added.
+
+Windows/MSVC Release: **139/139 CTest entries passed**. Builds and native fixtures
+run serially, with compilation complete before native windows open.
+
+| Suite | Passed | Time | Ignored evidence log |
+|---|---:|---:|---|
+| Source application/model/recovery | 52/52 | 69.04 s | build/Release/book-complete-qualified.log |
+| Installed layout/renderer | 59/59 | 95.20 s | build/layout/book-complete-qualified.log |
+| Installed native two-view/input | 17/17 | 15.38 s | build/viewport/book-complete-qualified.log |
+| Independent DOCX/hostile corpus | 8/8 | 70.09 s | build/docx-io/book-complete-qualified.log |
+| Writer contracts/example | 2/2 | 0.86 s | fltk-writer/build/ui-split/book-complete-qualified.log |
+| Standalone core contracts | 1/1 | 0.22 s | turjan-docengine/build/full/book-complete-qualified.log |
+
+The new footer input fixture initially dispatched off-screen coordinates at larger
+zooms. It now starts from another body selection, scrolls the retained footer point
+into view and checks canvas bounds and the exact source offset before/after the
+synchronous pointer event. Event polling cannot interleave the old body's deferred
+caret reveal with that event. This strengthens the test; no production timer,
+hit-test contract or timeout was changed. The complete installed native suite then
+passes. Footer fixture import also honors the live document's ID frontier instead
+of feeding a modified live checkpoint into replace_document.
+
+Dependency delivery for this bounded book gate: engine **f49ca1d (0.35.0)** and
+writer **429f632 (0.17.0)**, committed/pushed before the Typelior consumer delivery.
+The preview comes from the qualified source application's table-spans target;
+its ignored BUILD.txt records all repository hashes and the executable SHA256.

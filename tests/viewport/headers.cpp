@@ -93,6 +93,34 @@ int main(int argc,char** argv) {
         d->undo();ready(*left,*right);require(find_paragraph(*d->snapshot(),frame_text).text=="Frame text","Frame Undo lost source content");
         const auto frames=import_docx(export_docx(d->snapshot()).bytes).checkpoint.state;
         require(frames->different_first_header && std::any_of(frames->paragraphs.begin(),frames->paragraphs.end(),[](const auto& p) {return p->text=="Frame text";}),"First-page frame failed DOCX save/reopen");
+        // A footer remains an independent native editing scope in shared views.
+        auto checkpoint=d->checkpoint();auto state=std::make_shared<DocumentState>(*checkpoint.state);
+        const auto footer=checkpoint.next_id++;auto footer_text=checkpoint.next_id++;
+        state->stories.push_back({footer,StoryKind::footer,footer,{{BlockKind::paragraph,footer_text}}});
+        state->paragraphs.push_back(std::make_shared<const Paragraph>(Paragraph{footer_text,"Footer source"}));
+        SectionProperties section;section.page=state->page;section.footer=section.first_footer=footer;section.different_first_page=state->different_first_header;state->final_section=section;checkpoint.state=state;
+        Document footer_fixture(checkpoint);const auto imported_footer=import_docx(export_docx(footer_fixture.snapshot()).bytes,{false,d->checkpoint().next_id}).checkpoint;
+        footer_text=find_story(*imported_footer.state,imported_footer.state->final_section->footer).blocks.front().id;
+        d->edit("Install footer fixture",[&](Edit& edit) {edit.replace_document(imported_footer);});ready(*left,*right);
+        for(double zoom:{.8,1.,1.25}) {
+            // Start outside the footer and scroll its retained point into the
+            // canvas. Off-screen coordinates cannot qualify native hit testing.
+            const auto body=find_story(*d->snapshot(),body_story).blocks.front().id;
+            left->select({{{body,0}},{{body,0}}});left->refresh();left->zoom(zoom);Fl::check();
+            const auto before=point(*left,footer_text,1);
+            // scroll_to updates geometry synchronously; do not interleave the
+            // old body's deferred caret-reveal timer with this pointer event.
+            left->scroll_to(left->scroll_x(),left->scroll_y()+before.second-canvas->y()-canvas->h()/2);
+            const auto [x,y]=point(*left,footer_text,1);
+            require(x>=canvas->x() && x<canvas->x()+canvas->w() && y>=canvas->y() && y<canvas->y()+canvas->h(),"Footer test point is outside the visible canvas");
+            mouse(*canvas,FL_PUSH,x,y);mouse(*canvas,FL_RELEASE,x,y);
+            require(left->selected_paragraph()==footer_text && left->selection().last.position.byte_offset==1,"Footer physical hit selected body or wrong offset");
+        }
+        typelior_test::NativeEvents::key(*canvas,'a',FL_CTRL);require(left->editor().selected_text()=="Footer source","Footer Ctrl+A escaped its story");
+        left->insert_text("Changed footer");ready(*left,*right);require(find_paragraph(*right->layout()->document,footer_text).text=="Changed footer","Shared footer update was stale");
+        d->undo();ready(*left,*right);require(find_paragraph(*d->snapshot(),footer_text).text=="Footer source","Footer Undo lost source");
+        const auto saved_footer=import_docx(export_docx(d->snapshot()).bytes).checkpoint.state;
+        require(saved_footer->final_section && find_story(*saved_footer,saved_footer->final_section->footer).kind==StoryKind::footer,"Footer disappeared on save/reopen");
         window.hide();other.hide();std::cout<<"PASS native header pointer/key/zoom, inline-image deletion, Undo and two shared views\n";
     }catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}
 }

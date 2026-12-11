@@ -99,3 +99,8 @@ headers.py independently generates header/body pictures with part-local duplicat
 ## Memo compatibility increment (qualified Windows profile)
 
 Independent review-profile OPC tests inspect generated output with Python zipfile/ElementTree and two cycles. Private fixtures are excluded.
+
+
+## Book compatibility increment (Windows profile qualified)
+
+Adds the independent standard-library book OPC/roundtrip/hostile-footer test, alongside existing review/header/corpus tests. Fixtures require explicit build paths only.

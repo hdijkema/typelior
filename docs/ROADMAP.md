@@ -12,6 +12,28 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Long-book file/edit package delivered (2026-12-11)
+
+The new private book/reference PDF contains 309 pages. Originals stay read-only;
+committed regressions use independent synthetic data. Full admission, canonical
+editing and repeated strict save/reopen are required, not a permissive text import.
+
+1. Preserve book structure.
+   - [x] Section boundaries, independent footer variants, page fields and hard inline page breaks across model/edit/history/recovery/DOCX.
+2. Render authored objects.
+   - [x] Neutral inline image shape properties, paragraph-relative rotated picture and legacy wrapped text frame, without duplicated or dropped content.
+3. Qualify the integrated book workflow.
+   - [x] Full source inventory, original/edited two-cycle saves, native editing and representative/all-page PDF comparison.
+   - [x] Long-document runtime/memory observations, focused regressions, API/source designs and a fresh preview; keep unqualified general Word fidelity explicit.
+
+The complete source is admitted without loss approval: 4,777 body paragraphs,
+22 footer parts, nine sections, two tables and four images. The 309-page original
+and edited routes pass exact retained-geometry save/reopen cycles. Native explicit-
+path tests pass burst typing, whole-document selection/replacement/Undo and local
+footer/frame editing in two shared views. All-page comparison is completed, with
+remaining line/page-boundary differences recorded in QUALITY. Equal page counts
+are not a claim of Word layout equivalence.
+
 ## Document compatibility package delivered (2026-12-11)
 
 The current private DOCX/PDF reference received a coordinated model/layout package.
@@ -93,14 +115,14 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-11**. The current increment is Turjan++ **0.34.0**, writer
-**0.16.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
+Updated **2026-12-11**. The current increment is Turjan++ **0.35.0**, writer
+**0.17.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
 preview. **DOCX read/save/reopen reliability takes priority over additional UI.
-The evaluation document and the new seven-page reference both pass their strict
-file/edit gates. The latter preserves hierarchy, first/default headers, page
-frames, fields, images and structured inline mathematics.** This does not close
-all corpus or general Word-fidelity gates. A completed model, a working native
-command and a Word-compatible file remain separate results.
+The evaluation and memo files remain passing regressions. The new long book now
+preserves its whole body, footer variants, sections, fields, images and legacy text
+frame, including edits and repeated saves.** Source and installed consumers pass
+139 CTest entries; a fresh preview accompanies the delivery. Word line/page fidelity, broader corpus behavior
+and general release/performance gates remain separate requirements.
 
 | Phase | Current scoped status | Delivered / remaining |
 | --- | --- | --- |
@@ -154,17 +176,17 @@ and a table command must not create parallel document or geometry models.
 
 ## Current execution order
 
-**Current user-selected acceptance target:** the supplied seven-page review/memo
-reference. Its bounded read/edit/save/reopen gate is now delivered (SDK 0.34,
-writer 0.16), including first/default headers, page-relative text frames, scoped
-images, hierarchical numbering, fields/date properties and structured inline OMML.
-The preceding evaluation document remains a passing two-page regression.
+**Current user-selected acceptance target:** the supplied long-book reference.
+The full canonical file/edit gate is delivered in SDK 0.35 / writer 0.17, with
+source/installed/native qualification and an updated preview.
+Original/edited content survives strict repeated saves, and native whole-document,
+footer/frame, Undo and shared-view commands are exercised on the complete input.
 
-Next extend this shared admitted profile from concrete compatibility findings:
-refine remaining Word typography/table placement differences, add a dedicated
-formula editor before claiming full equation authoring, then broaden frame/field
-and corpus coverage. Do not introduce per-file permissive import or mark broad
-floating/review/OS-input gates complete from this bounded document.
+Next refine the measured Word line/page differences, including part-title/blank-
+page placement, then extend the admitted section/float profile from concrete input
+findings. Dedicated formula editing, narrow float wrapping, section-local header
+variants and full section-properties UI remain separate work. Do not equate complete
+source preservation or equal physical page counts with Word layout parity.
 
 Finish one reviewable increment at a time. Broad legacy gates such as TABLE:1.2,
 TABLE:1.3 and TABLE:2.1 stay open until their remaining scope is actually qualified;

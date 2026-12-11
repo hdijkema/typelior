@@ -31,3 +31,8 @@ Optional --edit applies one atomic body/header/note text-and-format edit plus in
 ## Memo integration qualification
 
 --edit additionally exercises one table cell and every owned page-frame story. Image resizing shrinks width slightly so a full-width header logo remains feasible inside its fixed frame; pixels are retained. The source remains read-only. Stage diagnostics distinguish import from recovery failures.
+
+
+## Book compatibility increment (Windows profile qualified)
+
+Private read-only diagnostics include footer-story edits and layout-issue source IDs/cell geometry without printing source text. Original and edited routes still qualify recovery and actual standard saves into a fresh output directory.

@@ -72,3 +72,12 @@ The real Application workflow now includes a synthetic imported header with two 
 ## Memo integration qualification
 
 The real application smoke workflow opens a synthetic first-page frame, queries the ribbon context, selects/replaces/formats frame text, then Save/Open verifies text and effective bold appearance. It runs with isolated test data and never loads the private acceptance document.
+
+
+## Book compatibility increment (Windows profile qualified)
+
+The actual Application path additionally selects/formats/replaces an owned footer, saves/reopens and checks text/bold ownership through the host adapter. It uses synthetic owned files, local events and no user settings/clipboard.
+
+The footer fixture is a fresh independent document exported to an owned source
+file and opened through the host. It must not pass a modified live checkpoint
+back to replace_document: imports require fresh identities at the live frontier.
