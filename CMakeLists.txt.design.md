@@ -474,3 +474,7 @@ acceptance run. RUN_SERIAL keeps native windows separate from other input tests.
 ## Structured-report compatibility (implementation in qualification)
 
 Require SDK 0.36 / writer 0.18. Synthetic structured fixture/model/native targets qualify local controls, conditional table appearance, continuous section headers, contents references and v34 recovery without private source data.
+
+## Equal-width column delivery
+
+SDK 0.37 / writer 0.19 require rebuilt consumers for authored column metadata and retained input geometry. Column conversion/layout modules remain in the headless engine; independent synthetic model/native/OPC tests remain in Typelior. Normal configuration adds no downloads or dependencies.

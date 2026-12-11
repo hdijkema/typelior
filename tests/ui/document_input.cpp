@@ -21,13 +21,13 @@ void ready(Fl_Paged_Writer_View& a,Fl_Paged_Writer_View& b) {
 }
 // Reveal source geometry and dispatch owned pointer events synchronously. The
 // desktop mouse/keyboard/clipboard are never read, moved or modified.
-void click(Fl_Paged_Writer_View& view,ParagraphId paragraph) {
+void click(Fl_Paged_Writer_View& view,ParagraphId paragraph,std::optional<std::uint8_t> column={}) {
     const auto state=view.session()->document()->snapshot();const auto& text=find_paragraph(*state,paragraph).text;
     const auto body=find_story(*state,body_story).blocks.front().id;
     const auto previous=paragraph==body ? text.size() : 0;
     view.select({{{body,previous}},{{body,previous}}});view.refresh();Fl::check();
     const auto layout=view.layout();
-    for(std::size_t p=0;p<layout->pages.size();++p) for(const auto& line:layout->pages[p].lines) if(line.paragraph==paragraph && !line.carets.empty() && visible_vertical_bounds(line).bottom>visible_vertical_bounds(line).top) {
+    for(std::size_t p=0;p<layout->pages.size();++p) for(const auto& line:layout->pages[p].lines) if(line.paragraph==paragraph && (!column || line.text_column==*column) && !line.carets.empty() && visible_vertical_bounds(line).bottom>visible_vertical_bounds(line).top) {
         const auto factor=view.zoom()/15.;auto page=view.page_rectangle(p);auto* canvas=view.child(0);
         const auto visible=visible_vertical_bounds(line);
         const auto advance=line.carets.size()>1 ? line.carets[1].x-line.carets.front().x : 0.;
@@ -67,6 +67,23 @@ int main(int argc,char** argv) {
         Fl_Double_Window first(650,700,"Owned document input proof");auto* left=new Fl_Paged_Writer_View(0,0,650,700,session);first.end();
         Fl_Double_Window second(650,700,"Owned shared document proof");auto* right=new Fl_Paged_Writer_View(0,0,650,700,session);second.end();
         first.show();second.show();ready(*left,*right);left->zoom(.8);right->zoom(.8);left->focus_editor();
+        if(original->page.columns.count>1) {
+            phase="column pointer/navigation";const auto layout=left->layout();
+            const auto& lines=layout->pages.front().lines;
+            const auto next=std::find_if(lines.begin(),lines.end(),[](const auto& line) {return line.text_column==1 && line.height>0;});
+            require(next!=lines.end() && next!=lines.begin(),"Column input fixture has no right-column text");
+            click(*left,next->paragraph,std::uint8_t{1});require(left->selected_paragraph()==next->paragraph,"Right-column pointer lost its source");
+            auto expected=find_paragraph(*original,next->paragraph).text;expected.insert(next->carets.front().byte_offset,"x");
+            type(*left->child(0),'x');ready(*left,*right);
+            require(find_paragraph(*right->layout()->document,next->paragraph).text==expected,"Right-column shared edit used a different source offset");
+            document->undo();ready(*left,*right);require(document->snapshot()->paragraphs==original->paragraphs,"Right-column edit Undo changed source");
+            const auto previous=std::prev(next);const auto at=Position{previous->paragraph,previous->carets.front().byte_offset};
+            left->select({{at},{at}});left->refresh();
+            typelior_test::NativeEvents::key(*left->child(0),FL_Down);ready(*left,*right);
+            require(left->selected_paragraph()==next->paragraph,"Down did not cross the column boundary in source order");
+            typelior_test::NativeEvents::key(*left->child(0),FL_Up);ready(*left,*right);
+            require(left->selected_paragraph()==previous->paragraph,"Up did not return across the column boundary");
+        }
         ParagraphId body=0;
         for(const auto& block:find_story(*original,body_story).blocks) if(block.kind==BlockKind::paragraph && !find_paragraph(*original,block.id).text.empty()) {body=block.id;break;}
         phase="initial body hit";require(body!=0,"Explicit document has no editable body paragraph");click(*left,body);

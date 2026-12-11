@@ -273,3 +273,7 @@ The standalone model consumer discovers SDK 0.35; old recovery/identity contract
 ## Structured-report compatibility (implementation in qualification)
 
 Require rebuilt SDK 0.36 when testing against installed core; source and installed identity/recovery contracts remain distinct.
+
+## Equal-width column delivery
+
+SDK 0.37 / writer 0.19 require rebuilt consumers for authored column metadata and retained input geometry. Column conversion/layout modules remain in the headless engine; independent synthetic model/native/OPC tests remain in Typelior. Normal configuration adds no downloads or dependencies.

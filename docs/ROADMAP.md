@@ -12,6 +12,30 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Equal-column document package delivered (2026-12-11)
+
+1. Retain the supplied short document's authored two-column structure.
+   - [x] Equal-width count/gap/separator in model, DOCX and versioned recovery.
+   - [x] Column flow and bounded final-page balancing through the ordinary paginator.
+2. Qualify actual editing.
+   - [x] Column-aware pointer/keyboard source positions, shared views and history.
+   - [x] Complete original/edited strict save cycles and independent source inventory.
+3. Deliver the integrated increment.
+   - [x] Source/installed regressions, adjacent designs, ADR, QUALITY and preview.
+
+No Word PDF accompanies this input. Native PDF inspection and exact retained
+roundtrips establish the declared column behavior; they do not prove Word raster
+or balancing equivalence. Unequal widths and rich multi-section column interaction
+remain separate extensions, not silently flattened input.
+
+Delivered scope: the entire 42-paragraph input is readable/editable on one native
+page with two columns and a separator. Original and edited routes pass three
+strict generations with exact visible text/font/size/emphasis, page/column metadata,
+retained geometry and first/third-generation PDF raster identity. The 147-entry
+campaign passes; final keep/widow refinement also passes targeted model/native
+proofs and the private workflow. Earlier evaluation, memo, book and structured
+report remain passing real-file regressions. See QUALITY and writer ADR 113.
+
 ## Structured-report compatibility package (2026-12-11)
 
 The private DOCX/Word PDF target has eleven reference pages. Originals remain
@@ -143,12 +167,13 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-11**. The current increment is Turjan++ **0.36.0**, writer
-**0.18.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
+Updated **2026-12-11**. The current increment is Turjan++ **0.37.0**, writer
+**0.19.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
 preview. **DOCX read/save/reopen reliability takes priority over additional UI.
 The evaluation, memo and long-book files remain regression targets. The structured
-report increment adds section-local headers, local controls, conditional table
-appearance and preserved contents fields with actual bookmark page references.**
+report retains section-local headers, local controls, conditional table appearance
+and contents page references. The current short-document increment adds actual
+equal-width text-column flow, separators and source-correct column input.**
 Source and installed consumers are qualified together; the exact campaign and
 preview are recorded in QUALITY. Word line/page fidelity, broader corpus behavior
 and general release/performance gates remain separate requirements.
@@ -205,19 +230,20 @@ and a table command must not create parallel document or geometry models.
 
 ## Current execution order
 
-**Current user-selected acceptance target:** the supplied eleven-page structured
-report, following the long-book delivery. SDK 0.36 / writer 0.18 keep the same
-canonical model and retained screen/PDF/input geometry, with private conversion
-modules for local controls, contents fields and conditional table appearance.
-Whole-file and edited strict save/reopen, native Undo/shared views, recovery and
-independent content/resource inventories form the acceptance gate.
+**Current user-selected acceptance target:** the supplied short two-column document,
+following the eleven-page structured-report delivery. SDK 0.37 / writer 0.19 retain
+authored equal-width column count/gap/separator through the existing page model,
+ordinary paginator, retained input/render geometry and conditional recovery v35.
+The gate is full source/format retention, native column input/history/shared views,
+strict original/edited save cycles and source/installed regressions.
 
-Next refine measured Word typography/page differences and regenerate contents
-heading lists after structural heading edits. Extend the admitted section/float
-profile from concrete input findings. Dedicated formula editing, narrow float
-wrapping, mixed paper/horizontal margins, live external bindings, named table-style
-editing and full section-properties UI remain separate work. Do not equate complete
-source preservation or equal physical page counts with Word layout parity.
+Next extend this bounded column slice from concrete input findings, and refine
+measured Word typography/page differences and contents-list regeneration. Unequal
+column widths, manual column breaks, mixed section column setups and rich column
+interaction with tables/notes/fields/floats remain separate. Dedicated formula
+editing, general section UI and live external bindings also remain open. No Word
+PDF accompanies this target; native inspection and exact retained roundtrips do
+not establish Word raster or balancing equivalence.
 
 Finish one reviewable increment at a time. Broad legacy gates such as TABLE:1.2,
 TABLE:1.3 and TABLE:2.1 stay open until their remaining scope is actually qualified;

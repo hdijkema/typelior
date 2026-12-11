@@ -3406,3 +3406,107 @@ are committed and pushed before this host increment. The preview copies the test
 source application's table-spans executable; its ignored BUILD.txt records the
 exact repository revisions and executable SHA256. The executable is not started
 against the user's normal preferences or recovery store by this qualification.
+
+## Equal-width short-document file/edit gate (2026-12-11)
+
+SDK **0.37.0** / writer **0.19.0** admit the supplied short two-column document
+without permissive import. The unchanged original DOCX SHA256 is
+`59fa4a507e16fd57bce298b8ce467bf87d3a19e7fd817801462aee578c2aaeb9`.
+The original remains read-only/untracked. No private filename, prose or source
+artifact is committed; synthetic OPC/model/native regressions use independent data.
+
+The full source has **42 paragraphs, five soft breaks, two equal-width text columns
+and a separator**, with no tables or anchored objects. Its authored gap is 709
+twips; column width is 4,878.5 twips within the original paper/body margins. The
+native result has **one page, zero layout issues and one information notice** for
+language/proofing metadata. The DOCX's cached application page count also says one;
+this cache is not a Word rendering reference. No supplied Word PDF accompanies
+this input, so **Word raster and exact balancing equivalence are unqualified**.
+
+PageSetup owns column count/gap/separator independently from table grids. Existing
+Edit::set_page, snapshots and Undo remain authoritative. The ordinary paginator
+shapes at column width, advances columns before physical pages and keeps explicit
+page breaks physical. Only the last physical page receives bounded balancing, at
+most sixteen capacity trials. Trials preserve keep-lines, keep-with-next boundaries
+and widow constraints that were feasible in the full-height baseline. Source text,
+IDs and original physical dimensions never become a synthetic narrowed document.
+Single-column documents retain one pass and skip horizontal column translation.
+
+Retained lines identify their physical text column. Pointer hits consider its
+horizontal extent; native Up/Down follows body reading order and translates preferred
+x between column origins. Selection paint covers both columns, while canonical
+selection/history remain one body story. The generic native test explicitly clicks
+the right column (including paragraphs spanning columns), types at the exact source
+offset, verifies the shared second view and Undo, then checks Down/Up crossing the
+column boundary. It also exercises burst typing, whole-document Ctrl+A, replacement/
+Undo and strict save/reopen. All windows/events are test-owned; the OS clipboard,
+normal application preferences/recovery store and Word are untouched.
+
+Original and edited routes each pass **three strict DOCX save/reopen generations**,
+with exact conditional v35 recovery. Independent ZIP/XML inspection compares every
+visible paragraph/soft-break character, resolved font family/size/bold/italic,
+column properties, paper and body margins. All inventories match the original on
+the full route and the first edited result on later edited saves. The edit route
+changes text and character formatting, then checks Undo/Redo. Font resolution and
+rendering use the actual document fonts rather than a replacement-font derivative.
+
+Retained line geometry is identical across all generations within each route.
+Full geometry SHA256:
+`3f29b74a827ec009785e1a987b885990a6a87c4ee2aff0927bd5ae5d70ab70c6`;
+edited geometry SHA256:
+`50d8dd597eab621ed29d35afce2a3ec8ecff21a30a5d14646048192f6eecea52`.
+Both final original/edited PDF pages were visually inspected. Their first- and
+third-generation Poppler rasters match exactly. This establishes native roundtrip
+stability, not Word layout parity. The final complete import/recovery/layout/PDF/
+DOCX routes took 0.206..0.261 seconds per observed process on this Windows machine;
+these few diagnostic observations are not UI editing p95 or a performance guarantee.
+
+Independent synthetic tests cover count/gap/separator, three columns, balanced
+heights, selection rectangles, second-column source hits, physical page-before/hard
+breaks, overflow to later physical pages, page-setting history, exact recovery and
+three saves. Invalid counts/gaps and unequal widths reject. An inactive one-column
+gap difference does not change flow or trigger mixed-column rejection. Zero-height
+page-break markers do not invent another page before a page-before paragraph.
+
+The final balancing refinement adds explicit kept-paragraph and three-line widow
+cases. Artificially shortening a balancing trial must not relax a constraint that
+fits at full physical height. The widow fixture explicitly enables the policy;
+core native ParagraphLayout defaults to disabled, distinct from DOCX-resolved
+policies. This corrected a test assumption without changing the engine default.
+The final refinement was rebuilt for source and installed consumers; targeted
+fixture/model/native tests pass **3/3 in 1.71 s**, followed by the complete private
+native workflow, six fresh save routes and all four real-file regressions.
+
+The broader Windows/MSVC Release campaign passes **147/147 CTest entries**. It ran
+serially after compilation. The subsequent balancing refinement only changes the
+multi-column path; its affected tests/private routes were repeated as described.
+
+| Suite | Passed | Time | Ignored evidence log |
+|---|---:|---:|---|
+| Source application/model/recovery | 58/58 | 81.48 s | build/Release/columns-final-qualified.log |
+| Installed layout/renderer | 59/59 | 67.67 s | build/layout/columns-final-qualified.log |
+| Installed independent DOCX/hostile corpus | 10/10 | 61.20 s | build/docx-io/columns-final-qualified.log |
+| Installed native two-view/input | 17/17 | 16.31 s | build/viewport/columns-final-qualified.log |
+| Writer contracts/example | 2/2 | 0.99 s | fltk-writer/build/ui-split/columns-final-qualified.log |
+| Standalone core contracts | 1/1 | 0.16 s | turjan-docengine/build/full/columns-final-qualified.log |
+
+Prior actual-document renders remain two pages/43 paragraphs (evaluation), seven
+pages/218 paragraphs/eleven tables (memo), 309 pages/4,803 canonical paragraphs/two
+tables (book), and eleven pages/225 paragraphs/six tables (structured report), all
+with zero layout issues. The ignored build/short-document-compatibility directory
+contains qualified-full-1..3, qualified-edited-1..3, qualified-cycles.json,
+qualified-native-input.log, keep-qualified.log, qualified-visual.json and regression
+outputs. Earlier pre-refinement artifacts remain separately identifiable.
+
+The first column layout profile supports one fixed equal-width paragraph-body
+configuration. Unequal widths, manual column breaks, intervening section changes,
+and columns interacting with tables, secondary stories, fields or anchored objects
+remain explicit later profiles. No column-configuration UI, broad Word fidelity,
+incremental-performance percentile, non-Windows or clean-machine qualification is
+claimed. No external dependency or separate text/shaping engine was introduced.
+See writer ADR 113 and adjacent source/API/module designs.
+
+Dependency delivery: engine **5f21d43 (0.37.0)** and writer **7553de5 (0.19.0)**
+are committed/pushed before the host increment. The preview copies the qualified source application's table-spans
+executable; its ignored BUILD.txt records dependency revisions and executable
+SHA256. Normal application preferences/recovery are not used to auto-launch it.

@@ -296,3 +296,7 @@ The installed native consumer requires SDK 0.35 and writer 0.17 to match footer 
 ## Structured-report compatibility (implementation in qualification)
 
 Require rebuilt SDK 0.36 / writer 0.18 for installed native contracts; run windows serially after compilers settle.
+
+## Equal-width column delivery
+
+SDK 0.37 / writer 0.19 require rebuilt consumers for authored column metadata and retained input geometry. Column conversion/layout modules remain in the headless engine; independent synthetic model/native/OPC tests remain in Typelior. Normal configuration adds no downloads or dependencies.

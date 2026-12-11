@@ -148,7 +148,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
     auto section_headers=[](const std::optional<SectionProperties>& section) {return section && (section->header || section->first_header || section->even_header || section->header_distance!=720);};
-    const bool report_features=!s.indexes.empty() || section_headers(s.final_section) ||
+    const bool column_features=s.page.columns!=TextColumns{} ||
+        (s.final_section && s.final_section->page.columns!=TextColumns{}) ||
+        std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return p->section_end && p->section_end->page.columns!=TextColumns{};});
+    const bool report_features=column_features || !s.indexes.empty() || section_headers(s.final_section) ||
         std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[&](const auto& p) {return section_headers(p->section_end);}) ||
         std::any_of(s.fields.begin(),s.fields.end(),[](const auto& field) {return field.control.has_value();}) ||
         std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) {return story.control.has_value();});
@@ -216,7 +219,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(report_features ? 34 : book_features ? 33 : review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(column_features ? 35 : report_features ? 34 : book_features ? 33 : review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -538,6 +541,11 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         auto header=[&](ParagraphId owner,const SectionProperties& section) {e.number(owner);e.number(section.header);e.number(section.first_header);e.number(section.even_header);e.integer(section.header_distance);};
         if(s.final_section) header(0,*s.final_section);for(const auto& p:s.paragraphs) if(p->section_end) header(p->id,*p->section_end);
     }
+    if(column_features) {
+        auto columns=[&](const TextColumns& value) {e.number(value.count);e.integer(value.gap);e.number(value.separator);};
+        columns(s.page.columns);e.number(s.final_section.has_value());if(s.final_section) columns(s.final_section->page.columns);
+        e.number(s.paragraphs.size());for(const auto& p:s.paragraphs) {e.number(p->id);e.number(p->section_end.has_value());if(p->section_end) columns(p->section_end->page.columns);}
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -549,7 +557,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 34) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 35) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -1131,6 +1139,18 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             }
             if(!section) throw std::invalid_argument("Missing section header owner");
             section->header=d.number();section->first_header=d.number();section->even_header=d.number();section->header_distance=d.integer();
+        }
+    }
+    if(version>=35) {
+        auto columns=[&]() {TextColumns value;value.count=static_cast<std::uint8_t>(d.kind(12));value.gap=d.integer();value.separator=d.flag();return value;};
+        s->page.columns=columns();if(d.flag()!=s->final_section.has_value()) throw std::invalid_argument("Column section-tail mismatch");
+        if(s->final_section) s->final_section->page.columns=columns();
+        if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Column paragraph count mismatch");std::unordered_set<ParagraphId> seen;
+        for(std::size_t i=0;i<s->paragraphs.size();++i) {
+            const auto id=d.number();auto found=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            if(found==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid column paragraph owner");
+            if(d.flag()!=(*found)->section_end.has_value()) throw std::invalid_argument("Column section ownership mismatch");
+            if((*found)->section_end) {auto copy=std::make_shared<Paragraph>(**found);copy->section_end->page.columns=columns();*found=std::move(copy);}
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

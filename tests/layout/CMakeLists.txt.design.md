@@ -326,3 +326,7 @@ The installed layout/renderer consumer requires SDK 0.35; existing Word table an
 ## Structured-report compatibility (implementation in qualification)
 
 Require the rebuilt SDK 0.36 ABI; existing installed Word geometry baselines remain regressions.
+
+## Equal-width column delivery
+
+SDK 0.37 / writer 0.19 require rebuilt consumers for authored column metadata and retained input geometry. Column conversion/layout modules remain in the headless engine; independent synthetic model/native/OPC tests remain in Typelior. Normal configuration adds no downloads or dependencies.

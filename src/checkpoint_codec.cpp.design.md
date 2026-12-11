@@ -264,3 +264,7 @@ Conditional v33 appends footer/section ownership, mirrored margins and frame app
 ## Structured-report compatibility (implementation in qualification)
 
 Conditional checkpoint v34 appends local control metadata, index definitions and per-section header bindings/distances after the unchanged v33 tail. Indexed identities/counts reject duplicate/missing owners. States without these features retain their historical wire version/bytes.
+
+## Equal-width text columns (SDK 0.37 / writer 0.19)
+
+Conditional checkpoint version 35 appends global/final/per-paragraph section column values after the unchanged v34 tail. Count, owner IDs, section flags and final model validation reject mismatched data. Documents without column metadata retain earlier encoding versions.

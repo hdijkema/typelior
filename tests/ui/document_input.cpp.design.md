@@ -23,3 +23,9 @@ Generic explicit-path qualification also exercises visible header stories and sk
 
 
 Click within the first visible glyph/atom advance and the visible vertical clip, using synchronous scroll/dispatch. This proves an actual different source selection instead of passing because a frame was already selected. Stage/identity/offset diagnostics contain no private prose.
+
+## Equal-width text columns (SDK 0.37 / writer 0.19)
+
+The same explicit-path probe qualifies second-column pointer input and Up/Down crossing the column boundary, then burst typing, shared history and whole-document replacement/Undo. Only owned event payloads/windows are used.
+
+Column pointer probes select the requested retained column even when a paragraph spans both columns. A typed character is checked at the exact right-column source offset in the shared second view, followed by Undo and keyboard boundary navigation.

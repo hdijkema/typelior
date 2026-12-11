@@ -109,3 +109,7 @@ Adds the independent standard-library book OPC/roundtrip/hostile-footer test, al
 ## Structured-report compatibility (implementation in qualification)
 
 The installed DOCX consumer adds the independent structured-report package and hostile variants. No private source, PDF or service dependency enters mandatory tests.
+
+## Equal-width column delivery
+
+SDK 0.37 / writer 0.19 require rebuilt consumers for authored column metadata and retained input geometry. Column conversion/layout modules remain in the headless engine; independent synthetic model/native/OPC tests remain in Typelior. Normal configuration adds no downloads or dependencies.
