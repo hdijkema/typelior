@@ -12,6 +12,33 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Word column-reference correction delivered (2026-12-11)
+
+The newly supplied Word PDF exposes a wrong assumption in the first column slice:
+normal end-of-document columns must fill left before right, rather than always
+balancing. The earlier preservation/roundtrip gate did not prove Word layout.
+
+1. Correct flow semantics.
+   - [x] Distinguish ordinary document end and explicit continuous-tail balancing.
+   - [x] Preserve tail metadata and match the reference separator extent/weight.
+2. Qualify against the actual reference.
+   - [x] Compare every visible line's column, break, x/y position and remaining deltas.
+   - [x] Repeat original/edited saves, native input and source/installed regressions.
+3. Deliver the correction.
+   - [x] Update designs, QUALITY, dependency pins and a fresh preview.
+
+The final Word/native comparison matches all 32 visible line texts, line breaks
+and physical columns. Maximum line-start x difference is 0.061 pt. Residual font
+placement remains up to 1.552 pt vertically and 1.230 pt at line ends; this is not
+pixel-exact Word equivalence. The previous incorrect balanced PDF fails the same
+reference guard. All 147 source/installed entries, private native edits and repeated
+saves pass; see QUALITY for the measured limits.
+
+Next typography acceptance:
+
+- [ ] Resolve shared font baseline/leading and advance differences against actual
+  Word references without per-document offsets or changing authored fonts/margins.
+
 ## Equal-column document package delivered (2026-12-11)
 
 1. Retain the supplied short document's authored two-column structure.
@@ -23,9 +50,9 @@ as a second current backlog.
 3. Deliver the integrated increment.
    - [x] Source/installed regressions, adjacent designs, ADR, QUALITY and preview.
 
-No Word PDF accompanies this input. Native PDF inspection and exact retained
-roundtrips establish the declared column behavior; they do not prove Word raster
-or balancing equivalence. Unequal widths and rich multi-section column interaction
+At the first delivery no Word PDF accompanied this input. Its native inspection
+and exact retained roundtrips established preservation, not Word layout. The active
+reference correction above supersedes its unconditional balancing assumption. Unequal widths and rich multi-section column interaction
 remain separate extensions, not silently flattened input.
 
 Delivered scope: the entire 42-paragraph input is readable/editable on one native
@@ -167,8 +194,8 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-11**. The current increment is Turjan++ **0.37.0**, writer
-**0.19.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
+Updated **2026-12-11**. The current increment is Turjan++ **0.37.1**, writer
+**0.19.1**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
 preview. **DOCX read/save/reopen reliability takes priority over additional UI.
 The evaluation, memo and long-book files remain regression targets. The structured
 report retains section-local headers, local controls, conditional table appearance
@@ -231,7 +258,7 @@ and a table command must not create parallel document or geometry models.
 ## Current execution order
 
 **Current user-selected acceptance target:** the supplied short two-column document,
-following the eleven-page structured-report delivery. SDK 0.37 / writer 0.19 retain
+now with an actual Word PDF reference. SDK 0.37.1 / writer 0.19.1 retain
 authored equal-width column count/gap/separator through the existing page model,
 ordinary paginator, retained input/render geometry and conditional recovery v35.
 The gate is full source/format retention, native column input/history/shared views,

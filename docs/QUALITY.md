@@ -3510,3 +3510,88 @@ Dependency delivery: engine **5f21d43 (0.37.0)** and writer **7553de5 (0.19.0)**
 are committed/pushed before the host increment. The preview copies the qualified source application's table-spans
 executable; its ignored BUILD.txt records dependency revisions and executable
 SHA256. Normal application preferences/recovery are not used to auto-launch it.
+
+## Actual Word column-reference correction (2026-12-11)
+
+SDK **0.37.1** / writer **0.19.1** correct an assumption in the first column slice.
+The newly supplied Word PDF SHA256 is
+`e7cce56be283580b6a90d88c17b3886c752ba02c2b891d6e4cb19e61a524ba9f`.
+The original DOCX remains
+`59fa4a507e16fd57bce298b8ce467bf87d3a19e7fd817801462aee578c2aaeb9`.
+Both inputs are unchanged/read-only/untracked. Their private text/PDF/raster data
+and per-line numeric inventories stay in ignored build output.
+
+The first release automatically balanced every final multicolumn page. That moved
+part of the first text into the second column, unlike Word's ordinary full-height
+left-to-right fill in this input. The prior 147-test/three-save gate established
+source preservation and self-consistent native geometry, **not Word layout**.
+The actual reference disproves that balancing assumption; its preservation
+measurements remain historical rather than evidence of Word equivalence.
+
+Ordinary document ends now fill columns at their full available height. Bounded
+balancing requires the explicit continuous-tail profile. The reader retains that
+tail's standard section metadata even without header/footer relationships, so a
+strict save/reopen cannot silently switch balancing intent. Independent normal and
+continuous fixtures now have different expected heights; both strict routes retain
+their standard metadata/geometry. Keep/widow tests explicitly activate the balanced
+profile. Intervening section and compatibility-switch interactions remain outside
+the bounded column profile. No authored font, indent, paper size, margin or text
+was altered to fit the reference.
+
+The separator now follows occupied flow height and uses a three-quarter-point
+stroke. Its native bottom is 415.3945 pt versus the reference 415.49 pt; both begin
+at 36 pt. Horizontal center is 297.65 pt in both. Word's emitted rectangle is
+0.72 pt wide; the native rule is 0.75 pt. This is measured small raster/quantization
+variation, not a claim of identical PDF drawing commands.
+
+Poppler extraction compares **all 32 visible lines** against the actual Word PDF:
+identical line texts and breaks, **zero physical-column mismatches**. Measured
+maximum differences are **0.060112 pt at line starts**, **1.551017 pt vertically**
+and **1.229239 pt at right edges**. The glyph bounding-box heights match. These
+remaining font-baseline/leading and advance differences are explicitly unresolved;
+there is no pixel-exact Word-equivalence claim or private document-specific offset.
+The same reference guard rejects the previous automatically balanced result.
+All text/page images were visually compared side by side after final rendering.
+
+The full 42-paragraph, one-page source still has zero layout issues and one
+language/proofing information notice. Original and edited routes each pass three
+strict generations, exact recovery and independent visible text/font/size/emphasis/
+column/page inventory checks. Geometry is identical within each corrected route:
+full SHA256 `ff1ee3bfa0fc3814d080e68c673f20e4011f9fca8c2a193f56c3ff8e3850cd40`;
+edited SHA256 `beea9129e0a99cded2eafa86b7b991dd564372e139c0a16b97a75da55a2295a5`.
+First/third original PDF rasters also match exactly. The complete private native
+probe passes exact right-column hit/edit/shared-view/Undo, column-boundary Up/Down,
+burst typing and whole-document selection/replacement/Undo, followed by strict save.
+Only owned windows/process-local event payloads are used; Word and user preferences,
+normal recovery state and system clipboard are untouched.
+
+Windows/MSVC Release: **147/147 entries pass after the correction**. Builds and
+suites run serially; compilation finishes before native fixtures open.
+
+| Suite | Passed | Time | Ignored evidence log |
+|---|---:|---:|---|
+| Source application/model/recovery | 58/58 | 77.02 s | build/Release/column-reference-qualified.log |
+| Installed layout/renderer | 59/59 | 98.35 s | build/layout/column-reference-qualified.log |
+| Installed independent DOCX/hostile corpus | 10/10 | 71.69 s | build/docx-io/column-reference-qualified.log |
+| Installed native two-view/input | 17/17 | 16.36 s | build/viewport/column-reference-qualified.log |
+| Writer contracts/example | 2/2 | 0.74 s | fltk-writer/build/ui-split/column-reference-qualified.log |
+| Standalone core contracts | 1/1 | 0.10 s | turjan-docengine/build/full/column-reference-qualified.log |
+
+Actual prior-file regressions remain two pages/43 paragraphs (evaluation), seven
+pages/218 paragraphs/eleven tables (memo), 309 pages/4,803 canonical paragraphs/two
+tables (book), and eleven pages/225 paragraphs/six tables (structured report), all
+with zero layout issues. No dependency, data-format version or public API was added.
+The existing v35 recovery retains the explicit final section. See ADR 113 and
+adjacent converter/layout/test designs for the corrected ownership and limits.
+
+Ignored build/short-document-word-reference contains qualified-reference.json,
+qualified-comparison.png, qualified-visual.json, qualified-cycles.json,
+native-input.log, before-reference-rejection.log and source/edited save/regression
+artifacts. Numeric tolerances characterize this input; they do not establish
+arbitrary-font/document or non-Windows parity. The next acceptance is shared font
+baseline/advance behavior, not another roundtrip-only assertion.
+
+Dependency delivery: engine **b5f4a46 (0.37.1)** and writer **c8a4811 (0.19.1)**
+are committed/pushed before the host correction. The fresh preview copies the
+qualified source table-spans executable; its ignored BUILD.txt records exact
+repository revisions, executable SHA256 and unresolved font-placement limits.

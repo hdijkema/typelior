@@ -39,7 +39,19 @@ int main(int argc,char** argv) {
             height=std::max(height,line.height);
             (line.left<second-1 ? left_bottom : right_bottom)=std::max(line.left<second-1 ? left_bottom : right_bottom,line.top+line.height);
         }
-        require(right_bottom>source.margin_top && std::abs(left_bottom-right_bottom)<=height+1,"Final columns were not balanced");
+        require(right_bottom>source.margin_top && left_bottom>right_bottom+height,"Ordinary end-of-document columns were incorrectly balanced");
+        require(page.borders.front().y2==std::max(left_bottom,right_bottom) && page.borders.front().style.width==15,"Column rule did not follow occupied flow height and standard thickness");
+        auto balanced=std::make_shared<Document>(import_docx(typelior::read_docx_file(std::filesystem::path(argv[1]).parent_path()/"balanced.docx")).checkpoint);
+        require(balanced->snapshot()->final_section && balanced->snapshot()->final_section->start==SectionProperties::Start::continuous,"Continuous tail section was lost");
+        const auto balanced_layout=layout_document(balanced->snapshot(),fonts.bindings());double balanced_left=0,balanced_right=0;
+        for(const auto& line:balanced_layout.pages.front().lines) {
+            auto& bottom=line.text_column ? balanced_right : balanced_left;bottom=std::max(bottom,line.top+line.height);
+        }
+        require(std::abs(balanced_left-balanced_right)<=height+1,"Explicit continuous tail did not balance columns");
+        for(int cycle=0;cycle<3;++cycle) {
+            balanced=std::make_shared<Document>(import_docx(export_docx(balanced->snapshot()).bytes).checkpoint);
+            same(balanced_layout,layout_document(balanced->snapshot(),fonts.bindings()));
+        }
         const auto right=std::find_if(page.lines.begin(),page.lines.end(),[&](const auto& line) {return line.left>=second-1;});
         const auto hit=hit_test(layout,0,right->carets.front().x+1,right->top+right->height/2);
         require(hit.at.paragraph==right->paragraph,"Second-column hit used first-column source");
@@ -76,11 +88,13 @@ int main(int argc,char** argv) {
             ParagraphStyle style;style.layout.keep_lines=true;style.layout.space_after=0;edit.set_style(1,style);
             for(int i=0;i<12;++i) edit.insert({1,find_paragraph(edit.state(),1).text.size()},i ? "\nKept line" : "Kept line");
         });
-        fonts.ensure_document(kept.snapshot());const auto kept_layout=layout_document(kept.snapshot(),fonts.bindings());
+        auto kept_checkpoint=kept.checkpoint();auto kept_state=std::make_shared<DocumentState>(*kept_checkpoint.state);SectionProperties kept_section;kept_section.page=kept_state->page;kept_section.start=SectionProperties::Start::continuous;kept_state->final_section=kept_section;kept_checkpoint.state=kept_state;Document balanced_kept(kept_checkpoint);
+        fonts.ensure_document(balanced_kept.snapshot());const auto kept_layout=layout_document(balanced_kept.snapshot(),fonts.bindings());
         require(std::all_of(kept_layout.pages.front().lines.begin(),kept_layout.pages.front().lines.end(),[](const auto& line) {return line.text_column==0;}),"Balancing relaxed a feasible keep-lines constraint");
         Document widows;
         widows.edit("Feasible widow control",[](Edit& edit) {auto page=edit.state().page;page.columns.count=2;edit.set_page(page);ParagraphStyle style;style.layout.widow_control=true;edit.set_style(1,style);edit.insert({1,0},"One\nTwo\nThree");});
-        fonts.ensure_document(widows.snapshot());const auto widow_layout=layout_document(widows.snapshot(),fonts.bindings());
+        auto widow_checkpoint=widows.checkpoint();auto widow_state=std::make_shared<DocumentState>(*widow_checkpoint.state);SectionProperties widow_section;widow_section.page=widow_state->page;widow_section.start=SectionProperties::Start::continuous;widow_state->final_section=widow_section;widow_checkpoint.state=widow_state;Document balanced_widows(widow_checkpoint);
+        fonts.ensure_document(balanced_widows.snapshot());const auto widow_layout=layout_document(balanced_widows.snapshot(),fonts.bindings());
         require(std::all_of(widow_layout.pages.front().lines.begin(),widow_layout.pages.front().lines.end(),[](const auto& line) {return line.text_column==0;}),"Balancing created an avoidable one-line widow");
         std::filesystem::create_directories(argv[2]);PageRenderer renderer;renderer.write_pdf(layout,std::filesystem::path(argv[2])/"columns.pdf");
         std::cout<<"PASS equal columns, balanced final page, separator, hit/history, physical breaks, recovery and strict saves\n";

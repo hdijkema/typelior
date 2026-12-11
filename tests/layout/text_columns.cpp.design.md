@@ -14,3 +14,7 @@ recovery state or private filename is part of this test.
 Selection rectangles must cover both physical columns. An independent single-column section with a different inactive gap remains one physical page; this guards against treating unused metadata as a flow change.
 
 Independent kept-line and three-line widow cases verify that final-page balancing does not relax constraints which fit at full physical height.
+
+## Word reference correction
+
+The ordinary fixture must have unequal final column heights: left fills before right. A separate continuous-tail document checks balancing and three strict geometry roundtrips. Keep/widow cases opt into the continuous-tail profile explicitly; ordinary flow must not pass merely because a balanced layout is self-consistent.
