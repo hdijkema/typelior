@@ -6,6 +6,11 @@ namespace {
 // The English source ID stays stable. Native menus copy returned UTF-8 labels;
 // this small built-in catalog requires no installation/runtime search path.
 constexpr std::pair<std::string_view,std::string_view> dutch[]{
+    {"Edit value...","Waarde bewerken..."}, {"Edit content control","Inhoudsbesturingselement bewerken"},
+    {"Displayed text","Weergegeven tekst"}, {"Date (YYYY-MM-DD)","Datum (JJJJ-MM-DD)"},
+    {"Enter the date as YYYY-MM-DD","Voer de datum in als JJJJ-MM-DD"},
+    {"Enter a valid calendar date","Voer een geldige kalenderdatum in"},
+    {"Choose a value from the list","Kies een waarde uit de lijst"},
     {"Go to note","Naar noot"}, {"Return to note reference","Terug naar nootverwijzing"},
     {"Leading note markers","Markeringen voor noottekst"}, {"Custom note separators","Aangepaste scheidingslijnen voor noten"},
     {"Custom note reference marks","Aangepaste nootverwijzingen"}, {"Additional note content","Aanvullende nootinhoud"},

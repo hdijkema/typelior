@@ -193,3 +193,6 @@ behavior remain unchanged; no language-dependent engine text is introduced.
 ## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
 
 Adds Dutch labels for note navigation. Existing English source IDs, copied menu labels and catalog lifetime remain unchanged.
+
+
+Dutch labels/errors cover local control value editing, displayed text, explicit YYYY-MM-DD dates, invalid calendar values and declared-choice validation.

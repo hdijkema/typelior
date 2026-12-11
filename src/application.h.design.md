@@ -142,3 +142,6 @@ The paged host declares numbering_command plus a test-owned native probe. Comman
 ## Explicit ligature policy (2026-12-09)
 
 The test-only paged Application declares test_ligatures so the actual modal workflow is tested in the existing isolated DOCX wrapper. No production widget or source ownership is added to Application.
+
+
+Declare the host-owned local content-control value dialog and its test-only native workflow hook. The engine owns value validation/history; the adapter remains generic.

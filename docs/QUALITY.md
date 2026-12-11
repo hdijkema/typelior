@@ -3294,3 +3294,115 @@ Dependency delivery for this bounded book gate: engine **f49ca1d (0.35.0)** and
 writer **429f632 (0.17.0)**, committed/pushed before the Typelior consumer delivery.
 The preview comes from the qualified source application's table-spans target;
 its ignored BUILD.txt records all repository hashes and the executable SHA256.
+
+## Structured-report whole-file/edit gate (2026-12-11)
+
+SDK **0.36.0** / writer **0.18.0** admit the next private eleven-page report
+without permissive import. The original DOCX SHA256 is
+`e5c66f0b325089ddf7b15609a4510469da32b36cdeddecd77a8cff6dbc3877b9`;
+its supplied Word PDF SHA256 is
+`b331a3b272cf7f9de61da27ab7e604965dcd93989212089d9921a7cb24709a32`.
+Both originals remain unchanged, read-only and untracked. No private filename,
+prose, picture or PDF is committed; generated acceptance artifacts remain ignored.
+
+The complete model has **211 body/cell paragraphs, 225 canonical paragraphs, six
+tables, seven sections, four independent header parts, ten page-relative text
+frames, two image occurrences and twelve local controls** (eleven scalar and one
+whole-cell). Alternate VML fallback branches are not duplicate authored content.
+Strict import reports sixteen information normalizations and no unsupported issue.
+Source/edited renders each have **eleven pages and zero layout issues**. Intentional
+blank pages two and six, independent section headers and final page-count fields
+remain present. This is actual native engine output, not the supplied Word PDF.
+
+The original and deliberately edited routes each pass **three strict save/reopen
+generations**, including exact checkpoint recovery. An independent ZIP/XML/Pillow
+inventory compares visible paragraph/field/control caches, independent header
+contents, decoded image occurrence pixels, control types/alias/tag/choices,
+effective section-header bindings and page formats. All source inventories match
+on the full route; subsequent edited saves match the first edited result. The edit
+route changes body/header/frame/cell text with formatting and picture dimensions,
+then exercises Undo/Redo. Synthetic model and actual modal host tests additionally
+exercise typed local-control changes, invalid choices/dates, cancellation and Undo.
+
+All line-geometry CSVs match within each route. Full geometry SHA256:
+`7c0515634c62e724831402b6621d8dfff6aa1b1d18e7dca9a4903f6b8654f808`;
+edited geometry SHA256:
+`7e647a367f3ad20de21a07e438c1e027ae90de9c5f8c6a76b03a260e5249fbb1`.
+The generic explicit-path native test also passes on the complete original: eight
+rapid characters while layout is pending, grouped Undo, whole-document Ctrl+A,
+replacement/Undo, header/frame hit/edit/Undo and two shared views, followed by a
+strict save/reopen. Only test-owned windows and process-local event payloads are
+used; Word, the system clipboard and normal application preferences are untouched.
+
+This qualification found a real selection bug: pre-removing inline fields erased
+their source atoms before snapshot-based selection intervals were applied, shifting
+those intervals a second time. Block replacement now pre-removes only zero-width
+metadata; ordinary source erasure removes inline atoms once. Fully selected index
+ranges remove their owned index definitions. Synthetic and complete-document native
+replacement/Undo regressions cover the fix. Native pointer probes now target the
+visible interior of a glyph/clip region, assert canvas bounds and exact source
+positions, and synchronously dispatch after scrolling; no production timing,
+timeout or hit-test policy was weakened.
+
+All eleven Word/native pages were visually compared, with enlarged checks on pages
+four (narrow date cells), five (contents), seven (numbered headings/lists) and ten
+(conditional risk-table appearance). The final PDF's eleven Poppler page rasters
+match the reviewed native rasters exactly. **This is not pixel-exact Word parity**:
+line/paragraph spacing, contents indentation, table extents and date wrap positions
+still differ. Date text is complete and editable; it can wrap differently within
+its atomic control. Equal page counts are not a general pagination guarantee.
+
+The declared normalizations are explicit:
+
+- External document-management bindings are **detached to local controls**. Visible
+  values, type, choices and local metadata survive. No SharePoint/XPath/server
+  synchronization is implemented or implied; the import report says so.
+- Conditional table font/fill/margins/supported edges are materialized as direct
+  appearance. Direct source overrides win. Named live table-style editing and
+  arbitrary manual condition-mask authority remain open.
+- Frozen autofit, explicit theme RGB fallbacks, proofing metadata, Symbol bullets
+  and unused complex-script formatting on ASCII source retain their existing
+  information reports. Actual unsupported script/property behavior still rejects.
+
+A spanning TOC keeps its standard instruction, editable result paragraphs, links
+and fourteen semantic bookmark-page fields. Final displayed page references are
+recomputed with a bounded eight-pass pagination loop without mutating source
+caches/history. Decimal PAGEREF with hyperlink/MERGEFORMAT switches is admitted;
+relative/custom result switches reject. **Generating a fresh heading list after
+heading additions/removals is still pending.** It is distinct from projecting
+current page numbers. Mixed paper sizes/horizontal margins, varying-margin footnote
+reservation, mixed text/field wrapping, complete section/index-options UI, exact
+Word typography, non-Windows and clean-machine distribution remain unqualified.
+
+Independent relocated OPC fixtures cover continuous section inheritance/vertical
+margins, scalar and whole-cell controls, narrow date wrapping, conditional table
+appearance/direct overrides, spanning TOC ranges, block-ended bookmarks, moved
+PAGEREF targets, source-cache stability, recovery and three saves. Missing targets,
+relative reference switches, unclosed indexes and genuinely missing grid cells
+fail explicitly. No source-specific conversion branch or external dependency was
+added. See writer ADR 112 and the adjacent module/API designs.
+
+Windows/MSVC Release: **143/143 CTest entries passed** after the final converter
+rebuild. Compilation completed before native fixtures; all suites ran serially.
+
+| Suite | Passed | Time | Ignored evidence log |
+|---|---:|---:|---|
+| Source application/model/recovery | 55/55 | 99.29 s | build/Release/plan-final-qualified.log |
+| Installed layout/renderer | 59/59 | 73.15 s | build/layout/plan-final-qualified.log |
+| Independent installed DOCX/hostile corpus | 9/9 | 55.28 s | build/docx-io/plan-final-qualified.log |
+| Installed native two-view/input | 17/17 | 18.33 s | build/viewport/plan-final-qualified.log |
+| Writer contracts/example | 2/2 | 0.77 s | fltk-writer/build/ui-split/plan-final-qualified.log |
+| Standalone core contracts | 1/1 | 0.15 s | turjan-docengine/build/full/plan-final-qualified.log |
+
+Earlier real-file regressions remain two pages/43 paragraphs (evaluation), seven
+pages/218 paragraphs/eleven tables (memo) and 309 pages/4,803 canonical paragraphs/
+two tables (book), each with zero layout issues. Ignored build/plan-compatibility
+contains final-full-1..3, final-edited-1..3, final-cycles.json, native-input.log,
+final-visual.json, comparison rasters and regression outputs. No new performance
+percentile or platform claim is made by this delivery.
+
+Dependency delivery: engine **c482cd3 (0.36.0)** and writer **8f4701b (0.18.0)**
+are committed and pushed before this host increment. The preview copies the tested
+source application's table-spans executable; its ignored BUILD.txt records the
+exact repository revisions and executable SHA256. The executable is not started
+against the user's normal preferences or recovery store by this qualification.

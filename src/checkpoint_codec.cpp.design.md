@@ -259,3 +259,8 @@ Conditional v32 appends list family/level/marker records, named list bindings an
 ## Book compatibility increment (Windows profile qualified)
 
 Conditional v33 appends footer/section ownership, mirrored margins and frame appearance. Versions 1..32 retain their prior byte encodings when no new book properties are present. Decode rejects duplicate/missing owners, invalid enum/range/count values and validates the whole graph before return.
+
+
+## Structured-report compatibility (implementation in qualification)
+
+Conditional checkpoint v34 appends local control metadata, index definitions and per-section header bindings/distances after the unchanged v33 tail. Indexed identities/counts reject duplicate/missing owners. States without these features retain their historical wire version/bytes.

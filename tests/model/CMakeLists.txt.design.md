@@ -268,3 +268,8 @@ SDK 0.34 is the required installed model/geometry ABI for this compatibility pac
 ## Book compatibility increment (Windows profile qualified)
 
 The standalone model consumer discovers SDK 0.35; old recovery/identity contracts remain enabled.
+
+
+## Structured-report compatibility (implementation in qualification)
+
+Require rebuilt SDK 0.36 when testing against installed core; source and installed identity/recovery contracts remain distinct.

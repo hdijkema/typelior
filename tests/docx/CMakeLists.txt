@@ -6,7 +6,7 @@ if(TYPELIOR_DOCX_ENGINE_SOURCE AND NOT TARGET turjan::docx)
     set(TURJAN_BUILD_TESTS OFF)
     add_subdirectory("${TYPELIOR_DOCX_ENGINE_SOURCE}" "${CMAKE_CURRENT_BINARY_DIR}/engine")
 elseif(NOT TARGET turjan::docx)
-    find_package(turjan-docengine 0.35.0 CONFIG REQUIRED COMPONENTS docx)
+    find_package(turjan-docengine 0.36.0 CONFIG REQUIRED COMPONENTS docx)
 endif()
 add_executable(typelior-docx-io contracts.cpp)
 target_link_libraries(typelior-docx-io PRIVATE turjan::docx)
@@ -50,3 +50,7 @@ set_tests_properties(typelior-docx-review-profile PROPERTIES TIMEOUT 60)
 add_test(NAME typelior-docx-book-profile COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/book.py" "$<TARGET_FILE:typelior-docx-io>" "${CMAKE_CURRENT_BINARY_DIR}/book-profile")
 set_tests_properties(typelior-docx-book-profile PROPERTIES TIMEOUT 60)
+
+add_test(NAME typelior-docx-structured-profile COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/structured.py" "$<TARGET_FILE:typelior-docx-io>" "${CMAKE_CURRENT_BINARY_DIR}/structured-profile")
+set_tests_properties(typelior-docx-structured-profile PROPERTIES TIMEOUT 60)

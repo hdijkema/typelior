@@ -12,6 +12,34 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Structured-report compatibility package (2026-12-11)
+
+The private DOCX/Word PDF target has eleven reference pages. Originals remain
+read-only and untracked; committed regressions must use independent synthetic data.
+
+1. Retain complete source content and structure.
+   - [x] Section-local header inheritance, continuous boundaries and vertical margins.
+   - [x] Typed local text/date/dropdown controls, including control-wrapped table cells.
+   - [x] Multi-paragraph contents field and bookmark page-reference source semantics.
+2. Qualify integrated behavior.
+   - [x] Strict whole-file import, edits, Undo/recovery and repeated save/reopen.
+   - [x] All-page reference comparison, source/pixel inventory and native shared-view tests.
+3. Deliver one modular increment.
+   - [x] Rebuilt source/installed consumers, source/API designs, ADR, QUALITY and preview.
+
+External document-management data bindings are not network capabilities. A local
+control normalization must explicitly report detachment and preserve its visible
+value, type, choices and local metadata; it must never imply active server sync.
+Exact Word index regeneration/layout remains separate from reading/editing all
+authored content and preserving standard field structure.
+
+Delivered scope: 225 canonical paragraphs, six tables, seven sections, four header
+parts, ten text frames, two image occurrences and twelve local controls. Original
+and edited routes each retain exact geometry over three strict save generations.
+All eleven pages were compared with the supplied Word PDF; typography and narrow
+date-cell wrapping still differ. The 143-entry source/installed campaign and the
+private native two-view proof pass. See QUALITY and writer ADR 112.
+
 ## Long-book file/edit package delivered (2026-12-11)
 
 The new private book/reference PDF contains 309 pages. Originals stay read-only;
@@ -115,13 +143,14 @@ not an empty Advanced settings tab. See [style scope](STYLE-CAPABILITIES.md).
 
 ## Progress at a glance
 
-Updated **2026-12-11**. The current increment is Turjan++ **0.35.0**, writer
-**0.17.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
+Updated **2026-12-11**. The current increment is Turjan++ **0.36.0**, writer
+**0.18.0**, fontchooser **0.2.1**, colorchooser **0.1.3** and the Typelior development
 preview. **DOCX read/save/reopen reliability takes priority over additional UI.
-The evaluation and memo files remain passing regressions. The new long book now
-preserves its whole body, footer variants, sections, fields, images and legacy text
-frame, including edits and repeated saves.** Source and installed consumers pass
-139 CTest entries; a fresh preview accompanies the delivery. Word line/page fidelity, broader corpus behavior
+The evaluation, memo and long-book files remain regression targets. The structured
+report increment adds section-local headers, local controls, conditional table
+appearance and preserved contents fields with actual bookmark page references.**
+Source and installed consumers are qualified together; the exact campaign and
+preview are recorded in QUALITY. Word line/page fidelity, broader corpus behavior
 and general release/performance gates remain separate requirements.
 
 | Phase | Current scoped status | Delivered / remaining |
@@ -176,16 +205,18 @@ and a table command must not create parallel document or geometry models.
 
 ## Current execution order
 
-**Current user-selected acceptance target:** the supplied long-book reference.
-The full canonical file/edit gate is delivered in SDK 0.35 / writer 0.17, with
-source/installed/native qualification and an updated preview.
-Original/edited content survives strict repeated saves, and native whole-document,
-footer/frame, Undo and shared-view commands are exercised on the complete input.
+**Current user-selected acceptance target:** the supplied eleven-page structured
+report, following the long-book delivery. SDK 0.36 / writer 0.18 keep the same
+canonical model and retained screen/PDF/input geometry, with private conversion
+modules for local controls, contents fields and conditional table appearance.
+Whole-file and edited strict save/reopen, native Undo/shared views, recovery and
+independent content/resource inventories form the acceptance gate.
 
-Next refine the measured Word line/page differences, including part-title/blank-
-page placement, then extend the admitted section/float profile from concrete input
-findings. Dedicated formula editing, narrow float wrapping, section-local header
-variants and full section-properties UI remain separate work. Do not equate complete
+Next refine measured Word typography/page differences and regenerate contents
+heading lists after structural heading edits. Extend the admitted section/float
+profile from concrete input findings. Dedicated formula editing, narrow float
+wrapping, mixed paper/horizontal margins, live external bindings, named table-style
+editing and full section-properties UI remain separate work. Do not equate complete
 source preservation or equal physical page counts with Word layout parity.
 
 Finish one reviewable increment at a time. Broad legacy gates such as TABLE:1.2,

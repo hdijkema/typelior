@@ -73,9 +73,11 @@ private:
     void paragraph_dialog();
 #ifdef TYPELIOR_PAGED_PREVIEW
     void hyperlink_dialog();
+    void content_control_dialog(turjan::FieldId id);
     void numbering_command(Command command);
 #ifdef TYPELIOR_TEST_CAPTURE
     void test_hyperlinks();
+    void test_content_controls();
     void test_numbering();
     void test_ligatures();
 #endif

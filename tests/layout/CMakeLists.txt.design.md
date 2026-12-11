@@ -321,3 +321,8 @@ SDK 0.34 is the required installed model/geometry ABI for this compatibility pac
 ## Book compatibility increment (Windows profile qualified)
 
 The installed layout/renderer consumer requires SDK 0.35; existing Word table and paragraph baselines remain regression checks.
+
+
+## Structured-report compatibility (implementation in qualification)
+
+Require the rebuilt SDK 0.36 ABI; existing installed Word geometry baselines remain regressions.

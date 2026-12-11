@@ -291,3 +291,8 @@ SDK 0.34 is the required installed model/geometry ABI for this compatibility pac
 ## Book compatibility increment (Windows profile qualified)
 
 The installed native consumer requires SDK 0.35 and writer 0.17 to match footer and frame geometry.
+
+
+## Structured-report compatibility (implementation in qualification)
+
+Require rebuilt SDK 0.36 / writer 0.18 for installed native contracts; run windows serially after compilers settle.

@@ -147,7 +147,12 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         validate_cell_margins(story.margins);
         if(story.kind!=StoryKind::table_cell && story.margins!=CellMargins{}) throw std::invalid_argument("Only table cells have custom margins");
     }
-    const bool book_features=s.mirror_margins || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {const auto& g=o.geometry;return g.rotation || g.inset_left || g.inset_top || g.inset_right || g.inset_bottom || g.wrap_left || g.wrap_top || g.wrap_right || g.wrap_bottom || g.border!=CellBorder{BorderLine::none,10,0x1000000} || g.background!=0x1000000;}) || s.final_section.has_value() || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return p->section_end.has_value() || p->text.find('\f')!=std::string::npos;}) || std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) {return story.kind==StoryKind::footer;});
+    auto section_headers=[](const std::optional<SectionProperties>& section) {return section && (section->header || section->first_header || section->even_header || section->header_distance!=720);};
+    const bool report_features=!s.indexes.empty() || section_headers(s.final_section) ||
+        std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[&](const auto& p) {return section_headers(p->section_end);}) ||
+        std::any_of(s.fields.begin(),s.fields.end(),[](const auto& field) {return field.control.has_value();}) ||
+        std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) {return story.control.has_value();});
+    const bool book_features=report_features || s.mirror_margins || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {const auto& g=o.geometry;return g.rotation || g.inset_left || g.inset_top || g.inset_right || g.inset_bottom || g.wrap_left || g.wrap_top || g.wrap_right || g.wrap_bottom || g.border!=CellBorder{BorderLine::none,10,0x1000000} || g.background!=0x1000000;}) || s.final_section.has_value() || std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return p->section_end.has_value() || p->text.find('\f')!=std::string::npos;}) || std::any_of(s.stories.begin(),s.stories.end(),[](const auto& story) {return story.kind==StoryKind::footer;});
     const bool review_features=book_features ||!s.properties.empty() || s.first_header!=body_story || s.different_first_header || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& o) {return o.geometry.relative_to_page || bool(o.math);}) || std::any_of(s.fields.begin(),s.fields.end(),[](const auto& f) {return f.inline_value;}) ||std::any_of(s.lists.begin(),s.lists.end(),[](const auto& list) {return list.root || list.level || list.marker.has_value();}) ||
         std::any_of(s.styles.begin(),s.styles.end(),[](const auto& style) {return style.list.has_value() || style.layout.auto_space_dn.has_value() || style.layout.baseline_alignment.has_value();}) ||
         std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return !p->style.layout.auto_space_dn || p->style.layout.baseline_alignment;});
@@ -211,7 +216,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(book_features ? 33 : review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(report_features ? 34 : book_features ? 33 : review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -520,6 +525,19 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
             e.number(static_cast<unsigned>(g.border.line));e.integer(g.border.width);e.number(g.border.color);e.number(g.background);
         }
     }
+    if(report_features) {
+        auto control=[&](const std::optional<ContentControl>& value) {
+            e.number(value.has_value());if(!value) return;
+            e.number(static_cast<unsigned>(value->kind));e.text(value->name);e.text(value->tag);e.integer(value->word_id);e.number(value->items.size());
+            for(const auto& item:value->items) {e.text(item.display);e.text(item.value);}
+        };
+        e.number(s.fields.size());for(const auto& field:s.fields) {e.number(field.id);control(field.control);}
+        e.number(s.stories.size());for(const auto& story:s.stories) {e.number(story.id);control(story.control);}
+        e.number(s.indexes.size());for(const auto& index:s.indexes) {e.number(index.id);e.number(index.extent);e.text(index.instruction);}
+        const auto count=std::count_if(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return p->section_end.has_value();})+(s.final_section ? 1 : 0);e.number(count);
+        auto header=[&](ParagraphId owner,const SectionProperties& section) {e.number(owner);e.number(section.header);e.number(section.first_header);e.number(section.even_header);e.integer(section.header_distance);};
+        if(s.final_section) header(0,*s.final_section);for(const auto& p:s.paragraphs) if(p->section_end) header(p->id,*p->section_end);
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -531,7 +549,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 33) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 34) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -1082,6 +1100,37 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             if(found==s->objects.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid frame appearance owner");
             auto& g=found->geometry;g.rotation=d.integer();g.inset_left=d.integer();g.inset_top=d.integer();g.inset_right=d.integer();g.inset_bottom=d.integer();g.wrap_left=d.integer();g.wrap_top=d.integer();g.wrap_right=d.integer();g.wrap_bottom=d.integer();
             g.border.line=static_cast<BorderLine>(d.kind(1));g.border.width=d.integer();g.border.color=static_cast<std::uint32_t>(d.kind(automatic_color));g.background=static_cast<std::uint32_t>(d.kind(automatic_color));
+        }
+    }
+    if(version>=34) {
+        auto control=[&]() -> std::optional<ContentControl> {
+            if(!d.flag()) return {};ContentControl value;value.kind=static_cast<ControlKind>(d.kind(2));value.name=d.text();value.tag=d.text();value.word_id=d.integer();
+            const auto count=d.count();if(count>256) throw std::invalid_argument("Recovered control has too many choices");
+            for(std::size_t i=0;i<count;++i) value.items.push_back({d.text(),d.text()});validate_content_control(value);return value;
+        };
+        std::unordered_set<ObjectId> seen;if(d.count()!=s->fields.size()) throw std::invalid_argument("Control field count mismatch");
+        for(std::size_t i=0;i<s->fields.size();++i) {
+            const auto id=d.number();auto found=std::find_if(s->fields.begin(),s->fields.end(),[&](const auto& f) {return f.id==id;});
+            if(found==s->fields.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid control field owner");found->control=control();
+        }
+        seen.clear();if(d.count()!=s->stories.size()) throw std::invalid_argument("Control story count mismatch");
+        for(std::size_t i=0;i<s->stories.size();++i) {
+            const auto id=d.number();auto found=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) {return story.id==id;});
+            if(found==s->stories.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid control story owner");found->control=control();
+        }
+        const auto count=d.count();for(std::size_t i=0;i<count;++i) s->indexes.push_back({d.number(),d.number(),d.text()});
+        const auto section_count=static_cast<std::size_t>(std::count_if(s->paragraphs.begin(),s->paragraphs.end(),[](const auto& p) {return p->section_end.has_value();}))+(s->final_section ? 1 : 0);
+        if(d.count()!=section_count) throw std::invalid_argument("Section header count mismatch");seen.clear();
+        for(std::size_t i=0;i<section_count;++i) {
+            const auto id=d.number();if(!seen.insert(id).second) throw std::invalid_argument("Duplicate section header owner");
+            SectionProperties* section=nullptr;std::shared_ptr<Paragraph> copy;
+            if(!id) {if(s->final_section) section=&*s->final_section;}
+            else {
+                auto found=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+                if(found!=s->paragraphs.end() && (*found)->section_end) {copy=std::make_shared<Paragraph>(**found);section=&*copy->section_end;*found=copy;}
+            }
+            if(!section) throw std::invalid_argument("Missing section header owner");
+            section->header=d.number();section->first_header=d.number();section->even_header=d.number();section->header_distance=d.integer();
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

@@ -231,6 +231,7 @@ int Application::docx_test() {
         typelior_test::NativeEvents input;
         window_.show();
         test_hyperlinks();
+        test_content_controls();
         test_numbering();
         test_ligatures();
         document_->edit("Synthetic DOCX workflow", [](Edit& edit) {

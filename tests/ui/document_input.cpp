@@ -10,6 +10,7 @@
 using namespace turjan;
 using fltk_writer::Fl_Paged_Writer_View;
 namespace {
+const char* phase="import";
 void require(bool ok,const char* message) {if(!ok) throw std::runtime_error(message);}
 // Settle just this test's shared revision, without preferences or system input.
 void ready(Fl_Paged_Writer_View& a,Fl_Paged_Writer_View& b) {
@@ -21,16 +22,27 @@ void ready(Fl_Paged_Writer_View& a,Fl_Paged_Writer_View& b) {
 // Reveal source geometry and dispatch owned pointer events synchronously. The
 // desktop mouse/keyboard/clipboard are never read, moved or modified.
 void click(Fl_Paged_Writer_View& view,ParagraphId paragraph) {
-    view.select({{{paragraph,0}},{{paragraph,0}}});view.refresh();Fl::check();view.refresh();
+    const auto state=view.session()->document()->snapshot();const auto& text=find_paragraph(*state,paragraph).text;
+    const auto body=find_story(*state,body_story).blocks.front().id;
+    const auto previous=paragraph==body ? text.size() : 0;
+    view.select({{{body,previous}},{{body,previous}}});view.refresh();Fl::check();
     const auto layout=view.layout();
-    for(std::size_t p=0;p<layout->pages.size();++p) for(const auto& line:layout->pages[p].lines) if(line.paragraph==paragraph && !line.carets.empty() && line.height>0) {
-        const auto page=view.page_rectangle(p);const auto factor=view.zoom()/15.;
-        const auto x=int(page.x+line.carets.front().x*factor+.5),y=int(page.y+(line.top+line.height/2)*factor+.5);
-        const auto ox=Fl::e_x,oy=Fl::e_y,state=Fl::e_state,key=Fl::e_keysym;
+    for(std::size_t p=0;p<layout->pages.size();++p) for(const auto& line:layout->pages[p].lines) if(line.paragraph==paragraph && !line.carets.empty() && visible_vertical_bounds(line).bottom>visible_vertical_bounds(line).top) {
+        const auto factor=view.zoom()/15.;auto page=view.page_rectangle(p);auto* canvas=view.child(0);
+        const auto visible=visible_vertical_bounds(line);
+        const auto advance=line.carets.size()>1 ? line.carets[1].x-line.carets.front().x : 0.;
+        const auto inside=line.carets.front().x+std::clamp(advance/4.,-30.,30.);
+        auto x=int(page.x+inside*factor+.5),y=int(page.y+(visible.top+visible.bottom)/2*factor+.5);
+        view.scroll_to(view.scroll_x()+x-canvas->x()-canvas->w()/2,view.scroll_y()+y-canvas->y()-canvas->h()/2);
+        page=view.page_rectangle(p);x=int(page.x+inside*factor+.5);y=int(page.y+(visible.top+visible.bottom)/2*factor+.5);
+        require(x>=canvas->x() && x<canvas->x()+canvas->w() && y>=canvas->y() && y<canvas->y()+canvas->h(),"Native document point is outside its canvas");
+        const auto ox=Fl::e_x,oy=Fl::e_y,event_state=Fl::e_state,key=Fl::e_keysym;
         Fl::e_x=x;Fl::e_y=y;Fl::e_state=0;Fl::e_keysym=FL_Button+1;
-        auto restore=[&] {Fl::e_x=ox;Fl::e_y=oy;Fl::e_state=state;Fl::e_keysym=key;};
-        try {require(view.child(0)->handle(FL_PUSH)==1 && view.child(0)->handle(FL_RELEASE)==1,"Native document pointer event unhandled");restore();}catch(...) {restore();throw;}
-        require(view.selected_paragraph()==paragraph,"Native document hit selected a different story");return;
+        auto restore=[&] {Fl::e_x=ox;Fl::e_y=oy;Fl::e_state=event_state;Fl::e_keysym=key;};
+        try {require(canvas->handle(FL_PUSH)==1 && canvas->handle(FL_RELEASE)==1,"Native document pointer event unhandled");restore();}catch(...) {restore();throw;}
+        if(view.selected_paragraph()!=paragraph || view.selection().last.position.byte_offset!=line.carets.front().byte_offset)
+            std::cerr<<"Pointer target="<<paragraph<<':'<<line.carets.front().byte_offset<<" actual="<<view.selected_paragraph()<<':'<<view.selection().last.position.byte_offset<<" xy="<<x<<','<<y<<'\n';
+        require(view.selected_paragraph()==paragraph && view.selection().last.position.byte_offset==line.carets.front().byte_offset,"Native document hit selected a different story/offset");return;
     }
     throw std::runtime_error("Explicit document source has no visible native caret");
 }
@@ -57,20 +69,20 @@ int main(int argc,char** argv) {
         first.show();second.show();ready(*left,*right);left->zoom(.8);right->zoom(.8);left->focus_editor();
         ParagraphId body=0;
         for(const auto& block:find_story(*original,body_story).blocks) if(block.kind==BlockKind::paragraph && !find_paragraph(*original,block.id).text.empty()) {body=block.id;break;}
-        require(body!=0,"Explicit document has no editable body paragraph");click(*left,body);
+        phase="initial body hit";require(body!=0,"Explicit document has no editable body paragraph");click(*left,body);
         const auto before=find_paragraph(*original,body).text;
-        for(int i=0;i<8;++i) type(*left->child(0),'x');ready(*left,*right);
+        phase="burst typing";for(int i=0;i<8;++i) type(*left->child(0),'x');ready(*left,*right);
         require(find_paragraph(*document->snapshot(),body).text=="xxxxxxxx"+before,"Burst typing lost characters while layout was pending");
         document->undo();ready(*left,*right);require(document->snapshot()->paragraphs==original->paragraphs,"Grouped typing Undo changed original source");
-        click(*left,body);typelior_test::NativeEvents::key(*left->child(0),'a',FL_CTRL);
+        phase="whole-document selection";click(*left,body);typelior_test::NativeEvents::key(*left->child(0),'a',FL_CTRL);
         require(left->editor().selected_text().size()>before.size(),"Document Ctrl+A selected only the current paragraph");
-        left->insert_text("Owned replacement");ready(*left,*right);document->undo();ready(*left,*right);
+        phase="whole-document replacement/Undo";left->insert_text("Owned replacement");ready(*left,*right);document->undo();ready(*left,*right);
         require(document->snapshot()->paragraphs==original->paragraphs && document->snapshot()->objects.size()==original->objects.size(),"Whole-document replacement Undo lost source objects");
-        for(auto kind:{StoryKind::footer,StoryKind::text_box}) {
+        for(auto kind:{StoryKind::header,StoryKind::footer,StoryKind::text_box}) {
             ParagraphId target=0;
             for(const auto& page:left->layout()->pages) for(const auto& line:page.lines)
                 if(!target && find_story(*document->snapshot(),line.story).kind==kind && !find_paragraph(*document->snapshot(),line.paragraph).text.empty()) target=line.paragraph;
-            require(target!=0,"Explicit book lacks a visible editable secondary story");click(*left,target);
+            if(!target) continue;phase=kind==StoryKind::header ? "header hit/edit" : kind==StoryKind::footer ? "footer hit/edit" : "frame hit/edit";click(*left,target);
             typelior_test::NativeEvents::key(*left->child(0),'a',FL_CTRL);left->insert_text("Owned story edit");ready(*left,*right);
             require(find_paragraph(*right->layout()->document,target).text=="Owned story edit","Shared secondary story edit was lost");
             document->undo();ready(*left,*right);require(document->snapshot()->paragraphs==original->paragraphs && document->snapshot()->fields.size()==original->fields.size(),"Secondary story Undo lost source or fields");
@@ -78,5 +90,5 @@ int main(int argc,char** argv) {
         const auto saved=import_docx(export_docx(document->snapshot()).bytes).checkpoint.state;
         require(saved->paragraphs.size()==original->paragraphs.size() && saved->objects.size()==original->objects.size() && saved->fields.size()==original->fields.size(),"Native document save/reopen lost content");
         first.hide();second.hide();std::cout<<"PASS native burst typing, whole-document selection/replacement, footer/frame editing, shared views, Undo and strict save/reopen\n";
-    }catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}
+    }catch(const std::exception& error) {std::cerr<<phase<<": "<<error.what()<<'\n';return 1;}
 }

@@ -469,3 +469,8 @@ Requires SDK 0.35 / writer 0.17 for installed mode. The independent small book f
 The generic typelior-document-input probe is a separately built native test consumer.
 Its CTest input is synthetic; an explicit private path is only a local read-only
 acceptance run. RUN_SERIAL keeps native windows separate from other input tests.
+
+
+## Structured-report compatibility (implementation in qualification)
+
+Require SDK 0.36 / writer 0.18. Synthetic structured fixture/model/native targets qualify local controls, conditional table appearance, continuous section headers, contents references and v34 recovery without private source data.

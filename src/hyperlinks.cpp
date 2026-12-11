@@ -72,9 +72,12 @@ void Application::configure_content_context(fltk_writer::Fl_Paged_Writer_View& v
     view.hyperlink_activation([this](auto& source,const auto& link) {active_=&source;open_hyperlink(link.target);});
     view.context_menu([this](auto& source,const auto& context) {
         const auto& p=find_paragraph(*context.state,context.at.paragraph);const auto* link=hyperlink_at(p,context.at.byte_offset);
+        auto field=std::find_if(context.state->fields.begin(),context.state->fields.end(),[&](const auto& f) {return f.inline_value && (f.control || f.date) && f.at.position.paragraph==p.id && f.at.position.byte_offset==context.at.byte_offset;});
+        if(field==context.state->fields.end()) field=std::find_if(context.state->fields.begin(),context.state->fields.end(),[&](const auto& f) {return f.inline_value && (f.control || f.date) && f.at.position.paragraph==p.id && context.at.byte_offset>f.at.position.byte_offset && context.at.byte_offset<=f.at.position.byte_offset+note_reference_character.size();});
+        const auto control_id=field==context.state->fields.end() ? FieldId{0} : field->id;
         const auto jump=note_navigation_target(*context.state,context.at);
         const auto& owner=find_story(*context.state,paragraph_story(*context.state,context.at.paragraph));
-        if(!link && !jump && owner.kind!=StoryKind::body) return false;
+        if(!link && !jump && !control_id && owner.kind!=StoryKind::body) return false;
         active_=&source;const auto target=link ? link->target : std::string{};
         const auto selected=source.editor().selected_paragraphs();
         auto first=std::size_t{0},last=p.text.size();
@@ -96,8 +99,9 @@ void Application::configure_content_context(fltk_writer::Fl_Paged_Writer_View& v
             source.select({{context.at},{context.at}});
         Fl_Widget_Tracker alive(&source);auto* parent=Fl_Group::current();Fl_Group::current(nullptr);
         Fl_Menu_Button menu(0,0,1,1);Fl_Group::current(parent);menu.type(Fl_Menu_Button::POPUP3);menu.textsize(13);
-        enum {open,edit,remove,address,cut_text,copy_text,paste_text,select_all,navigate_note};
+        enum {open,edit,remove,address,cut_text,copy_text,paste_text,select_all,navigate_note,edit_value};
         auto add=[&](const char* id,int action,int flags=0) {menu.add(presentation_.tr(id).c_str(),0,nullptr,reinterpret_cast<void*>(static_cast<std::intptr_t>(action)),flags);};
+        if(control_id) add("Edit value...",edit_value,source.editable() ? FL_MENU_DIVIDER : FL_MENU_INACTIVE|FL_MENU_DIVIDER);
         if(jump) add(owner.kind==StoryKind::footnote || owner.kind==StoryKind::endnote ? "Return to note reference" : "Go to note",navigate_note,FL_MENU_DIVIDER);
         if(link) {add("Open hyperlink",open);add("Edit hyperlink...",edit,source.editable() ? 0 : FL_MENU_INACTIVE);add("Remove hyperlink",remove,source.editable() ? 0 : FL_MENU_INACTIVE);add("Copy link address",address,FL_MENU_DIVIDER);}
         else add("Hyperlink...",edit,source.editable() ? 0 : FL_MENU_INACTIVE);
@@ -106,7 +110,8 @@ void Application::configure_content_context(fltk_writer::Fl_Paged_Writer_View& v
         const auto* picked=menu.menu()->popup(context.x,context.y,nullptr,nullptr,&menu);
         if(!picked || alive.deleted() || document_->snapshot()!=context.state) return true;
         const int action=static_cast<int>(picked->argument());
-        if(action==navigate_note) {source.select({{*jump},{*jump}});source.focus_editor();status();}
+        if(action==edit_value) content_control_dialog(control_id);
+        else if(action==navigate_note) {source.select({{*jump},{*jump}});source.focus_editor();status();}
         else if(action==open) open_hyperlink(target);
         else if(action==address) Fl::copy(target.c_str(),static_cast<int>(target.size()),1);
         else if(action==edit || action==remove) {

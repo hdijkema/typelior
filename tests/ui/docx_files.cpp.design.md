@@ -81,3 +81,6 @@ The actual Application path additionally selects/formats/replaces an owned foote
 The footer fixture is a fresh independent document exported to an owned source
 file and opened through the host. It must not pass a modified live checkpoint
 back to replace_document: imports require fresh identities at the live frontier.
+
+
+The existing owned Application workflow also runs the real local-control Cancel/OK/Undo test; no user input, preference or external service is involved.

@@ -104,3 +104,8 @@ Independent review-profile OPC tests inspect generated output with Python zipfil
 ## Book compatibility increment (Windows profile qualified)
 
 Adds the independent standard-library book OPC/roundtrip/hostile-footer test, alongside existing review/header/corpus tests. Fixtures require explicit build paths only.
+
+
+## Structured-report compatibility (implementation in qualification)
+
+The installed DOCX consumer adds the independent structured-report package and hostile variants. No private source, PDF or service dependency enters mandatory tests.

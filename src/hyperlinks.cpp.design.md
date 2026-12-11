@@ -38,3 +38,6 @@ annotations remain later scope.
 ## DOCX note parts and authored markers (2026-12-10, SDK 0.32)
 
 Generic content menus now also consult canonical note_navigation_target. Managed references offer Go to note; note text offers Return to note reference. Snapshot/widget lifetime is rechecked after popup, then existing select/focus reveals the target without editing source/history. Both kinds use the same path; unrelated cell context still falls through to table menus.
+
+
+Content context lookup also recognizes a local control atom at its before/after source caret and offers Edit value. Stable ID/snapshot/revision and widget lifetime are rechecked across the popup; nested cell controls retain ordinary table context behavior.
