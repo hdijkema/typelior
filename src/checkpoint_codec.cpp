@@ -152,7 +152,8 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         if(node.kind>MathKind::function) return true;
         return std::any_of(node.children.begin(),node.children.end(),extended_math);
     };
-    const bool science_features=!s.font_alternates.empty() || std::any_of(s.objects.begin(),s.objects.end(),[&](const auto& object) {return !object.external_image.empty() || (object.math && extended_math(*object.math));}) ||
+    const bool margin_frames=s.auto_hyphenation || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& object) {return object.geometry.relative_to_margin || object.geometry.flip_horizontal;});
+    const bool science_features=margin_frames || !s.font_alternates.empty() || std::any_of(s.objects.begin(),s.objects.end(),[&](const auto& object) {return !object.external_image.empty() || (object.math && extended_math(*object.math));}) ||
         std::any_of(s.styles.begin(),s.styles.end(),[](const auto& style) {return style.layout.suppress_auto_hyphens.has_value();}) ||
         std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return p->style.layout.suppress_auto_hyphens;});
     const bool column_features=science_features || s.page.columns!=TextColumns{} ||
@@ -226,7 +227,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(science_features ? 36 : column_features ? 35 : report_features ? 34 : book_features ? 33 : review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(margin_frames ? 37 : science_features ? 36 : column_features ? 35 : report_features ? 34 : book_features ? 33 : review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -559,6 +560,10 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(s.styles.size());for(const auto& style:s.styles) {e.number(style.id);e.number(style.layout.suppress_auto_hyphens.has_value());if(style.layout.suppress_auto_hyphens) e.number(*style.layout.suppress_auto_hyphens);}
         e.number(s.paragraphs.size());for(const auto& p:s.paragraphs) {e.number(p->id);e.number(p->style.layout.suppress_auto_hyphens);}
     }
+    if(margin_frames) {
+        e.number(s.auto_hyphenation);e.number(s.objects.size());
+        for(const auto& object:s.objects) {e.number(object.id);e.number(object.geometry.relative_to_margin);e.number(object.geometry.flip_horizontal);}
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -570,7 +575,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 36) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 37) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -1187,6 +1192,14 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number();auto found=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
             if(found==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid hyphenation paragraph owner");
             auto copy=std::make_shared<Paragraph>(**found);copy->style.layout.suppress_auto_hyphens=d.flag();*found=std::move(copy);
+        }
+    }
+    if(version>=37) {
+        s->auto_hyphenation=d.flag();if(d.count()!=s->objects.size()) throw std::invalid_argument("Margin-frame owner count mismatch");std::unordered_set<ObjectId> seen;
+        for(std::size_t i=0;i<s->objects.size();++i) {
+            const auto id=d.number();auto found=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& o) {return o.id==id;});
+            if(found==s->objects.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid margin-frame owner");
+            found->geometry.relative_to_margin=d.flag();found->geometry.flip_horizontal=d.flag();
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

@@ -307,3 +307,8 @@ SDK 0.37.1 / writer 0.19.1 pin the Word-reference column-flow correction; rebuil
 ## Scientific SDK consumer pin
 
 Installed tests now require SDK 0.38.0 (and the corresponding writer where used), so the formula/image/font-policy ABI cannot be mixed with historical static binaries.
+
+
+## Margin-frame consumer pin
+
+Installed consumers require SDK 0.39.0 / matching writer for the extended frame/document policy ABI. Synthetic margin packages and owned native input extend the application/DOCX checks; no private file becomes a CTest input.

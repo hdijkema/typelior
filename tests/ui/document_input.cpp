@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <chrono>
 #include <iostream>
+#include <string_view>
 using namespace turjan;
 using fltk_writer::Fl_Paged_Writer_View;
 namespace {
@@ -60,7 +61,7 @@ void type(Fl_Widget& widget,char value) {
 // a private read-only file can use the identical path without source-name logic.
 int main(int argc,char** argv) {
     try {
-        require(argc==2,"Supply one explicit read-only DOCX path");typelior_test::NativeEvents input;
+        require(argc==2 || (argc==3 && std::string_view(argv[2])=="--all-stories"),"Supply an explicit read-only DOCX path and optional --all-stories");typelior_test::NativeEvents input;
         auto document=std::make_shared<Document>(import_docx(typelior::read_docx_file(argv[1])).checkpoint);const auto original=document->snapshot();
         typelior::FontCatalog fonts(true);fonts.ensure_document(original);
         auto session=std::make_shared<LayoutSession>(document,fonts.bindings());
@@ -95,17 +96,21 @@ int main(int argc,char** argv) {
         require(left->editor().selected_text().size()>before.size(),"Document Ctrl+A selected only the current paragraph");
         phase="whole-document replacement/Undo";left->insert_text("Owned replacement");ready(*left,*right);document->undo();ready(*left,*right);
         require(document->snapshot()->paragraphs==original->paragraphs && document->snapshot()->objects.size()==original->objects.size(),"Whole-document replacement Undo lost source objects");
-        for(auto kind:{StoryKind::header,StoryKind::footer,StoryKind::text_box}) {
+        std::vector<StoryId> checked;
+        for(const auto& story:original->stories) {
+            const auto kind=story.kind;
+            if(kind!=StoryKind::header && kind!=StoryKind::footer && kind!=StoryKind::text_box && !(argc==3 && (kind==StoryKind::footnote || kind==StoryKind::endnote))) continue;
+            if(argc==2 && std::any_of(checked.begin(),checked.end(),[&](auto id) {return find_story(*original,id).kind==kind;})) continue;
             ParagraphId target=0;
             for(const auto& page:left->layout()->pages) for(const auto& line:page.lines)
-                if(!target && find_story(*document->snapshot(),line.story).kind==kind && !find_paragraph(*document->snapshot(),line.paragraph).text.empty()) target=line.paragraph;
-            if(!target) continue;phase=kind==StoryKind::header ? "header hit/edit" : kind==StoryKind::footer ? "footer hit/edit" : "frame hit/edit";click(*left,target);
+                if(!target && line.story==story.id && !find_paragraph(*document->snapshot(),line.paragraph).text.empty()) target=line.paragraph;
+            if(!target) continue;checked.push_back(story.id);phase="secondary story hit/edit";click(*left,target);
             typelior_test::NativeEvents::key(*left->child(0),'a',FL_CTRL);left->insert_text("Owned story edit");ready(*left,*right);
             require(find_paragraph(*right->layout()->document,target).text=="Owned story edit","Shared secondary story edit was lost");
             document->undo();ready(*left,*right);require(document->snapshot()->paragraphs==original->paragraphs && document->snapshot()->fields.size()==original->fields.size(),"Secondary story Undo lost source or fields");
         }
         const auto saved=import_docx(export_docx(document->snapshot()).bytes).checkpoint.state;
         require(saved->paragraphs.size()==original->paragraphs.size() && saved->objects.size()==original->objects.size() && saved->fields.size()==original->fields.size(),"Native document save/reopen lost content");
-        first.hide();second.hide();std::cout<<"PASS native burst typing, whole-document selection/replacement, footer/frame editing, shared views, Undo and strict save/reopen\n";
+        first.hide();second.hide();std::cout<<"PASS native burst typing, whole-document selection/replacement, "<<checked.size()<<" secondary stories, shared views, Undo and strict save/reopen\n";
     }catch(const std::exception& error) {std::cerr<<phase<<": "<<error.what()<<'\n';return 1;}
 }

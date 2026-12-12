@@ -13,6 +13,11 @@ The preceding dispatcher/global event payload is restored by scope; system input
 clipboard, preferences and user recovery stores are untouched. A bounded settle
 loop requires the exact published revision before geometry is read.
 
+Optional --all-stories checks every rendered nonempty secondary story, including
+each footnote/endnote, instead of the default first header/footer/textbox per kind.
+This bounds the established large-book probe while qualifying every sidebar and
+note in smaller documents. Every edit is undone before the next story is targeted.
+
 This tests native widget behavior at the selected zoom; it is not OS input injection,
 IME/clipboard qualification, full DPI stress, application packaging or a p95 benchmark.
 

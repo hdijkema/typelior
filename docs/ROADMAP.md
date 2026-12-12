@@ -12,6 +12,38 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Margin-frame document increment (2026-12-12)
+
+1. Retain the supplied document's editable sidebars and document policy.
+   - [x] Margin-relative origin, rectangular reflection, theme fill/outline and fixed extents.
+   - [x] Preserve automatic-hyphenation setting without implying dictionary-based layout support.
+2. Paginate and qualify complete document behavior.
+   - [x] Stabilize page-local sidebar exclusions, including preceding source paragraphs and footnotes.
+   - [x] Synthetic admission, recovery, history, native input and repeated save/PDF checks.
+   - [x] Compare the actual three-page Word reference and record remaining differences.
+3. Deliver the integrated increment.
+   - [x] Source/installed regressions, adjacent designs, ADR, QUALITY and fresh preview.
+
+Both sidebars, all three footnotes and the PAGE footer are editable in two shared
+native views. Original/edited routes retain every paragraph, physical box and page
+pixel through three strict saves. All 155 source/installed CTest entries pass.
+Earlier real-file acceptance inputs remain passing regressions. See QUALITY and
+writer ADR 115 for the bounded profile and independently measured evidence.
+
+Remaining reference work:
+
+- [ ] Dictionary-based automatic hyphenation and Word line/page-break equivalence.
+
+The Word reference has three pages; native rendering uses four, with the final
+word on page four. Retaining the source hyphenation setting does not implement its
+dictionary breaks. Do not change authored fonts, margins or source to force three
+pages. This increment does not close the general floating-object/typography plan.
+
+Dependency delivery: engine **5d644b8 (0.39.0)** and writer **44e56a0 (0.21.0)**,
+both pushed before the host. Qualified preview:
+`build/preview-sidebars-20261212/typelior.exe`, copied byte-for-byte from the tested
+source application; it is not launched automatically.
+
 ## Scientific-document package delivered (2026-12-12)
 
 1. Retain the supplied document's authored semantics.

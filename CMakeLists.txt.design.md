@@ -485,3 +485,8 @@ SDK 0.37.1 / writer 0.19.1 pin the Word-reference column-flow correction; rebuil
 ## Scientific document delivery
 
 SDK 0.38.0 / writer 0.20.0 pin the scientific AST/image ABI. Native science fixture/profile and independent OPC tests extend source qualification; no private document is a CTest input.
+
+
+## Margin-relative sidebar increment
+
+The source application requires SDK 0.39.0 / writer 0.21.0. Independent margin fixture, complete headless profile and serial owned native input extend the Windows qualification without reading private files in CTest.

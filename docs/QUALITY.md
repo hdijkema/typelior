@@ -1,5 +1,65 @@
 # Word parity and improvement: qualification targets
 
+## Margin-sidebar document acceptance (2026-12-12)
+
+SDK **0.39.0**, writer **0.21.0**, Windows source and installed consumers.
+The private reference has fourteen body paragraphs, two editable rectangular
+sidebars with four paragraphs, three footnotes and a PAGE footer: 23 canonical
+paragraphs in total. Its Word PDF has three pages. Originals remain read-only
+and untracked; private artifacts are under `build/data-essay-compatibility/`.
+
+Implemented: margin-relative physical origins, upright reflected rectangles,
+fixed extents/insets, theme-to-RGB fill/outline normalization and retention of the
+automatic-hyphenation setting. Page-local exclusions stabilize alongside page
+fields within eight immutable trials. Earlier source text and a continuation
+starting on the preceding page wrap beside a later source anchor. End-of-paragraph
+anchors follow their final physical line. Existing footnote reservation, source
+ownership, page rendering and widget editing remain the authorities.
+
+Acceptance evidence:
+
+- Original and edited routes each pass three strict DOCX generations, with four
+  native pages, 23 paragraphs and zero layout issues. Independent ZIP/XML inventory
+  retains every body/sidebar/note/footer paragraph, both physical origins/extents,
+  automatic-hyphenation setting and frame ownership. Every independent story is
+  edited, undone/redone, saved and recovered; moving a sidebar also uses the
+  ordinary command/history path.
+- Retained line geometry and independently rendered Poppler pixels are identical
+  on **all four pages** across each route's three generations. Raw unclipped frame
+  ink fits its fixed extent; authored trailing empty paragraphs are allowed without
+  inventing visible ink. This establishes preservation, not Word pixel equality.
+- Synthetic OPC checks cover theme RGB and no duplicated VML fallback; negatives
+  reject mixed origins, visible effects, actual autofit, rotation, missing theme
+  colors, empty RGB, tint and transparency. Conditional checkpoint v37 retains
+  margin/reflection flags and hyphenation policy with identity validation; older
+  documents keep their previous encoding.
+- Two owned native windows pass pointer/burst typing, whole-document Ctrl+A and
+  replacement/Undo, plus selection/replacement/Undo in **all six nonempty secondary
+  stories**: both textboxes, three footnotes and the footer. The shared revision
+  and strict save/reopen are checked. No OS clipboard/input, user Word instance,
+  preferences or ordinary recovery store is accessed.
+- Earlier private strict-render regressions pass: evaluation 2 pages/43 paragraphs;
+  memo 7/218; book 309/4803; structured report 11/225; equal-column short document
+  1/42; scientific document 4/53. All report zero layout issues.
+- All **155 CTest entries pass**: source application/model/native **64**,
+  installed layout/PDF **59**, installed viewport **17**, installed DOCX **12**,
+  writer **2**, core **1**. Matching static source and installed consumers were
+  rebuilt before the campaign. Final native qualification covers all six secondary
+  stories; the final repeat-save campaign uses fresh isolated output directories.
+
+Visual inspection compares every native and Word page. Both sidebar colors,
+origins and fixed boxes match the reference appearance; text remains visible and
+returns below each box. **Word layout remains different:** dictionary-selected
+automatic hyphenation is not implemented. Retaining its setting does not produce
+Word's breaks, and font/line metrics still differ. The final body word continues
+onto native page four, whereas Word fits the document on three pages. No authored
+font, margin, anchor or paragraph is changed to force a page-count match.
+
+Mixed section vertical margins, two simultaneously usable wrap sides, visible
+shape effects, arbitrary transforms/origins and general automatic hyphenation
+remain outside this bounded profile. Designs accompany changed sources; writer
+ADR 115 records the Make or Reuse Open Source decision with no new dependency.
+
 
 ## Scientific-document acceptance (2026-12-12)
 

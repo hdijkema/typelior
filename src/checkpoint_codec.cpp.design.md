@@ -285,3 +285,8 @@ historical format contracts remain part of the regression suite.
 ## Authored font alternatives (scientific profile)
 
 The v36 tail also retains the owning font-alternative map. Duplicate keys, excessive counts, cycles and invalid family values reject before publication. Earlier checkpoint versions decode an empty map. Declared aliases alone select v36, even when the current machine has the requested font.
+
+
+## Margin-relative sidebar increment
+
+Conditional v37 carries document automatic-hyphenation policy and identity-checked per-object margin/reflection flags. Ordinary v1..36 documents retain historical encodings; new flags/policy alone select v37 and all preceding feature tails. Duplicate/missing owners, conflicting origin flags and nonboolean values reject before publication.
