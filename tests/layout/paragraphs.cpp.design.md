@@ -49,3 +49,8 @@ A two-line synthetic paragraph with left=-142, right=-284 and first=-72 must pro
 ## Additional compatibility boundaries
 
 The former blanket rejection of discretionary hyphens is replaced by positive geometry evidence: an interior soft hyphen has no advance/ink, a constrained break paints the actual hyphen glyph while preserving the original UTF-8 byte interval and text. Other unsupported break controls still reject without rewriting source.
+
+
+## Actual Word-reference correction
+
+The ordinary 80-twip after / 20-twip before boundary now requires an 80-twip gap. The former additive 100-twip assertion characterized an incorrect basic profile; the Word-reference correction uses maximum spacing without changing authored values.

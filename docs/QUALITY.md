@@ -1,5 +1,72 @@
 # Word parity and improvement: qualification targets
 
+
+## Scientific-document acceptance (2026-12-12)
+
+SDK **0.38.0**, writer **0.20.0**, Windows source and installed consumers.
+The private supplied reference contains 53 body paragraphs, eleven structured
+OMML expressions, 27 bookmarks, one externally linked picture without embedded
+pixels, and two authored alternative font families. Its accompanying Word PDF has
+four pages. Originals remain read-only and untracked; SHA-256 values match their
+initial values. Private artifacts are under ignored
+`build/science-document-compatibility/`.
+
+Implemented: fractions, superscripts/subscripts, indexed roots, arrays retaining
+empty rows, display containers/centering, real HarfBuzz MATH constants and vertical
+glyph variants, offline image URI retention/placeholder and square/largest body
+wrapping, standard fontTable/altName policy, inherited/direct hyphen suppression,
+and informational normalization of inactive section protection. Source XML and
+installed fonts are never translated into an image or downloaded resource. Formula
+editing remains the existing whole-AST set_math API; a visual equation composer is
+not delivered by this increment.
+
+The actual Word comparison exposed and corrected character-style toggle semantics,
+complex-script toggle comparison and ordinary maximum paragraph spacing. Empty
+array rows now reserve exact natural face metrics. These are generic rules with
+independent synthetic controls, not private-document offsets or font replacements.
+
+Acceptance evidence:
+
+- Original and atomically text-edited routes each pass recovery and three strict
+  DOCX generations, with four native pages, 53 paragraphs and zero layout issues.
+  Independent ZIP/XML inventory retains every plain paragraph, all eleven semantic
+  formula trees/display container, both font alternatives and the exact offline
+  image relationship. All 27 bookmark names and paragraph/UTF-8 endpoints survive.
+- Both routes retain exact line geometry and independently rendered Poppler pixels
+  on **all four pages** between generations. This proves stable roundtripping,
+  not pixel equality with Word. The separate scientific harness verifies formula
+  replacement, deletion, Undo/Redo, edited recovery, inherited-false override and
+  long wrapped source continuation across pages without gaps/duplication.
+- Two fixture-owned native views of the complete original pass pointer/burst
+  typing, Ctrl+A, replacement/Undo, shared revision and strict save/reopen. No user
+  Word instance, normal recovery/preferences, OS clipboard/input or external HTTP
+  target is used.
+- All **151 current CTest contracts pass**: source application/model/native **61**,
+  installed layout/PDF **59**, installed viewport **17**, installed DOCX **11**,
+  writer **2**, core **1**. The first broad layout run passed 57/59; its old cell-link
+  assertion still required additive 100+100 spacing. After correcting that expected
+  gap to max(100,100), the affected layout and dependent independent PDF controls
+  both pass. No unrelated successful suite was needlessly rerun.
+- Earlier private document regressions still pass strict rendering: evaluation
+  2 pages/43 paragraphs; memo 7/218; book 309/4803; structured report 11/225;
+  equal-column short document 1/42. All report zero layout issues. Timings and
+  unredacted local inventories remain only in ignored artifacts.
+
+Visual QA inspected all native and Word pages. Text and formulas are visible,
+wrapping returns below the offline picture, and no clipped/overlapping source ink
+was found. **Word layout is still not exact:** mathematical argument sizing and
+operator spacing differ; some line/page breaks remain different. For example,
+Word keeps the final bullet on page three while the native version continues it
+on page four. The font/argument policy must be refined independently; matching
+four pages is not a Word-equivalence claim. General equation alignment/assemblies,
+embedded font files, cached linked pictures, other wrap sides and arbitrary rich
+floating-object combinations remain outside this bounded profile.
+
+Designs accompany every changed source. Writer ADR 114 records Make or Reuse Open
+Source: reuse existing HarfBuzz MATH and Cairo, add compact canonical box/flow
+composition, and keep OS font choice in the host. No new external dependency or
+build download is introduced.
+
 Ambition: become equivalent to or better than Microsoft Word as a native standalone
 word processor. This is a product target, not a claim about today's preview. Track
 each capability and its measured evidence; a successful small fixture does not
@@ -46,6 +113,9 @@ The initial step 3.1 body profile now has actual full line/page flow, hit/select
 geometry and canonical bitmap/PDF proof; see [current progress](ROADMAP.md#stage3-phase-3-progress-basic-layout-and-native-viewport-delivered).
 This establishes bounded native-engine evidence, not Word layout equality or an
 interactive paginated editor. Advanced object/review and performance gates stay open.
+
+Dependency delivery: engine **36d0319 (0.38.0)** and writer **68d02e0 (0.20.0)**, both pushed before the host. Qualified preview: `build/preview-scientific-20261212/typelior.exe`; it is copied byte-for-byte from the tested source application and is not launched automatically.
+
 
 ## Actual installed-font evidence
 

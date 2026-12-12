@@ -57,3 +57,8 @@ ensure_document now retains explicit NoteMarker fonts as well as paragraph/defau
 ## Memo compatibility increment (qualified Windows profile)
 
 Used list marker appearance now participates in explicit immutable font resolution alongside paragraph runs and note markers. Font availability remains a host concern; the standalone engine receives concrete bytes/faces.
+
+
+## Authored font alternatives (scientific profile)
+
+ensure_document installs the current snapshot's explicit font alternatives. When policy changes, cached alias bindings are retired while real installed/bundled families remain valid. load first prefers a real available authored family, otherwise follows its validated alternative chain and returns immutable exact font bytes under the original binding identity. No style name is rewritten, unknown families without an authored alternative still fail visibly, and no external font file is opened by a document-controlled path. This supports standard DOCX altName without a per-document font-name special case.

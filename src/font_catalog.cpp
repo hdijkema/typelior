@@ -31,6 +31,7 @@ std::string utf8(const std::wstring& value) {
 #endif
 }
 struct FontCatalog::Data {
+    std::map<std::string,std::string> alternatives;
     std::vector<std::string> families;
     std::vector<FontBinding> bindings = preview_fonts();
     std::size_t generation = 0;
@@ -82,6 +83,13 @@ void FontCatalog::ensure(const CharacterStyle& style) {
 // Preview callers retain only their returned resource, not the document catalog.
 FontBinding FontCatalog::load(const CharacterStyle& style) const {
     for (const auto& binding : data_->bindings) if (binding.family == style.family && binding.bold == style.bold && binding.italic == style.italic) return binding;
+    if(std::find(data_->families.begin(),data_->families.end(),style.family)==data_->families.end()) {
+        const auto alternative=data_->alternatives.find(style.family);
+        if(alternative!=data_->alternatives.end()) {
+            auto resolved=style;resolved.family=alternative->second;
+            auto binding=load(resolved);binding.family=style.family;return binding;
+        }
+    }
 #ifdef _WIN32
     const auto known = data_->indexes.find(style.family);
     if (known == data_->indexes.end()) throw std::invalid_argument("Font family is unavailable: " + style.family);
@@ -145,6 +153,15 @@ FontBinding FontCatalog::load(const CharacterStyle& style) const {
 
 // Only used defaults/direct spans need bytes; unused definitions remain metadata.
 void FontCatalog::ensure_document(const Snapshot& state) {
+    if(data_->alternatives!=state->font_alternates) {
+        // Retire only fallback bindings when switching document policy. Actual
+        // installed/bundled families remain valid immutable resources.
+        std::erase_if(data_->bindings,[&](const auto& binding) {
+            return std::find(data_->families.begin(),data_->families.end(),binding.family)==data_->families.end() &&
+                (data_->alternatives.contains(binding.family) || state->font_alternates.contains(binding.family));
+        });
+        data_->alternatives=state->font_alternates;++data_->generation;
+    }
     for (const auto& paragraph : state->paragraphs) {
         ensure(paragraph->style.character);
         for (const auto& span : paragraph->characters) ensure(span.style);

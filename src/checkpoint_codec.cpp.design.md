@@ -268,3 +268,20 @@ Conditional checkpoint v34 appends local control metadata, index definitions and
 ## Equal-width text columns (SDK 0.37 / writer 0.19)
 
 Conditional checkpoint version 35 appends global/final/per-paragraph section column values after the unchanged v34 tail. Count, owner IDs, section flags and final model validation reject mismatched data. Documents without column metadata retain earlier encoding versions.
+
+
+## Conditional scientific checkpoint v36
+
+A new MathKind, linked-image URI or authored hyphenation-suppression policy selects
+v36 and all preceding feature tails. Old documents retain their previous bytes.
+The existing v32 AST encoding stays recursive; only v36 permits appended node
+kinds. The v36 tail carries identity-checked image URI, optional named-style policy
+and resolved paragraph policy registries. Decoder rejects missing/duplicate owners,
+unknown enum/boolean values, invalid trees and trailing data before publication.
+Exact recovery and repeated DOCX/raster proofs are owned by science_profile.cpp;
+historical format contracts remain part of the regression suite.
+
+
+## Authored font alternatives (scientific profile)
+
+The v36 tail also retains the owning font-alternative map. Duplicate keys, excessive counts, cycles and invalid family values reject before publication. Earlier checkpoint versions decode an empty map. Declared aliases alone select v36, even when the current machine has the requested font.

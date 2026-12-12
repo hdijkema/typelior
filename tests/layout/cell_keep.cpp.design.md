@@ -11,3 +11,8 @@ See engine TABLE-ROW-CONTINUATIONS.md and writer ADR 083 for behavior and limits
 
 A paragraph-gap case verifies measured before/after spacing across a continuation;
 link reservation neither discards nor repeats those authored gaps.
+
+
+## Word paragraph-distance correction
+
+The linked-heading fixture retains 100-twip after and 100-twip before amounts. Its following baseline now advances by one 200-twip line plus their 100-twip maximum (300), rather than the historical additive 400. Canonical source amounts, keep preference, page reservations and searchable PDF text remain checked.

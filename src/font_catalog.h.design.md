@@ -30,3 +30,8 @@ generation. It reuses an existing exact binding where possible and otherwise loa
 the same byte/index/axes/effect/fallback plan transiently. It is const but still
 GUI-thread-only due to the host OS adapter. ensure is the only persistent catalog
 publication path; previews can discard returned resources without relayout.
+
+
+## Authored font alternatives (scientific profile)
+
+Document loading now admits document-authored alternative family policy. ensure_document synchronizes and invalidates alias resources as needed; load may resolve a missing requested family through that policy while preserving FontBinding.family. Raw load without a preceding document policy retains the previous explicit unavailable-font failure. Snapshot names remain unchanged across save/recovery.

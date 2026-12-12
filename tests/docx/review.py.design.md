@@ -10,3 +10,6 @@ Layout, native pointer/keyboard behavior, field recomputation, recovery and visu
 ## Book compatibility increment (Windows profile qualified)
 
 The old nonzero-padding negative is now a supported frame feature; a nonhorizontal direction remains a meaningful unsupported case. Rotation/math/property failures remain explicit.
+
+
+The unknown-math negative control now uses limLow: fractions belong to the admitted scientific subset, while limit structures still reject explicitly.

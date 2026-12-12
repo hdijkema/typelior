@@ -234,6 +234,25 @@ def qualify_character_styles(executable, folder):
     assert props.find(f"{{{W}}}color").get(f"{{{W}}}val") == "C00000"
     plain = runs["Plain "].find(f"{{{W}}}rPr")
     assert plain is None or plain.find(f"{{{W}}}b") is None, "A plain run inherited the character style"
+    # A character style toggles an already-bold/italic paragraph base. Direct
+    # run properties apply afterwards and may restore bold independently.
+    parent = '<x:style x:type="paragraph" x:styleId="Parent"><x:name x:val="Parent"/><x:rPr><x:b/><x:i/></x:rPr></x:style>'
+    body = '<x:p><x:pPr><x:pStyle x:val="Parent"/></x:pPr><x:r><x:rPr><x:rStyle x:val="Accent"/></x:rPr><x:t>Toggle off</x:t></x:r><x:r><x:rPr><x:rStyle x:val="Accent"/><x:b/></x:rPr><x:t>Direct wins</x:t></x:r></x:p>'
+    toggle = folder / "character-style-toggle.docx"
+    toggle.write_bytes(package(body, extra=[("content/styles.xml", styles(parent)), ("content/_rels/main.xml.rels", styles_rel)]))
+    for cycle in range(2):
+        target = folder / f"character-style-toggle-{cycle}.docx"; run(executable, "inspect", toggle, target)
+        with zipfile.ZipFile(target) as archive:
+            root = ET.fromstring(archive.read("word/document.xml"))
+        runs = {"".join(r.itertext()): r for r in root.iter(f"{{{W}}}r")}
+        properties = runs["Toggle off"].find(f"{{{W}}}rPr")
+        assert properties.find(f"{{{W}}}b").get(f"{{{W}}}val") == '0'
+        assert properties.find(f"{{{W}}}i").get(f"{{{W}}}val") == '0'
+        properties = runs["Direct wins"].find(f"{{{W}}}rPr")
+        bold = properties.find(f"{{{W}}}b")
+        assert bold is None or bold.get(f"{{{W}}}val", '1') != '0'
+        assert properties.find(f"{{{W}}}i").get(f"{{{W}}}val") == '0'
+        toggle = target
     cyclic = folder / "character-style-cycle.docx"
     cyclic.write_bytes(build('<x:style x:type="character" x:styleId="A"><x:basedOn x:val="B"/></x:style>'
                              '<x:style x:type="character" x:styleId="B"><x:basedOn x:val="A"/></x:style>', style="A"))

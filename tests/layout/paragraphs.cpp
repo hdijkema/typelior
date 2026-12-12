@@ -118,8 +118,8 @@ void scenarios(const FontFace& face, const FontFace& latin_only, const FontFace&
     const auto spaced_lines = lines(spaced);
     require(spaced_lines.size() == 3 && spaced_lines[0]->left == 1800 && spaced_lines[1]->left == 1920 &&
             spaced_lines[0]->top == 1500, "Hanging indent or initial spacing changed");
-    require(std::abs(spaced_lines[2]->top - (spaced_lines[1]->top + spaced_lines[1]->height + 100)) < .001,
-            "Paragraph before/after spacing did not combine according to the basic profile");
+    require(std::abs(spaced_lines[2]->top - (spaced_lines[1]->top + spaced_lines[1]->height + 80)) < .001,
+            "Adjacent paragraph before/after spacing did not collapse to the maximum");
     require(std::abs(spaced_lines[2]->left + spaced_lines[2]->width / 2 - 11906 / 2.) < .001,
             "Center alignment did not use physical page coordinates");
 

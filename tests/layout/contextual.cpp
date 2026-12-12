@@ -32,7 +32,7 @@ void body(const std::vector<FontBinding>& fonts,const std::filesystem::path& out
         const auto snapshot=d.snapshot(); const auto result=layout_document(snapshot,fonts);
         require(result.issues.empty(),"Contextual body layout has issues");
         const auto& a=line(result,1);const auto& b=line(result,second);
-        const double expected=mode==0 ? 40 : mode==5 ? 80 : mode==1 || mode==3 ? 0 : 440;
+        const double expected=mode==0 ? 40 : mode==5 ? 80 : mode==1 || mode==3 ? 0 : 240;
         close(b.top-a.top-a.height,expected,"Same-style contextual gap differs from the declared one-sided/both-sided rule");
         require(d.snapshot()==snapshot && find_paragraph(*snapshot,second).style.layout.space_before==240,"Layout rewrote authored spacing");
         const auto imported=import_docx(export_docx(snapshot).bytes);
@@ -63,11 +63,11 @@ void cells(const std::vector<FontBinding>& fonts) {
             const auto result=layout_document(d.snapshot(),fonts); require(result.issues.empty(),"Contextual cell flow has issues");
             const auto& b=line(result,second);const LineBox* last=&line(result,first);
             for(const auto& page:result.pages) for(const auto& l:page.lines) if(l.paragraph==first) last=&l;
-            close(b.top-last->top-last->height,enabled ? 0 : 440,"Cell contextual gap differs from body rule");
+            close(b.top-last->top-last->height,enabled ? 0 : 240,"Cell contextual gap differs from body rule");
             heights.push_back(result.pages.back().cells.back().height);
             if(direction) { const auto widths=table_content_widths(*d.snapshot(),table,5760,fonts);require(!widths.empty(),"Rotated AutoFit lost contextual cell"); }
         }
-        if(!direction) close(heights[0]-heights[1],880,"Auto row measurement used authored instead of effective spacing");
+        if(!direction) close(heights[0]-heights[1],480,"Auto row measurement used authored instead of effective spacing");
     }
     Document d;
     d.edit("Keep contextual chain",[](Edit& edit) {
@@ -102,7 +102,7 @@ void fragments_and_boundaries(const std::vector<FontBinding>& fonts) {
             const LineBox* previous=nullptr;
             for(const auto& l:page.lines) if(l.story==cell) {
                 require(consumed<ids.size() && l.paragraph==ids[consumed++],"Split row lost/duplicated paragraph order");
-                if(previous) close(l.top-previous->top-previous->height,enabled ? 0 : 320,"Fragment restored suppressed spacing");
+                if(previous) close(l.top-previous->top-previous->height,enabled ? 0 : 200,"Fragment restored suppressed spacing");
                 previous=&l;
             }
         }

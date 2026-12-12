@@ -17,3 +17,8 @@ geometry contracts, not live Word, every compatibility mode or performance proof
 The reduced font fixture uses a direct tracking change rather than requesting an unsupplied bold face. Both one-sided residual directions are tested. Additional synthetic split rows assert paragraph order, per-page gaps and reduced page count; nested tables and separate cells must keep identical line/cell geometry when no direct paragraph adjacency exists.
 
 The rotated gap assertion uses the last line of the preceding paragraph: compact rotated words may wrap into several columns. Measuring from its first line incorrectly included its own remaining lines as spacing; the original failed probe is retained in the qualification journal.
+
+
+## Actual Word-reference correction
+
+Disabled-context and unequal-style boundaries now require the ordinary maximum (240 rather than additive 440 twips). Contextual suppression examples retain their existing one-/both-sided rules. Cell row deltas and split fragments use the same maximum, while nested table/story boundaries remain independent.

@@ -79,7 +79,7 @@ def qualify(executable, folder):
     cases = [
         ('missing-property', 'metadata/custom.xml', 'name="Status"', 'name="Other"', 3, 'missing-document-property'),
         ('typed-property', 'metadata/custom.xml', 'vt:lpwstr', 'vt:bool', 3, 'custom-property-type'),
-        ('unknown-math', 'content/main.xml', 'm:rad', 'm:f', 3, 'math-structure'),
+        ('unknown-math', 'content/main.xml', 'm:rad', 'm:limLow', 3, 'math-structure'),
         ('field-without-separator', 'headers/default.xml', '<q:fldChar q:fldCharType="separate"/>', '', 1, None),
     ]
     for name, part, old, new, expected, code in cases:

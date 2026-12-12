@@ -1074,3 +1074,6 @@ parts remain the next joint file gate; see ROADMAP, QUALITY and writer ADR 107.
 ## Managed DOCX notes (2026-12-10, SDK 0.32)
 
 SDK 0.32 / writer 0.14 reuse canonical managed notes for strict DOCX parts, source marker styling and local input/history. Context menus offer Go to note/Return to note reference with copied positions and snapshot/widget guards. Optional markers use conditional v30 recovery; no SQLite schema changes. The actual target note-only derivative passes two strict cycles, while the original still rejects its header. See ADR 108, ROADMAP and QUALITY.
+
+
+Scientific documents reuse typed engine MathNode boxes and offline linked-image geometry. docx_fonts owns standard font-alternative metadata, the host FontCatalog owns actual OS choice, and conditional checkpoint v36 retains it. No widget-specific formula/XML logic is added. See writer ADR 114 and the consolidated ROADMAP/QUALITY for scope and measured acceptance.

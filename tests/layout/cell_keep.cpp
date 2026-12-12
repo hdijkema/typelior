@@ -93,7 +93,7 @@ int main(int argc,char** argv) {
     const auto heading_page=page_at(gaps,ids[1]); require(heading_page==page_at(gaps,ids[2]),"Paragraph gaps broke a feasible cell link");
     const LineBox* heading_line=nullptr; const LineBox* following_line=nullptr;
     for(const auto& line:gaps.pages[heading_page].lines) { if(line.paragraph==ids[1] && !line.first) heading_line=&line; if(line.paragraph==ids[2] && !line.first) following_line=&line; }
-    require(heading_line && following_line && std::abs(following_line->top-heading_line->top-400)<.001,"Cell link discarded or repeated paragraph before/after gaps");
+    require(heading_line && following_line && std::abs(following_line->top-heading_line->top-300)<.001,"Cell link did not preserve the maximum of adjacent paragraph distances");
     renderer.write_pdf(gaps,directory/"spacing.pdf");
     ids.clear(); auto conflict=fixture({{numbered("Kept",7),true,true,true},{numbered("Next",2),false,true,true}},ids);
     const auto relaxed=layout_document(conflict->snapshot(),fonts); validate(relaxed,ids);

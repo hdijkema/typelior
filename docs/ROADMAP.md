@@ -1,6 +1,6 @@
 # Shared roadmap: Turjan++, fltk-writer and Typelior
 
-Updated 2026-12-11. **This is the single planning document.** It contains the
+Updated 2026-12-12. **This is the single planning document.** It contains the
 shared development phases, detailed table/formatting/floating/DOCX plans and the
 phase-delivery journals. The superseded plan files have been removed.
 Test evidence remains in [QUALITY.md](QUALITY.md); API contracts and architecture
@@ -11,6 +11,28 @@ established IDs and supported scope. Dated delivery records later in this file
 are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
+
+## Scientific-document package delivered (2026-12-12)
+
+1. Retain the supplied document's authored semantics.
+   - [x] Fractions, scripts, indexed roots, arrays and display OMML.
+   - [x] Inert external picture reference and paragraph square text wrapping.
+   - [x] Hyphenation-suppression policy and inactive section protection.
+2. Qualify complete read/edit/write behavior.
+   - [x] Synthetic positive/negative OPC, recovery, geometry and native input tests.
+   - [x] Original and edited repeated saves; independent inventory and Word-PDF comparison.
+   - [x] Correct character-style toggles, paragraph gap collapse and display centering.
+   - [ ] Refine Word mathematical argument sizing/operator spacing and remaining line/page-break differences.
+3. Deliver the integrated increment.
+   - [x] Source/installed regressions, module designs, ADR, QUALITY and preview.
+
+The linked image has no embedded resource. Preserve its URI without network access
+and show its physical placeholder; do not infer missing pixels from the Word PDF.
+Formula source remains structured; a full interactive visual equation editor and
+unbounded OpenType mathematical assemblies remain separate capabilities.
+
+Dependency delivery: engine **36d0319 (0.38.0)** and writer **68d02e0 (0.20.0)**, both pushed before the host. Qualified preview: `build/preview-scientific-20261212/typelior.exe`; it is copied byte-for-byte from the tested source application and is not launched automatically.
+
 
 ## Word column-reference correction delivered (2026-12-11)
 

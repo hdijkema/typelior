@@ -22,6 +22,8 @@ public:
     // Load owning resources without retaining them or changing generation; previews
     // can discard these bytes without expanding the document's resource catalog.
     turjan::FontBinding load(const turjan::CharacterStyle& style) const;
+    // Apply validated document altName policy only for unavailable families;
+    // bindings keep authored names and alias caches retire when policy changes.
     void ensure_document(const turjan::Snapshot& state);
     std::vector<turjan::FontBinding> bindings() const;
     std::size_t generation() const;

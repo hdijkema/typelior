@@ -76,3 +76,8 @@ The intentionally empty unsupported drawing still rejects with exit 3; its preci
 ## Memo integration qualification
 
 The used nondecimal higher-level negative case now expects numbering-format, since decimal hierarchy itself is supported. The independent memo fixture supplies positive style-bound hierarchy coverage; Roman formats remain explicitly unsupported.
+
+
+## Actual Word-reference correction
+
+The character-style fixture now includes an already-bold/italic paragraph. A derived character-style chain must toggle both off; an explicit direct bold run restores bold afterwards. Independent XML checks repeat after two generations, catching absolute-style application and false complex-script toggle diagnostics.
