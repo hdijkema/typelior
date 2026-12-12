@@ -342,3 +342,8 @@ Installed tests now require SDK 0.38.0 (and the corresponding writer where used)
 ## Margin-frame consumer pin
 
 Installed consumers require SDK 0.39.0 / matching writer for the extended frame/document policy ABI. Synthetic margin packages and owned native input extend the application/DOCX checks; no private file becomes a CTest input.
+
+
+## SDK 0.40 / writer 0.22
+
+Matching static rebuilds are required for new paragraph fill/spacing and derived publication/measurement data. Engine core owns document_index; layout owns paragraph_cache. Host CTest adds independent repeated-image/paragraph fixtures, cold-versus-cached phase measurement and serial owned native event-to-flush checks. Installed consumers require the same SDK generation; normal configuration adds no downloads.

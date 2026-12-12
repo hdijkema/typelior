@@ -152,7 +152,11 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         if(node.kind>MathKind::function) return true;
         return std::any_of(node.children.begin(),node.children.end(),extended_math);
     };
-    const bool margin_frames=s.auto_hyphenation || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& object) {return object.geometry.relative_to_margin || object.geometry.flip_horizontal;});
+    std::unordered_set<const ImageData*> resources;bool shared_images=false;
+    for(const auto& object:s.objects) if(object.image && !resources.insert(object.image.get()).second) shared_images=true;
+    const bool large_features=shared_images || std::any_of(s.styles.begin(),s.styles.end(),[](const auto& style) {return style.layout.auto_before || style.layout.auto_after || style.layout.background;}) ||
+        std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {const auto& layout=p->style.layout;return layout.auto_before || layout.auto_after || layout.background!=automatic_color;});
+    const bool margin_frames=large_features || s.auto_hyphenation || std::any_of(s.objects.begin(),s.objects.end(),[](const auto& object) {return object.geometry.relative_to_margin || object.geometry.flip_horizontal;});
     const bool science_features=margin_frames || !s.font_alternates.empty() || std::any_of(s.objects.begin(),s.objects.end(),[&](const auto& object) {return !object.external_image.empty() || (object.math && extended_math(*object.math));}) ||
         std::any_of(s.styles.begin(),s.styles.end(),[](const auto& style) {return style.layout.suppress_auto_hyphens.has_value();}) ||
         std::any_of(s.paragraphs.begin(),s.paragraphs.end(),[](const auto& p) {return p->style.layout.suppress_auto_hyphens;});
@@ -227,7 +231,7 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     effects |= typography;
     extended |= effects;
     Encoder e;
-    e.text("TypeliorCheckpoint"); e.number(margin_frames ? 37 : science_features ? 36 : column_features ? 35 : report_features ? 34 : book_features ? 33 : review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
+    e.text("TypeliorCheckpoint"); e.number(large_features ? 38 : margin_frames ? 37 : science_features ? 36 : column_features ? 35 : report_features ? 34 : book_features ? 33 : review_features ? 32 : header_images ? 31 : note_markers ? 30 : note_policy ? 29 : inline_notes ? 28 : endnotes ? 27 : ligatures ? 26 : numbering ? 25 : hyperlinks ? 24 : contextual_spacing ? 23 : outline_levels ? 22 : cell_options ? 21 : split_rows ? 20 : keep_tables ? 19 : repeating_headers ? 18 : cell_direction ? 17 : table_appearance ? 16 : table_geometry ? 15 : row_heights ? 14 : cell_alignment ? 13 : table_spans ? 12 : table_properties ? 11 : table_widths ? 10 : paragraph_flow ? 9 : paragraph_spacing ? 8 : typography ? 7 : effects ? 6 : extended ? 5 : !s.styles.empty() ? 4 : styled ? 3 : images ? 2 : 1); e.number(checkpoint.next_id);
     e.number(s.revision);
     for (const auto v : {s.page.width, s.page.height, s.page.margin_left, s.page.margin_right, s.page.margin_top, s.page.margin_bottom}) e.integer(v);
     e.number(s.paragraphs.size());
@@ -265,8 +269,11 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
     for (const auto& f : s.fields) { e.number(f.id); e.number(static_cast<unsigned>(f.kind)); e.anchor(f.at); e.number(f.target); }
     if (extended || images || styled || !s.styles.empty()) {
         e.number(images);
+        std::unordered_map<const ImageData*,ObjectId> retained;
         for (const auto& object : s.objects) if (object.image) {
-            e.number(object.id); e.number(object.image->width()); e.number(object.image->height()); e.blob(object.image->pixels());
+            e.number(object.id);
+            if(large_features) {const auto [resource,fresh]=retained.emplace(object.image.get(),object.id);e.number(fresh ? 0 : resource->second);if(!fresh) continue;}
+            e.number(object.image->width()); e.number(object.image->height()); e.blob(object.image->pixels());
         }
     }
     if (extended || styled || !s.styles.empty()) {
@@ -564,6 +571,13 @@ std::vector<unsigned char> encode_checkpoint(const DocumentCheckpoint& checkpoin
         e.number(s.auto_hyphenation);e.number(s.objects.size());
         for(const auto& object:s.objects) {e.number(object.id);e.number(object.geometry.relative_to_margin);e.number(object.geometry.flip_horizontal);}
     }
+    if(large_features) {
+        e.number(s.styles.size());for(const auto& style:s.styles) {
+            e.number(style.id);for(const auto flag:{style.layout.auto_before,style.layout.auto_after}) {e.number(flag.has_value());if(flag) e.number(*flag);}
+            e.number(style.layout.background.has_value());if(style.layout.background) e.number(*style.layout.background);
+        }
+        e.number(s.paragraphs.size());for(const auto& p:s.paragraphs) {e.number(p->id);e.number(p->style.layout.auto_before);e.number(p->style.layout.auto_after);e.number(p->style.layout.background);}
+    }
     if (e.bytes.size() > maximum_bytes) throw std::length_error("Checkpoint exceeds 64 MiB");
     return std::move(e.bytes);
 }
@@ -575,7 +589,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
     Decoder d{bytes};
     if (d.text() != "TypeliorCheckpoint") throw std::invalid_argument("Unsupported checkpoint format");
     const auto version = d.number();
-    if (version < 1 || version > 37) throw std::invalid_argument("Unsupported checkpoint version");
+    if (version < 1 || version > 38) throw std::invalid_argument("Unsupported checkpoint version");
     const auto next_id = d.number();
     auto s = std::make_shared<DocumentState>();
     s->revision = d.number();
@@ -617,18 +631,30 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         Field f{d.number(), static_cast<FieldKind>(d.kind(version>=32 ? 4 : 3)), d.anchor(), d.number()};
         s->fields.push_back(f);
     }
+    // Stable registry positions survive replacement of immutable paragraph values.
+    // Build once, rather than scanning the complete document for every version tail.
+    std::unordered_map<ObjectId,std::size_t> paragraph_positions,story_positions;
+    for(std::size_t n=0;n<s->paragraphs.size();++n) if(!paragraph_positions.emplace(s->paragraphs[n]->id,n).second) throw std::invalid_argument("Duplicate checkpoint paragraph identity");
+    for(std::size_t n=0;n<s->stories.size();++n) if(!story_positions.emplace(s->stories[n].id,n).second) throw std::invalid_argument("Duplicate checkpoint story identity");
+    auto paragraph_owner=[&](ObjectId id) {const auto at=paragraph_positions.find(id);return at==paragraph_positions.end() ? s->paragraphs.end() : s->paragraphs.begin()+at->second;};
+    auto story_owner=[&](ObjectId id) {const auto at=story_positions.find(id);return at==story_positions.end() ? s->stories.end() : s->stories.begin()+at->second;};
     if (version >= 2) for (auto count = d.count(); count; --count) {
         const auto id = d.number();
         const auto object = std::find_if(s->objects.begin(), s->objects.end(), [&](const auto& value) { return value.id == id; });
         if (object == s->objects.end() || object->kind != AnchoredKind::image || object->image)
             throw std::invalid_argument("Invalid or duplicate checkpoint image owner");
+        if(version>=38) if(const auto resource=d.number()) {
+            const auto prior=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& value) {return value.id==resource;});
+            if(prior==s->objects.end() || !prior->image || prior==object) throw std::invalid_argument("Invalid checkpoint image resource reference");
+            object->image=prior->image;continue;
+        }
         const auto width = d.dimension();
         const auto height = d.dimension();
         object->image = std::make_shared<const ImageData>(width, height, d.blob());
     }
     if (version >= 3) for (auto count = d.count(); count; --count) {
         const auto id = d.number();
-        const auto owner = std::find_if(s->paragraphs.begin(), s->paragraphs.end(), [&](const auto& p) { return p->id == id; });
+        const auto owner = paragraph_owner(id);
         if (owner == s->paragraphs.end() || !(*owner)->characters.empty()) throw std::invalid_argument("Invalid or duplicate character-span owner");
         auto p = std::make_shared<Paragraph>(**owner);
         const auto spans = d.count();
@@ -664,7 +690,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if (version == 4 && s->styles.empty()) throw std::invalid_argument("Empty v4 style registry");
         for (auto count = d.count(); count; --count) {
             const auto id = d.number(), definition = d.number();
-            const auto owner = std::find_if(s->paragraphs.begin(), s->paragraphs.end(), [&](const auto& p) { return p->id == id; });
+            const auto owner = paragraph_owner(id);
             if (owner == s->paragraphs.end() || (*owner)->style_definition || !definition) throw std::invalid_argument("Invalid or duplicate style link");
             auto p = std::make_shared<Paragraph>(**owner); p->style_definition = definition;
             if (d.flag()) p->page_break_override = d.flag();
@@ -693,7 +719,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         std::unordered_set<ParagraphId> seen;
         for (std::size_t i = 0; i < s->paragraphs.size(); ++i) {
             const auto id = d.number();
-            const auto at = std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id == id; });
+            const auto at = paragraph_owner(id);
             if (at == s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate appearance paragraph");
             auto p = std::make_shared<Paragraph>(**at); appearance(p->style.character);
             if (d.count() != p->characters.size()) throw std::invalid_argument("Appearance span count mismatch");
@@ -737,7 +763,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         std::unordered_set<ParagraphId> seen;
         for(std::size_t i=0;i<s->paragraphs.size();++i) {
             const auto id=d.number();
-            auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id==id; });
+            auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate line-spacing paragraph");
             auto p=std::make_shared<Paragraph>(**at); p->style.layout.line_spacing=spacing(); *at=std::move(p);
         }
@@ -755,7 +781,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         std::unordered_set<ParagraphId> seen;
         for(std::size_t i=0;i<s->paragraphs.size();++i) {
             const auto id=d.number();
-            auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id==id; });
+            auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate pagination paragraph");
             auto p=std::make_shared<Paragraph>(**at);
             p->style.layout.keep_with_next=d.flag(); p->style.layout.keep_lines=d.flag(); p->style.layout.widow_control=d.flag();
@@ -810,7 +836,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=static_cast<std::size_t>(count)) throw std::invalid_argument("Incomplete cell alignment set");
         std::unordered_set<StoryId> seen;
         for(std::ptrdiff_t i=0;i<count;++i) {
-            const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
+            const auto id=d.number(); auto at=story_owner(id);
             if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate cell alignment owner");
             at->vertical_alignment=static_cast<CellVerticalAlignment>(d.kind(2));
         }
@@ -837,7 +863,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=static_cast<std::size_t>(count)) throw std::invalid_argument("Incomplete cell margin set");
         seen.clear();
         for(std::ptrdiff_t n=0;n<count;++n) {
-            const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
+            const auto id=d.number(); auto at=story_owner(id);
             if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate cell margin owner");
             at->margins={d.integer(),d.integer(),d.integer(),d.integer()};
             at->cell_options.inherit_margins=at->margins==CellMargins{};
@@ -862,7 +888,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=static_cast<std::size_t>(count)) throw std::invalid_argument("Incomplete cell shading set");
         seen.clear();
         for(std::ptrdiff_t n=0;n<count;++n) {
-            const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
+            const auto id=d.number(); auto at=story_owner(id);
             if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate shading cell");
             const auto background=static_cast<std::uint32_t>(d.kind(automatic_color)),foreground=static_cast<std::uint32_t>(d.kind(automatic_color));
             at->shading={background,foreground,static_cast<ShadingPattern>(d.kind(9))};
@@ -873,7 +899,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=static_cast<std::size_t>(count)) throw std::invalid_argument("Incomplete cell text direction set");
         std::unordered_set<StoryId> seen;
         for(std::ptrdiff_t n=0;n<count;++n) {
-            const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
+            const auto id=d.number(); auto at=story_owner(id);
             if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate text direction cell");
             at->text_direction=static_cast<CellTextDirection>(d.kind(2));
         }
@@ -925,7 +951,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=static_cast<std::size_t>(count)) throw std::invalid_argument("Incomplete cell option set");
         seen.clear();
         for(std::ptrdiff_t n=0;n<count;++n) {
-            const auto id=d.number(); auto at=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) { return story.id==id; });
+            const auto id=d.number(); auto at=story_owner(id);
             if(at==s->stories.end() || at->kind!=StoryKind::table_cell || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate cell option owner");
             at->cell_options={d.flag(),d.flag(),d.flag()};
         }
@@ -934,7 +960,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete paragraph outline set");
         std::unordered_set<ParagraphId> paragraphs;
         for(std::size_t n=0;n<s->paragraphs.size();++n) {
-            const auto id=d.number(); auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id==id; });
+            const auto id=d.number(); auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !paragraphs.insert(id).second) throw std::invalid_argument("Unknown/duplicate outline paragraph");
             auto value=std::make_shared<Paragraph>(**at); value->style.layout.outline_level=d.kind(9); *at=std::move(value);
         }
@@ -950,7 +976,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete contextual paragraph set");
         std::unordered_set<ParagraphId> paragraphs;
         for(std::size_t n=0;n<s->paragraphs.size();++n) {
-            const auto id=d.number(); auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) { return p->id==id; });
+            const auto id=d.number(); auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !paragraphs.insert(id).second) throw std::invalid_argument("Unknown/duplicate contextual paragraph");
             auto value=std::make_shared<Paragraph>(**at); value->style.layout.contextual_spacing=d.flag(); *at=std::move(value);
         }
@@ -966,7 +992,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete hyperlink paragraph set");
         std::unordered_set<ParagraphId> seen;
         for(std::size_t n=0;n<s->paragraphs.size();++n) {
-            const auto id=d.number();auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            const auto id=d.number();auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate hyperlink paragraph");
             auto p=std::make_shared<Paragraph>(**at);
             for(auto count=d.count();count;--count) {
@@ -986,7 +1012,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete numbered paragraph set");
         std::unordered_set<ParagraphId> seen;
         for(std::size_t n=0;n<s->paragraphs.size();++n) {
-            const auto id=d.number();const auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            const auto id=d.number();const auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate numbered paragraph");
             auto p=std::make_shared<Paragraph>(**at);p->list=d.number();*at=std::move(p);
         }
@@ -995,7 +1021,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Incomplete ligature paragraph set");
         std::unordered_set<ParagraphId> seen;
         for(std::size_t n=0;n<s->paragraphs.size();++n) {
-            const auto id=d.number();auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            const auto id=d.number();auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Unknown/duplicate ligature paragraph");
             auto p=std::make_shared<Paragraph>(**at);p->style.character.ligatures=static_cast<LigatureMode>(d.kind(16));
             if(d.count()!=p->characters.size()) throw std::invalid_argument("Incomplete ligature character set");
@@ -1048,7 +1074,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         auto tabs=[&] {std::vector<AlignedTab> result;for(auto count=d.count();count;--count) result.push_back({d.integer(),static_cast<TabAlignment>(d.kind(1))});return result;};
         seen.clear();if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Aligned tab paragraph count mismatch");
         for(std::size_t i=0;i<s->paragraphs.size();++i) {
-            const auto id=d.number();auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            const auto id=d.number();auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid aligned tab paragraph");
             auto p=std::make_shared<Paragraph>(**at);p->style.layout.aligned_tabs=tabs();*at=p;
         }
@@ -1074,7 +1100,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         }
         seen.clear();if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Paragraph policy count mismatch");
         for(std::size_t i=0;i<s->paragraphs.size();++i) {
-            const auto id=d.number();auto at=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& value) {return value->id==id;});
+            const auto id=d.number();auto at=paragraph_owner(id);
             if(at==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid paragraph policy owner");
             auto value=std::make_shared<Paragraph>(**at);value->style.layout.auto_space_dn=d.flag();value->style.layout.baseline_alignment=d.flag();*at=value;
         }
@@ -1116,7 +1142,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         };
         s->mirror_margins=d.flag();s->final_section=section();std::unordered_set<ParagraphId> seen;if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Section paragraph count mismatch");
         for(std::size_t i=0;i<s->paragraphs.size();++i) {
-            const auto id=d.number();auto found=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            const auto id=d.number();auto found=paragraph_owner(id);
             if(found==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid recovered section owner");
             auto copy=std::make_shared<Paragraph>(**found);copy->section_end=section();*found=std::move(copy);
         }
@@ -1141,7 +1167,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         }
         seen.clear();if(d.count()!=s->stories.size()) throw std::invalid_argument("Control story count mismatch");
         for(std::size_t i=0;i<s->stories.size();++i) {
-            const auto id=d.number();auto found=std::find_if(s->stories.begin(),s->stories.end(),[&](const auto& story) {return story.id==id;});
+            const auto id=d.number();auto found=story_owner(id);
             if(found==s->stories.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid control story owner");found->control=control();
         }
         const auto count=d.count();for(std::size_t i=0;i<count;++i) s->indexes.push_back({d.number(),d.number(),d.text()});
@@ -1152,7 +1178,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             SectionProperties* section=nullptr;std::shared_ptr<Paragraph> copy;
             if(!id) {if(s->final_section) section=&*s->final_section;}
             else {
-                auto found=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+                auto found=paragraph_owner(id);
                 if(found!=s->paragraphs.end() && (*found)->section_end) {copy=std::make_shared<Paragraph>(**found);section=&*copy->section_end;*found=copy;}
             }
             if(!section) throw std::invalid_argument("Missing section header owner");
@@ -1165,7 +1191,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         if(s->final_section) s->final_section->page.columns=columns();
         if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Column paragraph count mismatch");std::unordered_set<ParagraphId> seen;
         for(std::size_t i=0;i<s->paragraphs.size();++i) {
-            const auto id=d.number();auto found=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            const auto id=d.number();auto found=paragraph_owner(id);
             if(found==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid column paragraph owner");
             if(d.flag()!=(*found)->section_end.has_value()) throw std::invalid_argument("Column section ownership mismatch");
             if((*found)->section_end) {auto copy=std::make_shared<Paragraph>(**found);copy->section_end->page.columns=columns();*found=std::move(copy);}
@@ -1189,7 +1215,7 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
         }
         seen.clear();if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Hyphenation paragraph count mismatch");
         for(std::size_t i=0;i<s->paragraphs.size();++i) {
-            const auto id=d.number();auto found=std::find_if(s->paragraphs.begin(),s->paragraphs.end(),[&](const auto& p) {return p->id==id;});
+            const auto id=d.number();auto found=paragraph_owner(id);
             if(found==s->paragraphs.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid hyphenation paragraph owner");
             auto copy=std::make_shared<Paragraph>(**found);copy->style.layout.suppress_auto_hyphens=d.flag();*found=std::move(copy);
         }
@@ -1200,6 +1226,20 @@ DocumentCheckpoint decode_checkpoint(std::span<const unsigned char> bytes) {
             const auto id=d.number();auto found=std::find_if(s->objects.begin(),s->objects.end(),[&](const auto& o) {return o.id==id;});
             if(found==s->objects.end() || !seen.insert(id).second) throw std::invalid_argument("Invalid margin-frame owner");
             found->geometry.relative_to_margin=d.flag();found->geometry.flip_horizontal=d.flag();
+        }
+    }
+    if(version>=38) {
+        if(d.count()!=s->styles.size()) throw std::invalid_argument("Paragraph appearance style count mismatch");std::unordered_set<StyleId> styles;
+        for(std::size_t n=0;n<s->styles.size();++n) {
+            const auto id=d.number();auto found=std::find_if(s->styles.begin(),s->styles.end(),[&](const auto& style) {return style.id==id;});
+            if(found==s->styles.end() || !styles.insert(id).second) throw std::invalid_argument("Invalid paragraph appearance style owner");
+            if(d.flag()) found->layout.auto_before=d.flag();if(d.flag()) found->layout.auto_after=d.flag();if(d.flag()) found->layout.background=d.kind(automatic_color);
+        }
+        if(d.count()!=s->paragraphs.size()) throw std::invalid_argument("Paragraph appearance count mismatch");std::unordered_set<ParagraphId> paragraphs;
+        for(std::size_t n=0;n<s->paragraphs.size();++n) {
+            const auto id=d.number();auto found=paragraph_owner(id);
+            if(found==s->paragraphs.end() || !paragraphs.insert(id).second) throw std::invalid_argument("Invalid paragraph appearance owner");
+            auto copy=std::make_shared<Paragraph>(**found);copy->style.layout.auto_before=d.flag();copy->style.layout.auto_after=d.flag();copy->style.layout.background=d.kind(automatic_color);*found=std::move(copy);
         }
     }
     if (d.offset != bytes.size()) throw std::invalid_argument("Trailing checkpoint data");

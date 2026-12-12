@@ -1080,3 +1080,5 @@ Scientific documents reuse typed engine MathNode boxes and offline linked-image 
 
 
 Margin sidebars reuse engine frame_layout for physical origins and bounded anchor-page convergence, with docx_drawing_color normalizing package theme appearance. Typelior owns conditional recovery v37 and qualification; the widget consumes retained geometry. See ADR 115 and the consolidated ROADMAP/QUALITY.
+
+SDK 0.40 / writer 0.22 adds publication indexes and private worker paragraph measurement reuse. Typelior owns conditional v38 resource-sharing/paragraph recovery, independent phase/native timing harnesses and the private Word reference campaign. Widget paint equality includes canonical solid paragraph bands. Complete page flow remains; see ADR 116 and the shared ROADMAP/QUALITY for measured scope.

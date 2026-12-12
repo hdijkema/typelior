@@ -1,5 +1,104 @@
 # Word parity and improvement: qualification targets
 
+## Large-document compatibility and latency (2026-12-12)
+
+SDK **0.40.0**, writer **0.22.0**, Windows **Release** source and installed
+consumers. The two private references contain respectively **59 paragraphs,
+4 image placements** and **26,496 paragraphs, 576 tables, 576 image placements**.
+The large input repeats one decoded 512-square PNG and many paragraph patterns;
+cache effectiveness here must not be generalized to equally sized unique prose.
+Original DOCX/PDF files remain read-only and untracked. Private artifacts and logs
+are under `build/large-document-compatibility/`.
+
+Implemented: solid paragraph backgrounds, inherited/direct automatic-spacing
+flags including false overrides, validated binary-MIME PNG/JPEG resources,
+unique-resource image budgets, shared decoded/exported/recovered pixels, immutable
+published registry indexes, bounded worker paragraph measurements, reusable
+immutable HarfBuzz fonts, grouped DOCX source-position lookup and reduced table
+width fitting. No source text, fonts, margins or image dimensions are changed to
+obtain a faster baseline. Native automatic paragraph spacing currently uses a
+one-em HTML default, not every Word compatibility-specific rule.
+
+Actual local measurements (milliseconds; descriptive samples, not an SLA):
+
+| Phase | Before optimization, large | Qualified, large |
+| --- | ---: | ---: |
+| Recovery decode | 21,998 | 322 |
+| Full uncached layout | 192,270 | 7,516 |
+| Initial worker layout, empty measurement cache | not isolated | 461 |
+| Single text transaction | 61 | 58-72 |
+| Text edit through current worker publication | not isolated | 536-651 |
+| Owned two-view text event through paint flush | not isolated | 609-778 |
+| DOCX export | 28,000-30,000 in intermediate runs | 827 |
+
+The short reference measures **15-19 ms** from edit through publication and
+**35-54 ms** through owned two-view flush. Each timing harness uses five ordinary
+text edits, excluding object-replacement paragraphs as its timing target. The
+separate native input probe retains object-adjacent burst typing. Phase timings
+exclude subsequent independent cold-reference comparisons. Visible-input timing
+includes widget polling/painting, but excludes physical keyboard/display latency
+and application ribbon/status/recovery work. These are Release binaries; remaining
+large-input delay is architectural, not debug overhead. Full pagination, graph
+copy/validation and retained output copying still happen on each revision.
+
+Acceptance evidence:
+
+- Both original and edited routes pass **three strict DOCX generations**. The edit
+  changes ordinary source text/formatting and all picture widths through normal
+  commands, then verifies Undo/Redo. Independent ZIP/XML inventory checks every
+  paragraph, complete table-cell topology, all physical image extents, resource
+  dimensions and canonical decoded pixels. Original DOCX SHA-256 values remain unchanged.
+- Short-reference geometry and all **11 page rasters** remain identical within
+  each three-generation route. Large-reference source offsets, line breaks,
+  page assignment, vertical metrics and widths remain identical. Its first save
+  applies the already documented integral percentage-grid normalization: maximum
+  horizontal text shift **0.599956 twip = 0.030 pt**. Subsequent all-page geometry
+  is byte-identical; seven stratified page rasters also agree between generations
+  two and three. Do not describe the first large save as pixel/geometry identical.
+- The large file has **769 native pages versus 768 in Word**; the short reference
+  has **11 versus 10**. All short pages and seven stratified large pages are visually
+  compared with the supplied Word PDFs. Figure grouping, line metrics and page
+  breaks still differ. The large visual campaign is sampling, not an inspection
+  of every one of its pages. No actual Word reference hash was replaced.
+- Cached and independent uncached output agree across every retained page,
+  paragraph/source span, line/glyph/caret/cluster and table/frame/border geometry.
+  Font-resource replacement, Undo, cancellation and exact snapshot publication
+  remain guarded. Core tests include mutable copied registries and reconstruction
+  at the exact former state address to reject stale-index address reuse.
+- Two owned native windows pass burst typing, whole-document Ctrl+A,
+  replacement/Undo, current shared revisions and strict save/reopen for both
+  inputs. The large native probe exposed a valid canonical export above the former
+  million-node parser cap; the finite cap is now two million. Independent boundary
+  cases admit slightly over one million and reject over two million; byte/depth,
+  DTD and package caps remain unchanged.
+- Conditional recovery v38 preserves internal resource sharing while validated
+  admission isolates borrowed pixels. Isolated durable publication reopens exact
+  bytes. Negative cases reject self/dangling image references, unknown paragraph
+  IDs, invalid flags and non-RGB fill. Older format controls remain passing.
+- The current Cairo 1.18.6 backend appends duplicate XObject names for repeated
+  same-page image surfaces. Occurrence-specific surface views share one converted
+  pixel backing and avoid this ambiguity without PDF byte rewriting or a Cairo
+  fork. Synthetic repeated-picture exports check dictionary uniqueness twice.
+  Final private PDFs are strictly parsed on every page, count all **4/576** image
+  draws, and retain DOCX bytes, all-page geometry and the independently sampled
+  pixels from before this rendering correction.
+- Earlier real-file strict-render regressions remain passing: evaluation **2/43**,
+  memo **7/218**, book **309/4803**, structured report **11/225**, equal-column
+  document **1/42**, scientific document **4/53**, sidebar document **4/23**
+  (pages/paragraphs). All report zero layout issues.
+- Matching source and installed static consumers were rebuilt. All **159 CTest
+  entries pass**: source application/model/native **67**, installed layout/PDF
+  **59**, installed viewport **17**, installed DOCX **13**, writer **2**, core **1**.
+  Tests use synthetic inputs and owned paths/windows; no system clipboard/input,
+  user Word session, normal preferences or ordinary recovery database is accessed.
+
+Per-source designs and writer [ADR 116](../../fltk-writer/docs/adr/116-large-document-measurement-reuse.md)
+record ownership and the Make or Reuse Open Source decision. This delivers bounded
+read/edit/write support and substantial latency reductions for these references,
+not full Word pagination or Word-level large-document editing latency. Next work
+is incremental page reflow and cheaper transaction validation/copying, followed by
+a longer host-level typing campaign on documents with less repeated content.
+
 ## Margin-sidebar document acceptance (2026-12-12)
 
 SDK **0.39.0**, writer **0.21.0**, Windows source and installed consumers.

@@ -290,3 +290,8 @@ The v36 tail also retains the owning font-alternative map. Duplicate keys, exces
 ## Margin-relative sidebar increment
 
 Conditional v37 carries document automatic-hyphenation policy and identity-checked per-object margin/reflection flags. Ordinary v1..36 documents retain historical encodings; new flags/policy alone select v37 and all preceding feature tails. Duplicate/missing owners, conflicting origin flags and nonboolean values reject before publication.
+
+
+## Large-document increment (SDK 0.40)
+
+Conditional v38 retains automatic before/after flags and solid paragraph fill in identity-checked style/paragraph tails. Its image section uses backward references to earlier decoded immutable pixel owners, keeping repeated pictures within the unchanged 64 MiB limit. Earlier v1..37 bytes/decoders remain unchanged for documents without new features. Decode builds paragraph/story position maps once so version tails do not rescan all registries per owner. Foreign pixel resources are still isolated at Document admission.

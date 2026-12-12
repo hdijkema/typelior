@@ -9,6 +9,8 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <regex>
+#include <set>
 using namespace turjan;
 namespace {
 void require(bool value,const char* message) {if(!value) throw std::runtime_error(message);}
@@ -90,6 +92,30 @@ void qualify(const std::vector<FontBinding>& fonts,const std::filesystem::path& 
     }
     Document tiny;tiny.edit("Small header-free page",[](Edit& edit) {auto page=edit.state().page;page.width=3000;page.height=600;page.margin_left=page.margin_right=page.margin_top=page.margin_bottom=100;edit.set_page(page);});
     require(layout_document(tiny.snapshot(),fonts).pages.size()==1,"Latent header distance rejected a valid short page");
+
+    // Sharing a picture must not duplicate PDF dictionary keys, including on a
+    // second export through the same retained renderer/resource cache.
+    Document repeated;
+    repeated.edit("Repeated picture",[&](Edit& edit) {
+        for(int n=0;n<3;++n) {FrameGeometry size;size.width=640;size.height=480;edit.insert_image({1,std::size_t(n)*3},size,2,2,pixels);}
+    });
+    auto candidate=std::make_shared<DocumentState>(*repeated.snapshot());
+    for(auto& object:candidate->objects) object.image=candidate->objects.front().image;
+    Document shared({candidate,repeated.checkpoint().next_id});
+    const auto pictures=layout_document(shared.snapshot(),fonts);
+    require(pictures.pages.size()==1 && pictures.pages[0].lines.front().images.size()==3,"Shared PDF fixture lost placements");
+    const std::regex dictionary(R"(/XObject\s*<<([^>]+)>>)"),name(R"(/x[0-9]+)");
+    for(int cycle=0;cycle<2;++cycle) {
+        const auto path=output/("shared-pictures-"+std::to_string(cycle)+".pdf");renderer.write_pdf(pictures,path);
+        std::ifstream file(path,std::ios::binary);const std::string pdf{std::istreambuf_iterator<char>(file),{}};
+        std::size_t dictionaries=0;
+        for(auto at=std::sregex_iterator(pdf.begin(),pdf.end(),dictionary);at!=std::sregex_iterator();++at) {
+            ++dictionaries;std::set<std::string> seen;const auto values=(*at)[1].str();
+            for(auto item=std::sregex_iterator(values.begin(),values.end(),name);item!=std::sregex_iterator();++item)
+                require(seen.insert(item->str()).second,"Repeated image produced duplicate PDF XObject keys");
+        }
+        require(dictionaries>0,"Shared PDF resource dictionary was not inspected");
+    }
 
 }
 }

@@ -119,6 +119,11 @@ def qualify(executable, folder):
     oversized=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',4000,4000,8,0,0,0,0))+chunk(b'IDAT',zlib.compress(bytes(4001*4000)))+chunk(b'IEND',b'')
     parts=fixture();parts['media/one.png']=oversized
     path=folder/'decoded-budget.docx';path.write_bytes(packed(parts))
+    # Repeated placements share one decoded resource; a second distinct large
+    # resource still exceeds the unchanged aggregate 64 MiB limit.
+    run(executable, 'inspect', path)
+    parts['media/two.png']=oversized
+    path=folder/'decoded-unique-budget.docx';path.write_bytes(packed(parts))
     rejected=subprocess.run([str(executable),'inspect',str(path)],capture_output=True,text=True,timeout=20)
     assert rejected.returncode==1 and 'decoded images exceed' in rejected.stderr
     print('PASS independent repeating header, PNG pictures, notes, two cycles and malformed/loss controls')

@@ -177,6 +177,63 @@ int main(int argc, char** argv) {
         require(encode_checkpoint(without_image->checkpoint())[version_offset] == 1, "Image-free checkpoint did not retain v1 writer compatibility");
         without_image->undo();
         require(encode_checkpoint(without_image->checkpoint())[version_offset] == 2, "Image undo did not restore persisted resource");
+        {
+            // Independent placement identities share pixels across admission,
+            // the v38 wire format and durable background publication.
+            auto shared = std::make_shared<Document>();
+            shared->edit("Two image placements", [&](Edit& edit) {
+                const auto anchor = edit.add_bookmark("shared", {{{1,0}},{{1,0}}});
+                edit.add_image(anchor, {0,0,720,360}, 2, 1, rgba);
+                edit.add_image(anchor, {900,0,360,180}, 2, 1, rgba);
+            });
+            auto checkpoint = shared->checkpoint();
+            auto candidate = std::make_shared<DocumentState>(*checkpoint.state);
+            candidate->objects[1].image = candidate->objects[0].image;
+            auto paragraph = std::make_shared<Paragraph>(*candidate->paragraphs[0]);
+            paragraph->style.layout.auto_before = true;
+            paragraph->style.layout.background = 0x112233;
+            candidate->paragraphs[0] = paragraph;
+            NamedStyle definition; definition.id = checkpoint.next_id++;
+            definition.key = "recovery-shared"; definition.name = "Recovery shared";
+            definition.layout.auto_before = false; definition.layout.auto_after = true;
+            definition.layout.background = automatic_color;
+            candidate->styles.push_back(definition);
+            const auto borrowed = candidate->objects[0].image;
+            shared = std::make_shared<Document>(DocumentCheckpoint{candidate,checkpoint.next_id});
+            require(shared->snapshot()->objects[0].image != borrowed && shared->snapshot()->objects[0].image == shared->snapshot()->objects[1].image,
+                    "Admission copied shared placements separately or retained foreign pixels");
+            const auto payload = encode_checkpoint(shared->checkpoint());
+            require(payload[version_offset] == 38, "Shared resources did not select v38");
+            const auto restored = decode_checkpoint(payload);
+            require(encode_checkpoint(restored) == payload && restored.state->objects[0].image == restored.state->objects[1].image,
+                    "Shared pixels or paragraph/style overrides changed across v38");
+            const auto file = directory / "shared-resources.sqlite";
+            { RecoveryStore store(file, shared); store.flush(); }
+            require(encode_checkpoint(read_recovery(file)->checkpoint) == payload, "Shared image publication did not reopen exactly");
+            auto number = [](std::uint64_t value) {
+                std::vector<unsigned char> bytes;
+                for(int n=0;n<8;++n) {bytes.push_back(static_cast<unsigned char>(value));value >>= 8;}
+                return bytes;
+            };
+            const auto first = shared->snapshot()->objects[0].id, second = shared->snapshot()->objects[1].id;
+            auto marker = number(second); const auto reference = number(first);
+            marker.insert(marker.end(), reference.begin(), reference.end());
+            const auto at = std::search(payload.begin(),payload.end(),marker.begin(),marker.end());
+            require(at != payload.end() && std::search(at+1,payload.end(),marker.begin(),marker.end()) == payload.end(), "Image-reference fixture is ambiguous");
+            auto rejects_number = [&](std::size_t offset, std::uint64_t value) {
+                auto damaged = payload; const auto replacement = number(value);
+                std::copy(replacement.begin(),replacement.end(),damaged.begin()+offset);
+                bool rejected = false;
+                try { (void)decode_checkpoint(damaged); } catch(const std::invalid_argument&) { rejected = true; }
+                require(rejected, "Malformed shared-resource or paragraph appearance was accepted");
+            };
+            const auto reference_offset = static_cast<std::size_t>(at-payload.begin())+8;
+            rejects_number(reference_offset, second); // Self-reference.
+            rejects_number(reference_offset, checkpoint.next_id+100); // Missing resource.
+            rejects_number(payload.size()-24, 2); // Nonboolean paragraph flag.
+            rejects_number(payload.size()-8, automatic_color+1); // Neither RGB nor automatic.
+            rejects_number(payload.size()-32, checkpoint.next_id+100); // Unknown paragraph.
+        }
         without_image->edit("Styled image document", [](Edit& edit) {
             edit.insert({1, 0}, "styled image");
             edit.format_characters(1, 0, 6, {std::string("Liberation Mono"), 360, true, {}});

@@ -12,6 +12,45 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Large-document compatibility and latency delivered (2026-12-12)
+
+1. Admit the two supplied stress documents without discarding authored content.
+   - [x] Solid paragraph fill and automatic-spacing inheritance/overrides.
+   - [x] Validated binary image resource, shared decoding/export/recovery.
+2. Measure and reduce editing work.
+   - [x] Separate import, transaction, layout, publication and native visible-input timing.
+   - [x] Reuse unchanged paragraph measurements with explicit font/context invalidation.
+   - [x] Verify cold/warm output equality, cancellation, Undo and two shared views.
+3. Qualify and deliver.
+   - [x] Independent inventories, original/edited saves and actual Word-PDF comparisons.
+   - [x] Source/installed regressions, adjacent designs, ADR, QUALITY and fresh preview.
+
+The large reference contains 26,496 XML paragraphs, 576 tables and 576 picture
+placements over 768 Word pages. This is a scale qualification input, not a promise
+that arbitrary document sizes or exact Word pagination are already supported.
+Private originals and derivatives stay outside source control.
+
+The measured short-reference event-to-flush range is 35-54 ms. The large input
+still takes 609-778 ms in two owned views, despite reducing uncached layout from
+192 s to 7.5 s, and initial cached worker layout to 0.46 s. This is Release work,
+not debug overhead. Both inputs pass original/edited three-generation saves and
+native selection/replacement/Undo. The large first save has a bounded 0.030-pt
+horizontal percentage-grid normalization; subsequent geometry is stable. Native
+pagination is 11/769 pages versus Word 10/768. See QUALITY for exact scope.
+
+Next performance acceptance:
+
+- [ ] Incremental page reflow with a bounded invalidation frontier and cold-reference equality.
+- [ ] Reduce full graph copying/validation for ordinary typing without weakening atomic history.
+- [ ] Longer end-to-end host typing qualification, including documents with less repeated prose.
+- [ ] Resolve remaining Word line/page-break differences without changing authored content.
+
+Qualified preview: `build/preview-large-documents-20261212/typelior.exe`, copied
+from the tested source application; it is not launched automatically.
+
+Dependency delivery: engine **df03733 (0.40.0)** and writer **60b8b44 (0.22.0)**,
+both pushed before the host.
+
 ## Margin-frame document increment (2026-12-12)
 
 1. Retain the supplied document's editable sidebars and document policy.
