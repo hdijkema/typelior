@@ -113,3 +113,13 @@ document; the next structural optimization must address those measured phases.
 `configure_table_context` wires the writer's optional table-toolbar hook to the independent host `table_toolbar.cpp` module. The existing context menu still owns its full command list, generic CSS/menu icon behavior and cursor-relative popup placement. Toolbar presentation never substitutes for the context menu.
 
 The Table tab also exposes None/Around text wrapping. Around creates the bounded margin-relative profile; None clears placement and returns the same source block to ordinary flow. Existing placement values survive unrelated property changes. Non-body tables disable this option. Outer private candidate preflight and one accepted edit retain normal Cancel/Undo behavior.
+
+## Direct margin inheritance control
+The Cell tab exposes the existing Same margins as the whole table tri-state
+checkbox next to the margin section, sharing CellDraft with the Options child.
+sync_inherit updates control state and enabled fields; choosing inherited clears
+private numeric requests. A definite side edit in a mixed selection opts selected
+cells out of inheritance; unchanged sides remain individually effective through
+the existing engine set_cell_options freeze behavior and optional apply_margins.
+Cancel publishes nothing; OK uses the existing single revision-checked edit.
+No new engine property or duplicate margin model is introduced.

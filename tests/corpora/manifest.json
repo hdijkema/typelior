@@ -45,7 +45,7 @@
           ]
         }
       ],
-      "engine_docx_io": "not-implemented"
+      "engine_docx_io": "diagnostic-contract-not-word-parity"
     },
     {
       "id": "tablePreferredWidth",
@@ -69,7 +69,7 @@
           ]
         }
       ],
-      "engine_docx_io": "not-implemented"
+      "engine_docx_io": "diagnostic-contract-not-word-parity"
     },
     {
       "id": "table-floating",
@@ -103,7 +103,7 @@
           ]
         }
       ],
-      "engine_docx_io": "not-implemented"
+      "engine_docx_io": "diagnostic-contract-not-word-parity"
     }
   ]
 }

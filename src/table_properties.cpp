@@ -159,7 +159,9 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     auto* text_direction=choice(170,213,320,"Text direction",text);
     for(auto label:{"Keep existing","Horizontal","Rotate 90 degrees","Rotate 270 degrees"}) option(*text_direction,text.tr(label));
     text_direction->value(direction ? static_cast<int>(*direction)+1 : 0);
-    auto* margins_caption=new Fl_Box(24,247,468,22); margins_caption->copy_label(text.tr("Cell margins").c_str()); margins_caption->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    auto* margins_caption=new Fl_Box(24,247,148,22); margins_caption->copy_label(text.tr("Cell margins").c_str()); margins_caption->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    auto* inherit_margins=boolean(180,247,312,"Same margins as the whole table",cell_draft[2],text);
+    inherit_margins->copy_tooltip(text.tr("Gray dash keeps each cell's existing option.").c_str());
     fltk_utils::OptionalNumber* margin_fields[4]{};
     const char* captions[]{"Top (cm)","Right (cm)","Bottom (cm)","Left (cm)"};
     for(std::size_t n=0;n<4;++n) {
@@ -176,7 +178,10 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     std::array<std::function<void()>,4> margin_changes;
     MarginsDraft edited_margins{};
     for(std::size_t n=0;n<4;++n) {
-        margin_changes[n]=[&,n] { const auto value=margin_fields[n]->value(); edited_margins[n]=value ? std::optional<Twips>(static_cast<Twips>(std::llround(*value*cm))) : std::nullopt; };
+        margin_changes[n]=[&,n] {
+            const auto value=margin_fields[n]->value();edited_margins[n]=value ? std::optional<Twips>(static_cast<Twips>(std::llround(*value*cm))) : std::nullopt;
+            if(value) {cell_draft[2]=false;inherit_margins->state(Check::State::off);}
+        };
         on_change(*margin_fields[n],margin_changes[n]);
     }
     auto load_margins=[&] {
@@ -199,9 +204,17 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
             text.stylesheet().apply(*field);
         }
     };
-    std::function<void()> options_change=[&] { if(cell_options_dialog(cell_draft,text,dark)) { if(cell_draft[2]==true) edited_margins={}; load_margins(); } };
+    // Both entry points edit the same private inheritance flag. An explicit
+    // opt-out enables the four fields immediately without a nested dialog.
+    auto sync_inherit=[&] {
+        inherit_margins->state(cell_draft[2] ? (*cell_draft[2] ? Check::State::on : Check::State::off) : Check::State::mixed);
+        if(cell_draft[2]==true) edited_margins={};
+        load_margins();
+    };
+    std::function<void()> inherit_change=[&] {cell_draft[2]=optional(*inherit_margins);sync_inherit();};
+    std::function<void()> options_change=[&] { if(cell_options_dialog(cell_draft,text,dark)) sync_inherit(); };
     std::function<void()> defaults_change=[&] { if(default_margins_dialog(draft.properties.cell_margins,text,dark)) load_margins(); };
-    on_change(*options_button,options_change); on_change(*default_margins,defaults_change);
+    on_change(*inherit_margins,inherit_change);on_change(*options_button,options_change); on_change(*default_margins,defaults_change);
     load_margins();
     auto load_cell_width=[&] {
         std::optional<Twips> common;

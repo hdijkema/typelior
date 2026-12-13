@@ -271,3 +271,6 @@ retranslation and command-enablement paths; ribbon CSS stays in shared libraries
 
 ## Transient table toolbar lifetime
 Destroy the host popup before application windows/controllers. The existing GUI polling callback also dismisses stale toolbar targets; no background worker touches widgets. Typelior continues to own formatting and structural commands, while generic modeless window behavior is supplied by fltk-utils.
+
+The table ribbon exposes Cell margins... as the discoverable entry to the existing
+Cell property tab; it does not introduce another dialog or command authority.

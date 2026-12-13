@@ -10,3 +10,9 @@ CLI accepts explicit manifest/cache/case; missing/invalid data returns nonzero.
 Only standard-library file/ZIP/XML operations are used. No network, Word, engine
 importer, XSD schema validation or external relationship traversal is performed.
 Case success is labelled fixture qualification and never a compatibility score.
+
+## Word-target manifest reuse
+The loader also admits word-compatibility-target inventories for shared pinned
+fetch/hash checks. The old qualification CLI explicitly refuses that stage:
+new imports must execute campaign.py, where rejects are failures. This prevents
+the narrower three-file package checker from greenwashing compatibility targets.

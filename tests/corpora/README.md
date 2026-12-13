@@ -1,49 +1,34 @@
-# External DOCX fixture qualification
+# External DOCX fixtures and Word compatibility targets
 
-This first integration caches three pinned LibreOffice regression files: cell
-margins, relative table width and floating tables. It checks bytes, bounded ZIP
-packaging and selected OOXML properties. It does not import a document into the
-engine, perform XSD validation, roundtrip DOCX or compare rendered output.
+The strict [OOXML import campaign](ooxmlimport/README.md) now registers all 164
+DOCX inputs in LibreOffice's pinned `sw/qa/extras/ooxmlimport/data` directory.
+Word is the behavior reference. An importer rejection remains a failing/open
+compatibility target; LibreOffice behavior is not a functional ceiling. Inputs
+not observed in Word remain unverified. Pipeline/model roundtrip and full Word
+semantic/layout/editing fidelity are reported separately.
 
-The manifest pins upstream revision, source URL, byte length, SHA256 and expected
-XML feature values. The MPL notice is also fetched and hashed. Binary documents
-remain in an ignored explicit cache and are not vendored or approved for public
-redistribution by this manifest. Database/repository notices do not automatically
-resolve every individual contributed document's rights.
+The original three pinned `ooxmlexport` files in `manifest.json` remain narrow
+byte/ZIP/XML feature guards. `tests/docx/corpora.py` additionally checks their
+current diagnostic contracts and explicitly lossy converted-model roundtrips.
+That test is named `typelior-docx-corpus-diagnostics` and labelled **not-word-parity**:
+its expected rejection is not a compatibility pass for those originals.
 
-## Explicit setup
+Only explicit `fetch.py MANIFEST CACHE` accesses the network. All configurations
+and tests operate offline against size/SHA256-checked inputs. Cache binaries and
+the MPL notice remain ignored, without a public redistribution approval. Paths,
+source pins and test-source provenance are documented per manifest.
 
-From the Typelior root, using the existing Python 3.10+ test environment:
+The original fixture suite can still be set up from this repository:
 
 ```powershell
-C:/devel/dependencies/build-tools/Scripts/python.exe tests/corpora/fetch.py tests/corpora/manifest.json build/docx-corpus-cache
+python tests/corpora/fetch.py tests/corpora/manifest.json build/docx-corpus-cache
 cmake -S tests/corpora -B build/corpora -DPython3_EXECUTABLE=C:/devel/dependencies/build-tools/Scripts/python.exe -DTYPELIOR_DOCX_CORPUS_DIR=C:/devel/zc5/FLTK/typelior/build/docx-corpus-cache
 ctest --test-dir build/corpora -C Release --output-on-failure
 ```
 
-The explicit fetch command alone accesses the network. Existing mismatching cache
-files reject instead of being overwritten. Configuration and tests stay offline;
-missing cache is an error, not a network request or an automatic passing skip.
-The Visual Studio generator requires `-C Release` even for this script-only suite.
-
-To include the four checks in a normal source/installed host suite, configure it
-with `-DTYPELIOR_TEST_EXTERNAL_DOCX=ON`, the explicit corpus directory and Python
-executable. The option defaults off; no application/runtime dependency is added.
-Both maintained local source and installed host profiles have it enabled.
-
-## Evidence boundaries
-
-Three case tests verify the expected table count and margin/width/floating
-attributes. A fourth test rejects same-size corrupted bytes, a deliberately wrong
-semantic expectation and cache/manifest path escapes in private temporary state.
-No Word process, external relationships, macros or user documents are executed.
-
-The floating sample contains text-relative `w:tblpPr`, 142-twip distances to text
-and `w:tblOverlap=never`. The percent-width sample uses OOXML pct value 3000:
-that scale is 1/50 percent, different from the engine's hundredths-of-percent
-model. These are future import/preservation requirements, not implemented mappings.
-
-Keep package-fixture success separate from engine compatibility. The manifest
-explicitly labels the engine DOCX I/O path not implemented. Future importer/
-exporter/roundtrip/Word-rendering stages require their own assertions and status.
-See ../../docs/DOCX-COMPATIBILITY-CORPORA.md and [floating-unit chapter](../../docs/ROADMAP.md#floating-floating-units-shared-foundation-and-delivery-plan).
+Missing/changed cache fails instead of downloading or passing a skip. The normal
+host may enable these four package guards with TYPELIOR_TEST_EXTERNAL_DOCX; the
+larger strict campaign is a separate CMake suite with real currently failing
+targets. No runtime application dependency is introduced. See the single
+[roadmap](../../docs/ROADMAP.md), [evidence](../../docs/QUALITY.md) and
+[research inventory](../../docs/DOCX-COMPATIBILITY-CORPORA.md).

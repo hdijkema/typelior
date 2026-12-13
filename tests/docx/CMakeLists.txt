@@ -33,10 +33,10 @@ add_test(NAME typelior-docx-mutations COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_BINARY_DIR}/mutations" ${typelior_mutation_corpus})
 set_tests_properties(typelior-docx-mutations PROPERTIES TIMEOUT 240)
 if(TYPELIOR_DOCX_CORPUS_DIR)
-    add_test(NAME typelior-docx-engine-corpus COMMAND "${Python3_EXECUTABLE}"
+    add_test(NAME typelior-docx-corpus-diagnostics COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/corpora.py" "$<TARGET_FILE:typelior-docx-io>"
         "${TYPELIOR_DOCX_CORPUS_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/corpus-converted")
-    set_tests_properties(typelior-docx-engine-corpus PROPERTIES TIMEOUT 40)
+    set_tests_properties(typelior-docx-corpus-diagnostics PROPERTIES TIMEOUT 40 LABELS "diagnostic-contract;not-word-parity")
 endif()
 
 add_test(NAME typelior-docx-header-images COMMAND "${Python3_EXECUTABLE}"

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "captured_utc": "2026-12-13T15:44:21.732040+00:00",
+  "word_version": "16.0",
+  "word_build": "16.0.20625",
+  "scope": "Owned read-only inputs; macros disabled; logical main-story text in Word-saved OOXML, saved DOCX and PDF. No full semantic, layout or macro parity claim.",
+  "text_normalization": "Logical main-story paragraphs from Word-resaved XML, including nested tables; ignore text-box stories; w:tab/TAB, w:br/LF (page breaks/FF). UTF-8 compact JSON array. COM virtual end-of-row paragraphs are not source paragraphs.",
+  "cases": {
+    "lo-import-xml_space": {
+      "input_sha256": "cef1adeff9c7d79bd44f1df11d8edb2805b3f8e2961d1718745ceb533a16fa57",
+      "status": "accepted",
+      "readonly_open": true,
+      "saved_docx_sha256": "4725bf46561475ad96655eca8348000813291bb439e272a224a510eade9cef7b",
+      "pdf_sha256": "7470d7dd05fa10809ac48023d33763ee763289aa26a991d3e551e611cca70bb9",
+      "pages": 1,
+      "paragraph_count": 1,
+      "body_text_sha256": "7c43a77127a233948f6b68bdc35e25d2feb4e1434393fdc3a0cbd96b04e46679",
+      "full_semantics_verified": false,
+      "layout_verified": false,
+      "com_paragraph_enumeration_count": 1,
+      "text_source": "Word-resaved main-story XML"
+    },
+    "lo-import-tdf141969-font_in_table_with_style": {
+      "input_sha256": "228ff51fb994b04b38160cdf34087fdddbd50d422bb788e7153c0b24e3c49233",
+      "status": "accepted",
+      "readonly_open": true,
+      "saved_docx_sha256": "b0207ac224c7b20f2e5ea0d424b998a620ae2dd1bb2c8e8248be33588cdb0648",
+      "pdf_sha256": "fd67805b5a452d9c44cf5a6b1db1032eb3e89aafadfaa030002a0f5bc793dc3b",
+      "pages": 1,
+      "paragraph_count": 3,
+      "body_text_sha256": "ac13b044d760e8c3ab24b8403b3f76aba38d699fba310ac77e6766d5fca9b8a0",
+      "full_semantics_verified": false,
+      "layout_verified": false,
+      "com_paragraph_enumeration_count": 4,
+      "text_source": "Word-resaved main-story XML"
+    },
+    "lo-import-numbering-circle": {
+      "input_sha256": "4c61fc7730baecf784d392e9ab50a83a1538c33df5b629a180da7dc2764e5467",
+      "status": "accepted",
+      "readonly_open": true,
+      "saved_docx_sha256": "b77c13f772bab79e75c84dd02cfabff9900b6169a12a4f7a53618a28b2c6d24b",
+      "pdf_sha256": "fd17d07ca4af611bd3f0f530bf51f74299cf846ae95bc2a1128e44cdca635b58",
+      "pages": 1,
+      "paragraph_count": 1,
+      "body_text_sha256": "72f1e703251fa57f8324cba88c4f7b009508daae368aa72e14651056588c24e7",
+      "full_semantics_verified": false,
+      "layout_verified": false,
+      "com_paragraph_enumeration_count": 1,
+      "text_source": "Word-resaved main-story XML"
+    },
+    "lo-import-table_width": {
+      "input_sha256": "4c748aab78206fcff4428d0b329679a70ad3a201a677a266ada72fdf660fc682",
+      "status": "accepted",
+      "readonly_open": true,
+      "saved_docx_sha256": "dd272f28de1e8f9368e6a3385297d3b77eeb2fd4c75ecf3435b98e07cb3c688a",
+      "pdf_sha256": "c7f1768f6273efd125ec36f2dd106aa650fabd17c93d63cf5bd2dab27b1141c1",
+      "pages": 1,
+      "paragraph_count": 13,
+      "body_text_sha256": "8f19fc5e5ba19e7410f3f8919077a316ee9f4946a34fd87cd5059ec99bdb7e08",
+      "full_semantics_verified": false,
+      "layout_verified": false,
+      "com_paragraph_enumeration_count": 16,
+      "text_source": "Word-resaved main-story XML"
+    }
+  }
+}

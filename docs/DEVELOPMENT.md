@@ -1130,3 +1130,14 @@ ribbon stylesheet. ROADMAP and QUALITY record the qualified interaction profile.
 
 ## Modeless table formatting
 `src/table_toolbar.cpp` composes shared font/size/palette and SVG controls in fltk-utils ModelessPopup. A tracked borrowed source view, opening revision and structural range guard every command. `configure_table_context` wires writer's optional table_toolbar hook before its independent context-menu hook. Existing formatting/table commands perform the edit; there is no second selection/model. Native window lifetime/dismissal belongs to fltk-utils; source placement, preflight, DOCX and recovery belong to engine/writer/host respectively. See writer ADR 119 and the single ROADMAP.md.
+
+## Word-reference corpus boundary
+The 164 pinned LibreOffice import files are inputs, not behavioral authority.
+The standalone tests/corpora/ooxmlimport campaign drives the installed headless
+DOCX consumer, recording real failing compatibility targets separately from
+ordinary diagnostic contracts. Four owned Word captures add an exact logical
+main-story text oracle, with full semantics/layout/editing still unqualified.
+The engine fixes OPC Default/Override resolution and w:t whitespace interpretation;
+Typelior owns the inventory/harness, and no test corpus dependency enters the SDK.
+Future DOCM/VBA-to-Lua work follows fltk-office-object-model/design.md and phase 7
+of the single roadmap; no runtime/transpiler is delivered by the corpus harness.

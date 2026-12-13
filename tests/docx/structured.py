@@ -28,7 +28,7 @@ def fixture():
     body += '<q:tr><q:tc>' + paragraph('Body left') + '</q:tc><q:tc><q:p>' + control(date, '<q:r><q:t>28-02-2026</q:t></q:r>', 'Date') + '</q:p></q:tc></q:tr></q:tbl>'
     body += '<q:p><q:r><q:br q:type="page"/></q:r></q:p>'
     body += paragraph('End first section', section('body', 1500))
-    body += '<q:p><q:r><q:fldChar q:fldCharType="begin"/></q:r><q:r><q:instrText> TOC \\o "1-2" \\h </q:instrText></q:r><q:r><q:fldChar q:fldCharType="separate"/></q:r><q:r><q:t>Contents entry </q:t></q:r><q:fldSimple q:instr="PAGEREF target \\h"><q:r><q:t>999</q:t></q:r></q:fldSimple></q:p>'
+    body += '<q:p><q:r><q:fldChar q:fldCharType="begin"/></q:r><q:r><q:instrText> TOC \\o "1-2" \\h </q:instrText></q:r><q:r><q:fldChar q:fldCharType="separate"/></q:r><q:r><q:t xml:space="preserve">Contents entry </q:t></q:r><q:fldSimple q:instr="PAGEREF target \\h"><q:r><q:t>999</q:t></q:r></q:fldSimple></q:p>'
     body += '<q:p><q:r><q:fldChar q:fldCharType="end"/></q:r></q:p>'
     body += '<q:p><q:r><q:br q:type="page"/></q:r></q:p>'
     body += '<q:p><q:bookmarkStart q:id="5" q:name="target"/><q:r><q:t>Destination heading</q:t></q:r></q:p><q:bookmarkEnd q:id="5"/>'

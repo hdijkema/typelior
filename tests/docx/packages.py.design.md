@@ -83,3 +83,11 @@ The used nondecimal higher-level negative case now expects numbering-format, sin
 The character-style fixture now includes an already-bold/italic paragraph. A derived character-style chain must toggle both off; an explicit direct bold run restores bold afterwards. Independent XML checks repeat after two generations, catching absolute-style application and false complex-script toggle diagnostics.
 
 The floating-table increment independently constructs numeric margin-relative OOXML and checks emitted tblpPr coordinates/distances and a real tbl (no DrawingML substitution). Negative unsupported position rejects in strict mode with the established floating-table code; explicit lossy import must report the omission and retain an in-flow tbl without tblpPr. These are synthetic inputs, not private files or Word fidelity claims.
+
+## Word-confirmed OPC and text interpretation
+Independent package inputs cover main-part extension Default (case-insensitive),
+explicit Override precedence, duplicate declarations and invalid override rejection.
+A literal-tab/xml:space fixture separately checks Word's preserved versus default
+text policy, explicit tabs/breaks and model roundtrip. The plain character-style
+fixture now explicitly declares preserve for its significant trailing space; the
+style assertion is unchanged. No hostile-input or macro check is weakened.

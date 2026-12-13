@@ -5,7 +5,18 @@ The implemented reader/writer now supports the declared initial profile; see
 QUALITY.md for actual synthetic, public-pinned and explicit local campaign results.
 Neither inventory counts nor a successful native layout imply general DOCX fidelity.
 
-## Recommendation
+## Current integration (2026-12-13)
+
+All 164 direct import-directory DOCX files are now pinned targets in
+[tests/corpora/ooxmlimport](../tests/corpora/ooxmlimport/README.md). Their two C++
+regression sources were inspected and linked per case. Word is the authority,
+not LibreOffice's functional limits: rejects stay failing/open compatibility
+cases; Word-unverified inputs remain unverified. Four actual Word captures add
+acceptance and logical main-story text evidence. Current counts and limitations
+belong in QUALITY and the single ROADMAP. This updates the initial small-selection
+recommendation below; the rest of sw/qa is not yet fully integrated.
+
+## Original research recommendation
 
 Reuse a small, pinned selection of existing regression documents and their
 feature-level expectations, alongside our owned synthetic Word captures. Start
@@ -94,8 +105,9 @@ compatibility. POI's XWPF table tests provide independent structural expectation
 but do not establish paginated visual identity.
 
 Open XML SDK validation is valuable as an external development tool. It cannot
-prove that a file looks correct in Word, and known-invalid fixtures must keep
-expected diagnostic classifications instead of demanding zero errors everywhere.
+prove that a file looks correct in Word, and diagnostic-contract tests must remain separate from compatibility scoring.
+A Word-accepted input cannot be declared invalid solely because our parser or an
+external validator rejects it; investigate actual Word behavior.
 No .NET library is proposed as an engine/widget runtime dependency.
 
 The inspected neurotic benchmark code reads pinned PDF tracks and scores actual

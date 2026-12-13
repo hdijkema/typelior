@@ -1,0 +1,2806 @@
+{
+  "version": 1,
+  "stage": "word-compatibility-target",
+  "source_repository": "https://github.com/LibreOffice/core",
+  "source_revision": "f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44",
+  "notice": {
+    "filename": "LibreOffice-COPYING.MPL",
+    "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/COPYING.MPL",
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    "size": 16725
+  },
+  "provenance": "Upstream regression fixtures, cached locally with repository notice. Public binary redistribution is not approved by this manifest.",
+  "acceptance": "Word is the reference. Import rejection/unsupported diagnostics are open gaps, not passing compatibility expectations. Pipeline success alone is not Word semantic/layout parity.",
+  "cases": [
+    {
+      "id": "lo-import-105975",
+      "filename": "lo-import-105975.docx",
+      "upstream_filename": "105975.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/105975.docx",
+      "sha256": "58bf86bf20896200b844c40e9a7ab8696e32f22021ffa85787dba995d0b38ffb",
+      "size": 12783,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 816,
+          "test": "testTdf105975",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L816"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-WordArt",
+      "filename": "lo-import-WordArt.docx",
+      "upstream_filename": "WordArt.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/WordArt.docx",
+      "sha256": "699a49de0453fc5a200b3273b9b8627fc4bed05fa77dd68fddcd635cd0904981",
+      "size": 10417,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 645,
+          "test": "testWordArtResizing",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L645"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-__RefNumPara__",
+      "filename": "lo-import-__RefNumPara__.docx",
+      "upstream_filename": "__RefNumPara__.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/__RefNumPara__.docx",
+      "sha256": "c315ac2926a0beaa74c3785a9cecd827ff109c344cb065a2c87f55c74b606edf",
+      "size": 14701,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1424,
+          "test": "testInvalidRefNumPara",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1424"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-bnc773061",
+      "filename": "lo-import-bnc773061.docx",
+      "upstream_filename": "bnc773061.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/bnc773061.docx",
+      "sha256": "f823b2425313873d527be5036661919aa68b59c758b3ab2a6975f99abd021031",
+      "size": 8872,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 485,
+          "test": "testBnc773061",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L485"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-bnc779620",
+      "filename": "lo-import-bnc779620.docx",
+      "upstream_filename": "bnc779620.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/bnc779620.docx",
+      "sha256": "796c371e29f0b36d8e56922747c6278b5e3f8880a754a7ffc8d639b31142f8f5",
+      "size": 10299,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 787,
+          "test": "testBnc779620",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L787"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-bnc821804",
+      "filename": "lo-import-bnc821804.docx",
+      "upstream_filename": "bnc821804.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/bnc821804.docx",
+      "sha256": "6a66ac553967af5bf5c2986290fe97ab193a9f0396145aeb293ec7004f083a12",
+      "size": 5601,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1264,
+          "test": "testBnc821804",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1264"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-btlr-frame-vml",
+      "filename": "lo-import-btlr-frame-vml.docx",
+      "upstream_filename": "btlr-frame-vml.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/btlr-frame-vml.docx",
+      "sha256": "520b5689a4f7e8958ec338f486ff74e61c88d8bc5ec71d9a60b9a54ce2c3d82b",
+      "size": 22765,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 687,
+          "test": "testBtlrFrameVml",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L687"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-dml-groupshape-paraadjust",
+      "filename": "lo-import-dml-groupshape-paraadjust.docx",
+      "upstream_filename": "dml-groupshape-paraadjust.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/dml-groupshape-paraadjust.docx",
+      "sha256": "4a084413f0324fe3c1e5d8253be119269e3cb498ac1443eaab100338e5f0144d",
+      "size": 17764,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1162,
+          "test": "testDMLGroupShapeParaAdjust",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1162"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-fdo43641",
+      "filename": "lo-import-fdo43641.docx",
+      "upstream_filename": "fdo43641.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/fdo43641.docx",
+      "sha256": "39e3d998341c172ecdcb2889cb5660de514437eba91c989724f9bfd29c1b13d1",
+      "size": 11966,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 753,
+          "test": "testFdo43641",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L753"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-fdo75722-dml",
+      "filename": "lo-import-fdo75722-dml.docx",
+      "upstream_filename": "fdo75722-dml.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/fdo75722-dml.docx",
+      "sha256": "0ef2d3ee29e7b4b8d1766e142c49fe41972bb2c970524bda978c4bf3c78c02ba",
+      "size": 15469,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1220,
+          "test": "testFdo75722dml",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1220"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-fdo75722-vml",
+      "filename": "lo-import-fdo75722-vml.docx",
+      "upstream_filename": "fdo75722-vml.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/fdo75722-vml.docx",
+      "sha256": "b1f7ac3bd0b541350c87e074be8f34131d88a46dc9b68177b110b8e0aee0ed68",
+      "size": 10146,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1205,
+          "test": "testFdo75722vml",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1205"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-fdo76583",
+      "filename": "lo-import-fdo76583.docx",
+      "upstream_filename": "fdo76583.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/fdo76583.docx",
+      "sha256": "13f6ca33ab26b539a9f8f1073275c60182d7e4492b29326d2a8e2ff34ef7638f",
+      "size": 14007,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 825,
+          "test": "testfdo76583",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L825"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-fdo87488",
+      "filename": "lo-import-fdo87488.docx",
+      "upstream_filename": "fdo87488.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/fdo87488.docx",
+      "sha256": "3bb28c539ec84aab22ec548e64b561f7ea333dbe58dbdf70f502ccd791df8997",
+      "size": 26418,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1394,
+          "test": "testFdo87488",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1394"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-floating-table-section-columns",
+      "filename": "lo-import-floating-table-section-columns.docx",
+      "upstream_filename": "floating-table-section-columns.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/floating-table-section-columns.docx",
+      "sha256": "a998eddac7ced1b3519661356d5006dcafbf8873947b72a517d930f77cab3a4e",
+      "size": 5668,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1250,
+          "test": "testFloatingTableSectionColumns",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1250"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-groupshape-child-rotation",
+      "filename": "lo-import-groupshape-child-rotation.docx",
+      "upstream_filename": "groupshape-child-rotation.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/groupshape-child-rotation.docx",
+      "sha256": "5f110430379917e35bf66783a7e23ec5ece5f5b4ff906a7c00c1a145c8a3b54b",
+      "size": 15960,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 688,
+          "test": "testGroupshapeChildRotation",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L688"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-groupshape-fontname",
+      "filename": "lo-import-groupshape-fontname.docx",
+      "upstream_filename": "groupshape-fontname.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/groupshape-fontname.docx",
+      "sha256": "c4b6da8cc324511613dc13ab59ad90d519d260c4c45640b97fcf0ba0afd2174d",
+      "size": 61000,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 457,
+          "test": "testGroupShapeFontName",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L457"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-groupshape-line",
+      "filename": "lo-import-groupshape-line.docx",
+      "upstream_filename": "groupshape-line.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/groupshape-line.docx",
+      "sha256": "12baa2d971ff2e2f6ecfa6ada49dc026b3c46df9fe002b9f51307a4d28117b16",
+      "size": 10291,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 658,
+          "test": "testGroupshapeLine",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L658"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-groupshape-relsize",
+      "filename": "lo-import-groupshape-relsize.docx",
+      "upstream_filename": "groupshape-relsize.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/groupshape-relsize.docx",
+      "sha256": "94a29a6b36f63accb6f9dcb160b3f2f489dfe29c4edaec2fbe341afebbdc7cbf",
+      "size": 20145,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1138,
+          "test": "testGroupshapeRelsize",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1138"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-groupshape-sdt",
+      "filename": "lo-import-groupshape-sdt.docx",
+      "upstream_filename": "groupshape-sdt.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/groupshape-sdt.docx",
+      "sha256": "83c47ec672afd0bce726f90582f40ebe96e10514c1f6da3bfec5bc9507db456c",
+      "size": 10742,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 764,
+          "test": "testGroupshapeSdt",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L764"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-image-hyperlink",
+      "filename": "lo-import-image-hyperlink.docx",
+      "upstream_filename": "image-hyperlink.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/image-hyperlink.docx",
+      "sha256": "0896e60662872628d39709e83745bb5c7a90524b4c1d533f03096baa43a14923",
+      "size": 13467,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 84,
+          "test": "testImageHyperlink",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L84"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-image-lazy-read",
+      "filename": "lo-import-image-lazy-read.docx",
+      "upstream_filename": "image-lazy-read.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/image-lazy-read.docx",
+      "sha256": "20344bbabee9ed73d7733c4e3121c41ecf66a014b586d9f6889a7aac7c3270ba",
+      "size": 9392,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1854,
+          "test": "testImageLazyRead",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1854"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-ink",
+      "filename": "lo-import-ink.docx",
+      "upstream_filename": "ink.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/ink.docx",
+      "sha256": "2eb1e3a85468ceaade3f4c36b22a1d9c4473e2277f18c2a0dad712dd2ea14f9d",
+      "size": 14339,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 553,
+          "test": "testInk",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L553"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-inline-formula-text-mode",
+      "filename": "lo-import-inline-formula-text-mode.docx",
+      "upstream_filename": "inline-formula-text-mode.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/inline-formula-text-mode.docx",
+      "sha256": "bd3bc66e050f6622250100464a95755c9c057e04eb11e4cbabc5b0597ac2adf9",
+      "size": 6814,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1955,
+          "test": "testInlineFormulaTextMode",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1955"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-line-rotation",
+      "filename": "lo-import-line-rotation.docx",
+      "upstream_filename": "line-rotation.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/line-rotation.docx",
+      "sha256": "936bae72ddaee74edf7d2a405702854ef8e0d2d4d3975a05394d85aca6c7f724",
+      "size": 14772,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1106,
+          "test": "lineRotation",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1106"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-line-wps-only",
+      "filename": "lo-import-line-wps-only.docx",
+      "upstream_filename": "line-wps-only.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/line-wps-only.docx",
+      "sha256": "e7d811ebad124268e60ceaba409224b6a54f0b7f7e31092b5f6acaa71d60d9d8",
+      "size": 8721,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1098,
+          "test": "lineWpsOnly",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1098"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-linked-picture",
+      "filename": "lo-import-linked-picture.docx",
+      "upstream_filename": "linked-picture.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/linked-picture.docx",
+      "sha256": "e6018138ddea857d770e5dfdad8b26b21a5c67ff0d7623ddb69573c0c5f9fe44",
+      "size": 1731,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1522,
+          "test": "testLinkedPictureNotReadOnLoad",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1522"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-math-malformed_xml",
+      "filename": "lo-import-math-malformed_xml.docx",
+      "upstream_filename": "math-malformed_xml.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/math-malformed_xml.docx",
+      "sha256": "30c88782e665853021b628403cebd395634b2f774c9e59a3089eb7971490aa1d",
+      "size": 4320,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 91,
+          "test": "testMathMalformedXml",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L91"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n751017",
+      "filename": "lo-import-n751017.docx",
+      "upstream_filename": "n751017.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n751017.docx",
+      "sha256": "cabe54513c4e415786151fce7d63512c4fa6d45fbece2b3440edbacaaf56aace",
+      "size": 10194,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 107,
+          "test": "testN751017",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L107"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n751077",
+      "filename": "lo-import-n751077.docx",
+      "upstream_filename": "n751077.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n751077.docx",
+      "sha256": "0622682cda1b279eeef48b2ee712c0ae3715aa30a55f595ef68fd074b058a046",
+      "size": 22131,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 175,
+          "test": "testN751077",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L175"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n757890",
+      "filename": "lo-import-n757890.docx",
+      "upstream_filename": "n757890.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n757890.docx",
+      "sha256": "57486ea9a770dc81b212da009787e8fb15c53a364bacb948aa0a14b85bcf7b5b",
+      "size": 11098,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 154,
+          "test": "testN757890",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L154"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n758883",
+      "filename": "lo-import-n758883.docx",
+      "upstream_filename": "n758883.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n758883.docx",
+      "sha256": "8c3c852f5064a9615f141a95cd4bb3802e28a4fa484e3249aac5618d3fda70d5",
+      "size": 11896,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 389,
+          "test": "testN758883",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L389"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n760764",
+      "filename": "lo-import-n760764.docx",
+      "upstream_filename": "n760764.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n760764.docx",
+      "sha256": "7c52568e7cf20713f36ab937e7e940c6ff3b53979dbe86b810576c4652bde107",
+      "size": 10079,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 296,
+          "test": "testN760764",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L296"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n764745-alignment",
+      "filename": "lo-import-n764745-alignment.docx",
+      "upstream_filename": "n764745-alignment.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n764745-alignment.docx",
+      "sha256": "228177606455053e67c638c6411157544738602cc8a44d94968e6e13054dae53",
+      "size": 5635,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 314,
+          "test": "testN764745",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L314"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n766477",
+      "filename": "lo-import-n766477.docx",
+      "upstream_filename": "n766477.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n766477.docx",
+      "sha256": "5b7c2db2ccda77f621c235d5b152e9a5f47d9ad3c76c3f84dc51fe8a16504bc1",
+      "size": 10104,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 350,
+          "test": "testN766477",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L350"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n773061",
+      "filename": "lo-import-n773061.docx",
+      "upstream_filename": "n773061.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n773061.docx",
+      "sha256": "31d01c5ccc14d8a670ee9275a14127873b22fabcad4e278144124b0988420ae8",
+      "size": 7081,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 620,
+          "test": "testN773061",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L620"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n775899",
+      "filename": "lo-import-n775899.docx",
+      "upstream_filename": "n775899.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n775899.docx",
+      "sha256": "0b6eee77d629f43e2982d99170d0d19d83318db213fa39ad66c46e66f50643e4",
+      "size": 10264,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 500,
+          "test": "testN775899",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L500"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n777345",
+      "filename": "lo-import-n777345.docx",
+      "upstream_filename": "n777345.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n777345.docx",
+      "sha256": "992213c0cf3cc03907fd97b6fc0a04e276abc51087b7cff8e584675565bde6ab",
+      "size": 9360,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 525,
+          "test": "testN777345",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L525"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n778140",
+      "filename": "lo-import-n778140.docx",
+      "upstream_filename": "n778140.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n778140.docx",
+      "sha256": "f9208b5be5b2dcdcc019b2c82f4367589de35566cc66f998c484a00ceb557210",
+      "size": 9564,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 540,
+          "test": "testN778140",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L540"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n779627",
+      "filename": "lo-import-n779627.docx",
+      "upstream_filename": "n779627.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n779627.docx",
+      "sha256": "5f9638365a8044909f342475f079d21f890b261cfe4530f77c5903862a6b1ec5",
+      "size": 30152,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 565,
+          "test": "testN779627",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L565"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n779627b",
+      "filename": "lo-import-n779627b.docx",
+      "upstream_filename": "n779627b.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n779627b.docx",
+      "sha256": "89ac6fa92209b1b40e3f10cc2ac4620d9710bd3da02ad387d0682567fd6ffc45",
+      "size": 5805,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 589,
+          "test": "testN779627b",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L589"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n780645",
+      "filename": "lo-import-n780645.docx",
+      "upstream_filename": "n780645.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n780645.docx",
+      "sha256": "b12d48635517aee2cbdf18af557fd0e625ceeee693240cdf1c42f8109b6bd58b",
+      "size": 4014,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 633,
+          "test": "testN780645",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L633"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n782061",
+      "filename": "lo-import-n782061.docx",
+      "upstream_filename": "n782061.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n782061.docx",
+      "sha256": "b70206fd186d3cce394e549e23905a910e37c6630c0c378f9592285ce928a5ae",
+      "size": 12654,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 611,
+          "test": "testN782061",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L611"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n820504",
+      "filename": "lo-import-n820504.docx",
+      "upstream_filename": "n820504.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n820504.docx",
+      "sha256": "e8080d155808c49fc445502f163a9d709cd5147ea5196db7a17aff5cf5874e77",
+      "size": 23684,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 738,
+          "test": "testN820504",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L738"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-n820788",
+      "filename": "lo-import-n820788.docx",
+      "upstream_filename": "n820788.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/n820788.docx",
+      "sha256": "38c4ff8a4cfc4129da62817c94ec6d37975868518feb9b723a91a267c7cded7a",
+      "size": 10267,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 727,
+          "test": "testN820788",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L727"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-numbering-circle",
+      "filename": "lo-import-numbering-circle.docx",
+      "upstream_filename": "numbering-circle.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/numbering-circle.docx",
+      "sha256": "4c61fc7730baecf784d392e9ab50a83a1538c33df5b629a180da7dc2764e5467",
+      "size": 4952,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 917,
+          "test": "testTdf103345",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L917"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-ole-anchor",
+      "filename": "lo-import-ole-anchor.docx",
+      "upstream_filename": "ole-anchor.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/ole-anchor.docx",
+      "sha256": "75a99107b62904204e9741e62d9b6d010cdafa7cdbe84d5c0db95c6e40df6b8f",
+      "size": 12393,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1145,
+          "test": "testOleAnchor",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1145"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-strict-lockedcanvas",
+      "filename": "lo-import-strict-lockedcanvas.docx",
+      "upstream_filename": "strict-lockedcanvas.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/strict-lockedcanvas.docx",
+      "sha256": "46598fa4a2c5b12f7ad0312225ea8479e36a4e6863aac6f27610b873dd06a324",
+      "size": 12345,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1198,
+          "test": "testStrictLockedcanvas",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1198"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-table_width",
+      "filename": "lo-import-table_width.docx",
+      "upstream_filename": "table_width.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/table_width.docx",
+      "sha256": "4c748aab78206fcff4428d0b329679a70ad3a201a677a266ada72fdf660fc682",
+      "size": 6572,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 714,
+          "test": "testTableWidth",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L714"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf100072",
+      "filename": "lo-import-tdf100072.docx",
+      "upstream_filename": "tdf100072.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf100072.docx",
+      "sha256": "606611968c27c9dcca9bb5ee440c9b36d84caf0ab1bab3c9e1e97e43cb414478",
+      "size": 7034,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1658,
+          "test": "testTdf100072",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1658"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf100830",
+      "filename": "lo-import-tdf100830.docx",
+      "upstream_filename": "tdf100830.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf100830.docx",
+      "sha256": "d604b47a5c6811c8c5e920da19420e1a8278db31072d366aac0aa9d4b597b742",
+      "size": 22171,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1539,
+          "test": "testTdf100830",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1539"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf101626",
+      "filename": "lo-import-tdf101626.docx",
+      "upstream_filename": "tdf101626.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf101626.docx",
+      "sha256": "c8148ac98241b14b507f4e0b457e2c3f77e7a1d9948e89ee9fb2709eb9d02d9b",
+      "size": 12420,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1591,
+          "test": "testTdf101626",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1591"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf101627",
+      "filename": "lo-import-tdf101627.docx",
+      "upstream_filename": "tdf101627.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf101627.docx",
+      "sha256": "5ea3a1ed1fb663f8cadab1323c1ec3a69b729128374840e47541606fa23e8afe",
+      "size": 45695,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1635,
+          "test": "testTdf101627",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1635"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf103664",
+      "filename": "lo-import-tdf103664.docx",
+      "upstream_filename": "tdf103664.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf103664.docx",
+      "sha256": "22e7b08a302aace3880e651530c8bbe37009ceda7573320f6f5e17cf54973a53",
+      "size": 11444,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1546,
+          "test": "testTdf103664",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1546"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf103931",
+      "filename": "lo-import-tdf103931.docx",
+      "upstream_filename": "tdf103931.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf103931.docx",
+      "sha256": "74bd0b2f63a1ad3e35a9bdc3d2b38df95b7cc272a88f58f4347fbfc4b87dd614",
+      "size": 3542,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 97,
+          "test": "testTdf103931",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L97"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf104167",
+      "filename": "lo-import-tdf104167.docx",
+      "upstream_filename": "tdf104167.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf104167.docx",
+      "sha256": "740686f970654c40bfbb1bef19e8f681e85712369898331db2d5fb246fefc8ab",
+      "size": 10909,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 712,
+          "test": "testTdf104167",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L712"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf105127",
+      "filename": "lo-import-tdf105127.docx",
+      "upstream_filename": "tdf105127.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf105127.docx",
+      "sha256": "6abaea07710370c2615339872af96be32663746c8d4bbe5eaebb75485ad64936",
+      "size": 10430,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 794,
+          "test": "testTdf105127",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L794"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf105143",
+      "filename": "lo-import-tdf105143.docx",
+      "upstream_filename": "tdf105143.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf105143.docx",
+      "sha256": "648708ddb0a6a483115e4501b7e71177a5912bf7271b2d7ef45032503fe11953",
+      "size": 13098,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 806,
+          "test": "testTdf105143",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L806"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf105975",
+      "filename": "lo-import-tdf105975.docx",
+      "upstream_filename": "tdf105975.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf105975.docx",
+      "sha256": "ef81aa22d9f26cbf063c738ae4304a155db5420fdb8f2c8ff3bdf6fedd68b9ed",
+      "size": 12754,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 834,
+          "test": "testTdf105975formula",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L834"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf106606",
+      "filename": "lo-import-tdf106606.docx",
+      "upstream_filename": "tdf106606.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf106606.docx",
+      "sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+      "size": 73530,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1611,
+          "test": "testTdf106606",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1611"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf107784",
+      "filename": "lo-import-tdf107784.docx",
+      "upstream_filename": "tdf107784.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf107784.docx",
+      "sha256": "6b67e274fb0ec7a4fcf45e8fe1992b33ce746cef87694adb0ebcc1633603f0e6",
+      "size": 14852,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1011,
+          "test": "testTdf107784",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1011"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf108350",
+      "filename": "lo-import-tdf108350.docx",
+      "upstream_filename": "tdf108350.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf108350.docx",
+      "sha256": "b552cc3388f0cb0a58e42df11e7d3de79dab6025ba346daf83b8cc61fb4a46af",
+      "size": 1271,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1709,
+          "test": "testTdf108350",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1709"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf108408",
+      "filename": "lo-import-tdf108408.docx",
+      "upstream_filename": "tdf108408.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf108408.docx",
+      "sha256": "ce413d12b14c8e0645ab1b49d7b67c5491ed21832263ac472164e69c4ae40bd2",
+      "size": 1298,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1719,
+          "test": "testTdf108408",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1719"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf108545_embeddedDocxIcon",
+      "filename": "lo-import-tdf108545_embeddedDocxIcon.docx",
+      "upstream_filename": "tdf108545_embeddedDocxIcon.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf108545_embeddedDocxIcon.docx",
+      "sha256": "68e19d06420bfb93bd66c280b96f3095a40f753da4658634a778e474496148d3",
+      "size": 28843,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 258,
+          "test": "testTdf108545_embeddedDocxIcon",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L258"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf108714",
+      "filename": "lo-import-tdf108714.docx",
+      "upstream_filename": "tdf108714.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf108714.docx",
+      "sha256": "e9646de6a7205cd8512bc28891ccfdd40f4be3dcdae580382af2f6af3d90d24e",
+      "size": 1376,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1779,
+          "test": "testTdf108714",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1779"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf108806",
+      "filename": "lo-import-tdf108806.docx",
+      "upstream_filename": "tdf108806.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf108806.docx",
+      "sha256": "c29e2d98a3529b1bfdc72d7395e876dba2ee1f1c1b0559641219538e97440a0b",
+      "size": 1315,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1729,
+          "test": "testTdf108806",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1729"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf108849",
+      "filename": "lo-import-tdf108849.docx",
+      "upstream_filename": "tdf108849.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf108849.docx",
+      "sha256": "bb67a275a511480899d6969b2cc2cde82ced9a46ed5abba7718455dfca160e7e",
+      "size": 1360,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 319,
+          "test": "testTdf108849",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L319"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf109053",
+      "filename": "lo-import-tdf109053.docx",
+      "upstream_filename": "tdf109053.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf109053.docx",
+      "sha256": "1709e65549f6a3f62ceabc57c377409e44ef63a8ab9e8d3bd901d5cde52e1aab",
+      "size": 12195,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 300,
+          "test": "testTdf109053",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L300"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf109316_dropCaps",
+      "filename": "lo-import-tdf109316_dropCaps.docx",
+      "upstream_filename": "tdf109316_dropCaps.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf109316_dropCaps.docx",
+      "sha256": "851721897101226f9318592fb4dda40413e08d47115669aa1e60a3d26454918d",
+      "size": 13058,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1076,
+          "test": "testTdf109316_dropCaps",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1076"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf109524",
+      "filename": "lo-import-tdf109524.docx",
+      "upstream_filename": "tdf109524.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf109524.docx",
+      "sha256": "eb2292b51bb5d7476076fbfebf48b0c1544fe50af8aeb26d50938ad5b20ec97a",
+      "size": 1291,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 348,
+          "test": "testTdf109524",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L348"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf111550",
+      "filename": "lo-import-tdf111550.docx",
+      "upstream_filename": "tdf111550.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf111550.docx",
+      "sha256": "0627e9c1e5b4e7ba5db641c0215e357d4eb0ebb82471a09b621f9b8f5dce2005",
+      "size": 1362,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 526,
+          "test": "testTdf111550",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L526"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf112443",
+      "filename": "lo-import-tdf112443.docx",
+      "upstream_filename": "tdf112443.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf112443.docx",
+      "sha256": "104499cc53878499b08b12143c3dbd8d0e5428accefbe381cbd1c9b6012ff0fa",
+      "size": 26990,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 662,
+          "test": "testTdf112443",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L662"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf113182",
+      "filename": "lo-import-tdf113182.docx",
+      "upstream_filename": "tdf113182.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf113182.docx",
+      "sha256": "e27644fb12f7199cddede41467b05e49e3f4dd66231fc2c734cbc990662ecf03",
+      "size": 12561,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 681,
+          "test": "testTdf113182",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L681"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf113946",
+      "filename": "lo-import-tdf113946.docx",
+      "upstream_filename": "tdf113946.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf113946.docx",
+      "sha256": "9c6b656e7952d14efbe66a8a900bba17e5d11c408263a9923bfe174ffab1aee1",
+      "size": 15580,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 725,
+          "test": "testTdf113946",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L725"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf114212",
+      "filename": "lo-import-tdf114212.docx",
+      "upstream_filename": "tdf114212.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf114212.docx",
+      "sha256": "573c51f0fd98009ccf69249a57aa6af92d912f17e101d1daa35aff4f29a9b742",
+      "size": 4791,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 337,
+          "test": "testTdf114212",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L337"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf114217",
+      "filename": "lo-import-tdf114217.docx",
+      "upstream_filename": "tdf114217.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf114217.docx",
+      "sha256": "ad478aff51820d920f92ddd51fdd76535f0ed790ef7602e585b45a224c9ede62",
+      "size": 11524,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 760,
+          "test": "testTdf114217",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L760"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf115094",
+      "filename": "lo-import-tdf115094.docx",
+      "upstream_filename": "tdf115094.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf115094.docx",
+      "sha256": "462f70fc725461e569d1cbec08bffcf1dc487c146ab1cf563a674b0693ba01f8",
+      "size": 15064,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 820,
+          "test": "testTdf115094",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L820"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf115094v2",
+      "filename": "lo-import-tdf115094v2.docx",
+      "upstream_filename": "tdf115094v2.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf115094v2.docx",
+      "sha256": "17ef47ca2f60de2ece7604406d15beff7163910e8c00fa2de11bd91f1e24743d",
+      "size": 32186,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 838,
+          "test": "testTdf115094v2",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L838"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf115719b",
+      "filename": "lo-import-tdf115719b.docx",
+      "upstream_filename": "tdf115719b.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf115719b.docx",
+      "sha256": "a92863e760ddd4ebb6a47e95242beb4bc5e1d86ba5358b4d3ab06a19b38e9d76",
+      "size": 19843,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 343,
+          "test": "testTdf115719b",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L343"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf115883",
+      "filename": "lo-import-tdf115883.docx",
+      "upstream_filename": "tdf115883.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf115883.docx",
+      "sha256": "cc084a84105fba99404a69bd0bd766987c5c9b62419603e1eb97946022acfcec",
+      "size": 33313,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1029,
+          "test": "testTdf115883",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1029"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf117843",
+      "filename": "lo-import-tdf117843.docx",
+      "upstream_filename": "tdf117843.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf117843.docx",
+      "sha256": "2b528bb0cd93a227889353759af66a3bc5ffff962dce0c5c4b8f0f9d9207e472",
+      "size": 26926,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 593,
+          "test": "testTdf117843",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L593"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf118693",
+      "filename": "lo-import-tdf118693.docx",
+      "upstream_filename": "tdf118693.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf118693.docx",
+      "sha256": "c15a53d342139301e3c4bfd292e9e17d3abe18c50622765cfa49d1aed017ceec",
+      "size": 26072,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 414,
+          "test": "testTdf118693",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L414"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf119039_bad_embedded_compound",
+      "filename": "lo-import-tdf119039_bad_embedded_compound.docx",
+      "upstream_filename": "tdf119039_bad_embedded_compound.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf119039_bad_embedded_compound.docx",
+      "sha256": "cf00dab76363981763545dce5cb62eefa84e24d77fc2abe28ae5163538f52607",
+      "size": 13876,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1064,
+          "test": "testTdf119039",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1064"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf119200",
+      "filename": "lo-import-tdf119200.docx",
+      "upstream_filename": "tdf119200.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf119200.docx",
+      "sha256": "f225432f2cbdbc6b756a899f945e1af1be989dd67ecc20e2cd5472d567f01d87",
+      "size": 20728,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 786,
+          "test": "testTdf119200",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L786"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf120547",
+      "filename": "lo-import-tdf120547.docx",
+      "upstream_filename": "tdf120547.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf120547.docx",
+      "sha256": "d21b5f62aa451b2dac75529d1837dc93224955d831cc51618883e445096723a8",
+      "size": 40512,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 363,
+          "test": "testTdf120547",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L363"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf120548",
+      "filename": "lo-import-tdf120548.docx",
+      "upstream_filename": "tdf120548.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf120548.docx",
+      "sha256": "31b823c964f5b99b802482c13afd02581619bae4648b47c48822a40b17560c32",
+      "size": 13745,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 505,
+          "test": "testTdf120548",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L505"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf120551",
+      "filename": "lo-import-tdf120551.docx",
+      "upstream_filename": "tdf120551.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf120551.docx",
+      "sha256": "00806ce2890d73d085552c3500b2ae2d8c5abaab2f5cc33621924e5cd24fbc15",
+      "size": 31758,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 515,
+          "test": "test120551",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L515"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf121203",
+      "filename": "lo-import-tdf121203.docx",
+      "upstream_filename": "tdf121203.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf121203.docx",
+      "sha256": "cbae39fb5f7e4c3ff2aa5b293ca357da6aea7c18fbb5a7d587770a150e8c66fd",
+      "size": 12702,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 265,
+          "test": "testTdf121203",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L265"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf121440",
+      "filename": "lo-import-tdf121440.docx",
+      "upstream_filename": "tdf121440.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf121440.docx",
+      "sha256": "9d2d78c160d28ea5a516f3ab58107de173cc47c8675d4dd622e775b83bc12f5d",
+      "size": 23209,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 859,
+          "test": "testTdf121440",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L859"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf121664",
+      "filename": "lo-import-tdf121664.docx",
+      "upstream_filename": "tdf121664.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf121664.docx",
+      "sha256": "a249cf1e9b87ca9a6d63b174f018666a24ef932f8ae70429b7e4ee737e5580ca",
+      "size": 12709,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 308,
+          "test": "testTdf121664",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L308"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf121804",
+      "filename": "lo-import-tdf121804.docx",
+      "upstream_filename": "tdf121804.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf121804.docx",
+      "sha256": "01629bf17d521f05f8ac170882253196847e97ec3da9041a8a3e778cc56abfeb",
+      "size": 17629,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 740,
+          "test": "testTdf121804",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L740"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf122224",
+      "filename": "lo-import-tdf122224.docx",
+      "upstream_filename": "tdf122224.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf122224.docx",
+      "sha256": "5f578a4af19ad3fcb56c1986597b84ff20faa9fc8d0ce2b83064a15c778829e0",
+      "size": 19306,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 847,
+          "test": "testTdf122224",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L847"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf122717",
+      "filename": "lo-import-tdf122717.docx",
+      "upstream_filename": "tdf122717.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf122717.docx",
+      "sha256": "9f74edc3560b2dce5cae9b9cfb30e42fa1355c23333b5f40f1d53bac90fdcda5",
+      "size": 4940,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1515,
+          "test": "testTdf122717",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1515"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf123386",
+      "filename": "lo-import-tdf123386.docx",
+      "upstream_filename": "tdf123386.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf123386.docx",
+      "sha256": "6a26a6d7c04e91cce53e6c375963817aa5e72ff667c2813e0084ea5a4a7a219a",
+      "size": 14928,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 903,
+          "test": "testTdf123386",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L903"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf123389",
+      "filename": "lo-import-tdf123389.docx",
+      "upstream_filename": "tdf123389.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf123389.docx",
+      "sha256": "7278f3002b1fdd91810054383df0246b484b26854467284863ce2cfea6b2bad8",
+      "size": 13649,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 987,
+          "test": "testTdf123389",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L987"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf124398",
+      "filename": "lo-import-tdf124398.docx",
+      "upstream_filename": "tdf124398.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf124398.docx",
+      "sha256": "40949e852ad9c2fe53afda28bef908bc3ebfd87f2085e1b8e8de7667037c5e9f",
+      "size": 79734,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 699,
+          "test": "testTdf124398",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L699"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf124600",
+      "filename": "lo-import-tdf124600.docx",
+      "upstream_filename": "tdf124600.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf124600.docx",
+      "sha256": "446895410631424b34275b509050b42a5e870f2abe7e85b3f5d66029b80baf7d",
+      "size": 15746,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 476,
+          "test": "testTdf124600",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L476"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf124670",
+      "filename": "lo-import-tdf124670.docx",
+      "upstream_filename": "tdf124670.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf124670.docx",
+      "sha256": "7e277da186a9d9933b9807bf51cfc32cc7ac29bd501331df265685d9d7d4010a",
+      "size": 1434,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 874,
+          "test": "testTdf124670",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L874"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf124754",
+      "filename": "lo-import-tdf124754.docx",
+      "upstream_filename": "tdf124754.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf124754.docx",
+      "sha256": "ee408a525a7ac0e7d6304c8c90929225a28fc432def6ff0dbc50e0241d64f48a",
+      "size": 20960,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 620,
+          "test": "testTdf124754",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L620"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf125038",
+      "filename": "lo-import-tdf125038.docx",
+      "upstream_filename": "tdf125038.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf125038.docx",
+      "sha256": "43ffd8cbb3d8763b7c0465e25332bb45d7b1d52f8360bcea1c9b801e33725970",
+      "size": 12690,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 937,
+          "test": "testTdf125038",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L937"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf125038b",
+      "filename": "lo-import-tdf125038b.docx",
+      "upstream_filename": "tdf125038b.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf125038b.docx",
+      "sha256": "dd1d2a4aa3f6f463e038bfa6d0031d60fdf09cb61566a8c515ecca8d1df332e4",
+      "size": 12649,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 948,
+          "test": "testTdf125038b",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L948"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf125038c",
+      "filename": "lo-import-tdf125038c.docx",
+      "upstream_filename": "tdf125038c.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf125038c.docx",
+      "sha256": "ee602ccf59bb248b87c2930431a9fd4ffe90d59e27927dd625ec1886818f0444",
+      "size": 12677,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 973,
+          "test": "testTdf125038c",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L973"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf126114",
+      "filename": "lo-import-tdf126114.docx",
+      "upstream_filename": "tdf126114.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf126114.docx",
+      "sha256": "00a08ea9a5b5b5a6057ae826dc14e0ee123919b9c501bafa2a5492a60cda7f1f",
+      "size": 16877,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 885,
+          "test": "testTdf126114",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L885"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf126426",
+      "filename": "lo-import-tdf126426.docx",
+      "upstream_filename": "tdf126426.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf126426.docx",
+      "sha256": "6a9976757ed67b69bfde0ed4e51963f4d8c1171aac637ea2a011df5fa4f0bc1b",
+      "size": 15785,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1028,
+          "test": "testTdf126426",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1028"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf127825",
+      "filename": "lo-import-tdf127825.docx",
+      "upstream_filename": "tdf127825.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf127825.docx",
+      "sha256": "cbb8de62e1b66b4a929912b2300cec549933050666d3ef4e6d99a33094c5e0ee",
+      "size": 13297,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 894,
+          "test": "testTdf127825",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L894"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf128076",
+      "filename": "lo-import-tdf128076.docx",
+      "upstream_filename": "tdf128076.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf128076.docx",
+      "sha256": "12398162af15bed34565182b9971b4f28de71c808c057328dcdf775b8921856f",
+      "size": 18928,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 266,
+          "test": "testTdf128076",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L266"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf129237",
+      "filename": "lo-import-tdf129237.docx",
+      "upstream_filename": "tdf129237.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf129237.docx",
+      "sha256": "170a2ec0a5960085040f1df9a4a8ca9609360fb74d02660ed9a2482c506fb495",
+      "size": 13162,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 193,
+          "test": "testTdf129237",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L193"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf129659",
+      "filename": "lo-import-tdf129659.docx",
+      "upstream_filename": "tdf129659.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf129659.docx",
+      "sha256": "ccca8bf3eae9ede4c48bfadaf530e04db0b4738dae58b178c0e4cabb9912d313",
+      "size": 18584,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 990,
+          "test": "testTdf129659",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L990"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf129912",
+      "filename": "lo-import-tdf129912.docx",
+      "upstream_filename": "tdf129912.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf129912.docx",
+      "sha256": "1709e2f56f5792ba944ac79dbc613cbba5925fd9b2f07d348cc3cb8c9dadc792",
+      "size": 19435,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 996,
+          "test": "testTdf129912",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L996"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf130214",
+      "filename": "lo-import-tdf130214.docx",
+      "upstream_filename": "tdf130214.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf130214.docx",
+      "sha256": "052467f3d0a05b31ec951b2529b6c022daa19592123db5f4f96eed40bb3f8536",
+      "size": 23057,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 984,
+          "test": "testTdf130214",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L984"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf130804",
+      "filename": "lo-import-tdf130804.docx",
+      "upstream_filename": "tdf130804.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf130804.docx",
+      "sha256": "acaa03e625905f2674953107a432861d427aa69096fbf9deccef511d3421098a",
+      "size": 182772,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 374,
+          "test": "testTdf130804",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L374"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf131841_HighlightColorGroupedShape",
+      "filename": "lo-import-tdf131841_HighlightColorGroupedShape.docx",
+      "upstream_filename": "tdf131841_HighlightColorGroupedShape.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf131841_HighlightColorGroupedShape.docx",
+      "sha256": "835e48e2aebafcbf81be47b66f3da959224315b2622dd9ad3c3060d16d4e5a3e",
+      "size": 20448,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1874,
+          "test": "testGroupShapeTextHighlight",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1874"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf133448",
+      "filename": "lo-import-tdf133448.docx",
+      "upstream_filename": "tdf133448.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf133448.docx",
+      "sha256": "d2ed0b45e99917b3097de6a690d648dbdb7faa032b9123ba250eb8caef754efc",
+      "size": 92038,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1644,
+          "test": "testTdf133448",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1644"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf133647",
+      "filename": "lo-import-tdf133647.docx",
+      "upstream_filename": "tdf133647.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf133647.docx",
+      "sha256": "6f037f48e87c18537519eed63053814ea66ef9fe2cd25490964732d12af74dcf",
+      "size": 14536,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 852,
+          "test": "testTdf133647",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L852"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf133647_unicode",
+      "filename": "lo-import-tdf133647_unicode.docx",
+      "upstream_filename": "tdf133647_unicode.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf133647_unicode.docx",
+      "sha256": "d46d045bc31171eaba00e650aba7f67bd96d1efd2f293d46c48a2cda6803f9f9",
+      "size": 20920,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 960,
+          "test": "testTdf133647_unicode",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L960"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf134572",
+      "filename": "lo-import-tdf134572.docx",
+      "upstream_filename": "tdf134572.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf134572.docx",
+      "sha256": "136786e6b05b264b457073a4cd2c2cd2033b59fe7a3a4a280606bdcd61ab7b1c",
+      "size": 21846,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 237,
+          "test": "testTdf134572",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L237"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf134902",
+      "filename": "lo-import-tdf134902.docx",
+      "upstream_filename": "tdf134902.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf134902.docx",
+      "sha256": "5d6dd9860bcddf518366a6527306309f194d702dbe7e10e3a5f21f2323d1a8b4",
+      "size": 30138,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1914,
+          "test": "testTdf134902",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1914"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf136952_pgBreak3",
+      "filename": "lo-import-tdf136952_pgBreak3.docx",
+      "upstream_filename": "tdf136952_pgBreak3.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf136952_pgBreak3.docx",
+      "sha256": "4aa10ac2aefb1ba7f4018a489ffef8b22f332ca7cebdbfd19b4b5d69ac9aa696",
+      "size": 5145,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1839,
+          "test": "testTdf136952_pgBreak3",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1839"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf141969-font_in_table_with_style",
+      "filename": "lo-import-tdf141969-font_in_table_with_style.docx",
+      "upstream_filename": "tdf141969-font_in_table_with_style.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf141969-font_in_table_with_style.docx",
+      "sha256": "228ff51fb994b04b38160cdf34087fdddbd50d422bb788e7153c0b24e3c49233",
+      "size": 2058,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1289,
+          "test": "testTdf141969",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1289"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf143219_ContourWrap_rotate",
+      "filename": "lo-import-tdf143219_ContourWrap_rotate.docx",
+      "upstream_filename": "tdf143219_ContourWrap_rotate.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf143219_ContourWrap_rotate.docx",
+      "sha256": "98e31558bde30c6dbfc6428d5898172a5e97cbdc7bd2368a51bcd9e829e76148",
+      "size": 19636,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 231,
+          "test": "testTdf143219ContourWrapRotate",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L231"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf143475_rotatedWord2007image",
+      "filename": "lo-import-tdf143475_rotatedWord2007image.docx",
+      "upstream_filename": "tdf143475_rotatedWord2007image.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf143475_rotatedWord2007image.docx",
+      "sha256": "c94359b6c747672c741b610588fda4c623942754f25f582c6c53d0fdc5b02a64",
+      "size": 30338,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 191,
+          "test": "testTdf143475rotatedWord2007image",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L191"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf143475_rotatedWord2007imageInline",
+      "filename": "lo-import-tdf143475_rotatedWord2007imageInline.docx",
+      "upstream_filename": "tdf143475_rotatedWord2007imageInline.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf143475_rotatedWord2007imageInline.docx",
+      "sha256": "0c3d8e788f36748a9f28db8b9d896efaa82d621d81ab5fcedcbdc64a6e95ffcf",
+      "size": 29345,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 167,
+          "test": "testTdf143475rotatedWord2007imageInline",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L167"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf143476_lockedCanvas_image_line",
+      "filename": "lo-import-tdf143476_lockedCanvas_image_line.docx",
+      "upstream_filename": "tdf143476_lockedCanvas_image_line.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf143476_lockedCanvas_image_line.docx",
+      "sha256": "fb0c11c0a7cd383087f11ac7c88378d2959a4546cf99b549e4925bf9793e0b96",
+      "size": 11649,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 158,
+          "test": "testTdf143476LockedCanvas_image_line",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L158"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf143476_lockedCanvas_position",
+      "filename": "lo-import-tdf143476_lockedCanvas_position.docx",
+      "upstream_filename": "tdf143476_lockedCanvas_position.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf143476_lockedCanvas_position.docx",
+      "sha256": "1911a0e5d44978909719bc6872fb9c7ebd0b0b4f6a13fbbf1decc45cbee7e33d",
+      "size": 278044,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 146,
+          "test": "testTdf143476LockedCanvas_position",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L146"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf143476_lockedCanvas_twoShapes",
+      "filename": "lo-import-tdf143476_lockedCanvas_twoShapes.docx",
+      "upstream_filename": "tdf143476_lockedCanvas_twoShapes.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf143476_lockedCanvas_twoShapes.docx",
+      "sha256": "bc15178900e4c2ebc5613e48868fe8a162e23e5a1f9eefdd17b0d8dc475f2231",
+      "size": 22179,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 129,
+          "test": "testTdf143476LockedCanvas_twoShapes",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L129"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf152200-bad_fldChar_end",
+      "filename": "lo-import-tdf152200-bad_fldChar_end.docx",
+      "upstream_filename": "tdf152200-bad_fldChar_end.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf152200-bad_fldChar_end.docx",
+      "sha256": "4f481a79e7bdf648c4701c87f34a4d26a3abc3bf57453ebc5b543b953aa042e1",
+      "size": 10153,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1070,
+          "test": "testTdf152200",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1070"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf153791-shd_overrides_fontRef",
+      "filename": "lo-import-tdf153791-shd_overrides_fontRef.docx",
+      "upstream_filename": "tdf153791-shd_overrides_fontRef.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf153791-shd_overrides_fontRef.docx",
+      "sha256": "18be1588523899eb38842c5847a92df8e3c7fd03a0878502bc3543f683553a3f",
+      "size": 16264,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1076,
+          "test": "testTdf153791",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1076"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf154319-ToC_with_s_and_d",
+      "filename": "lo-import-tdf154319-ToC_with_s_and_d.docx",
+      "upstream_filename": "tdf154319-ToC_with_s_and_d.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf154319-ToC_with_s_and_d.docx",
+      "sha256": "3904b4a334fe87c2d583f0c2b8e1a375a3a0ebc98e7d16ecf8801eb379489229",
+      "size": 18797,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1149,
+          "test": "testTdf154319",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1149"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf154370",
+      "filename": "lo-import-tdf154370.docx",
+      "upstream_filename": "tdf154370.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf154370.docx",
+      "sha256": "7720fc1a395e1f9628c7f71f302a716cc8510a802a3d7d0a11fe2b176c488c14",
+      "size": 6333,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1307,
+          "test": "testTdf154370",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1307"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf154695-ToC_no_numbers",
+      "filename": "lo-import-tdf154695-ToC_no_numbers.docx",
+      "upstream_filename": "tdf154695-ToC_no_numbers.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf154695-ToC_no_numbers.docx",
+      "sha256": "7b45bb820781f7bf89c081bdf7c4c2d58e05f26d41ba9a509335092fde0c7192",
+      "size": 16145,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1212,
+          "test": "testTdf154695",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1212"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf156078_rightTabOutsideParaRightIndent",
+      "filename": "lo-import-tdf156078_rightTabOutsideParaRightIndent.docx",
+      "upstream_filename": "tdf156078_rightTabOutsideParaRightIndent.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf156078_rightTabOutsideParaRightIndent.docx",
+      "sha256": "ae46741f65b06cf9fc53900a20fcbaff1db9e57b21de350016f1dcc21ea5b06f",
+      "size": 2272,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1258,
+          "test": "testTdf156078",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1258"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf158023_import",
+      "filename": "lo-import-tdf158023_import.docx",
+      "upstream_filename": "tdf158023_import.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf158023_import.docx",
+      "sha256": "8a091ce2d8e43a0966a6f0687992e31bd853fbd24adb711eb26f7920e674c3ba",
+      "size": 10329,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 811,
+          "test": "testTdf158023Import",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L811"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf159897_broken_link",
+      "filename": "lo-import-tdf159897_broken_link.docx",
+      "upstream_filename": "tdf159897_broken_link.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf159897_broken_link.docx",
+      "sha256": "24edac1633bccd6da5de4620684e49204c36f2cb1888e7ccb36c27a7e1de0d76",
+      "size": 14150,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 78,
+          "test": "testTdf159897Broken_link",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L78"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf165348_broken_package",
+      "filename": "lo-import-tdf165348_broken_package.docx",
+      "upstream_filename": "tdf165348_broken_package.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf165348_broken_package.docx",
+      "sha256": "83b81194fee809de43bacf8c54c33bdc1b2bd43fe3261b8c2fc763ed1be55263",
+      "size": 1005,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1484,
+          "test": "testTdf165348_lockFileOnRepair",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1484"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf168567",
+      "filename": "lo-import-tdf168567.docx",
+      "upstream_filename": "tdf168567.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf168567.docx",
+      "sha256": "0babcae9109338179ef843e2725d907c406bf2bc223c3049d9dc19ec387e0de5",
+      "size": 36456,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1385,
+          "test": "testTdf168567",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1385"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf169173",
+      "filename": "lo-import-tdf169173.docx",
+      "upstream_filename": "tdf169173.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf169173.docx",
+      "sha256": "53d706d6c5198e1402d01bd2dbf72406cbaaf491dbd1f723af0b12740e2695e3",
+      "size": 27327,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1438,
+          "test": "testTdf169173",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1438"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf169843",
+      "filename": "lo-import-tdf169843.docx",
+      "upstream_filename": "tdf169843.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf169843.docx",
+      "sha256": "7e788bd74ab138afa6102ae29afba5d368429b8cc9e200007515465c1b3c3324",
+      "size": 56944,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 776,
+          "test": "testTdf169843_set_letter_formula",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L776"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf170171",
+      "filename": "lo-import-tdf170171.docx",
+      "upstream_filename": "tdf170171.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf170171.docx",
+      "sha256": "880ea2bcd0febc85e7706c0cb9d11db06357e96c438ebcc3316bed397d784260",
+      "size": 39939,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 1429,
+          "test": "testTdf170171_equation_without_opening_brackets",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L1429"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf170236",
+      "filename": "lo-import-tdf170236.docx",
+      "upstream_filename": "tdf170236.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf170236.docx",
+      "sha256": "d04a7466a1145dd84101532ee98ee90cff04b47e672e7395fdb562056daac6ab",
+      "size": 19465,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1971,
+          "test": "testTdf170236CommentInFormula",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1971"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf171762",
+      "filename": "lo-import-tdf171762.docx",
+      "upstream_filename": "tdf171762.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf171762.docx",
+      "sha256": "bb4af63c171da19a304eb3e7835119950876a66e1ab4ad30179cced22324892a",
+      "size": 13655,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1565,
+          "test": "testTdf171762",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1565"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf43017",
+      "filename": "lo-import-tdf43017.docx",
+      "upstream_filename": "tdf43017.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf43017.docx",
+      "sha256": "5c8f35c7427d653ab32354c19d048393d8219ced1bc8c345a0fdaf627156e795",
+      "size": 14890,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 608,
+          "test": "testTdf43017",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L608"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf48658_transparentOLEheader",
+      "filename": "lo-import-tdf48658_transparentOLEheader.docx",
+      "upstream_filename": "tdf48658_transparentOLEheader.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf48658_transparentOLEheader.docx",
+      "sha256": "373ee508c2db232e83358f441d8e4452ef46551db1233caf1b72b4e133537a4c",
+      "size": 181161,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1154,
+          "test": "testTdf48658_transparentOLEheader",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1154"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf60351",
+      "filename": "lo-import-tdf60351.docx",
+      "upstream_filename": "tdf60351.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf60351.docx",
+      "sha256": "282276d17fe74a0ee3406a2b414601ccde09072d82fa0c201044d350e8e5cac2",
+      "size": 26060,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1440,
+          "test": "testTdf60351",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1440"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf74367_MarginsZeroed",
+      "filename": "lo-import-tdf74367_MarginsZeroed.docx",
+      "upstream_filename": "tdf74367_MarginsZeroed.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf74367_MarginsZeroed.docx",
+      "sha256": "04ec811b4c880ab0ef42ab235c8111c80184874be00320d9e7468f04625783f0",
+      "size": 12600,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 469,
+          "test": "testTdf74367_MarginsZeroed",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L469"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf75573_lostTable",
+      "filename": "lo-import-tdf75573_lostTable.docx",
+      "upstream_filename": "tdf75573_lostTable.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf75573_lostTable.docx",
+      "sha256": "f21fc316c5726fc6e86bb5ab1fefd2e2c31c0dc5ace342bc2d1220980788c0ba",
+      "size": 25590,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1064,
+          "test": "testTdf75573_lostTable",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1064"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf75573_page1frame",
+      "filename": "lo-import-tdf75573_page1frame.docx",
+      "upstream_filename": "tdf75573_page1frame.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf75573_page1frame.docx",
+      "sha256": "af81b53e196c72c439c196a1e9808cb5bc0079ef6eea2f106acac72b50bed4b1",
+      "size": 29488,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1036,
+          "test": "testTdf75573",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1036"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf76446",
+      "filename": "lo-import-tdf76446.docx",
+      "upstream_filename": "tdf76446.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf76446.docx",
+      "sha256": "7d1b9498dfb8344d9f6f5306f92d9d37bf79851663d61f5aca734c1d4edd7edb",
+      "size": 10135,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1701,
+          "test": "testTdf76446",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1701"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf82824",
+      "filename": "lo-import-tdf82824.docx",
+      "upstream_filename": "tdf82824.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf82824.docx",
+      "sha256": "c996762f20bf4f322369621cfd332bafdd57b0dd9552801fe4c6e02e2c2b6568",
+      "size": 24581,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1574,
+          "test": "testTdf82824",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1574"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf85232",
+      "filename": "lo-import-tdf85232.docx",
+      "upstream_filename": "tdf85232.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf85232.docx",
+      "sha256": "1895cd905bc6586f60362acd174604dba84cba4cd1b822d9facdfc870d9fee8a",
+      "size": 24373,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1411,
+          "test": "testTdf85232",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1411"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf85523",
+      "filename": "lo-import-tdf85523.docx",
+      "upstream_filename": "tdf85523.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf85523.docx",
+      "sha256": "ee071797c5e9ca9d1ce9fdbb3fc39b0e9348c8f019383422787e8d5a9df50396",
+      "size": 21015,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1189,
+          "test": "testTdf85523",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1189"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf87533_bidi",
+      "filename": "lo-import-tdf87533_bidi.docx",
+      "upstream_filename": "tdf87533_bidi.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf87533_bidi.docx",
+      "sha256": "9594bbbc4d50dbc22b2c514fcbd6616b58c5193ffc7ed08ab519fa172b969f1a",
+      "size": 13857,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1740,
+          "test": "testTdf87533_bidi",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1740"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf95755",
+      "filename": "lo-import-tdf95755.docx",
+      "upstream_filename": "tdf95755.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf95755.docx",
+      "sha256": "896eea1d8f4d6bd1c00e2bfea91adaa42d54d74eb7ee1bd0f80b71f919469faa",
+      "size": 16864,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1424,
+          "test": "testTdf95755",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1424"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf95970",
+      "filename": "lo-import-tdf95970.docx",
+      "upstream_filename": "tdf95970.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf95970.docx",
+      "sha256": "abc5e8f4cb0c13d4c9b48a68d08decfae85122c727c74c330dc903aa1d4963bd",
+      "size": 13092,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1476,
+          "test": "testTdf95970",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1476"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf96218",
+      "filename": "lo-import-tdf96218.docx",
+      "upstream_filename": "tdf96218.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf96218.docx",
+      "sha256": "77b919c795c09e22e60d742ea1ba1c185e50578a15918094063263672a24b97c",
+      "size": 41900,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1581,
+          "test": "testTdf96218",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1581"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf96674",
+      "filename": "lo-import-tdf96674.docx",
+      "upstream_filename": "tdf96674.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf96674.docx",
+      "sha256": "e5da1f6b4ceeaddd07adc3ca0d61e40d7f70cbc3315f6a4b944d441a2942833f",
+      "size": 14947,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1504,
+          "test": "testTdf96674",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1504"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf97038",
+      "filename": "lo-import-tdf97038.docx",
+      "upstream_filename": "tdf97038.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf97038.docx",
+      "sha256": "099d1f3b2085ed7b99a5a196906a1f9f950ca3a4e24de384d14b82fa118e8b6d",
+      "size": 64161,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 329,
+          "test": "testTdf97038",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L329"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf98882",
+      "filename": "lo-import-tdf98882.docx",
+      "upstream_filename": "tdf98882.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf98882.docx",
+      "sha256": "7873d33f39e91678e57b5fe3124ad0c7e74a3a98b76aff06266127f1ad2fbb7a",
+      "size": 18390,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1529,
+          "test": "testTdf98882",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1529"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tdf99135",
+      "filename": "lo-import-tdf99135.docx",
+      "upstream_filename": "tdf99135.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tdf99135.docx",
+      "sha256": "4a593c9014afc62b0bb7d7e48b177c1d59a63445c23c25bcfd16a2f6fcc43259",
+      "size": 12122,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1182,
+          "test": "testTdf99135",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1182"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-testfdo90720",
+      "filename": "lo-import-testfdo90720.docx",
+      "upstream_filename": "testfdo90720.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/testfdo90720.docx",
+      "sha256": "50a3606ebe06efc63e798e940a40a6071176b482ab47290f087e5d440c594185",
+      "size": 11844,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 283,
+          "test": "testfdo90720",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L283"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-text-copy",
+      "filename": "lo-import-text-copy.docx",
+      "upstream_filename": "text-copy.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/text-copy.docx",
+      "sha256": "93dbabf897db0eaaae06dd924f4d0780c15eebbb9007edf1f8cdb27f821dc812",
+      "size": 16288,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 634,
+          "test": "testTextCopy",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L634"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-textbox-wps-only",
+      "filename": "lo-import-textbox-wps-only.docx",
+      "upstream_filename": "textbox-wps-only.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/textbox-wps-only.docx",
+      "sha256": "4729718d131f088e99ec03c8899a6faefdc0ac4d9368f7d86fdb8c0d427b7e95",
+      "size": 13988,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1115,
+          "test": "textboxWpsOnly",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1115"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-tight-wrap-fromdoc-C12",
+      "filename": "lo-import-tight-wrap-fromdoc-C12.docx",
+      "upstream_filename": "tight-wrap-fromdoc-C12.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/tight-wrap-fromdoc-C12.docx",
+      "sha256": "9513dd9d54b30984d2cd648e73beab397d7e157c29cb5a8b3e197f14a4e57662",
+      "size": 24906,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport2.cxx",
+          "line": 215,
+          "test": "testTdf171176WrapDistanceDefault",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx#L215"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-unbalanced-columns-compat",
+      "filename": "lo-import-unbalanced-columns-compat.docx",
+      "upstream_filename": "unbalanced-columns-compat.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/unbalanced-columns-compat.docx",
+      "sha256": "a07c5feb2f28fb6ae61fde80a5aad8d6013fe156981b97b66de813294c925aca",
+      "size": 10118,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1241,
+          "test": "testUnbalancedColumnsCompat",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1241"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-vml-adjustments",
+      "filename": "lo-import-vml-adjustments.docx",
+      "upstream_filename": "vml-adjustments.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/vml-adjustments.docx",
+      "sha256": "ceb19f3eacca41bad378e28292e910d6e589098e3f377ed8809503afff79bd50",
+      "size": 12987,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1767,
+          "test": "testVmlAdjustments",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1767"
+        }
+      ]
+    },
+    {
+      "id": "lo-import-xml_space",
+      "filename": "lo-import-xml_space.docx",
+      "upstream_filename": "xml_space.docx",
+      "url": "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/data/xml_space.docx",
+      "sha256": "cef1adeff9c7d79bd44f1df11d8edb2805b3f8e2961d1718745ceb533a16fa57",
+      "size": 1309,
+      "source_directory": "sw/qa/extras/ooxmlimport/data",
+      "upstream_tests": [
+        {
+          "file": "ooxmlimport.cxx",
+          "line": 1863,
+          "test": "testTdf108995",
+          "url": "https://github.com/LibreOffice/core/blob/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sw/qa/extras/ooxmlimport/ooxmlimport.cxx#L1863"
+        }
+      ]
+    }
+  ],
+  "word_reference_file": "word-observations.json",
+  "case_count": 164
+}

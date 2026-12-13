@@ -91,6 +91,34 @@ def qualify(executable, folder):
     with zipfile.ZipFile(normalized) as archive:
         root = ET.fromstring(archive.read("word/document.xml"))
         assert root.find(f".//{{{W}}}tblpPr") is None and root.find(f".//{{{W}}}tbl") is not None
+    # Word accepts a main-part extension Default; explicit overrides still win.
+    base = package('<x:p><x:r><x:t>Default type</x:t></x:r></x:p>')
+    with zipfile.ZipFile(io.BytesIO(base)) as archive:
+        parts = {name: archive.read(name) for name in archive.namelist()}
+    main_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
+    def content_case(name, entries, status):
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+            for part, data in parts.items():
+                archive.writestr(part, f'<Types xmlns="{T}">{entries}</Types>'.encode() if part == "[Content_Types].xml" else data)
+        path = folder / (name + ".docx"); path.write_bytes(output.getvalue())
+        run(executable, "inspect", path, expected=status)
+    content_case("default-main-type", f'<Default Extension="XML" ContentType="{main_type}"/>', 0)
+    content_case("override-main-type", f'<Default Extension="xml" ContentType="application/xml"/><Override PartName="/content/main.xml" ContentType="{main_type}"/>', 0)
+    content_case("invalid-main-override", f'<Default Extension="xml" ContentType="{main_type}"/><Override PartName="/content/main.xml" ContentType="application/xml"/>', 1)
+    content_case("duplicate-main-default", f'<Default Extension="xml" ContentType="{main_type}"/><Default Extension="XML" ContentType="{main_type}"/>', 1)
+    content_case("duplicate-main-override", f'<Override PartName="/content/main.xml" ContentType="{main_type}"/><Override PartName="/content/main.xml" ContentType="{main_type}"/>', 1)
+    # Whitespace is interpreted before canonical offsets; visible repeated spaces
+    # survive default mode, literal tabs become spaces, explicit tabs remain tabs.
+    space_source = folder / "run-whitespace.docx"
+    space_source.write_bytes(package('<x:p><x:r><x:t xml:space="preserve">\tA\t\tline  with\txml:space="preserve" </x:t><x:br/><x:t>\tA\t\tline  without\txml:space </x:t><x:tab/><x:t>tail</x:t></x:r></x:p>'))
+    space_saved = folder / "run-whitespace-saved.docx"
+    run(executable, "inspect", space_source, space_saved)
+    with zipfile.ZipFile(space_saved) as archive:
+        paragraph = ET.fromstring(archive.read("word/document.xml")).find(f".//{{{W}}}p")
+        text = ''.join((node.text or '') if node.tag == f'{{{W}}}t' else '\t' if node.tag == f'{{{W}}}tab' else '\n' if node.tag == f'{{{W}}}br' else '' for node in paragraph.iter())
+    assert text == '\tA\t\tline  with\txml:space="preserve" \nA  line  without xml:space\ttail'
+    run(executable, "compare", space_source, space_saved)
     qualify_note_policy(executable, folder)
     qualify_character_styles(executable, folder)
     qualify_saved_grids(executable, folder)
@@ -238,7 +266,7 @@ def qualify_character_styles(executable, folder):
                 + extra + '</x:styles>')
 
     def build(extra="", style="Accent"):
-        body = (f'<x:p><x:r><x:t>Plain </x:t></x:r><x:r><x:rPr><x:rStyle x:val="{style}"/></x:rPr><x:t>Styled</x:t></x:r></x:p>')
+        body = (f'<x:p><x:r><x:t xml:space="preserve">Plain </x:t></x:r><x:r><x:rPr><x:rStyle x:val="{style}"/></x:rPr><x:t>Styled</x:t></x:r></x:p>')
         return package(body, extra=[("content/styles.xml", styles(extra)), ("content/_rels/main.xml.rels", styles_rel)])
 
     source, converted = folder / "character-style.docx", folder / "character-style-converted.docx"

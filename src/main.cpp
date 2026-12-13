@@ -426,7 +426,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     auto& sizing_more=sizing.add_column(150);
     sizing_more.add_control(*table_button("Equal rows",distribute_rows,typelior::icons::layout_distribute_rows));
     sizing_more.add_control(*table_button("Fit contents",fit_contents,typelior::icons::layout_automatic_width));
-    sizing_more.add_control(*table_button("Cell properties...",cell_properties,typelior::icons::layout_properties));
+    sizing_more.add_control(*table_button("Cell margins...",cell_properties,typelior::icons::layout_properties));
     table_design_page_=&ribbon_->add_page("Table &design");
     auto& design=table_design_page_->add_group("Borders"); design.collapse_priority(30);
     auto& border_parameters=design.add_column(136);

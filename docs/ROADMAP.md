@@ -12,6 +12,32 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Word-authoritative OOXML imports and DOCM/Lua direction (2026-12-13)
+
+- [x] Inventory all 164 direct DOCX fixtures from the pinned LibreOffice import directory, trace their actual C++ tests and retain byte/provenance guards.
+- [x] Register strict import/export/two-cycle model-roundtrip targets; rejection, unsupported reports, crash and timeout remain failing/open cases.
+- [x] Capture four actual owned Word read-only opens/saves/PDF exports and record exact logical main-story text hashes separately from model self-roundtrip.
+- [x] Fix Word-confirmed OPC extension Default/Override resolution and xml:space text interpretation (SDK 0.42.1).
+- [x] Expose cell margin inheritance directly in the Cell tab and qualify inherited/mixed side edits, unchanged cells, Cancel and Undo.
+- [ ] Close the remaining import gaps, starting with the Word-confirmed numbering and legacy/text-relative table cases; add feature-specific Word semantic/layout/edit assertions.
+- [ ] Extend inventory gradually into other sw/qa OOXML directories and DOCM, with explicit provenance and real Word observations.
+- [ ] Preserve DOCM package/VBA bytes, bind native objects to Lua and qualify VBA-to-Lua migration; details in phase 7.1 below.
+
+Word is the behavior authority for DOCX/DOCM: if Word can process the input,
+failure here is our implementation gap, not an accepted LibreOffice limitation.
+An unobserved input remains Word-unverified; parser rejection cannot establish
+that it is invalid. The current separate campaign has 23/164 pipeline passes
+and 141 open import gaps. Full Word semantic/layout/editing parity remains
+unqualified even for pipeline passes. See [QUALITY](QUALITY.md) and
+[setup/provenance](../tests/corpora/ooxmlimport/README.md).
+The ordinary diagnostic contracts remain distinct from this compatibility score.
+Ordinary regressions pass 82/82 (core 1, host 68, installed DOCX 13); the separate
+compatibility CTest run keeps 141 failing targets. Fresh preview:
+`build/preview-cell-margins-20261213/typelior.exe`. Native margin capture and
+actual Word receipts are recorded in QUALITY. Engine `84fc456` and writer
+ADR `14bba6c` are committed/pushed before the host.
+
+
 ## Word table corner gestures and floating placement (2026-12-13)
 
 - [x] Separate corner selection click/toolbar request from deliberate movement; lower-corner cell drag.
@@ -367,7 +393,7 @@ object. Detailed qualification and limits are in QUALITY.
 
 Structure: **phase -> work package -> concrete action/acceptance**. Current
 direction is [ADR-019](../../fltk-writer/docs/adr/019-native-cpp-component.md): an independent C++
-component, UTF-8 throughout, native FLTK views, Scheme and optional AI co-writing.
+component, UTF-8 throughout, native FLTK views, Lua-first bindings (optional Scheme) and optional AI co-writing.
 Make or Reuse Open Source applies to every selected facility. Word is a reference
 for declared behavior; building, using and mandatory tests remain independent of it.
 
@@ -426,7 +452,7 @@ and general release/performance gates remain separate requirements.
 | 4. Usable editor/interoperability | In progress | Editing, recovery, styles, Dutch UI and DOCX Open/Save As delivered; D2 correctness, OS input qualification and optional AI proof remain open |
 | 5. Incremental layout/book typography | Partial typography delivered; broader work planned | Tracking/scale/baseline/kerning exist; full incremental pagination, advanced book rules and measured performance gates remain open |
 | 6. Rich objects/review | Tables substantially implemented; broader work in progress | Table A/B delivered, C/D/E scoped increments and initial DOCX tables delivered; full table parity, image layout, floats, fields/secondary stories and review remain open |
-| 7. Scheme/AI programmability | Planned | Revision-checked proposals exist; no Scheme runtime or AI provider is delivered |
+| 7. Lua/Scheme/AI programmability | Planned | Native binding design v0.3; no Lua/Scheme runtime, VBA translator or AI provider is delivered |
 | 8. Anathrion/release qualification | Planned | Shared engine/widget boundaries exist; embedding extensions, clinical adapters and broad release qualification remain open |
 
 See [QUALITY](QUALITY.md) for the actual campaigns and known
@@ -500,7 +526,7 @@ their open state does not erase the delivered increments.
 | 5 | Add ordinary semantic text features | DOCX:D4 hyperlinks, then D5 lists, then D3 inline fields; main 4.2/6.1 | Each feature lands across model/history, layout/input, recovery and DOCX with scoped reference evidence; fields need actual inline layout before normal Open exposes them |
 | 6 | Add usable images, then shared floating placement | DOCX:D7 inline slice, then FLOAT:2-4 and its FLOAT:5/DOCX:D7 mappings | Owned resources already exist; deliver image layout before paste/import UI. Reuse shared placement for images, text frames and tables; do not require floating completion before inline images |
 | 7 | Extend document structure and typography | DOCX:D6/D8/D9/D10 + relevant FMT/TABLE packages; main 5/6 | Fields precede numbered headers/footers and captions. Each missing style/paragraph behavior is implemented once, then mapped to DOCX |
-| 8 | Review, automation and full release scope | Main 6.2/7/8; DOCX:D11-D14 | Review semantics precede tracked-change import; Scheme/AI use the existing command boundary; broad preservation, scale/platform and embedding gates remain explicit |
+| 8 | Review, automation and full release scope | Main 6.2/7/8; DOCX:D11-D14 | Review semantics precede tracked-change import; Lua/Scheme/AI use existing native operations; broad preservation, scale/platform and embedding gates remain explicit |
 
 Steps 5-8 are the default priority after the current correctness work, not new
 hard dependencies between independent features. Main 4.2's optional early AI
@@ -845,14 +871,31 @@ The initial foundation checks below remain a record, not the current work order:
 
 <a id="shared-71-scheme-and-word-like-document-objects"></a>
 
-### 7.1 Scheme and Word-like document objects
+### 7.1 Lua-first native objects, DOCM and VBA migration
 
-- Select/embed a Scheme runtime; expose Document/Range/Paragraph/Table/Style/Comment
-  through the existing command authority, including headless generation and analysis.
-- Add macro grouping, conditions, cancellation, diagnostics and documented access
-  capabilities. Keep the language/runtime implementation external and open source.
-- Acceptance: UI, Scheme and AI commands obey the same validation/undo rules;
-  failed/interrupted macros leave a defined consistent state and ownership is tested.
+Follow the user-owned [fltk-office-object-model design v0.3](../../fltk-office-object-model/design.md).
+Lua 5.4 is the first proposed binding, Scheme an optional second binding. Bind
+actual engine, writer and application objects; do not create a second document
+model, universal command dispatcher, reflection system or language-neutral VM.
+Engine and writer retain no runtime dependency on either scripting language.
+
+1. Establish DOCM preservation before execution or translation.
+   - [ ] Admit macro-enabled main MIME/relationships and preserve original VBA project bytes, relevant package parts and content types across open/edit/save.
+   - [ ] Retain DOCM identity and make any document/signature impact explicit; do not silently save a DOCM as macro-free DOCX.
+   - [ ] Add pinned DOCM fixtures and actual Word open/save/behavior observations. Current macro rejection remains an open gap, not passing compatibility.
+2. Expose existing native operations, headless first.
+   - [ ] Reuse Lua's small open-source C API; document target/licence/build/ownership in a Make or Reuse Open Source ADR before adding a runtime.
+   - [ ] Bind Document/Range/Paragraph/Table/Style and implemented review objects through their existing validation/history/revision rules; add writer/application bindings optionally.
+   - [ ] Qualify UTF-8 conversion, stale handles, cancellation, macro grouping/Undo and multi-view updates. Macro recording observes successful semantic user actions separately from generic document notifications.
+3. Translate VBA behavior incrementally to Lua.
+   - [ ] Evaluate open-source CFB/MS-OVBA extraction/parser components; retain original project bytes and source even when conversion is incomplete.
+   - [ ] Parse source into syntax/semantic structures and map Word object operations to actual native APIs; do not use regex replacement or translate arbitrary code by promise.
+   - [ ] Diagnose unresolved members, references, events, UI/COM/Win32 dependencies and semantic differences. Unconverted Word behavior remains visible work, not a passed case.
+   - [ ] Compare explicit safe macro scenarios in owned Word fixtures with Lua results, document changes, side effects, diagnostics and Undo. Arbitrary imported macros do not execute during ordinary open/tests.
+
+No DOCM admission, embedded runtime, recorder or VBA translator is delivered by
+the current test-inventory increment. These are execution steps in this single
+roadmap; the native object-model repository retains its binding design.
 
 
 <a id="shared-72-streaming-and-context-aware-ai-edits"></a>

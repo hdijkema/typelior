@@ -23,7 +23,7 @@ def frame(content, x=4200000, y=900000):
 def fixture():
     parts = header_fixture()
     declarations = f'xmlns:q="{W}" xmlns:r="{OFFICE}" xmlns:d="{WP}" xmlns:g="{A}" xmlns:wps="{WPS}" xmlns:mc="{MC}"'
-    fields = '<q:p><q:r><q:t>Page </q:t></q:r><q:fldSimple q:instr="PAGE"><q:r><q:t>9</q:t></q:r></q:fldSimple><q:r><q:t> / </q:t></q:r><q:fldSimple q:instr="NUMPAGES"><q:r><q:t>99</q:t></q:r></q:fldSimple></q:p>'
+    fields = '<q:p><q:r><q:t xml:space="preserve">Page </q:t></q:r><q:fldSimple q:instr="PAGE"><q:r><q:t>9</q:t></q:r></q:fldSimple><q:r><q:t xml:space="preserve"> / </q:t></q:r><q:fldSimple q:instr="NUMPAGES"><q:r><q:t>99</q:t></q:r></q:fldSimple></q:p>'
     property_field = '<q:p><q:r><q:fldChar q:fldCharType="begin"/></q:r><q:r><q:instrText> DOCPROPERTY Status </q:instrText></q:r><q:r><q:fldChar q:fldCharType="separate"/></q:r><q:r><q:t>Approved</q:t></q:r><q:r><q:fldChar q:fldCharType="end"/></q:r></q:p>'
     date = '<q:p><q:sdt><q:sdtPr><q:date q:fullDate="2020-03-04T00:00:00Z"><q:dateFormat q:val="dd-MM-yyyy"/><q:lid q:val="nl-NL"/><q:storeMappedDataAs q:val="dateTime"/><q:calendar q:val="gregorian"/></q:date></q:sdtPr><q:sdtContent><q:r><q:t>04-03-2020</q:t></q:r></q:sdtContent></q:sdt></q:p>'
     parts['headers/default.xml'] = f'<q:hdr {declarations}><q:p>{frame(fields+property_field)}</q:p></q:hdr>'

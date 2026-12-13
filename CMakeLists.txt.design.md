@@ -513,3 +513,10 @@ layout table-performance test covers private cached split preflight with synthet
 input; large private input qualification is explicit and outside CTest.
 
 The host compiles src/table_toolbar.cpp and consumes matching SDK 0.42, writer 0.24 and fltk-utils 0.3. Static packages/headers must agree; the final host also builds against installed utilities to qualify public exports.
+
+The ordinary host suite adds the offline synthetic Word-target harness guard.
+It verifies that rejected/unsupported/failed targets cannot become compatibility
+passes, without requiring the public 164-file cache or a Word installation.
+The harness registration uses the existing optional TYPELIOR_REFERENCE_PYTHON
+interpreter, rather than a variable incidentally set by a dependency subdirectory.
+A native-only build without Python remains supported.

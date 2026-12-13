@@ -244,7 +244,7 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Header rows and the next row do not fit on a page","De koprijen en de volgende rij passen niet samen op een pagina"},
     {"A table row with its headers is taller than a page; row splitting is not supported yet","Een tabelrij met koprijen is hoger dan een pagina; rijen splitsen over pagina's wordt nog niet ondersteund"},
     {"Text direction","Tekstrichting"}, {"Rotate 90 degrees","90 graden draaien"}, {"Rotate 270 degrees","270 graden draaien"},
-    {"Cell properties...","Celeigenschappen..."}, {"Set cell margins, alignment and text direction","Celmarges, uitlijning en tekstrichting instellen"},
+    {"Cell margins...","Celmarges..."}, {"Cell properties...","Celeigenschappen..."}, {"Set cell margins, alignment and text direction","Celmarges, uitlijning en tekstrichting instellen"},
     {"Invalid cell text direction","Ongeldige tekstrichting voor de cel"}, {"Text direction requires a table cell","Tekstrichting vereist een tabelcel"},
     {"Borders and shading","Randen en arcering"}, {"Borders and shading...","Randen en arcering..."}, {"Table design","Tabelontwerp"}, {"Table &design","Tabel&ontwerp"}, {"Table &layout","Tabel&indeling"}, {"Borders and headers","Randen en koprijen"}, {"Table style options","Opties voor tabelstijlen"},
     {"Border line style","Randstijl"}, {"Border width","Randdikte"}, {"Pen color","Penkleur"}, {"Table border options","Opties voor tabelranden"}, {"No borders","Geen randen"},

@@ -201,3 +201,12 @@ rejection share the production command path. Existing dialog Cancel/pattern/styl
 context replacement and shared-view topology qualification remain in the campaign.
 
 An actual corner click opens the real host modeless toolbar without a source revision; invoke its actual Bold callback over the whole selected table, verify target/changed source, and Undo. An optional artifact captures the toolbar itself. This complements generic popup routing and installed writer gesture contracts.
+
+## Direct and mixed margin workflow
+Native modal callbacks reach the visible inheritance control without a child
+dialog. Inherited fields disable, opting out enables them, one top-side edit
+retains all other effective table defaults, and unselected cells remain unchanged.
+Mixed inherited/explicit cells retain their individual untouched sides. Drafts
+never publish before OK; Cancel and one Undo preserve source. The probe restores
+its preceding selection after its temporary fixtures, keeping later percent-width
+assertions meaningful. Optional .cell-margins.png captures the actual dialog.

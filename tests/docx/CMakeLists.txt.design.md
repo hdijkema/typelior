@@ -147,3 +147,10 @@ actual-application typing probe with explicit isolated recovery. No new dependen
 or normal-build download is introduced.
 
 The standalone DOCX consumer requires SDK 0.42. Independent ZIP/XML tests cover numeric margin table placement, preserved real table XML and strict/explicit-lossy bounds handling.
+
+## Word-target diagnostic distinction (SDK 0.42.1)
+The three legacy corpus cases are now named typelior-docx-corpus-diagnostics and
+labelled diagnostic-contract/not-word-parity. They retain their explicit failure
+and approved-loss behavior contracts; they are not passing fidelity evidence.
+The separate tests/corpora/ooxmlimport project registers 164 real strict targets
+without WILL_FAIL. Installed docx discovery remains minimum 0.42.0/SameMinor.

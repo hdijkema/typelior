@@ -13,3 +13,8 @@ The old nonzero-padding negative is now a supported frame feature; a nonhorizont
 
 
 The unknown-math negative control now uses limLow: fractions belong to the admitted scientific subset, while limit structures still reject explicitly.
+
+Significant spaces adjoining generated PAGE/NUMPAGES/PAGEREF fields are explicitly
+marked xml:space="preserve" in the synthetic source. Expected visible text and
+geometry assertions remain unchanged; they now use the same text interpretation
+as the independently captured Word whitespace case.

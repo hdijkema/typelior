@@ -27,7 +27,7 @@ def fixture():
     body += '<q:p><q:r><q:t>Final</q:t><q:br q:type="page"/><q:t>Final continuation</q:t></q:r></q:p>'
     body += section('two', '<q:pgNumType q:start="10"/>')
     def footer(prefix):
-        content = f'<q:p><q:pPr><q:jc q:val="center"/></q:pPr><q:r><q:t>{prefix}</q:t></q:r><q:fldSimple q:instr="PAGE"><q:r><q:t>999</q:t></q:r></q:fldSimple></q:p>'
+        content = f'<q:p><q:pPr><q:jc q:val="center"/></q:pPr><q:r><q:t xml:space="preserve">{prefix}</q:t></q:r><q:fldSimple q:instr="PAGE"><q:r><q:t>999</q:t></q:r></q:fldSimple></q:p>'
         return f'<q:ftr xmlns:q="{W}">{content}</q:ftr>'
     types = f'<Types xmlns="{T}"><Override PartName="/content/main.xml" ContentType="{CTYPE}document.main+xml"/><Default Extension="png" ContentType="image/png"/>'
     types += f'<Override PartName="/config/options.xml" ContentType="{CTYPE}settings+xml"/>'

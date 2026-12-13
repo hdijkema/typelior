@@ -229,6 +229,50 @@ void Application::test_table_selection(const char* capture) {
     const auto before_cell_cancel=document_->snapshot();
     Fl::add_timeout(.02,CellWidthProbe::choose,&cell_width_probe); execute(cell_properties); Fl::remove_timeout(CellWidthProbe::choose,&cell_width_probe);
     require(document_->snapshot()==before_cell_cancel,"Cell width Cancel published a draft");
+    // Cell margins are reachable directly, with visible inheritance and private
+    // drafts. A one-side edit freezes every other effective table default.
+    const auto before_margin_selection=active_->selection();
+    active_->select_cells(id,table.cells[0],table.cells[0]);
+    document_->edit("Inline margin fixture",[&](Edit& edit) {
+        auto props=find_table(edit.state(),id).properties;props.cell_margins={60,170,90,150};edit.set_table_properties(id,props);
+        auto options=find_story(edit.state(),table.cells[0]).cell_options;options.inherit_margins=true;edit.set_cell_options(table.cells[0],options);
+    });wait();
+    struct InlineMargins {
+        Application* app;Snapshot before;bool accept=true;const char* capture;bool mixed=false;
+        static void choose(void* data) {
+            auto& probe=*static_cast<InlineMargins*>(data);auto* modal=Fl::modal();require(modal,"Cell margins dialog missing");
+            auto* inherit=dynamic_cast<Fl_Tristate_Check_Button*>(control(*modal,"Same margins as the whole table"));
+            auto* top=dynamic_cast<fltk_utils::OptionalNumber*>(control(*modal,"Top (cm)"));
+            require(inherit && inherit->visible_r() && inherit->state()==(probe.mixed ? Fl_Tristate_Check_Button::State::mixed : Fl_Tristate_Check_Button::State::on) && top && (top->active()!=0)==probe.mixed,"Visible margin inheritance/mixed controls are inconsistent");
+            if(!probe.mixed) {inherit->state(Fl_Tristate_Check_Button::State::off);inherit->do_callback();}
+            require(top->active(),"Inline inheritance checkbox did not activate cell margins");
+            top->value(.4);top->do_callback();
+            require(inherit->state()==Fl_Tristate_Check_Button::State::off,"An explicit mixed-margin edit left inheritance enabled");
+            require(probe.app->document_->snapshot()==probe.before,"Cell margin draft published before OK");
+#ifdef TYPELIOR_TEST_CAPTURE
+            if(probe.capture) {modal->redraw();Fl::check();Fl::flush();std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(modal,0,0,modal->w(),modal->h()));require(image && !fl_write_png((std::string(probe.capture)+".cell-margins.png").c_str(),image.get()),"Cannot capture direct cell margins");}
+#endif
+            control(*modal,probe.accept ? "OK" : "Cancel")->do_callback();
+        }
+    } inline_margins{this,document_->snapshot(),true,capture};
+    Fl::add_timeout(.02,InlineMargins::choose,&inline_margins);execute(cell_properties);Fl::remove_timeout(InlineMargins::choose,&inline_margins);wait();
+    const auto& explicit_margin=find_story(*document_->snapshot(),table.cells[0]);
+    require(!explicit_margin.cell_options.inherit_margins && explicit_margin.margins==CellMargins{static_cast<Twips>(std::llround(.4*1440./2.54)),170,90,150},"Direct margin edit lost unchanged effective sides");
+    require(find_story(*document_->snapshot(),table.cells[1]).margins==find_story(*inline_margins.before,table.cells[1]).margins && find_story(*document_->snapshot(),table.cells[1]).cell_options==find_story(*inline_margins.before,table.cells[1]).cell_options,"Direct margin edit changed an unselected cell");
+    document_->undo();wait();inline_margins.before=document_->snapshot();inline_margins.accept=false;
+    Fl::add_timeout(.02,InlineMargins::choose,&inline_margins);execute(cell_properties);Fl::remove_timeout(InlineMargins::choose,&inline_margins);
+    require(document_->snapshot()==inline_margins.before,"Cell margin Cancel published a draft");
+    document_->undo();wait();
+    document_->edit("Mixed margin fixture",[&](Edit& edit) {
+        auto props=find_table(edit.state(),id).properties;props.cell_margins={60,170,90,150};edit.set_table_properties(id,props);
+        auto options=find_story(edit.state(),table.cells[0]).cell_options;options.inherit_margins=true;edit.set_cell_options(table.cells[0],options);
+        edit.set_cell_margins(table.cells[1],{110,300,70,160});
+    });wait();active_->select_cells(id,table.cells[0],table.cells[1]);
+    inline_margins.before=document_->snapshot();inline_margins.accept=true;inline_margins.mixed=true;
+    Fl::add_timeout(.02,InlineMargins::choose,&inline_margins);execute(cell_properties);Fl::remove_timeout(InlineMargins::choose,&inline_margins);wait();
+    require(find_story(*document_->snapshot(),table.cells[0]).margins==CellMargins{static_cast<Twips>(std::llround(.4*1440./2.54)),170,90,150} && find_story(*document_->snapshot(),table.cells[1]).margins==CellMargins{static_cast<Twips>(std::llround(.4*1440./2.54)),300,70,160},"Mixed cell margin edit did not preserve each unchanged side");
+    document_->undo();wait();document_->undo();wait();
+    active_->clear_table_selection();active_->select(before_margin_selection);
     struct OptionsProbe {
         Application* app; Snapshot before; bool accept; const char* capture;
         static void child_options(void*) {

@@ -1,5 +1,94 @@
 # Word parity and improvement: qualification targets
 
+## Word-authoritative import targets and direct cell margins (2026-12-13)
+
+Windows x64 Release; installed Turjan SDK **0.42.1**, writer **0.24.0** and
+fltk-utils **0.3.0**. No public model ABI or recovery format change. The installed
+DOCX consumer and actual host were relinked against the corrected engine.
+Engine `84fc456` and writer architecture decision `14bba6c` are committed/pushed.
+See writer [ADR 120](../../fltk-writer/docs/adr/120-word-oracle-corpora-and-lua-direction.md).
+
+### Compatibility campaign, including failures
+
+All **164** direct DOCX entries from pinned LibreOffice commit
+`f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44` import data are admitted with size/SHA256
+and source-test provenance. Both actual C++ import regression sources were read.
+Total input size is 3,406,610 bytes; no binaries are committed. The wider sw/qa
+collection is not claimed integrated. Normal builds/tests never download inputs.
+
+The strict campaign records **23/164 pipeline passes and 141 open import gaps**.
+The separate CMake run registers 165 tests: **24 pass (23 document pipelines plus
+one harness guard), 141 fail**, 48.11 s. These failures are intentional visibility
+of unfinished compatibility work, not expected-failure/unsupported passes.
+Logs: `build/libreoffice-import-campaign.log`,
+`build/libreoffice-import-campaign/summary.json`, `build/lo-import-ctest-final.log`;
+individual CTest reports: `build/libreoffice-import-tests/results/`.
+Every native reject/crash/timeout, failed export/model compare or Word-text mismatch
+fails. Missing output cannot reuse stale converted files. Word-unverified inputs
+remain unverified; our importer cannot establish their invalidity by rejecting them.
+
+Pipeline passes check strict import/export, implemented original/saved body-table
+model comparison and a second strict cycle. They do **not** certify full OOXML
+parts, Word semantics, layout, pagination or editing. Full Word parity remains
+unqualified for all 164 current targets. The original three export-fixture tests
+remain separate diagnostic contracts, renamed/labelled `not-word-parity`.
+
+### Actual Word observations and first fixes
+
+Four pinned inputs were opened read-only, saved and PDF-exported by an owned
+Word **16.0 build 16.0.20625** instance. Macros were disabled, source copies stayed
+unchanged, no existing Word session was attached and the owned instance closed.
+Capture artifacts remain ignored under `build/libreoffice-word-reference/`;
+tracked `word-observations.json` retains only source/output hashes, counts and
+logical-text digests. The metadata recorder reproduces it byte-for-byte.
+
+- `xml_space.docx`: Word accepts its OPC extension Default in place of a main-part
+  Override. Reader now resolves Default/Override precedence correctly, rejects
+  duplicate matching declarations and does not fall back past an invalid override.
+  Word also distinguishes preserved w:t literal tabs/spaces from default-mode text.
+  Reader now applies that policy before canonical byte offsets; reserved xml
+  namespace resolution works without an explicit declaration. Two strict cycles
+  now match Word's exact logical main-story text.
+- `tdf141969-font_in_table_with_style.docx`: pipeline and Word logical text match.
+  Initial COM enumeration included a virtual table row/end paragraph; Word-saved
+  XML and source both contain three real paragraphs. The oracle uses actual saved
+  XML paragraphs and records the four COM entries separately. This was an oracle
+  correction, not a document-content fix or permission to discard real blanks.
+- `numbering-circle.docx` and `table_width.docx`: Word accepts both; current importer
+  rejects remain **Word-confirmed open gaps**. Numbering/direction and legacy/table
+  placement require implementation and feature-specific Word assertions next.
+
+Four acceptance receipts and two text matches do not establish full Word fidelity.
+No imported VBA ran, and DOCM/runtime/translation support is not delivered here.
+The Lua-first native binding and DOCM/VBA-to-Lua sequence follows the user-owned
+object-model design v0.3 and ROADMAP phase 7.1, with no second document engine.
+
+### Product regression and actual margin UI
+
+**82/82 ordinary regressions pass**: engine core 1/1 (0.19 s), host 68/68 (90.06 s),
+standalone installed DOCX 13/13 (65.64 s). The host uses the final installed engine;
+its Python registration was additionally reconfigured/rechecked against the
+existing explicit optional reference interpreter. Logs:
+`build/lo-import-host-tests-final.log`, `build/lo-import-docx-tests-final.log`,
+`build/lo-import-final-host-cmake.log`.
+The new Word whitespace policy exposed synthetic fixture strings whose significant
+spaces lacked xml:space=preserve; those owned sources now declare their intended
+spaces, while their existing text/geometry assertions remain unchanged.
+
+Cell-tab margin inheritance is directly visible, including mixed state; users
+can opt out and edit sides without a child Options dialog. Native probes verify
+private drafts, unchanged effective other sides, individual mixed-cell values,
+unselected cells, Cancel and one Undo. The ribbon entry is **Cell margins...** /
+**Celmarges...**. The existing engine margin model/commands remain authoritative.
+
+A final actual-host smoke/capture also passes (24.60 s), serial after compilers.
+`build/cell-margin-capture/app.png.cell-margins.png` was visually inspected; labels,
+checkbox and four inputs fit. No OS mouse/keyboard/clipboard or user recovery store
+is used. Fresh runnable preview:
+`build/preview-cell-margins-20261213/typelior.exe`, matching the tested host SHA256
+`3b966fdb10fc2e322f43818a081470028bfa181f5ec673234d1cd35242c919a7`.
+No new cross-platform or typing-latency claim follows from this increment.
+
 ## Word table gestures and real floating placement (2026-12-13)
 
 Windows x64 Release, matching source/installed SDK **0.42.0**, writer **0.24.0**

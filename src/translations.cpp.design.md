@@ -202,3 +202,6 @@ no-border captions. Existing border scopes, shading and dialog labels are reused
 by both the ribbon and context/dialog workflows. Authored content is unchanged.
 
 The floating-table increment adds Dutch Text wrapping/Around labels; the toolbar reuses existing command/font/palette translations and refreshes copied menu captions on opening.
+
+Cell margins... has the Dutch caption Celmarges...; the existing shared inheritance
+label is reused in both Cell properties and its Options child.

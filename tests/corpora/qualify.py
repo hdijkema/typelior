@@ -13,9 +13,9 @@ W='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 MAX_BYTES=16*1024*1024
 
 def manifest(path):
-    """Accept only the explicit qualification profile and unique safe cache entries."""
+    """Accept only the named offline stages and unique safe cache entries."""
     value=json.loads(path.read_text(encoding='utf-8'))
-    if value['version']!=1 or value['stage']!='fixture-qualification': raise ValueError('Unknown corpus stage')
+    if value['version']!=1 or value['stage'] not in ('fixture-qualification','word-compatibility-target'): raise ValueError('Unknown corpus stage')
     seen=set()
     for entry in [value['notice'],*value['cases']]:
         if not re.fullmatch(r'[A-Za-z0-9._-]+',entry['filename']) or entry['filename'] in seen: raise ValueError('Unsafe/duplicate cache name')
@@ -60,6 +60,7 @@ def qualify(data,case):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(); parser.add_argument('manifest',type=Path); parser.add_argument('cache',type=Path); parser.add_argument('--case',required=True)
     args=parser.parse_args(); value=manifest(args.manifest)
+    if value['stage']!='fixture-qualification': raise ValueError('Run the Word-target import campaign for this manifest')
     checked_bytes(args.cache,value['notice'])
     selected=[case for case in value['cases'] if case['id']==args.case]
     if len(selected)!=1: raise ValueError('Unknown fixture case')
