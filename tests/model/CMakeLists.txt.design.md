@@ -1,3 +1,11 @@
+# Formatting extraction (2026-12-13)
+
+Formatting, named-style, line-spacing and pagination workflows now link the public
+fltk-writer::formatting target rather than compiling ../../src/formatting.cpp.
+Standalone mode requests installed writer 0.24.1 COMPONENTS formatting; the test
+project stays headless and does not discover FLTK. Other model contracts continue
+to link canonical turjan::core. Historical details below describe their behavior.
+
 # Standalone headless semantic workflow tests
 
 This small project works either as a Typelior subdirectory, reusing its public core

@@ -1,5 +1,41 @@
 # Word parity and improvement: qualification targets
 
+## First reusable editor extraction (2026-12-13)
+
+Writer 0.24.1 (commit 21cef7c, pushed) exports fltk-writer::formatting: paragraph target/common-value queries,
+canonical patch/preset/indent commands and point conversion. Typelior retains a
+small font-catalog adapter and using declarations for its old names; model tests
+and the actual application link the public target. Token comparison confirms the
+moved command implementation is unchanged apart from namespace/includes, removing
+the host font adapter and corrected comments. No engine/schema/IO behavior changed.
+
+Fresh writer Release build/install and rebuilt installed-SDK Typelior/model targets
+succeed against engine 0.42.1. **15/15 selected regressions pass**:
+
+- Writer source-build contracts 3/3 (1.53 s), including the new formatting consumer.
+- Fresh independently installed formatting consumer 1/1 (0.29 s): only writer/engine/core Unicode prefixes; FLTK discovery disabled and imported GUI/layout/render targets explicitly rejected.
+- Existing paragraph-formatting, named-styles, line-spacing and pagination workflows 4/4 (0.93 s).
+- Actual-host smoke, styles pane at 100/125/150/200%, system-font resources and font UI 7/7 (58.72 s).
+
+The second host tests mixed/common properties, independent editor selection,
+atomic Undo/Redo, rollback on an invalid later target, no-op publication, named
+preset identity and invariant point parsing. The initial test expected the wrong
+exception class for an unknown ID; it now verifies the engine's actual out_of_range
+contract. No production behavior was changed to satisfy that test.
+
+Native tests ran serially after compilers completed, using isolated synthetic state
+and owned FLTK windows; no user documents/preferences/Word/printer/system input.
+Source-only sibling-engine headless configuration also succeeds; that additional
+configuration is not claimed as a new engine-source rebuild. Logs:
+writer build/editor-formatting-{writer,consumer,source}-*.log and
+Typelior build/editor-formatting-{host,model,writer,ui}-*.log.
+
+[Writer ADR-121](../../fltk-writer/docs/adr/121-reusable-editor-and-environment.md)
+sets complete editor/ribbon, file/HTTP, print and optional office object-model
+ownership. Only formatting is extracted in this delivery. Dialogs, ribbon,
+selection-aware combined action/state, environment hooks and native printing remain
+open. Existing Word/DOCX gaps and unrelated full-suite qualification are unchanged.
+
 ## Engine checkout moved under FLTK (2026-12-13)
 
 The engine is now C:/devel/zc5/FLTK/turjan-docengine, alongside fltk-writer and

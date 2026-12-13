@@ -1,3 +1,12 @@
+# Reusable formatting extraction (2026-12-13)
+
+Writer 0.24.1 supplies the public headless formatting component; Typelior uses it
+instead of owning the paragraph query/command implementation. The full editor,
+document dialogs/panels and document ribbon belong in writer; generic primitives
+retain their own libraries. See [ADR-121](../../fltk-writer/docs/adr/121-reusable-editor-and-environment.md)
+for file/HTTP, printing and optional object-model boundaries. Only this first
+formatting slice has moved; the application UI/controller migration continues.
+
 # Architecture and development
 
 Current source-backed [ownership audit](ARCHITECTURE.md#ownership-audit-2026-12-13):
@@ -60,7 +69,7 @@ Word metadata check. This does not invoke Word or require pywin32.
 The model test can configure with no FLTK dependency:
 
 ```powershell
-cmake -S tests/model -B build/model-headless -DCMAKE_PREFIX_PATH="C:/devel/zc5/FLTK/fltk-writer/build/install-core;C:/devel/dependencies/utf8proc-2.12.0/install"
+cmake -S tests/model -B build/model-headless -DCMAKE_PREFIX_PATH="C:/devel/zc5/FLTK/fltk-writer/build/install-ui;C:/devel/zc5/FLTK/turjan-docengine/build/install-full;C:/devel/dependencies/utf8proc-2.12.0/install"
 cmake --build build/model-headless --config Release
 ctest --test-dir build/model-headless -C Release --output-on-failure
 ```

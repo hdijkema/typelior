@@ -20,15 +20,25 @@ canvas/engine split is correct; the complete editor UI must become reusable too.
 Prioritize this correction before adding more Application-bound editor UI.
 
 - [x] Inventory production/test ownership, direct Application coupling and actual source size.
+- [x] Extract public headless paragraph formatting policy/commands into fltk-writer::formatting (0.24.1); Typelior and a second installed consumer use the same implementation.
+- [x] Set complete editor/ribbon, environment IO/HTTP, print and optional office object-model ownership in writer ADR-121.
+- [ ] Extract the document-specific ribbon into writer using generic fltk-ribbon primitives; keep bare-canvas use optional.
+- [ ] Introduce concrete replaceable file/transport operations during workflow extraction; keep credentials and local/HTTP/database policy in environment adapters.
+- [ ] Implement reusable print/preview workflow over canonical engine rendering and an optional replaceable printer adapter.
 - [ ] Extract selection-aware editor actions/state and remove Application dependencies from reusable property dialogs; retain existing engine commands/history/read-only guards.
 - [ ] Put font/paragraph/style/table dialogs, styles panel/preview and default context/formatting UI in an optional fltk-writer UI target using existing generic libraries. Keep the canvas independently embeddable; hosts retain presentation and replacement hooks.
 - [ ] Reduce Typelior to application composition, window/file/preferences/recovery policy; separate its smoke sources into explicit test builds.
 - [ ] Qualify the extracted APIs from a small second host/embedding consumer and the existing Typelior integration suite, including native selection, Undo/Cancel, read-only, theme/translation and custom context replacement.
 
-This is planned extraction, not delivered API. The 3,166-line candidate group plus
+The headless formatting slice is delivered; dialogs, ribbon, environment hooks
+and printing remain planned extraction. The 3,166-line candidate group plus
 parts of main.cpp is a starting inventory, not a mechanical whole-file move.
 Historical recovery codecs and host-level engine/PDF campaigns keep their own
 responsibilities. No second framework or document model is proposed.
+
+First-slice validation: 15/15 selected writer/installed-consumer/model/native UI
+checks pass; see [QUALITY](QUALITY.md#first-reusable-editor-extraction-2026-12-13).
+Dialogs, ribbon and environment/print interfaces are not yet extracted.
 
 ## Engine repository under FLTK (2026-12-13)
 

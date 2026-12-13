@@ -1,3 +1,18 @@
+# Reusable editor decision and first extraction (2026-12-13)
+
+[Writer ADR-121](../../fltk-writer/docs/adr/121-reusable-editor-and-environment.md)
+assigns the complete reusable editor and document-specific ribbon to writer.
+Generic ribbon/CSS/etc. stay in their libraries. Environment adapters supply local
+files/HTTP/database and printer services; the engine supplies canonical bytes,
+pagination/rendering and history. The optional office object model binds these
+actual objects rather than a Typelior-only or duplicated model.
+
+First delivered slice: writer 0.24.1 now owns paragraph target/common-value queries,
+format/preset/indent commands and point conversion. Typelior forwards old names
+and retains only its font catalog adapter. Dialogs, ribbon and print workflow still
+need migration/implementation. The source counts below are the pre-extraction
+audit, retained as dated evidence rather than current post-migration totals.
+
 # Current architecture
 
 ## Ownership audit (2026-12-13)

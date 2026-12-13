@@ -1,3 +1,10 @@
+# Reusable formatting consumption (writer 0.24.1)
+
+The app requests/links fltk-writer::formatting alongside its native views, in source
+and installed modes. src/formatting.cpp now contains only the host font adapter;
+no reusable formatting implementation is compiled in the app. Model workflows use
+the same public component. Existing UI/recovery behavior is retained.
+
 # Typelior build and component consumption
 
 Typelior is a separate executable consuming fltk-writer::view, never compiling
