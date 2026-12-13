@@ -50,6 +50,7 @@ public:
     int recovery_test();
 #if defined(TYPELIOR_TEST_CAPTURE) && defined(TYPELIOR_PAGED_PREVIEW)
     int typing_probe(const std::filesystem::path& input,const std::filesystem::path& output,std::size_t samples=0); // Owned event-to-flush proof, explicit isolated recovery.
+    int split_probe(const std::filesystem::path& input,const std::filesystem::path& output); // Owned modal OK-to-flush proof, explicit isolated recovery.
     int docx_test(); // Isolated native DOCX/history qualification, no user state.
 #endif
     ~Application();

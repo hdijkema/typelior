@@ -12,6 +12,40 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Cell-split structural latency increment (2026-12-13)
+
+1. Identify the large-document workflow cost.
+   - [x] Separate candidate admission/edit, preflight, commit and current publication.
+   - [x] Measure first/middle/last tables against the frozen large input.
+2. Reuse existing engine measurements safely.
+   - [x] Run full candidate pagination against privately copied immutable measurements.
+   - [x] Rebind detached paragraph owners only after exact text/style/span comparison.
+   - [x] Preserve current font generation, cold fallback, failure atomicity and Undo.
+3. Qualify the integrated command.
+   - [x] Actual host modal OK through current geometry/painting at three positions.
+   - [x] Independent uncached geometry for candidate/commit and complete source Undo.
+   - [x] Synthetic changed-input/font/failure controls and architecture documentation.
+   - [x] Correct fractional-DPI LCD repair and formatting-mark Undo without weakening pixel equality.
+
+Headless accepted-to-current-publication falls from **6.27-6.99 s** to
+**0.73-0.88 s**; preflight alone falls from **5.74-6.25 s** to **0.26-0.30 s**.
+The final actual host records **634-701 ms** from the real OK callback to current paint
+flush. These are three-position observations, not percentile or compositor claims.
+See [QUALITY.md](QUALITY.md#cell-split-structural-latency-2026-12-13).
+
+Windows Release qualification passes **147/147** source/installed tests. A final
+1,000-event typing control retains 997 events below 10 ms and exact current/cold
+geometry. Engine **2c527df** and writer **6f76df8** are pushed; the fresh preview is
+`build/preview-cell-splitting-20261213/typelior.exe`.
+
+The model is not yet optimal for structural editing: checkpoint admission still
+clones/validates the full graph, the proposed command is executed twice, and both
+preflight and publication still paginate the complete document. Remaining work:
+
+- [ ] Prepare/validate a structural command once while retaining atomic revision/history rules.
+- [ ] Add bounded reflow from the affected table with independently proven suffix convergence.
+- [ ] Extend measured structural campaigns to split rows/columns, merge, insertion/deletion and shared views.
+
 ## Immediate visible typing delivered for the large-input profile (2026-12-13)
 
 1. Reduce canonical edit work without weakening source/history correctness.

@@ -1,16 +1,59 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <turjan/render.h>
 #include <turjan/text_editor.h>
+#include <turjan/layout_session.h>
+#include "layout_compare.h"
 #include <algorithm>
 #include <chrono>
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <thread>
 using namespace turjan;
 namespace {
 void require(bool value,const char* message) { if(!value) throw std::runtime_error(message); }
 using Clock=std::chrono::steady_clock;
 double ms(Clock::time_point start) { return std::chrono::duration<double,std::milli>(Clock::now()-start).count(); }
+// Detached candidates must reuse only exact natural inputs. Complete cold
+// geometry and resource replacement independently guard the preflight cache.
+void split_preflight(const std::shared_ptr<Document>& document,ObjectId table,const std::vector<FontBinding>& fonts) {
+    auto ready=[](LayoutSession& session) {
+        const auto deadline=Clock::now()+std::chrono::seconds(30);
+        while(!session.result() && session.error().empty() && Clock::now()<deadline) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        require(bool(session.result()),"Preflight worker failed");
+    };
+    LayoutSession session(document,fonts);ready(session);
+    const auto source=document->checkpoint();const auto label=document->undo_label();
+    Document candidate(source);const auto cell=find_table(*source.state,table).cells.front();
+    candidate.edit("Private merged source",[&](Edit& edit) {edit.merge_table_cells(table,{0,0,1,2});});
+    candidate.edit("Private split",[&](Edit& edit) {edit.split_table_cell(table,cell,1,2);});
+    auto preview=session.preview(candidate.snapshot());
+    require(preview.reused_paragraphs>0,"Detached split preflight discarded all measurements");
+    typelior_test::require_same_layout(preview,layout_document(candidate.snapshot(),fonts));
+    const auto paragraph=find_story(*candidate.snapshot(),cell).blocks.front().id;
+    candidate.edit("Private changed inputs",[&](Edit& edit) {
+        edit.insert({paragraph,0},"New preview text wraps independently. ");
+        auto style=find_paragraph(edit.state(),paragraph).style;style.character.size+=20;edit.set_style(paragraph,style);
+        edit.set_cell_margins(cell,{120,120,120,120});
+    });
+    typelior_test::require_same_layout(session.preview(candidate.snapshot()),layout_document(candidate.snapshot(),fonts));
+    const auto valid=candidate.snapshot();bool rejected=false;
+    try {candidate.edit("Invalid refinement",[&](Edit& edit) {edit.split_table_cell(table,cell,1,65);});}
+    catch(const std::invalid_argument&) {rejected=true;}
+    require(rejected && candidate.snapshot()==valid,"Invalid refinement changed candidate");
+    Document oversized(candidate.checkpoint());
+    oversized.edit("Unplaceable exact row",[&](Edit& edit) {edit.set_table_row_height(table,0,{RowHeightRule::exact,100000});});
+    rejected=false;try {(void)session.preview(oversized.snapshot());}catch(const std::invalid_argument&) {rejected=true;}
+    require(rejected,"Preflight accepted an unplaceable exact row");
+    typelior_test::require_same_layout(session.preview(candidate.snapshot()),layout_document(candidate.snapshot(),fonts));
+    auto replacement=fonts;const auto& face=replacement.front().faces.front();
+    replacement.front().faces.front()=FontFace(face.bytes(),face.index(),face.variations(),{true,false});
+    session.set_fonts(replacement);
+    typelior_test::require_same_layout(session.preview(candidate.snapshot()),layout_document(candidate.snapshot(),replacement));
+    ready(session);
+    typelior_test::require_same_layout(session.preview(candidate.snapshot()),layout_document(candidate.snapshot(),replacement));
+    require(document->snapshot()==source.state && document->checkpoint().next_id==source.next_id && document->undo_label()==label,"Preflight changed authored state/history/frontier");
+}
 }
 // Bounded synthetic scale measurement, not an unrestricted performance claim.
 // Independent views/history retain owners while fitting and style edits accumulate.
@@ -29,6 +72,7 @@ int main(int argc,char** argv) {
         for(std::size_t n=0;n<cells.size();++n) edit.insert({find_story(edit.state(),cells[n]).blocks.front().id,0},"R"+std::to_string(n/16));
     });
     const auto fixture_ms=ms(start); const auto initial=document->snapshot(); const auto cells=find_table(*initial,id).cells;
+    split_preflight(document,id,fonts);
     TextEditor first(document),second(document); first.select_cells(id,cells[0],cells[17]); second.select_cells(id,cells[1000],cells.back());
     std::vector<double> timings; LayoutResult layout;
     for(int repeat=0;repeat<3;++repeat) {

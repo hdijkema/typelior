@@ -1614,6 +1614,14 @@ int main(int argc, char** argv) {
     try {
 #ifdef TYPELIOR_TEST_CAPTURE
 #ifdef TYPELIOR_PAGED_PREVIEW
+        if(argc==4 && std::string_view(argv[1])=="--split-probe") {
+            const auto output=utf8_path(argv[3]);
+            if(std::filesystem::exists(output)) throw std::invalid_argument("Choose a fresh split probe directory");
+            std::filesystem::create_directories(output);
+            typelior::use_system_fonts(true);FLTK_Css::use_flat_scheme();
+            Application application(true,output/"recovery.sqlite");
+            return application.split_probe(utf8_path(argv[2]),output);
+        }
         if((argc==4 || argc==5) && std::string_view(argv[1])=="--typing-probe") {
             const auto output=utf8_path(argv[3]);
             if(std::filesystem::exists(output)) throw std::invalid_argument("Choose a fresh typing probe directory");

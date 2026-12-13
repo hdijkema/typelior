@@ -533,7 +533,7 @@ void Application::split_cell_dialog() {
             const auto r=rows->value(),c=columns->value();
             if(!r || !c || *r<1 || *r>64 || *c<1 || *c>64 || std::floor(*r)!=*r || std::floor(*c)!=*c) throw std::invalid_argument("Split dimensions must be 1 to 64");
             auto action=[&](Edit& edit) { edit.split_table_cell(cell.owner,cell.id,static_cast<std::size_t>(*r),static_cast<std::size_t>(*c)); };
-            Document validation(checkpoint); validation.edit("Split cell",action); (void)layout_document(validation.snapshot(),typelior::font_catalog().bindings());
+            Document validation(checkpoint); validation.edit("Split cell",action); (void)session_->preview(validation.snapshot());
             document_->edit(checkpoint.state->revision,"Split cell",action); active_->focus_editor(); status(); return;
         } catch(const std::exception& error) { form.error(error,presentation_); }
     } catch(const std::exception& error) { report_error(error); }

@@ -505,3 +505,9 @@ local paragraph patching and flow checkpoints remain private implementation modu
 The host adds cold-versus-incremental inline-flow qualification and a test-only
 actual-application typing probe with explicit isolated recovery. No new dependency
 or normal-build download is introduced.
+
+The main target also compiles tests/ui/split_probe.cpp, whose implementation and
+CLI entry point are guarded by existing test-capture/paged-preview definitions.
+It adds no production dependency or normal-build download. The existing installed
+layout table-performance test covers private cached split preflight with synthetic
+input; large private input qualification is explicit and outside CTest.

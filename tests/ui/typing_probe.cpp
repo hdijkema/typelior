@@ -82,7 +82,7 @@ int Application::typing_probe(const std::filesystem::path& input,const std::file
             for(std::size_t n=0;n<final.state->paragraphs.size();++n)
                 require(final.state->paragraphs[n]->id==original.state->paragraphs[n]->id && final.state->paragraphs[n]->text==original.state->paragraphs[n]->text,"Endurance changed original document text");
         }
-        typelior_test::require_same_layout(*session_->result(),session_->preview(document_->snapshot()));
+        typelior_test::require_same_layout(*session_->result(),layout_document(document_->snapshot(),*session_->font_bindings()));
         std::cout<<"PASS current source identities/text and independent final cold geometry\n";
         std::sort(samples.begin(),samples.end());
         std::cout<<"HOST SAMPLES "<<samples.size()<<" UNDER_10 "<<std::count_if(samples.begin(),samples.end(),[](double value) {return value<10;})

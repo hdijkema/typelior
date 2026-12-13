@@ -22,3 +22,12 @@ glyphs. The CTest timeout is 40 seconds and RUN_SERIAL is mandatory.
 This is bounded synthetic native evidence. It does not qualify every script,
 physical input device, per-monitor DPI change or full Word marker parity. Hidden
 text revealing and section/page-break banners are outside this increment.
+
+## Undo failure evidence
+
+The strict baseline-versus-Undo pixel assertion retains failure images for the
+original baseline, partial result, repaint with retained tiles and forced fresh
+rasterization. Evidence is written only into the explicit fixture directory.
+A diagnostic redraw never changes the assertion's captured partial result or
+allows a stale result to pass. This distinguishes overlay damage from stale tile
+fringes without weakening exact equality.

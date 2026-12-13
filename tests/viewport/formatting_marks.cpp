@@ -134,7 +134,13 @@ int main(int argc,char** argv) {
         require(changed(*baseline,*partial,window.w())>0,"Collapsed trailing spaces did not become visible");
         save(*partial,output/"trailing-spaces.png");
         document->undo(); ready(*view);
-        require(changed(*baseline,*capture(window),window.w())==0,"Undo retained stale trailing-space or paragraph marks");
+        const auto restored=capture(window);
+        if(changed(*baseline,*restored,window.w())) {
+            save(*baseline,output/"undo-before.png");save(*restored,output/"undo-after.png");
+            view->child(0)->redraw();Fl::flush();save(*capture(window),output/"undo-full.png");
+            view->zoom(1.001);view->zoom(1.);view->scroll_to(0,0);Fl::flush();save(*capture(window),output/"undo-fresh.png");
+        }
+        require(changed(*baseline,*restored,window.w())==0,"Undo retained stale trailing-space or paragraph marks");
         view->dark_workspace(true); view->formatting_marks(false); Fl::flush(); const auto dark=capture(window);
         view->formatting_marks(true); Fl::flush(); require(changed(*dark,*capture(window),window.w())>50,"Dark workspace lost formatting marks");
         save(*capture(window),output/"dark.png");

@@ -254,3 +254,8 @@ and Undo/Redo availability, the existing chrome remains correct and the normal
 first Undo/Redo state changes, general commands and view switches refresh fully.
 Document revisions, geometry, paint and recovery requests remain immediate. This
 avoids two complete ribbon/status updates and unnecessary status-bar damage per key.
+
+Test builds additionally expose --split-probe INPUT OUTPUT. Startup requires a
+fresh output directory, uses system fonts and isolated smoke-mode recovery, then
+calls the actual Application split command qualification. Normal startup is
+unchanged. No private test input is selected implicitly.

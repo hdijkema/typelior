@@ -1,6 +1,88 @@
 # Word parity and improvement: qualification targets
 
 
+## Cell-split structural latency (2026-12-13)
+
+Windows/MSVC Release, same frozen read-only large input with **26,497 paragraphs,
+576 tables and 576 image placements**. The baseline reproduces the actual
+accepted split chain: detached checkpoint admission, private split, uncached
+preflight, expected-revision real split and background current publication. The
+revised chain uses LayoutSession::preview and exact copied natural measurements.
+Full graph validation and complete pagination remain in both paths.
+
+| Table position | Baseline preflight ms | Reused preflight ms | Baseline accepted-to-publication ms | Reused accepted-to-publication ms | Actual host OK-to-flush ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First | 5741.85 | 264.959 | 6266.69 | 884.339 | 701.393 |
+| Middle | 6043.76 | 299.162 | 6553.59 | 852.887 | 634.076 |
+| Last | 6248.33 | 263.512 | 6987.53 | 730.916 | 671.450 |
+
+Headless timing includes candidate admission/edit/commit and polling for current
+publication, excludes modal/paint. The separate actual-host probe starts at the
+real OK callback, includes status/ribbon refresh and visible paint flush, and
+excludes its automated 20-ms modal response delay, initial import/fonts/layout,
+physical mouse input and compositor. The runs are separate populations under
+local machine load; three samples do not establish p90/p99 or a worst-case bound.
+
+The actual host passes split, independently uncached complete geometry and Undo
+at all three positions. Headless checks compare both detached candidate and real
+committed snapshots independently with cold layout, then verify every original
+paragraph/table/story/serialized value after Undo (normalizing revision and the
+intentionally advancing allocation frontier). Original input SHA remains unchanged.
+Publication reuses 25,895-25,921 eligible paragraphs while measuring 577-603; image
+paragraphs and changed-width contexts retain normal measurement.
+
+The synthetic installed table-performance control requires actual detached-owner
+reuse and independently compares changed text/style/cell margins, replacement
+fonts before/after publication, invalid dimensions, unplaceable exact-height rows
+and successful preview after failure. Previews never change authored state, history
+label or ID frontier. Existing native table qualification retains Cancel/OK, one
+Undo, row/column/table operations and shared-view topology. The typing probe's final
+reference now calls public uncached layout_document explicitly, so optimizing
+session.preview cannot weaken that check.
+
+Ignored artifacts: build/cell-split-latency/{baseline-three-positions,reused-preflight,
+native-delivery,delivery-phases,typing-delivery}; detailed phase CSV and host CSV are retained there. Build/control
+logs are under build/instant-typing/split-*. Private input/content is untracked.
+
+Native coverage also exposed two fractional-DPI LCD tile-repair failures.
+They remained reproducible with original live-worker cache retirement, so no
+causal claim is made about candidate caching. The live worker retains its original
+retirement rules; detached rebinding is explicitly confined to a private preview.
+Normal dirty repair now preserves the full tile width, and formatting-mark mode
+restores only touched tiles completely. Both strict native repaint/history
+controls pass at 125 percent display scale after that writer correction. No
+renderer, glyph-coordinate, PDF, font or assertion-tolerance change is retained.
+
+The final native executable also passes a **1,000-event** actual-host typing
+control: **997/1,000 below 10 ms**, median **2.6877 ms**, p90 **3.9533 ms**,
+p99 **7.0834 ms**, maximum **16.9999 ms**. Every event publishes current geometry;
+all original paragraph identities/text/frontier and independent final cold geometry
+are preserved. This short control does not replace the earlier 100,000-event SLO
+population or establish new p99.99 evidence.
+
+Remaining costs are explicit: detached checkpoint cloning, general full-graph
+validation, repeated candidate/real command execution and complete page placement.
+This increment does not implement table-local incremental reflow, async modal
+preflight, full-cache reuse for field/note/complex-section profiles, or a structural
+10-ms target. Pending/no ordinary-flow trace falls back to uncached preview.
+
+Final matching source/installed Windows Release regression: **147/147 entries
+pass**, run serially after every compiler finishes.
+
+| Suite | Passed | Time | Ignored evidence log |
+| --- | ---: | ---: | --- |
+| Standalone core | 1/1 | 0.06 s | build/instant-typing/split-delivery-core-tests.log |
+| Writer contracts/example | 2/2 | 0.75 s | build/instant-typing/split-delivery-writer-tests.log |
+| Installed layout/renderer | 60/60 | 73.08 s | build/instant-typing/split-delivery-layout-tests.log |
+| Source application/model/recovery | 67/67 | 65.39 s | build/instant-typing/split-delivery-host-tests.log |
+| Installed native viewport/input | 17/17 | 16.40 s | build/instant-typing/split-delivery-viewport-tests.log |
+
+Dependency delivery: engine **2c527df**, writer **6f76df8**, pushed before the host.
+The new executable is copied into build/preview-cell-splitting-20261213/typelior.exe
+without launching it. SHA-256:
+`f804d50ed5f3c72acc95c08d763fbf9fc3572520d1b5e939a5ca1fa91a3c4c0d`.
+The preceding 100,000-event executable remains separately retained.
+
 ## Responsive typing SLO qualification (2026-12-13)
 
 Engine **0.41.0**, writer **0.23.0**, Windows **Release**, source and installed

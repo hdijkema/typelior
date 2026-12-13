@@ -164,3 +164,8 @@ and Undo/Redo availability, the existing chrome remains correct and the normal
 first Undo/Redo state changes, general commands and view switches refresh fully.
 Document revisions, geometry, paint and recovery requests remain immediate. This
 avoids two complete ribbon/status updates and unnecessary status-bar damage per key.
+
+The test-only split_probe uses an explicit read-only input and fresh isolated
+recovery directory. It measures the real split modal OK callback through current
+layout/painting at three table positions, followed by cold geometry and Undo
+checks; no desktop input, clipboard or user preferences are accessed.

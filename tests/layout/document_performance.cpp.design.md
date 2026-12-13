@@ -10,3 +10,16 @@ The ordinary typing target excludes paragraphs with object-replacement atoms, so
 Complete source/glyph/caret/page/cell/row/border comparisons use layout_compare.h,
 also consumed by owned native input probes. Work counters and cache identity are
 excluded; the independent public paginator supplies the expected geometry.
+
+## Cell-split workflow measurement
+
+--split-cell selects the first, middle and last eligible table in an explicit
+read-only document and writes phase CSV into a required fresh artifact directory.
+It separately records detached candidate admission, candidate structural edit,
+session preflight, expected-revision commit and accepted-to-current-publication.
+The latter excludes modal input and GUI painting; the real host --split-probe
+measures those separately. Candidate and committed layouts each compare against
+public uncached layout on their own exact snapshot (image borrows differ between
+checkpoint copies). Undo verifies original paragraph values/identities and complete
+serialized content after normalizing revision and the intentionally advanced ID
+frontier. No private input is registered in CTest or committed.

@@ -1106,3 +1106,14 @@ linear. Const iteration/indexing preserves source order, identities and ownershi
 The registry is random access, not contiguous. Foreign admission still isolates
 pre-existing mutable aliases. The adjacent paragraph_registry.h design documents
 these public borrow/failure contracts. Checkpoint v38 and DOCX fields are unchanged.
+
+## Cell-split latency path (2026-12-13)
+
+The actual split command now preflights its detached candidate through the shared
+LayoutSession, rather than shaping the complete document from scratch with a new
+host font plan. Engine-owned exact measurements are reused privately; table/grid
+validation and page placement remain complete. Only a successful candidate is
+authored as one expected-revision command. No UI-owned cache or shadow model was
+added. The explicit headless phase probe and owned native --split-probe distinguish
+candidate work from post-OK current geometry/painting. ROADMAP and QUALITY record
+the measured scope and remaining structural work.

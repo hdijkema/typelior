@@ -31,3 +31,7 @@ The first accepted threshold was revised from p95 to p90 on 2026-12-13. The CLI
 keeps its diagnostic p95 output; retained CSV supplies nearest-rank p90, and the
 exact count below 10 ms independently proves the requested 90% condition. Do not
 attribute the rejected rendering experiment to the qualified binary.
+
+After cached structural preflight was introduced, the final independent reference
+explicitly calls public layout_document with retained session fonts. It must not
+use session.preview, which may legitimately reuse natural measurements.

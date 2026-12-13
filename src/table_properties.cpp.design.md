@@ -97,3 +97,14 @@ regression checks an untouched explicit side as well as edited/default top value
 ## Coordinated context hooks (2026-12-09)
 
 configure_table_context first installs the independent content/link hook, then retains existing table actions. A body/link context can be handled before cell fallback; ordinary nonlink cells keep the complete table menu. Presentation stays in fltk-css.
+
+## Cell-split preflight latency (2026-12-13)
+
+The accepted split still builds/validates a detached checkpoint, applies the
+proposed split privately and only commits after successful full pagination.
+Its layout now uses LayoutSession::preview, retaining the session's immutable
+font/options generation and exact natural measurements. The expected-revision
+commit, Cancel, failure loop, ownership and Undo behavior remain authoritative.
+There is no application-owned layout cache or second table model. Candidate
+admission, general validation and the committed worker still process the complete
+document; the next structural optimization must address those measured phases.
