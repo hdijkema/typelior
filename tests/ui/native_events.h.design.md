@@ -29,3 +29,11 @@ composition for exactly one widget handler. It restores every changed field on
 success or exception. It is test-process machinery, not a production input hook.
 The rotated fixture deliberately contaminates incoming text/composition to prove
 that arrows never author a source revision, then checks restoration.
+
+
+## Immediate input refinement (SDK 0.41)
+
+The text() helper injects one complete fixture-owned ASCII text payload directly
+into a widget and restores every changed FLTK event/composition global on normal
+and exceptional exits. It emits no system keyboard event and supports the widget
+latency campaign and actual-host typing probe.

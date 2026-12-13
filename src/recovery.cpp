@@ -4,6 +4,8 @@
 #include <condition_variable>
 #include <mutex>
 #include <thread>
+#include <chrono>
+#include <algorithm>
 
 namespace typelior {
 namespace {
@@ -136,14 +138,17 @@ struct RecoveryStore::Data {
     std::int64_t expected;
     std::size_t keep;
     bool shutdown = false;
-    std::uint64_t requested = 0, completed = 0;
+    std::uint64_t requested = 0, completed = 0, expedited = 0;
+    std::chrono::steady_clock::time_point queued_at,changed_at;
     std::jthread worker;
 
     // Capture the complete state/frontier on the owner thread, never in pieces.
     void request() {
         auto checkpoint = document->checkpoint();
         std::lock_guard lock(mutex);
-        pending = std::move(checkpoint); ++requested; condition.notify_all();
+        const auto now=std::chrono::steady_clock::now();
+        if(!pending) queued_at=now;
+        changed_at=now;pending = std::move(checkpoint); ++requested; condition.notify_all();
     }
     // Serialize on the sole writer thread; publish saved/completed only after COMMIT.
     void run() {
@@ -158,6 +163,13 @@ struct RecoveryStore::Data {
                     std::unique_lock lock(mutex);
                     condition.wait(lock, [&] { return shutdown || pending.has_value(); });
                     if (!pending && shutdown) return;
+                    // Bundle rapid input without starving continuous typing.
+                    // Explicit flush and teardown bypass this quiet/max-age wait.
+                    while(!shutdown && expedited<=completed) {
+                        const auto wake=std::min(changed_at+std::chrono::milliseconds(500),queued_at+std::chrono::seconds(1));
+                        if(std::chrono::steady_clock::now()>=wake) break;
+                        condition.wait_until(lock,wake);
+                    }
                     checkpoint = std::move(pending); pending.reset(); retention = keep; serial = requested;
                 }
                 expected = save(database, *checkpoint, expected);
@@ -199,6 +211,7 @@ RecoveryStore::~RecoveryStore() = default;
 void RecoveryStore::flush() {
     std::unique_lock lock(data_->mutex);
     const auto serial = data_->requested;
+    data_->expedited=std::max(data_->expedited,serial);data_->condition.notify_all();
     if (!data_->condition.wait_for(lock, std::chrono::seconds(10), [&] { return data_->completed >= serial || !data_->failure.empty(); }))
         throw std::runtime_error("Recovery checkpoint deadline exceeded");
     if (!data_->failure.empty()) throw std::runtime_error(data_->failure);

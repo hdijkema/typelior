@@ -30,3 +30,17 @@ Headless types/operations now come directly from turjan-docengine through turjan
 headers/namespace/targets. Native widgets remain in fltk_writer. There is one
 canonical engine, with no duplicated model or payload schema. Rebuild consumers
 after namespace extraction; persisted checkpoint fields/encoding are unchanged.
+
+
+## Responsive automatic recovery (2026-12-13)
+
+Automatic captures remain coherent and coalesced in one pending slot. The worker
+waits for 500 ms of quiet input or a one-second maximum pending age, then serializes
+and commits outside the mutex. Continuous typing therefore cannot postpone
+recovery indefinitely or generate an uninterrupted stream of full-document writes.
+The bound is to the start of serialization, not to disk completion. A crash may
+lose the pending interval plus in-flight storage work. Explicit flush publishes an
+urgent serial and wakes the worker immediately; teardown also bypasses bundling
+and drains the latest pending revision. On-disk format, retention, checksum/stale
+writer guards and error reporting remain unchanged. Tests cover sustained input,
+bounded transaction count, urgent flush and teardown drain using isolated paths.

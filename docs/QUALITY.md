@@ -1,5 +1,98 @@
 # Word parity and improvement: qualification targets
 
+
+## Responsive typing SLO qualification (2026-12-13)
+
+Engine **0.41.0**, writer **0.23.0**, Windows **Release**, source and installed
+consumers. The frozen private input has **26,497 paragraphs, 576 tables and 576
+image placements**. Original input remains read-only/untracked. Logs, complete CSV,
+input fingerprint and the exact qualified executable remain in
+`build/instant-typing/`; private document prose is not part of this repository.
+
+Hans revised the first target from p95 to **p90 <10 ms** on 2026-12-13; the other
+targets remain **p99 <30 ms, p99.9 <50 ms and p99.99 <150 ms**. The completed
+**100,000-event** actual-host run records nearest-rank observations:
+
+| Quantile | Observed ms | Goal ms | Result |
+| --- | ---: | ---: | --- |
+| p90 | 8.7902 | <10 | Pass |
+| p99 | 15.8599 | <30 | Pass |
+| p99.9 | 26.6370 | <50 | Pass |
+| p99.99 | 48.7829 | <150 | Pass |
+
+**93,236/100,000 (93.236%)** events finished below 10 ms. Median **4.4908 ms**,
+diagnostic p95 **10.9143 ms**, maximum **56.9744 ms**. The original p95 <10 ms
+criterion was not achieved; it is not silently described as passing. No outliers
+were removed. Every event published current layout immediately. Balanced input
+restored all original paragraph text/identities and the allocation frontier; final
+geometry matched the independent uncached paginator.
+
+The measurement starts at process-local native text/Backspace event entry and ends
+at the owned FLTK paint flush. It includes the actual ribbon, style dock, selection
+callbacks, system fonts and isolated automatic recovery. Top/middle/end ordinary
+body paragraphs receive balanced 64-character insert/delete bursts, including line
+and page reflow. Physical keyboard/OS input-queue and display compositor delay are
+outside scope. This is an empirical local Windows result, not a hardware-independent
+service guarantee or a Word-rendering equivalence claim.
+
+An additional isolated control replaces one ordinary paragraph with **1,900 ASCII
+characters**, preserving the original file. Of its 1,000 events, **384** target
+that long paragraph: median **13.3571 ms**, p95 **20.2948 ms**, p99 **28.2699 ms**,
+maximum **33.7146 ms**, with **2/384** at or above 30 ms. Source/frontier and final
+cold geometry pass. This is a separate longer-paragraph diagnostic, not enough
+samples to qualify its own p99.99 or a promise of an absolute 30-ms maximum.
+
+Implementation: ParagraphRegistry shares standard 256-reference blocks between
+revisions; a controlled text write copies the root block references and one
+changed block. SharedVector isolates metadata and derived page/line payloads.
+Fixed-write-set text validation, immutable registry positions, frozen natural
+measurements and restart/suffix convergence reuse the existing paginator. The
+writer refreshes directly from the committed notification, repairs physical strips
+in retained **256-logical-pixel** tiles and retires offscreen changed tiles.
+Unchanged status/ribbon work is coalesced. Font resolution, antialiasing and authored
+content are preserved.
+
+Recovery requests remain revision-complete and coalesced. Serialization starts
+after 500 ms of quiet input or a one-second maximum pending age; explicit flush
+and teardown bypass that wait. Durable completion takes additional encoding/I/O
+time. A crash can lose that pending interval plus in-flight work. Sustained-input,
+urgent-flush, retention and teardown-drain tests qualify this scheduling behavior.
+
+Verification: **160 CTest checks** passed for the shared-block implementation
+(core 1, writer 2, host 67, installed layout 60, viewport 17, DOCX I/O 13). Inline
+layout controls independently cold-compare **520** individual grow/shrink edits.
+Sixteen narrow-strip paint mutations compare retained and fresh renderers. An
+additional red/green core regression rejects text that reverses a contents-index
+extent: indexed documents retain complete graph validation/general invalidation.
+After that guard and restoring the final paint route, core 1, writer 2, canonical
+output/PDF 2 and viewport 17 checks pass again. The rebuilt host also passes a
+fresh 1,000-event source/current-layout/cold-geometry control. The original input
+fingerprint remains unchanged.
+
+Two earlier completed 100,000-event runs recorded p95 **15.0682** and **14.0542 ms**;
+all source/cold-layout assertions passed, but the original p95 goal remained open.
+The shared paragraph blocks reduced that to **10.9143 ms**. A later combined
+small-tile/alternative-raster experiment regressed painting and was **reverted**;
+its timing samples are not attributed to the qualified implementation. The exact
+100,000-event executable is preserved for the preview.
+
+Preview: `build/preview-responsive-typing-20261213/typelior.exe` is a byte-for-byte
+copy of the executable used by `host-blocks-100k`. SHA-256:
+`d098c642031c6bcf477f59d34695c3e3d60561a7d22b37c70188f3efe7a03c0a`. Its readme states measured scope; no normal user
+application is launched automatically.
+
+Dependency commits: engine **b4843af**, writer **8acea68**; both are pushed before
+the host qualification delivery.
+
+Limits: the fast profile is ordinary one-column body/table layout. Global fields,
+contents indexes, notes, lists, headers, mixed sections/columns, mirrored margins,
+object-dependent text, cell-height changes and oversized restart work retain the
+general worker route. Paragraph split/join and Undo/Redo also retain general
+validation/layout; this campaign qualifies character insertion/deletion within
+paragraphs and resulting line/page flow. The corpus contains extensive repetition;
+equally large unique prose and every font/document profile remain unqualified.
+DOCX roundtrip and Word parity retain their independent scopes.
+
 ## Large-document compatibility and latency (2026-12-12)
 
 SDK **0.40.0**, writer **0.22.0**, Windows **Release** source and installed

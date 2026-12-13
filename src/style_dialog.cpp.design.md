@@ -66,3 +66,8 @@ never silently renames custom styles or a built-in that the user has renamed.
 ## Quick style indentation (2026-12-08)
 
 The style draft uses the same extended toolbar range as direct paragraph commands, with int64 arithmetic before clamping. Imported negative side indents are retained until deliberately moved inward or replaced in the paragraph subdialog. Preview changes stay private until the parent style dialog saves.
+
+
+## SDK 0.41 storage
+
+Private style-validation/preview candidates explicitly detach the relevant shared registry or page-line vector before erase_if. The canonical source and other immutable snapshots remain unchanged.

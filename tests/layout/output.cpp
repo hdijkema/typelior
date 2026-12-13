@@ -9,6 +9,41 @@
 using namespace turjan;
 namespace {
 void require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
+
+// Reusing earlier outline bounds must agree with an independent renderer even
+// when an edit moves ink into a narrow clip that the previous bounds missed.
+void retained_ink_strips(const LayoutResult& original) {
+    PageRenderer retained;
+    for(int variant=0;variant<16;++variant) {
+        (void)retained.rasterize(original,0,0,0,800,24,1./15);
+        auto candidate=original;
+        auto& line=candidate.pages[0].lines[0];auto& run=line.runs.front();
+        switch(variant) {
+        case 0: ++line.first;break; // Source-only metadata leaves physical ink intact.
+        case 1: run.shaped.glyphs.front().offset_y+=480;break;
+        case 2: run.x+=720;break;
+        case 3: line.baseline+=720;break;
+        case 4: run.style.highlight=0xffff00;break;
+        case 5: run.style.underline=TextLine::double_wave;break;
+        case 6: run.style.shadow=true;run.style.outline=true;break;
+        case 7: line.vertical_clip=VerticalClip{line.top+60,line.top+120};break;
+        case 8: line.horizontal_clip=HorizontalClip{run.x+180,run.x+720};break;
+        case 9: line.images.push_back({123,run.x,720,1080,{}});break;
+        case 10: line.rules.push_back({run.x,-480,720,40});break;
+        case 11: line.background_band=HorizontalClip{run.x,run.x+1440};line.background=0x00ff00;break;
+        case 12: run.shaped.properties.scale_percent=160;break;
+        case 13: run.shaped.face=FontFace(run.shaped.face.bytes(),0,{},FontSynthesis{false,true});break;
+        case 14: line.rotation={CellTextDirection::clockwise,run.x,line.top,line.width,line.height};break;
+        case 15: line.clip_to_line=true;run.baseline_shift=-360;break;
+        }
+        PageRenderer fresh;
+        for(int y=0;y<240;y+=24) {
+            const auto reused=retained.rasterize(candidate,0,0,y*15,800,24,1./15);
+            const auto reference=fresh.rasterize(candidate,0,0,y*15,800,24,1./15);
+            require(reused.rgb==reference.rgb,"Retained outline bounds changed clipped raster output");
+        }
+    }
+}
 }
 
 // Automatic flow creates multiple pages before a final authored page break.
@@ -33,6 +68,7 @@ int main(int argc, char** argv) {
         require(layout.pages.size() >= 3 && layout.issues.empty(), "Expected automatic and explicit page flow");
         require(layout.pages.size() == 4 && layout.pages[0].lines.size() == 55 && layout.pages[1].lines.size() == 55 &&
                 layout.pages[2].lines.size() == 51 && layout.pages[3].lines.size() == 1, "Pinned line/page fixture changed");
+        retained_ink_strips(layout);
         const std::filesystem::path output(argv[2]);
         std::filesystem::create_directories(output);
         const auto& page = layout.document->page;

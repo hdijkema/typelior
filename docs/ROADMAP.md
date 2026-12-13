@@ -1,6 +1,6 @@
 # Shared roadmap: Turjan++, fltk-writer and Typelior
 
-Updated 2026-12-12. **This is the single planning document.** It contains the
+Updated 2026-12-13. **This is the single planning document.** It contains the
 shared development phases, detailed table/formatting/floating/DOCX plans and the
 phase-delivery journals. The superseded plan files have been removed.
 Test evidence remains in [QUALITY.md](QUALITY.md); API contracts and architecture
@@ -11,6 +11,48 @@ established IDs and supported scope. Dated delivery records later in this file
 are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
+
+## Immediate visible typing delivered for the large-input profile (2026-12-13)
+
+1. Reduce canonical edit work without weakening source/history correctness.
+   - [x] Share unmodified metadata and paragraph-reference blocks with mutable isolation.
+   - [x] Validate the fixed text write set; retain full validation for general commands and indexed ranges.
+2. Publish safe local layout immediately.
+   - [x] Reuse exact unchanged paragraph flow and shared page/line payloads.
+   - [x] Resume the existing paginator at checkpoints, converge on exact page/y boundaries and retain correct fallback.
+3. Qualify input latency and preservation.
+   - [x] Top/middle/end input/deletion/wrapping, shared-view controls and cold-layout equality.
+   - [x] Complete a 100,000-event actual-host run, retaining all timing outliers and source assertions.
+   - [x] Source/installed regressions, adjacent designs, ADR 117 and QUALITY evidence.
+   - [x] Copy and fingerprint the exact qualified executable as a fresh preview.
+
+The revised acceptance targets are **p90 <10 ms, p99 <30 ms, p99.9 <50 ms and
+p99.99 <150 ms**. Hans relaxed p95 to p90 on 2026-12-13. The completed run records
+**8.7902 / 15.8599 / 26.6370 / 48.7829 ms** respectively, with **93.236%** below
+10 ms. Diagnostic p95 is 10.9143 ms; the earlier stricter target was not achieved.
+Every event published current layout, original source text/identities/frontier
+were preserved, and final geometry matched complete uncached pagination.
+
+Scope is character insertion/deletion in ordinary one-column body paragraphs on
+the supplied large input, including actual line/page reflow. Physical input-queue
+and compositor delay are excluded. The real host includes ribbon/style dock,
+system fonts and isolated automatic recovery. A separate 1,900-character paragraph
+control records p99 28.2699 ms for 384 long-paragraph events; its highest peak is
+33.7146 ms. See [QUALITY.md](QUALITY.md) for all populations and limits.
+
+Qualified preview: `build/preview-responsive-typing-20261213/typelior.exe`, an exact
+copy of the 100,000-event executable. SHA-256:
+`d098c642031c6bcf477f59d34695c3e3d60561a7d22b37c70188f3efe7a03c0a`. It is not auto-started.
+
+Dependency delivery: engine **b4843af (0.41.0)** and writer **8acea68 (0.23.0)**,
+pushed before the host qualification commit.
+
+Follow-up scope, outside this qualified profile:
+
+- [ ] Extend bounded current publication to paragraph split/join and history commands.
+- [ ] Extend dependency tracking for fields, notes, lists, headers, columns and complex sections.
+- [ ] Broaden long-paragraph, unique-prose and multi-window percentile campaigns.
+- [ ] Continue Word line/page-break compatibility qualification independently of input latency.
 
 ## Large-document compatibility and latency delivered (2026-12-12)
 

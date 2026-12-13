@@ -145,3 +145,22 @@ The test-only paged Application declares test_ligatures so the actual modal work
 
 
 Declare the host-owned local content-control value dialog and its test-only native workflow hook. The engine owns value validation/history; the adapter remains generic.
+
+
+## Immediate input refinement (SDK 0.41)
+
+The test-build-only typing_probe method exercises native owned text input through
+the real application, including ribbon/status/style dock and isolated recovery.
+It requires explicit input/output paths and changes no existing user files.
+
+
+## Avoid duplicate inline chrome work
+
+Controlled inline notification advances unchanged style-use metadata and updates
+the dirty title immediately. The originating view then reports its settled caret.
+For a collapsed selection with unchanged view, paragraph, insertion character style
+and Undo/Redo availability, the existing chrome remains correct and the normal
+250-ms poll updates cosmetic revision/recovery text. Formatting/selection boundaries,
+first Undo/Redo state changes, general commands and view switches refresh fully.
+Document revisions, geometry, paint and recovery requests remain immediate. This
+avoids two complete ribbon/status updates and unnecessary status-bar damage per key.

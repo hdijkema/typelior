@@ -43,6 +43,16 @@ public:
         try { const int result=widget.handle(FL_KEYDOWN); restore(); return result; }
         catch(...) { restore(); throw; }
     }
+    // Complete fixture-owned ASCII text payload; no system input is emitted.
+    static int text(Fl_Widget& widget,char value) {
+        const int number=Fl::e_number,keysym=Fl::e_keysym,original=Fl::e_original_keysym;
+        const int state=Fl::e_state,length=Fl::e_length,composition=Fl::compose_state;
+        auto* before=Fl::e_text;char payload[]{value,0};
+        auto restore=[&] {Fl::e_number=number;Fl::e_keysym=keysym;Fl::e_original_keysym=original;Fl::e_state=state;Fl::e_length=length;Fl::compose_state=composition;Fl::e_text=before;};
+        Fl::e_number=FL_KEYDOWN;Fl::e_keysym=value;Fl::e_original_keysym=value;
+        Fl::e_state=0;Fl::e_length=1;Fl::e_text=payload;Fl::compose_state=0;
+        try {const int result=widget.handle(FL_KEYDOWN);restore();return result;} catch(...) {restore();throw;}
+    }
 private:
     inline static NativeEvents* owner_=nullptr;
     Fl_Event_Dispatch previous_;

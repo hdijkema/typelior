@@ -49,6 +49,14 @@ std::vector<ParagraphId> paragraph_targets(const Snapshot& state, TextRange rang
     if (story.kind != StoryKind::body && story.kind != StoryKind::table_cell &&
         story.kind != StoryKind::footnote && story.kind != StoryKind::endnote && story.kind != StoryKind::header && story.kind != StoryKind::footer && story.kind != StoryKind::text_box)
         throw std::invalid_argument("Unsupported formatting story");
+    if(range.first.position.paragraph==range.last.position.paragraph) {
+        const auto& text=find_paragraph(*state,range.first.position.paragraph).text;
+        for(const auto anchor:{range.first,range.last}) {
+            const auto at=anchor.position.byte_offset;
+            if(at>text.size() || (at<text.size() && (static_cast<unsigned char>(text[at])&0xc0)==0x80)) throw std::invalid_argument("Formatting endpoint splits UTF-8");
+        }
+        return {range.first.position.paragraph};
+    }
     const auto& blocks = story.blocks;
     auto locate = [&](Position at) {
         const auto& text = find_paragraph(*state, at.paragraph).text;

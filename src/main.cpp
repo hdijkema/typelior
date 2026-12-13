@@ -1126,12 +1126,17 @@ void Application::selection() {
 #else
         const auto id = left_->selected_paragraph();
 #endif
-        for (const auto& p : document_->snapshot()->paragraphs) {
-            if (p->id == id) {
-                range_ = document_->track({{{id, 0}}, {{id, p->text.size()}}});
-                break;
-            }
+        const auto& paragraph=find_paragraph(*document_->snapshot(),id);
+        range_=document_->track({{{id,0}},{{id,paragraph.text.size()}}});
+#ifdef TYPELIOR_PAGED_PREVIEW
+        const bool inline_change=std::exchange(inline_status_pending_,false);
+        if(inline_change && status_collapsed_ && status_view_==active_ && status_paragraph_==id &&
+           status_undo_==document_->can_undo() && status_redo_==document_->can_redo()) {
+            const auto selected=active_->editor().selection();
+            const bool collapsed=selected.first.position.paragraph==selected.last.position.paragraph && selected.first.position.byte_offset==selected.last.position.byte_offset;
+            if(collapsed && !active_->table_selection() && !active_->editor().block_selection() && status_character_==active_->editor().insertion_style()) return;
         }
+#endif
         status();
     } catch (const std::exception& error) { report_error(error); }
 }
@@ -1139,6 +1144,9 @@ void Application::selection() {
 // Surface authored formatting and tracked selection metadata. The status text
 // never substitutes for canonical page geometry in either view mode.
 void Application::status() {
+#ifdef TYPELIOR_PAGED_PREVIEW
+    inline_status_pending_=false;
+#endif
     refresh_style_previews();
     refresh_style_pane();
     const auto state = document_->snapshot();
@@ -1318,6 +1326,12 @@ void Application::status() {
     update_title();
     status_->copy_label(message.c_str());
     status_->redraw();
+#ifdef TYPELIOR_PAGED_PREVIEW
+    const auto range=active_->editor().selection();
+    status_collapsed_=range.first.position.paragraph==range.last.position.paragraph && range.first.position.byte_offset==range.last.position.byte_offset && !active_->table_selection() && !active_->editor().block_selection();
+    status_view_=active_;status_paragraph_=selected;status_character_=active_->editor().insertion_style();
+    status_undo_=document_->can_undo();status_redo_=document_->can_redo();
+#endif
 }
 
 // Notifications run after ranges and document are published. Allocation failure
@@ -1333,6 +1347,15 @@ void Application::changed(void* context, const Change& change) noexcept {
             application->docx_note_.clear();
             application->update_docx_menu();
         }
+        // Controlled inline text cannot change style definitions or usage counts.
+        if(change.inline_text && application->pane_revision_==change.before->revision) application->pane_revision_=change.after->revision;
+#ifdef TYPELIOR_PAGED_PREVIEW
+        if(change.inline_text) {
+            // The originating view reports its settled caret after the command.
+            // Keep the title immediate; unchanged chrome/status uses normal poll.
+            application->inline_status_pending_=true;application->update_title();return;
+        }
+#endif
         application->status();
     }
     catch (...) { /* The committed document remains usable without a status refresh. */ }
@@ -1591,6 +1614,19 @@ int main(int argc, char** argv) {
     try {
 #ifdef TYPELIOR_TEST_CAPTURE
 #ifdef TYPELIOR_PAGED_PREVIEW
+        if((argc==4 || argc==5) && std::string_view(argv[1])=="--typing-probe") {
+            const auto output=utf8_path(argv[3]);
+            if(std::filesystem::exists(output)) throw std::invalid_argument("Choose a fresh typing probe directory");
+            std::filesystem::create_directories(output);
+            typelior::use_system_fonts(true);FLTK_Css::use_flat_scheme();
+            std::size_t samples=0;
+            if(argc==5) {
+                const std::string_view count(argv[4]);const auto parsed=std::from_chars(count.data(),count.data()+count.size(),samples);
+                if(parsed.ec!=std::errc{} || parsed.ptr!=count.data()+count.size() || samples<1000 || samples>1000000) throw std::invalid_argument("Typing sample count must be 1000..1000000");
+            }
+            Application application(true,output/"recovery.sqlite");
+            return application.typing_probe(utf8_path(argv[2]),output,samples);
+        }
         if (argc == 2 && std::string_view(argv[1]) == "--docx-smoke") {
             typelior::use_system_fonts(false);
             FLTK_Css::use_flat_scheme();

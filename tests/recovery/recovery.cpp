@@ -7,6 +7,7 @@
 #include <chrono>
 #include <fstream>
 #include <iostream>
+#include <thread>
 
 using namespace turjan;
 using namespace typelior;
@@ -35,6 +36,26 @@ int checkpoint_count(const std::filesystem::path& path) {
     require(row, "Cannot count retained checkpoints");
     return count;
 }
+// Continuous edits must still publish periodically; a short burst must not
+// start hundreds of complete transactions. Explicit flush and teardown drain.
+void coalesced_recovery(const std::filesystem::path& directory) {
+    const auto path=directory/"coalesced.sqlite";auto document=std::make_shared<Document>();
+    {
+        RecoveryStore store(path,document,0,100);store.flush();const auto initial=document->snapshot()->revision;
+        const auto until=std::chrono::steady_clock::now()+std::chrono::milliseconds(1400);
+        while(std::chrono::steady_clock::now()<until) {
+            document->edit("Continuous input",[](Edit& edit) {edit.insert({1,0},"x");});
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        require(store.saved_revision() && *store.saved_revision()>initial,"Continuous typing starved automatic recovery");
+        require(checkpoint_count(path)<=5,"Continuous typing wrote an unbounded stream of full checkpoints");
+        store.flush();require(store.saved_revision()==document->snapshot()->revision,"Urgent flush did not publish latest revision");
+        document->edit("Drain pending on teardown",[](Edit& edit) {edit.insert({1,0},"tail ");});
+    }
+    const auto recovered=read_recovery(path);
+    require(recovered && encode_checkpoint(recovered->checkpoint)==encode_checkpoint(document->checkpoint()),"Recovery teardown lost deferred input");
+}
+
 }
 
 // Explicit isolated paths only. Reopen with an independent SQLite connection and
@@ -54,6 +75,7 @@ int main(int argc, char** argv) {
         require(argc == 2, "Supply isolated artifact directory");
         const auto directory = std::filesystem::path(argv[1]) / std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
         std::filesystem::create_directories(directory);
+        coalesced_recovery(directory);
         const auto path = directory / "recovery.sqlite";
         auto document = std::make_shared<Document>();
         document->edit("Complete graph", [](Edit& edit) {

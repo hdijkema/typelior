@@ -232,3 +232,25 @@ Paragraph ribbon adds compact themed SVG bullet/numbering toggles. Format/Lists 
 ## Explicit ligature policy (2026-12-09)
 
 format_values, Font draft construction and formatting commit include ligature mode in complete character patches. Direct selected-text formatting and named-style workflows share the existing command/Undo authority; optional keep never becomes an implicit off.
+
+
+## Immediate input refinement (SDK 0.41)
+
+Controlled inline notifications preserve cached style-usage counts by advancing
+only the matching pane revision; selected formatting still refreshes. Ordinary
+selection resolves its paragraph through the sealed engine index. Test builds
+provide --typing-probe with an explicit read-only input and a required fresh output
+directory; automatic recovery is confined to that directory, user preferences are
+suppressed and the real host chrome/selection callbacks remain active.
+
+
+## Avoid duplicate inline chrome work
+
+Controlled inline notification advances unchanged style-use metadata and updates
+the dirty title immediately. The originating view then reports its settled caret.
+For a collapsed selection with unchanged view, paragraph, insertion character style
+and Undo/Redo availability, the existing chrome remains correct and the normal
+250-ms poll updates cosmetic revision/recovery text. Formatting/selection boundaries,
+first Undo/Redo state changes, general commands and view switches refresh fully.
+Document revisions, geometry, paint and recovery requests remain immediate. This
+avoids two complete ribbon/status updates and unnecessary status-bar damage per key.

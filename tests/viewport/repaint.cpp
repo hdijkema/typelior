@@ -76,6 +76,9 @@ bool equal(const Fl_RGB_Image& a, const Fl_RGB_Image& b) {
 void compare_full(DamageWindow& window, std::source_location at = std::source_location::current()) {
     Fl::flush();
     const auto partial = capture(window);
+    auto& view=*static_cast<Fl_Paged_Writer_View*>(window.canvas->parent());
+    const auto zoom=view.zoom(),sx=view.scroll_x(),sy=view.scroll_y();
+    view.zoom(zoom+.001);view.zoom(zoom);view.scroll_to(sx,sy);
     window.canvas->redraw(); Fl::flush();
     const auto full = capture(window);
     if (!equal(*partial,*full)) {
@@ -137,14 +140,14 @@ int main(int argc, char** argv) {
         const auto cached = view->cached_bytes();
         require(cached > 3 * 256 * 256 * 3, "Expected several visible cached tiles");
 
-        view->insert_text("B");
+        document->edit("General callback retains pending contract",[](Edit& edit) {edit.insert({1,0},"B");});
         require(!view->layout() && !view->hit_at(250, 120), "Pending view accepted stale geometry");
         // Simulate a window exposure before publication, even if the worker has
         // already finished. The retained view result must still paint the page.
         window.canvas->redraw(); Fl::flush();
         require(equal(*before, *capture(window)), "Pending layout erased or changed retained page pixels");
         ready(*session); window.record(); view->refresh();
-        require(view->cached_bytes() > 0 && view->cached_bytes() < cached, "Local edit discarded every tile or invalidated none");
+        require(view->cached_bytes() == cached, "Local edit discarded retained tiles instead of repairing strips");
         const auto retained_bytes = view->cached_bytes();
         Fl::flush();
         require(window.paints > 0 && window.largest_area < window.canvas->w() * window.canvas->h() / 4,

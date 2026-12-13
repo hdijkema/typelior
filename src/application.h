@@ -49,6 +49,7 @@ public:
     explicit Application(bool smoke, std::filesystem::path recovery_override = {});
     int recovery_test();
 #if defined(TYPELIOR_TEST_CAPTURE) && defined(TYPELIOR_PAGED_PREVIEW)
+    int typing_probe(const std::filesystem::path& input,const std::filesystem::path& output,std::size_t samples=0); // Owned event-to-flush proof, explicit isolated recovery.
     int docx_test(); // Isolated native DOCX/history qualification, no user state.
 #endif
     ~Application();
@@ -201,6 +202,12 @@ private:
     std::uint32_t last_ink_ = 0xc00000, last_highlight_ = 0xffff00;
     std::string command_text_ = "New text ";
     Fl_Box* status_ = nullptr;
+#ifdef TYPELIOR_PAGED_PREVIEW
+    bool inline_status_pending_=false,status_collapsed_=false,status_undo_=false,status_redo_=false;
+    fltk_writer::Fl_Paged_Writer_View* status_view_=nullptr;
+    turjan::ParagraphId status_paragraph_=0;
+    std::optional<turjan::CharacterStyle> status_character_;
+#endif
     std::optional<turjan::LiveRange> range_;
     std::unique_ptr<typelior::RecoveryStore> recovery_;
     std::string recovery_note_;

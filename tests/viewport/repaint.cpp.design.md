@@ -145,3 +145,13 @@ text input from changing this rendering fixture while its window is visible.
 This extends the existing partial/full repaint, selections, overlays and cache
 bounds checks. It qualifies the actual Windows display used by the campaign,
 not all monitors, DPI transitions, platforms or full Word visual compatibility.
+
+
+## Immediate input refinement (SDK 0.41)
+
+Local edits now retain complete tile allocations and repair dirty physical
+strips. The test expects retained byte count rather than whole-tile eviction.
+Partial/fresh comparisons explicitly invalidate tile storage by a reversible zoom
+change, restore zoom/scroll and capture owned canvas pixels, so equality cannot
+pass merely by reusing the same stale tile in both renders. General callback edits
+retain the independent pending/stale-hit rejection control.

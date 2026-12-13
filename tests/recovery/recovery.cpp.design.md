@@ -221,3 +221,17 @@ The floating-placement increment creates a table-containing text frame, moves it
 ## Shared resources and paragraph appearance (v38)
 
 Two independent image placements share one borrowed source resource before validated admission. Admission must clone it once, recovery must keep internal sharing, and an isolated background SQLite publication must reopen byte-identically. Optional false/true named-style spacing overrides, automatic fill and direct RGB fill coexist in the payload. Targeted mutations reject self/dangling image references, unknown paragraph identity, nonboolean flags and invalid RGB. Existing historical byte/format checks remain unchanged.
+
+
+## Responsive automatic recovery (2026-12-13)
+
+Automatic captures remain coherent and coalesced in one pending slot. The worker
+waits for 500 ms of quiet input or a one-second maximum pending age, then serializes
+and commits outside the mutex. Continuous typing therefore cannot postpone
+recovery indefinitely or generate an uninterrupted stream of full-document writes.
+The bound is to the start of serialization, not to disk completion. A crash may
+lose the pending interval plus in-flight storage work. Explicit flush publishes an
+urgent serial and wakes the worker immediately; teardown also bypasses bundling
+and drains the latest pending revision. On-disk format, retention, checksum/stale
+writer guards and error reporting remain unchanged. Tests cover sustained input,
+bounded transaction count, urgent flush and teardown drain using isolated paths.

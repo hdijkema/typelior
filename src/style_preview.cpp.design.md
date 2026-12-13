@@ -63,3 +63,8 @@ name rather than accepting a mid-word wrap.
 Long/large names may therefore display at a smaller apparent point size. The
 precise authored size remains available in the Font controls; a narrow tile is
 an illustrative style choice, not a calibrated size comparison.
+
+
+## SDK 0.41 storage
+
+Private style-validation/preview candidates explicitly detach the relevant shared registry or page-line vector before erase_if. The canonical source and other immutable snapshots remain unchanged.

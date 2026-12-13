@@ -19,6 +19,8 @@ std::optional<RecoveredDocument> read_recovery(const std::filesystem::path& path
 // pre: Owner-thread lifecycle/queries; explicit host path and loaded head sequence.
 // result: One coalesced pending checkpoint, durable transaction publication and
 //         bounded retained history; concurrent stale writers fail without overwrite.
+//         Automatic writes bundle 500 ms of quiet input, with a one-second
+//         maximum queue age before serialization; flush/shutdown bypass the wait.
 // internals: Worker owns SQLite/serialization; callbacks capture one immutable
 //            checkpoint. Destruction drains/joins. Errors remain observable.
 class RecoveryStore {

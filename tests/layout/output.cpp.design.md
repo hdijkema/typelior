@@ -45,3 +45,13 @@ after namespace extraction; persisted checkpoint fields/encoding are unchanged.
 ## Style-pane and raster qualification (2026-12-02)
 
 The renderer contract also verifies grayscale default, rejection of an invalid LCD enum without state change, neutral grayscale channels and changed RGB/BGR opaque text sampling. Existing ink-bound, glyph-position, PDF text/font and page fixtures remain authoritative.
+
+
+## Retained outline bounds
+
+Sixteen source/paint mutations are rendered through 24-pixel strips using a warm
+renderer and an independent fresh renderer. Every RGB byte must agree. Controls
+include raised/moved glyphs, highlight, wave underline, shadow/outline, vertical
+and horizontal clips, an inline image placeholder, a rule, a paragraph band, horizontal font scaling,
+a new synthetic oblique face, quarter-turn rotation and exact-line clipping.
+This catches stale bounds that a whole-page raster comparison can miss.

@@ -116,3 +116,10 @@ Owned text-box stories accept the same story-local selected/typing formatting op
 ## Book compatibility increment (Windows profile qualified)
 
 Footer text uses the same host formatting target boundary as other independently editable stories. Application file policy and engine ownership remain unchanged.
+
+
+## Immediate input refinement (SDK 0.41)
+
+Single-paragraph formatting targets validate both UTF-8 endpoints directly after
+story membership resolution. They avoid scanning the whole body block sequence.
+Multi-paragraph selections retain the existing half-open/table-boundary policy.

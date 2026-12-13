@@ -135,3 +135,13 @@ Installed consumers require SDK 0.39.0 / matching writer for the extended frame/
 ## SDK 0.40 / writer 0.22
 
 Matching static rebuilds are required for new paragraph fill/spacing and derived publication/measurement data. Engine core owns document_index; layout owns paragraph_cache. Host CTest adds independent repeated-image/paragraph fixtures, cold-versus-cached phase measurement and serial owned native event-to-flush checks. Installed consumers require the same SDK generation; normal configuration adds no downloads.
+
+
+## Immediate input ABI (SDK 0.41 / writer 0.23)
+
+Matching static consumer rebuilds are required for shared registry/page storage
+and private derived flow checkpoints. The installed engine includes shared_vector.h;
+local paragraph patching and flow checkpoints remain private implementation modules.
+The host adds cold-versus-incremental inline-flow qualification and a test-only
+actual-application typing probe with explicit isolated recovery. No new dependency
+or normal-build download is introduced.

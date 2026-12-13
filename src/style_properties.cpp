@@ -37,7 +37,7 @@ ParagraphStyle style_draft_values(const Snapshot& state, const NamedStyle& draft
     auto copy = *state;
     auto value = draft;
     if (!value.id) value.id = UINT64_MAX;
-    std::erase_if(copy.styles, [&](const auto& entry) { return entry.id == value.id; });
+    std::erase_if(copy.styles.write(), [&](const auto& entry) { return entry.id == value.id; });
     copy.styles.push_back(value);
     return resolve_named_style(copy, value.id);
 }

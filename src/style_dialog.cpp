@@ -264,7 +264,7 @@ std::optional<StyleChange> edit_styles(const Snapshot& state, StyleId selected, 
             // Definition resolution validates dimensions/base chains before returning.
             auto check = *state;
             if (!value.id) value.id = UINT64_MAX;
-            std::erase_if(check.styles, [&](const auto& entry) { return entry.id == value.id; });
+            std::erase_if(check.styles.write(), [&](const auto& entry) { return entry.id == value.id; });
             check.styles.push_back(value);
             form.rendering->update(resolve_named_style(check, value.id));
             value.id = form.draft.id;

@@ -95,10 +95,10 @@ void StylePreview::update(const turjan::ParagraphStyle& style,int logical_width,
     const auto device = std::max(1.f,density);
     const int width = static_cast<int>(std::ceil(logical_width * device)), height = static_cast<int>(std::ceil(logical_height * device));
     auto context = layout;
-    std::erase_if(context.pages[page].lines,[&](const auto& line) { return line.paragraph == selected; });
+    std::erase_if(context.pages[page].lines.write(),[&](const auto& line) { return line.paragraph == selected; });
     auto pixels = data.renderer.rasterize(context, page, left, top, width, height, scale * device, {{1,1,1},{.7,.7,.7},true});
     auto focus = layout;
-    std::erase_if(focus.pages[page].lines, [&](const auto& line) { return line.paragraph != selected; });
+    std::erase_if(focus.pages[page].lines.write(), [&](const auto& line) { return line.paragraph != selected; });
     const auto ink = data.renderer.rasterize(focus, page, left, top, width, height, scale * device, {{1,1,1},{0,0,0}});
     for (std::size_t i = 0; i < pixels.rgb.size(); ++i) pixels.rgb[i] = std::min(pixels.rgb[i], ink.rgb[i]);
     if (data.box) data.box->image(nullptr);

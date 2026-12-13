@@ -35,3 +35,8 @@ OpenType controls/default-template actions remain in the explicit formatting pla
 ## Explicit ligature policy (2026-12-09)
 
 Font/Advanced adds the native Ligatures choice under OpenType features. Index zero is Inherit/Keep existing; sixteen explicit modes include none. The old legacy shaper default displays as unauthored. Read/update/reset preserve optional semantics; the advanced preview uses office/affinity/fi/fl/st through canonical rendering. The form remains compact; color/font controls retain their existing shared components.
+
+
+## SDK 0.41 storage
+
+Private style-validation/preview candidates explicitly detach the relevant shared registry or page-line vector before erase_if. The canonical source and other immutable snapshots remain unchanged.
