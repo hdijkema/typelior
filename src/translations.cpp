@@ -60,6 +60,7 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Alternative text","Alternatieve tekst"}, {"Description","Beschrijving"}, {"Clear cell contents","Celinhoud wissen"},
     {"Merge","Samenvoegen"}, {"Merge cells","Cellen samenvoegen"}, {"Split cells","Cellen splitsen"}, {"Split cells...","Cellen splitsen..."},
     {"Select one cell to split","Selecteer een cel om te splitsen"}, {"Split dimensions must be 1 to 64","Voer aantallen van 1 tot 64 in"},
+    {"Text wrapping","Tekstterugloop"}, {"Around","Rondom"},
     {"Distribute columns","Kolommen gelijkmatig verdelen"},
     {"Enter valid table dimensions","Vul geldige tabelafmetingen in"}, {"Enter a valid table indent","Vul een geldige tabelinspringing in"},
     {"&Styles...","&Stijlen..."}, {"&Paragraph...","&Alinea..."}, {"Table &tools","Tabel&indeling"},

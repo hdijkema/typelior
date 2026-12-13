@@ -1127,3 +1127,6 @@ Typelior design ribbon reuses those selections for direct line/weight/color/scop
 and fill actions; detailed inherited style and pattern editing remains in the
 existing private-draft dialog. There is no second table model or application
 ribbon stylesheet. ROADMAP and QUALITY record the qualified interaction profile.
+
+## Modeless table formatting
+`src/table_toolbar.cpp` composes shared font/size/palette and SVG controls in fltk-utils ModelessPopup. A tracked borrowed source view, opening revision and structural range guard every command. `configure_table_context` wires writer's optional table_toolbar hook before its independent context-menu hook. Existing formatting/table commands perform the edit; there is no second selection/model. Native window lifetime/dismissal belongs to fltk-utils; source placement, preflight, DOCX and recovery belong to engine/writer/host respectively. See writer ADR 119 and the single ROADMAP.md.

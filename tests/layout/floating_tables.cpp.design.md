@@ -1,0 +1,4 @@
+# Floating table source and format contracts
+A synthetic pinned-font document exercises the installed C++ engine through real body tables and ordinary paragraphs. Check body/table rectangle separation, real cell/border output, source identities and Undo/Redo, full-width displacement, anchor movement to another page, cell editing, invalid owners and page-fit rejection. Strict in-memory DOCX export/import must preserve numeric placement/widths without text-box substitution. Versioned recovery must roundtrip bytes and reject trailing data. Original private DOCX documents are not read. No Word pixel parity or multipage floating-table capability is implied.
+
+Reanchor the same table across a real paragraph boundary before the first body paragraph, verify real block ordering/cell IDs, independently lay it out, strict DOCX roundtrip a leading table, and Undo to the previous block order. This prevents a metadata-only move from passing the source contract.

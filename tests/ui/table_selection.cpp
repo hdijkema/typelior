@@ -2,6 +2,7 @@
 #include "../../src/application.h"
 #include "native_events.h"
 #include <fltk_utils/optional_number.h>
+#include <fltk_utils/modeless_popup.h>
 #include <fltk_tristate_check_button.h>
 #include <fltk_ribbon/ribbon.h>
 #include <fltk_colorchooser/color_chooser.h>
@@ -490,6 +491,25 @@ void Application::test_table_selection(const char* capture) {
     require(active_->editor().row_height()==TableRowHeight{RowHeightRule::minimum,720,true},"Explicit mixed row height/split edit did not apply to selection");
     document_->undo(); document_->undo(); wait();
     require(find_table(*document_->snapshot(),id).row_heights.empty(),"Row draft campaign Undo retained metadata");
+    // Actual host modeless toolbar commands retain the same structural target.
+    execute(select_table_all);active_->scroll_to(0,0);wait();const auto toolbar_state=document_->snapshot();
+    const auto first_cell=active_->layout()->pages[0].cells.front();const auto paper=active_->page_rectangle(0);
+    const auto hx=paper.x+first_cell.left*active_->zoom()/15.-11,hy=paper.y+first_cell.top*active_->zoom()/15.-11;
+    const int old_x=Fl::e_x,old_y=Fl::e_y,old_key=Fl::e_keysym,old_state=Fl::e_state;
+    Fl::e_x=static_cast<int>(std::round(hx));Fl::e_y=static_cast<int>(std::round(hy));Fl::e_keysym=FL_Button+FL_LEFT_MOUSE;Fl::e_state=0;
+    auto* toolbar_canvas=active_->child(0);toolbar_canvas->handle(FL_MOVE);toolbar_canvas->handle(FL_PUSH);toolbar_canvas->handle(FL_RELEASE);
+    Fl::e_x=old_x;Fl::e_y=old_y;Fl::e_keysym=old_key;Fl::e_state=old_state;
+    require(table_toolbar_ && table_toolbar_->shown() && !Fl::modal() && !Fl::grab(),"Corner click did not show a modeless host toolbar");
+    require(document_->snapshot()==toolbar_state && table_toolbar_target(),"Toolbar opening edited source or lost selection");
+    if(capture && *capture) {
+        table_toolbar_->redraw();Fl::check();Fl::flush();std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(table_toolbar_.get(),0,0,table_toolbar_->w(),table_toolbar_->h()));
+        require(image && !fl_write_png((std::string(capture)+".table-toolbar.png").c_str(),image.get()),"Cannot capture table toolbar");
+    }
+    Fl_Widget* bold_action=nullptr;for(const auto& [widget,command]:table_toolbar_commands_) if(command==bold) bold_action=widget;
+    require(bold_action,"Modeless toolbar bold command missing");bold_action->do_callback();wait();
+    require(!table_toolbar_->shown() && document_->snapshot()!=toolbar_state && active_->table_selection()->kind==TableSelectionKind::table,"Toolbar command did not apply to the selected table");
+    document_->undo();wait();
+    // Undo restores values under a new revision; following checks use that exact picture.
     active_->select(old); execute(select_table_all);
     // Both contextual pages operate on the same table. Style controls author one
     // property edit and restore their native values after Undo.

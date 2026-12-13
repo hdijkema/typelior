@@ -99,8 +99,12 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
     for(auto label:{"Left","Center","Right"}) option(*alignment,text.tr(label));
     alignment->value(static_cast<int>(draft.properties.alignment));
     auto* indent=number(170,205,"Left indent (cm)"); indent->value(draft.properties.left_indent/cm);
-    auto* rtl=new Fl_Check_Button(24,260,480,24); rtl->copy_label(text.tr("Right-to-left table").c_str()); rtl->value(draft.properties.right_to_left);
-    auto* keep=new Fl_Check_Button(24,298,480,24); keep->copy_label(text.tr("Keep table together if possible").c_str()); keep->value(draft.properties.keep_together);
+    auto* wrapping=choice(170,245,190,"Text wrapping",text);
+    option(*wrapping,text.tr("None"));option(*wrapping,text.tr("Around"));wrapping->value(draft.properties.placement ? 1 : 0);
+    bool body_table=false;for(const auto& block:find_story(*checkpoint.state,body_story).blocks) body_table |= block==Block{BlockKind::table,draft.id};
+    if(!body_table) wrapping->deactivate();
+    auto* rtl=new Fl_Check_Button(24,280,480,24); rtl->copy_label(text.tr("Right-to-left table").c_str()); rtl->value(draft.properties.right_to_left);
+    auto* keep=new Fl_Check_Button(24,310,480,24); keep->copy_label(text.tr("Keep table together if possible").c_str()); keep->value(draft.properties.keep_together);
     keep->copy_tooltip(text.tr("Move the whole table to the next page if it fits there. Larger tables may span pages.").c_str());
     auto* default_margins=new Fl_Button(24,344,230,28); default_margins->copy_label(text.tr("Default cell margins...").c_str());
     table->end();
@@ -357,6 +361,8 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
         }
         candidate.properties.right_to_left=rtl->value()!=0;
         candidate.properties.keep_together=keep->value()!=0;
+        if(wrapping->value()) {if(!candidate.properties.placement) candidate.properties.placement=TablePlacement{};}
+        else candidate.properties.placement.reset();
         margin_draft=edited_margins;
         if(!automatic->value() && (!width->value() || !total->value() || *width->value()<=0 || *total->value()<=0)) throw std::invalid_argument("Enter valid table dimensions");
         const auto value=indent->value(); if(!value) throw std::invalid_argument("Enter a valid table indent");
@@ -383,6 +389,7 @@ bool properties(Table& draft,const std::vector<Twips>& measured,std::optional<Ta
 // Native menu composition stays with the host; embedding applications replace the
 // entire callback. Both ribbon and context actions use Application::execute.
 void Application::configure_table_context(fltk_writer::Fl_Paged_Writer_View& view) {
+    view.table_toolbar([this](auto& source,const auto& context) {show_table_toolbar(source,context);});
     configure_content_context(view);
     view.table_context_menu([this](auto& source,const auto& context) {
         active_=&source; Fl_Widget_Tracker alive(&source);

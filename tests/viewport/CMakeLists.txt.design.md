@@ -332,3 +332,5 @@ The installed table-controls consumer adds one serial display-dependent CTest
 using a pinned explicit font and isolated artifact directory. It links only the
 public paged-view/images targets. Native fixtures run after compilers finish and
 never read private documents or use OS input/clipboard.
+
+The installed native consumer requires SDK 0.42 and writer 0.24. Extend table-controls to corner click/move/resize and lower-corner cell selection; no app-specific toolbar dependency enters this fixture.

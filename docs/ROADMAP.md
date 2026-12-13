@@ -12,6 +12,24 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Word table corner gestures and floating placement (2026-12-13)
+
+- [x] Separate corner selection click/toolbar request from deliberate movement; lower-corner cell drag.
+- [x] Canonical body table placement, identity-preserving block move and one Undo.
+- [x] Reuse real table measurement/geometry and square exclusions; margin-relative DOCX and recovery v39.
+- [x] Reusable fltk-utils modeless popup and host formatting/table command composition.
+- [x] Qualify matching installed source/native/DOCX/recovery regressions and deliver preview.
+- [ ] Extend floating-table profiles beyond single-page fitting body tables (sections, footnotes, multiple columns, overlapping/fragmented floats).
+
+Windows Release qualification: **173/173** broad regressions pass, followed by
+additional leading-table/reanchor and independent XML/unsupported-coordinate checks.
+The final actual host smoke/capture and 1,000-event ordinary typing control pass
+(970 below 10 ms; maximum 24.68 ms; exact source/cold geometry).
+Preview: `build/preview-table-movement-20261213/typelior.exe`.
+See [QUALITY.md](QUALITY.md#word-table-gestures-and-real-floating-placement-2026-12-13).
+Engine `21bf131`, writer `d22d1e7` and fltk-utils `64bb13e` are committed/pushed
+before the host. The preceding control delivery below remains historical evidence.
+
 ## Word-like table selection and appearance controls (2026-12-13)
 
 1. Make structural selection visible and predictable.
@@ -33,8 +51,8 @@ geometry. Fresh preview: `build/preview-table-controls-20261213/typelior.exe`.
 
 Writer **bf25b11** is committed/pushed before the host. Engine **2c527df** is unchanged.
 
-The engine/source file formats are unchanged. Corner selection does not imply
-table movement/reordering; the floating formatting mini-toolbar remains open.
+At this preceding delivery the engine/source formats were unchanged and corner
+movement/mini-toolbar were still open. They are implemented by the newer increment above.
 Shared-border/shading semantics already existed and now have direct host controls.
 See [QUALITY.md](QUALITY.md#table-selection-and-design-controls-2026-12-13).
 
@@ -1229,6 +1247,7 @@ The original broad professional-flow gates above remain open.
 ### 3.2 Flow placement and captions
 
 - [x] Ordinary in-flow tables through the canonical story/block model.
+- [x] First single-page fitting floating-table profile: numeric margin position, implicit body anchor, square wrap, source-preserving drag/resize, None/Around and DOCX/recovery.
 - [ ] Floating tables with explicit anchor, position,
   text wrapping, offsets, move-with-text/anchor-lock and stacking semantics.
   Reuse canonical anchor/geometry concepts without cloning table stories.
@@ -1999,16 +2018,18 @@ belongs to note flow. No public type layout or checkpoint version changes.
    - [ ] Start with a bounded top/bottom exclusion profile, then shared square exclusion intervals.
    - [ ] Define deterministic page overflow/anchor reflow behavior without unbounded layout loops.
 3. Table content within floating placement.
-   - [ ] Reuse existing table measurement, cell ownership, borders and inner hit geometry.
+   - [x] Reuse existing table measurement, cell ownership, borders and inner hit geometry for fitting margin-relative body floats.
    - [ ] Define fitting/oversized floating tables, fragmentation, repeat headers and nested limits.
-   - [ ] Keep ordinary in-flow table ordering and identities stable through float/unfloat edits.
+   - [x] Preserve real body blocks and cell identities through preflighted move and None/Around property edits.
 4. Display and native editing.
-   - [ ] Share object geometry between PDF, painting, hit testing, selection and local damage.
-   - [ ] Add host controls and reusable writer selection/move/resize interactions; one Undo per drag.
+   - [x] First fitting-table profile shares the existing canonical rows/cells/lines between rendering, hit/selection and painting.
+   - [ ] General shared object damage/geometry beyond the qualified fitting-table profile.
+   - [x] Host modeless toolbar, None/Around properties and reusable corner click/move/resize; one Undo per accepted drag.
    - [ ] Qualify keyboard, contextual actions, independent views and physical input/DPI.
 5. Word exchange and reference gates.
    - [x] Cache and qualify the first pinned external floating-table DOCX package.
-   - [ ] Map drawings/text boxes through Word anchors and floating tables through w:tblpPr.
+   - [x] Numeric margin-relative fitting body tables roundtrip through real w:tblpPr and recovery v39.
+   - [ ] Extend the remaining Word table anchor modes and drawing/text-box mappings.
    - [ ] Preserve relative positioning, text distances and non-overlap semantics in DOCX roundtrip.
    - [ ] Compare source, geometry and PDF output with owned, qualified Word captures.
 

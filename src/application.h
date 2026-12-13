@@ -29,12 +29,13 @@ class Fl_Menu_;
 struct Fl_Menu_Item;
 class Fl_Menu_Button;
 class Fl_Preferences;
+class Fl_Widget_Tracker;
 namespace fltk_ribbon { class Ribbon; class Page; class Group; class Gallery; class GalleryItem; }
 namespace fltk_toolbar { class SvgButton; }
 namespace fltk_colorchooser { class Button; }
 namespace fltk_dock { class Host; class Panel; }
 namespace typelior { class RecoveryStore; }
-namespace fltk_utils { class SizeMenu; }
+namespace fltk_utils { class SizeMenu; class ModelessPopup; }
 
 // FLTK argv/environment text is UTF-8; this keeps Windows paths Unicode (main.cpp).
 std::filesystem::path utf8_path(const char* value);
@@ -115,6 +116,17 @@ private:
 #ifdef TYPELIOR_PAGED_PREVIEW
     void new_window();
     void configure_table_context(fltk_writer::Fl_Paged_Writer_View& view);
+    void show_table_toolbar(fltk_writer::Fl_Paged_Writer_View&,const fltk_writer::TableContext&);
+    void update_table_toolbar();
+    bool table_toolbar_target();
+    std::unique_ptr<fltk_utils::ModelessPopup> table_toolbar_;
+    std::unique_ptr<Fl_Widget_Tracker> table_toolbar_source_;
+    std::uint64_t table_toolbar_revision_=0;
+    std::optional<fltk_writer::TableCellRange> table_toolbar_selection_;
+    std::vector<std::pair<Fl_Widget*,Command>> table_toolbar_commands_;
+    Fl_Font_Chooser* table_toolbar_font_=nullptr;
+    Fl_Input_Choice* table_toolbar_size_=nullptr;
+    fltk_colorchooser::Button *table_toolbar_ink_=nullptr,*table_toolbar_highlight_=nullptr;
     void table_properties_dialog(int page=0);
     void table_appearance_dialog();
     void apply_table_borders(); // Current structural range or cell; one atomic edit.

@@ -81,3 +81,5 @@ The used nondecimal higher-level negative case now expects numbering-format, sin
 ## Actual Word-reference correction
 
 The character-style fixture now includes an already-bold/italic paragraph. A derived character-style chain must toggle both off; an explicit direct bold run restores bold afterwards. Independent XML checks repeat after two generations, catching absolute-style application and false complex-script toggle diagnostics.
+
+The floating-table increment independently constructs numeric margin-relative OOXML and checks emitted tblpPr coordinates/distances and a real tbl (no DrawingML substitution). Negative unsupported position rejects in strict mode with the established floating-table code; explicit lossy import must report the omission and retain an in-flow tbl without tblpPr. These are synthetic inputs, not private files or Word fidelity claims.

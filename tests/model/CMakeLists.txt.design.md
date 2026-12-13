@@ -304,3 +304,5 @@ local paragraph patching and flow checkpoints remain private implementation modu
 The host adds cold-versus-incremental inline-flow qualification and a test-only
 actual-application typing probe with explicit isolated recovery. No new dependency
 or normal-build download is introduced.
+
+The standalone model consumer now requires SDK 0.42, matching the public TableProperties placement ABI. Parent builds reuse an existing matching core target.

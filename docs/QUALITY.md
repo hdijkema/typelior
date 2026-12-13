@@ -1,5 +1,81 @@
 # Word parity and improvement: qualification targets
 
+## Word table gestures and real floating placement (2026-12-13)
+
+Windows x64 Release, matching source/installed SDK **0.42.0**, writer **0.24.0**
+and fltk-utils **0.3.0** (engine `21bf131`, writer `d22d1e7`, utilities `64bb13e`).
+Final host consumes installed utilities, not a source
+fallback. See writer [ADR 119](../../fltk-writer/docs/adr/119-real-floating-tables-and-modeless-formatting.md).
+
+The broad regression passes **173/173** CTest entries, serial native/display work
+after all compilers complete:
+
+| Suite | Passed | Seconds |
+| --- | ---: | ---: |
+| Engine core | 1 | 0.41 |
+| Writer | 2 | 0.84 |
+| Installed layout/rendering | 61 | 103.67 |
+| Host | 67 | 97.22 |
+| Installed writer viewport | 18 | 24.82 |
+| Utility source contracts | 7 | 5.42 |
+| Installed utility consumers | 4 | 1.98 |
+| Standalone DOCX | 13 | 99.13 |
+
+Logs: `build/table-move-*-delivery-tests.log`. Following that broad pass, additional
+source-reorder/leading-table cases and unsupported numeric-coordinate admission
+were added. Their final installed floating contract passes (0.51 s), the complete
+DOCX suite passes again (13/13, 79.86 s), and the final linked actual-host smoke
+passes with captures. Logs: `build/table-move-final-float-tests.log`,
+`build/table-move-final-docx-tests.log`, `build/table-move-final-host-smoke.log`.
+The source original used for the frozen performance control remains unchanged.
+No Word automation, OS keyboard/mouse/clipboard input or user recovery store is used.
+
+Qualified behavior:
+
+- A corner click/subthreshold movement establishes whole-table selection and
+  requests a host modeless toolbar, without an authored revision. Right click
+  composes that hook with the existing cursor-relative context menu.
+- Deliberate drag draws a source-neutral outline and performs one expected-revision
+  preflighted body-block move on release; Escape/stale source/read-only cannot publish.
+- The opposite square resizes a real floating table, preserves placement/cell IDs,
+  and has separate resize/move Undo steps. Synthetic body text visibly wraps beside
+  and below the table in `build/viewport/table-controls/floating-table.png`.
+- Lower-corner cell selection/rectangular drag works without authored padding;
+  actual text/rounded caret bounds retain precedence. Existing gutter/plus/nested/RTL
+  and source-invalidation checks remain intact.
+- Real table rows/cells/lines/borders are emitted by the shared engine paginator.
+  Moving before the first paragraph changes actual body block order, survives strict
+  leading-table DOCX roundtrip and restores that order on Undo.
+- Recovery v39 roundtrips exactly and rejects foreign/trailing data. Independent
+  ZIP/XML inputs inspect real numeric-margin `w:tblpPr` output, not merely a C++
+  roundtrip. Unsupported coordinates reject strictly, or are reported/omitted only
+  with explicit lossy import; the underlying real table remains.
+- The actual host toolbar applies its real Bold callback to the selected table,
+  then Undo. Capture `build/table-move-capture/app.png.table-toolbar.png` was inspected.
+  The Table property dialog offers None/Around to return the same table to inline flow.
+- Generic ModelessPopup source/installed contracts check focus preservation,
+  nonmodal/nongrab behavior, ordinary callbacks, outside-event forwarding, Escape,
+  dispatcher restoration and owner closure. A guarded show prevents Windows FLTK's
+  nonmodal hide/re-show path from resurrecting an orphan popup.
+
+The final actual-host ordinary-document typing control has **1,000** events:
+**970 <10 ms**, median **4.8182 ms**, p95 **8.897 ms**, p99 **12.8235 ms**,
+p99.9 **23.3319 ms**, maximum **24.6802 ms**. Final source identities/text and
+independent cold-layout geometry match. Evidence: `build/table-move-typing/` and
+`build/table-move-final-typing.log`. This is a sample, not 100,000-event tail or
+floating-document latency qualification; floating dependencies currently use
+full pagination rather than the ordinary immediate repair path.
+
+Fresh exact tested preview: `build/preview-table-movement-20261213/typelior.exe`,
+SHA256 `8b486b9df28801e077eeacfdb65a4ef46c50499ec842f2108c2497d331f8af6e`.
+The preview was copied and hash-compared; it was not started over the user's app.
+Initial floating scope: fitting top-level body tables, numeric margin-relative
+square wrap. Tall/fragmented tables, floating ownership inside cells/stories,
+footnote allocation, multiple columns, mirrored margins, section page changes,
+overlapping floats and general Word anchor/stacking/physical-input profiles remain
+open. Windows source/native/XML checks do not prove other platforms or Word pixel parity.
+
+
 
 ## Table selection and design controls (2026-12-13)
 

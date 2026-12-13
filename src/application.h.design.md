@@ -177,3 +177,6 @@ controls and last shading color. These are transient drawing choices, not shadow
 document state. apply_table_borders and apply_table_shading target the active
 view's structural range/current cell in one revision-checked engine command.
 Readonly/body contexts disable the controls and cannot mutate through callbacks.
+
+## Modeless table formatting UI
+The application owns one generic ModelessPopup and a tracked borrowed source view, opening revision and structural range. Stable children reuse shared font/size/palette components and existing Command values. Every action validates the same source/range before execution; periodic UI refresh dismisses obsolete context. Native owner closure and general outside/Escape dismissal belong to fltk-utils.

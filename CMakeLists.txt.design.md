@@ -511,3 +511,5 @@ CLI entry point are guarded by existing test-capture/paged-preview definitions.
 It adds no production dependency or normal-build download. The existing installed
 layout table-performance test covers private cached split preflight with synthetic
 input; large private input qualification is explicit and outside CTest.
+
+The host compiles src/table_toolbar.cpp and consumes matching SDK 0.42, writer 0.24 and fltk-utils 0.3. Static packages/headers must agree; the final host also builds against installed utilities to qualify public exports.

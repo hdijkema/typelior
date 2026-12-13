@@ -62,6 +62,7 @@ def qualify(executable, folder):
         "numbering": (package('<x:p><x:pPr><x:numPr/></x:pPr></x:p>'), 3, "style-numbering"),
         "image": (package('<x:p><x:r><x:drawing/></x:r></x:p>'), 3, "floating-picture"),
         "floating": (package('<x:tbl><x:tblPr><x:tblpPr/></x:tblPr><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid><x:tr><x:tc><x:p/></x:tc></x:tr></x:tbl>'), 3, "floating-table"),
+        "floating-negative": (package('<x:tbl><x:tblPr><x:tblpPr x:horzAnchor="margin" x:vertAnchor="margin" x:tblpX="-1" x:tblpY="0"/></x:tblPr><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid><x:tr><x:tc><x:p/></x:tc></x:tr></x:tbl>'), 3, "floating-table"),
         # Normalizations that keep the visible result are information, not omissions.
         "theme-color": (package('<x:p><x:r><x:rPr><x:color x:val="2F5496" x:themeColor="accent1"/></x:rPr><x:t>Heading</x:t></x:r></x:p>'), 0, "INFO theme-color"),
         "autofit": (package('<x:tbl><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid><x:tr><x:tc><x:p/></x:tc></x:tr></x:tbl>'), 0, "INFO table-autofit"),
@@ -72,6 +73,24 @@ def qualify(executable, folder):
         run(executable, "inspect", path, expected=expected, code=code)
     # Explicit opt-in still reports omissions; strict remains the default.
     run(executable, "inspect", folder / "numbering.docx", folder / "lossy.docx", "lossy", code="style-numbering")
+    # Independent XML check: a real numeric margin table remains a table,
+    # whereas explicitly accepted unsupported coordinates are reported/omitted.
+    floating = folder / "floating-margin.docx"
+    floating.write_bytes(package('<x:tbl><x:tblPr><x:tblpPr x:horzAnchor="margin" x:vertAnchor="margin" x:tblpX="120" x:tblpY="480" x:leftFromText="60" x:rightFromText="180"/></x:tblPr><x:tblGrid><x:gridCol x:w="2000"/></x:tblGrid><x:tr><x:tc><x:p/></x:tc></x:tr></x:tbl>'))
+    saved = folder / "floating-margin-saved.docx"
+    run(executable, "inspect", floating, saved)
+    with zipfile.ZipFile(saved) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+        position = root.find(f".//{{{W}}}tblpPr")
+        assert position is not None
+        assert position.attrib[f"{{{W}}}tblpX"] == "120" and position.attrib[f"{{{W}}}tblpY"] == "480"
+        assert position.attrib[f"{{{W}}}leftFromText"] == "60" and position.attrib[f"{{{W}}}rightFromText"] == "180"
+        assert len(root.findall(f".//{{{W}}}tbl")) == 1 and root.find(f".//{{{W}}}drawing") is None
+    normalized = folder / "floating-negative-normalized.docx"
+    run(executable, "inspect", folder / "floating-negative.docx", normalized, "lossy", code="floating-table")
+    with zipfile.ZipFile(normalized) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+        assert root.find(f".//{{{W}}}tblpPr") is None and root.find(f".//{{{W}}}tbl") is not None
     qualify_note_policy(executable, folder)
     qualify_character_styles(executable, folder)
     qualify_saved_grids(executable, folder)

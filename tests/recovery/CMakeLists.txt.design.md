@@ -116,3 +116,5 @@ optional dependency separation remain unchanged.
 ## Placement/corpus increment (2026-12-07)
 
 SDK 0.19.3 is required because the recovery fixture now calls set_object_placement. Existing historical byte-profile checks and SQLite schema remain unchanged.
+
+The standalone recovery consumer now requires SDK 0.42 for conditional v39 table placement. Parent builds reuse the existing matching core target; no dependency download or source fallback is added.

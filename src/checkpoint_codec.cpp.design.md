@@ -295,3 +295,6 @@ Conditional v37 carries document automatic-hyphenation policy and identity-check
 ## Large-document increment (SDK 0.40)
 
 Conditional v38 retains automatic before/after flags and solid paragraph fill in identity-checked style/paragraph tails. Its image section uses backward references to earlier decoded immutable pixel owners, keeping repeated pictures within the unchanged 64 MiB limit. Earlier v1..37 bytes/decoders remain unchanged for documents without new features. Decode builds paragraph/story position maps once so version tails do not rescan all registries per owner. Foreign pixel resources are still isolated at Document admission.
+
+## Conditional v39 floating-table tail
+Documents with table placement select v39 and include all older tails plus an identity-checked table set, optional-placement flag and six bounded signed twip values. Earlier documents retain their previous version/bytes. Decode checks owner count/uniqueness, reads the tail before trailing-byte rejection and validates the whole graph. No native widgets, derived page index or transient drag outline is serialized.

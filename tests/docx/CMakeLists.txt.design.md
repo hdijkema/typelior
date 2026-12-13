@@ -145,3 +145,5 @@ local paragraph patching and flow checkpoints remain private implementation modu
 The host adds cold-versus-incremental inline-flow qualification and a test-only
 actual-application typing probe with explicit isolated recovery. No new dependency
 or normal-build download is introduced.
+
+The standalone DOCX consumer requires SDK 0.42. Independent ZIP/XML tests cover numeric margin table placement, preserved real table XML and strict/explicit-lossy bounds handling.

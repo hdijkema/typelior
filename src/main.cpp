@@ -11,6 +11,7 @@
 #include <fltk_utils/window_state.h>
 #include <fltk_utils/optional_number.h>
 #include <fltk_utils/size_grid.h>
+#include <fltk_utils/modeless_popup.h>
 #include <FL/Fl_Preferences.H>
 #include <unordered_map>
 #include <fltk_colorchooser/color_chooser.h>
@@ -72,6 +73,9 @@ std::filesystem::path utf8_path(const char* value) {
 
 // Stop callbacks while their borrowed widgets/controllers still exist.
 Application::~Application() {
+#ifdef TYPELIOR_PAGED_PREVIEW
+    table_toolbar_.reset();table_toolbar_source_.reset();
+#endif
     Fl::remove_timeout(poll,this); Fl::remove_timeout(style_dispatch,this);
     if(style_dock_) style_dock_->resize_callback({});
     for(auto& [button,preview]:gallery_previews_) button->image(nullptr);
@@ -1633,6 +1637,9 @@ void Application::close() {
 
 void Application::poll(void* context) {
     auto& app = *static_cast<Application*>(context);
+#ifdef TYPELIOR_PAGED_PREVIEW
+    app.update_table_toolbar();
+#endif
     try { app.status(); } catch (...) { /* A status allocation does not stop recovery. */ }
     // This observes current state, so missed intervals require no catch-up work.
     Fl::add_timeout(.25, poll, context);

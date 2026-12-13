@@ -117,6 +117,51 @@ int main(int argc,char** argv) {
     const auto page=view->page_rectangle(0);click(page.x+left/15.-11,page.y+top/15.-11);
     require(view->table_selection() && view->table_selection()->table==table && view->table_selection()->columns==3,"RTL corner lost source scope");
     document->undo();ready(*view);require(document->snapshot()->paragraphs==source->paragraphs,"Control campaign changed original source");
+    // Word corner semantics: click requests a modeless toolbar; deliberate
+    // movement is a private outline until release, with Escape/source guards.
+    document->edit("Floating body text",[&](Edit& edit) {
+        std::string text;for(int n=0;n<24;++n) text+="Body text wraps beside this real floating table and continues below it. ";
+        edit.append_paragraph(text);
+    });
+    view->scroll_to(0,0);ready(*view);int toolbars=0;
+    view->table_toolbar([&](auto&,const auto& context) {require(context.selection && context.selection->kind==TableSelectionKind::table,"Toolbar lacks established table selection");++toolbars;});
+    const auto frame=view->layout()->pages[0].rows.front();const auto paper2=view->page_rectangle(0);
+    const auto hx=paper2.x+frame.left/15.-11,hy=paper2.y+frame.top/15.-11;
+    const auto unchanged=document->snapshot();
+    point(FL_MOVE,hx,hy);point(FL_PUSH,hx,hy);point(FL_DRAG,hx+2,hy+2);point(FL_RELEASE,hx+2,hy+2);
+    require(toolbars==1 && document->snapshot()==unchanged,"Corner click edited source or failed to request toolbar");
+    point(FL_MOVE,hx,hy);point(FL_PUSH,hx,hy);point(FL_DRAG,hx+30,hy+80);
+    require(document->snapshot()==unchanged && toolbars==1,"Move preview committed source/opened toolbar");
+    Fl::e_keysym=FL_Escape;canvas->handle(FL_KEYDOWN);point(FL_RELEASE,hx+30,hy+80);
+    require(document->snapshot()==unchanged && toolbars==1,"Escape did not cancel table movement");
+    point(FL_MOVE,hx,hy);point(FL_PUSH,hx,hy);point(FL_DRAG,hx+30,hy+80);point(FL_RELEASE,hx+30,hy+80);ready(*view);
+    require(find_table(*document->snapshot(),table).properties.placement.has_value() && toolbars==1,"Handle drag did not create real floating table placement");
+    require(find_table(*document->snapshot(),table).cells==find_table(*unchanged,table).cells,"Moving replaced source cell owners");
+    require(view->layout()->pages[0].cells.size()==9,"Floating move lost laid-out cells");
+    // The opposite square still resizes the real floating table in one Undo.
+    const auto floated=document->snapshot();const auto placement=find_table(*floated,table).properties.placement;
+    double right=0,bottom=0;for(const auto& row:view->layout()->pages[0].rows) if(row.table==table) {right=std::max(right,row.left+row.width);bottom=std::max(bottom,row.top+row.height);}
+    const auto floating_page=view->page_rectangle(0);const auto rx=floating_page.x+right/15.+3,ry=floating_page.y+bottom/15.+3;
+    point(FL_MOVE,rx,ry);point(FL_PUSH,rx,ry);point(FL_DRAG,rx-160,ry+20);point(FL_RELEASE,rx-160,ry+20);ready(*view);
+    const auto& resized=find_table(*document->snapshot(),table);
+    require(document->snapshot()!=floated && resized.properties.placement==placement && resized.column_widths.front()<find_table(*floated,table).column_widths.front(),"Floating resize square lost placement or failed to resize");
+    {
+        view->redraw();Fl::check();Fl::flush();std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window,0,0,window.w(),window.h()));
+        require(image && !fl_write_png((output/"floating-table.png").string().c_str(),image.get()),"Cannot capture floating table wrapping");
+    }
+    document->undo();ready(*view);require(find_table(*document->snapshot(),table).column_widths==find_table(*floated,table).column_widths,"Floating resize Undo changed source widths");
+    document->undo();ready(*view);require(!find_table(*document->snapshot(),table).properties.placement,"Move Undo retained floating placement");
+    document->edit("Zero cell padding",[&](Edit& edit) {for(auto cell:find_table(edit.state(),table).cells) edit.set_cell_margins(cell,{0,0,0,0});});ready(*view);
+    const auto cell0=view->layout()->pages[0].cells.front();const auto page2=view->page_rectangle(0);
+    click(page2.x+cell0.left/15.+6,page2.y+(cell0.top+cell0.height)/15.-4);
+    require(view->table_selection() && view->table_selection()->kind==TableSelectionKind::cells && view->table_selection()->rows==1 && view->table_selection()->columns==1,"Lower-left cell selector depends on authored padding");
+    point(FL_PUSH,page2.x+cell0.left/15.+6,page2.y+(cell0.top+cell0.height)/15.-4);
+    const auto target=view->layout()->pages[0].cells[4];point(FL_DRAG,page2.x+(target.left+target.width/2)/15.,page2.y+(target.top+target.height/2)/15.);point(FL_RELEASE,0,0);
+    require(view->table_selection()->rows==2 && view->table_selection()->columns==2,"Lower-left cell drag did not extend rectangular selection");
+    document->undo();ready(*view);
+    view->editable(false);const auto readonly=document->snapshot();point(FL_MOVE,hx,hy);point(FL_PUSH,hx,hy);point(FL_DRAG,hx+30,hy+80);point(FL_RELEASE,hx+30,hy+80);
+    require(document->snapshot()==readonly,"Read-only handle drag changed placement");view->editable(true);
+    view->table_toolbar({});
     window.hide();std::cout<<"PASS native table handles, cell/band drag, seam insertion, nested/RTL ownership and Undo\n";
  }catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}
 }

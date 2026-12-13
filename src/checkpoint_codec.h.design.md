@@ -105,3 +105,6 @@ The unchanged encode/decode signatures now support conditional checkpoint v29 fo
 nondefault NoteSettings. Decoder still validates before returning an owned
 DocumentCheckpoint. Defaults retain former bytes; older readers reject v29. See
 checkpoint_codec.cpp.design.md for the eight-value tail and failure contract.
+
+## Floating table recovery
+The conditional v39 tail preserves real floating table placement and source order. The public byte/checkpoint ownership API and 64 MiB bound remain unchanged; old applications reject this newer version rather than dropping placement.

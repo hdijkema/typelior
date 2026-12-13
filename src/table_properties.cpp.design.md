@@ -108,3 +108,8 @@ commit, Cancel, failure loop, ownership and Undo behavior remain authoritative.
 There is no application-owned layout cache or second table model. Candidate
 admission, general validation and the committed worker still process the complete
 document; the next structural optimization must address those measured phases.
+
+## Toolbar/context composition
+`configure_table_context` wires the writer's optional table-toolbar hook to the independent host `table_toolbar.cpp` module. The existing context menu still owns its full command list, generic CSS/menu icon behavior and cursor-relative popup placement. Toolbar presentation never substitutes for the context menu.
+
+The Table tab also exposes None/Around text wrapping. Around creates the bounded margin-relative profile; None clears placement and returns the same source block to ordinary flow. Existing placement values survive unrelated property changes. Non-body tables disable this option. Outer private candidate preflight and one accepted edit retain normal Cancel/Undo behavior.

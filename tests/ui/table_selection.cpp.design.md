@@ -199,3 +199,5 @@ and retained row scope, applies fill through the actual color callback and check
 unselected cells. Explicit no-border removal, one-step Undo and read-only callback
 rejection share the production command path. Existing dialog Cancel/pattern/style,
 context replacement and shared-view topology qualification remain in the campaign.
+
+An actual corner click opens the real host modeless toolbar without a source revision; invoke its actual Bold callback over the whole selected table, verify target/changed source, and Undo. An optional artifact captures the toolbar itself. This complements generic popup routing and installed writer gesture contracts.
