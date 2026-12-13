@@ -9,14 +9,14 @@ Installed SDK consumer, PowerShell:
 
 ```powershell
 cmake -S tests/docx -B build/docx-io `
-  -DCMAKE_PREFIX_PATH="C:/devel/zc5/turjan-docengine/build/install-docx;C:/devel/dependencies/utf8proc-2.12.0/install" `
+  -DCMAKE_PREFIX_PATH="C:/devel/zc5/FLTK/turjan-docengine/build/install-docx;C:/devel/dependencies/utf8proc-2.12.0/install" `
   -DPython3_EXECUTABLE=C:/devel/dependencies/build-tools/Scripts/python.exe
 cmake --build build/docx-io --config Release
 ctest --test-dir build/docx-io -C Release --output-on-failure
 ```
 
 For source qualification, configure a separate `build/docx-source` with
-`-DTYPELIOR_DOCX_ENGINE_SOURCE=C:/devel/zc5/turjan-docengine` and only the utf8proc
+`-DTYPELIOR_DOCX_ENGINE_SOURCE=C:/devel/zc5/FLTK/turjan-docengine` and only the utf8proc
 prefix. To enable the three cached upstream conversions, additionally supply
 `-DTYPELIOR_DOCX_CORPUS_DIR=C:/devel/zc5/FLTK/typelior/build/docx-corpus-cache`.
 First fetch through the existing explicit corpus workflow; CMake/tests never fetch.

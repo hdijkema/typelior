@@ -52,7 +52,7 @@ policy remains to be implemented for general distribution/export qualification.
 See [catalog contract](../src/font_catalog.h.design.md),
 [loading details](../src/font_catalog.cpp.design.md),
 [preview resources](../src/style_preview.cpp.design.md),
-[engine font boundary](../../../turjan-docengine/docs/FONTS.md) and
+[engine font boundary](../../turjan-docengine/docs/FONTS.md) and
 [ADR-045](../../fltk-writer/docs/adr/045-system-fonts-and-style-preview.md).
 
 ## Editable chooser and row previews

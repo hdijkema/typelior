@@ -46,14 +46,14 @@ possible model feature before adding useful controls.
 
 ## Current model evidence
 
-- [Paragraph](../../../turjan-docengine/include/turjan/document.h) stores UTF-8 text
+- [Paragraph](../../turjan-docengine/include/turjan/document.h) stores UTF-8 text
   with resolved paragraph defaults and sparse mixed character-format spans.
-- [CharacterStyle/ParagraphStyle](../../../turjan-docengine/include/turjan/style.h)
+- [CharacterStyle/ParagraphStyle](../../turjan-docengine/include/turjan/style.h)
   provide selected-character family/size/B/I, view-local typing attributes and
   paragraph geometry. Named
   paragraph definitions now inherit optional properties through a base style;
   paragraph usages retain resolved caches and direct group/span overrides.
-- [Table](../../../turjan-docengine/include/turjan/structure.h) stores dimensions
+- [Table](../../turjan-docengine/include/turjan/structure.h) stores dimensions
   and row-major cell stories. Nested tables, insertion and atomic history work.
   The model lacks authored column widths, spans/merged cells, border/shading
   properties, vertical cell alignment and table-style definitions.
@@ -329,7 +329,7 @@ by this UI work; the current canonical RGB/automatic model and file format remai
 
 ## Book character typography (2026-12-02)
 
-The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
 
 ## Shared Paragraph dialog, first slice (2026-12-02)
 

@@ -192,9 +192,9 @@ The API 0.2 viewport is explicitly lent through scroll(), and clients rebuild.
 
 ## Character command and output chain
 
-- [Engine span/maps](../../../turjan-docengine/src/character_format.cpp.design.md)
+- [Engine span/maps](../../turjan-docengine/src/character_format.cpp.design.md)
   provide canonical font overrides, effective values and COW edit transforms.
-- [TextEditor](../../../turjan-docengine/include/turjan/text_editor.h.design.md)
+- [TextEditor](../../turjan-docengine/include/turjan/text_editor.h.design.md)
   owns selected-grapheme commands and each window's pending typing attributes.
 - main.cpp routes character controls there; formatting.cpp retains paragraph/
   preset policy. Native widget input and renderer consume the same engine state.
@@ -269,7 +269,7 @@ layout -> shared renderer -> paginated view. Style Font uses the same property d
 preview with inherited definitions. checkpoint_codec appends bounded v5 data; theme
 CSS and runtime icon swatches stay host presentation. The
 [capability map](STYLE-CAPABILITIES.md) records limits; the
-[engine architecture](../../../turjan-docengine/docs/CHARACTER-APPEARANCE.md) explains
+[engine architecture](../../turjan-docengine/docs/CHARACTER-APPEARANCE.md) explains
 independent model/layout/paint ownership.
 
 - [fltk-colorchooser](../../fltk-colorchooser/docs/MODULES.md) owns reusable native
@@ -295,7 +295,7 @@ storage; Application owns Escape/close and normal preference access policies.
 
 ## Book character typography (2026-12-02)
 
-The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
 
 ## Shared Paragraph dialog, first slice (2026-12-02)
 
@@ -359,7 +359,7 @@ One LayoutCell per owner drives text, hits, selection, grid ink and PDF. Vertica
 connected spans remain indivisible page bands until later row-pagination work.
 Conditional v12 stores complete keyed extents; exact older profiles and the SQLite
 schema remain intact. Older applications reject unsupported v12. Static consumers
-must rebuild. See the [engine contract](../../../turjan-docengine/docs/TABLE-SPANS.md)
+must rebuild. See the [engine contract](../../turjan-docengine/docs/TABLE-SPANS.md)
 and [ADR-069](../../fltk-writer/docs/adr/069-cell-spans-merge-and-split.md).
 
 ## B.2 table split/join (2026-12-04)

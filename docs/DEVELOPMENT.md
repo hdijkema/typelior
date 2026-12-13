@@ -1,8 +1,10 @@
 # Architecture and development
 
-Current: the initial 3.1 body profile and 3.2 native page viewport are delivered.
-Step 4.1 is now in progress: basic editing/recovery and the application shell are
-implemented, with platform/input qualification remaining. [Current evidence and limits](ROADMAP.md#stage3-phase-3-progress-basic-layout-and-native-viewport-delivered).
+Current source-backed [ownership audit](ARCHITECTURE.md#ownership-audit-2026-12-13):
+the engine and editable canvas are separated, but reusable editor dialogs/actions
+still need extraction from Typelior into optional fltk-writer UI. The single
+ROADMAP records that correction; QUALITY distinguishes delivered behavior/tests
+from this planned component boundary.
 
 Typelior is the standalone word processor and application-level test host for
 Turjan++ and fltk-writer. Turjan++ owns the standalone engine; fltk-writer owns the
@@ -161,11 +163,11 @@ The independent engine relocation is completed as documented below.
 
 ## Independent Turjan++ engine (2026-11-29)
 
-The engine now resides at ../../turjan-docengine from the Typelior checkout.
+The engine now resides at ../turjan-docengine from the Typelior checkout.
 Headless model/recovery/shaping/layout consumers request turjan-docengine and use
 turjan headers/namespace/targets directly. fltk-writer owns native widgets and
 finds the engine checkout or SDK. The current independent engine SDK is
-C:/devel/zc5/turjan-docengine/build/install-full; the widget SDK is
+C:/devel/zc5/FLTK/turjan-docengine/build/install-full; the widget SDK is
 C:/devel/zc5/FLTK/fltk-writer/build/install-ui. Installed app builds require both
 prefixes (or their respective DIR settings), plus external library SDKs.
 
@@ -370,8 +372,8 @@ browsing, decorations, linked style definitions and paragraph-mark/advanced typi
 geometry remain pending. The diagnostic nonediting view retains its older paragraph
 controls; production paginated Typelior uses character commands.
 
-Read [engine API](../../../turjan-docengine/API.md#character-formatting-sdk-02),
-[span implementation](../../../turjan-docengine/src/character_format.cpp.design.md)
+Read [engine API](../../turjan-docengine/API.md#character-formatting-sdk-02),
+[span implementation](../../turjan-docengine/src/character_format.cpp.design.md)
 and [ADR-042](../../fltk-writer/docs/adr/042-selected-character-formatting.md). SDK
 0.2 changes native object layouts, so core/full/widget SDKs and all consumers rebuild.
 No new runtime dependency or normal-build network action is introduced.
@@ -594,7 +596,7 @@ queued activation events. These test details do not weaken the pixel comparison.
 
 ## Book character typography (2026-12-02)
 
-The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
 
 ## Shared Paragraph dialog, first slice (2026-12-02)
 
@@ -627,7 +629,7 @@ Three inherited optional flags preserve mixed/keep versus explicit false. The
 host checkpoint codec conditionally emits v9; SQLite remains a host detail and
 old v1-v8 documents keep their former byte profile. Static packages rebuild with
 Turjan SDK 0.8; installed mode uses fltk-dock 0.3. See
-[engine policy](../../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md).
+[engine policy](../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md).
 
 ## Current table/ribbon increment
 
@@ -710,7 +712,7 @@ One LayoutCell per owner drives text, hits, selection, grid ink and PDF. Vertica
 connected spans remain indivisible page bands until later row-pagination work.
 Conditional v12 stores complete keyed extents; exact older profiles and the SQLite
 schema remain intact. Older applications reject unsupported v12. Static consumers
-must rebuild. See the [engine contract](../../../turjan-docengine/docs/TABLE-SPANS.md)
+must rebuild. See the [engine contract](../../turjan-docengine/docs/TABLE-SPANS.md)
 and [ADR-069](../../fltk-writer/docs/adr/069-cell-spans-merge-and-split.md).
 
 ## B.2 table split/join (2026-12-04)
@@ -1141,3 +1143,19 @@ The engine fixes OPC Default/Override resolution and w:t whitespace interpretati
 Typelior owns the inventory/harness, and no test corpus dependency enters the SDK.
 Future DOCM/VBA-to-Lua work follows fltk-office-object-model/design.md and phase 7
 of the single roadmap; no runtime/transpiler is delivered by the corpus harness.
+
+
+## Engine checkout location
+
+The active workspace keeps turjan-docengine, fltk-writer and Typelior as sibling
+repositories under FLTK. The writer source default is ../turjan-docengine.
+Installed consumers discover the engine in ../turjan-docengine/build/install-full
+(or its explicit package DIR), independently of the widget SDK. Moving the engine
+does not add an FLTK dependency to it or change the public model/ABI.
+
+CMake caches/build trees contain absolute paths. The moved full engine build is
+retained as build/full-before-fltk-move and build/full is configured fresh with
+the same SDK inputs. Host, writer, DOCX, layout and viewport package caches are
+reconfigured explicitly; do not make an old path appear valid through an alias.
+The source-sibling configure check uses no engine-source override or dependency
+download. Test data under tests/libreoffice-tests remains separate from build.

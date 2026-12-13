@@ -12,6 +12,33 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Reusable editor ownership correction (2026-12-13)
+
+The source-backed [ownership audit](ARCHITECTURE.md#ownership-audit-2026-12-13)
+confirms that reusable dialogs/controllers have accumulated in Typelior. The
+canvas/engine split is correct; the complete editor UI must become reusable too.
+Prioritize this correction before adding more Application-bound editor UI.
+
+- [x] Inventory production/test ownership, direct Application coupling and actual source size.
+- [ ] Extract selection-aware editor actions/state and remove Application dependencies from reusable property dialogs; retain existing engine commands/history/read-only guards.
+- [ ] Put font/paragraph/style/table dialogs, styles panel/preview and default context/formatting UI in an optional fltk-writer UI target using existing generic libraries. Keep the canvas independently embeddable; hosts retain presentation and replacement hooks.
+- [ ] Reduce Typelior to application composition, window/file/preferences/recovery policy; separate its smoke sources into explicit test builds.
+- [ ] Qualify the extracted APIs from a small second host/embedding consumer and the existing Typelior integration suite, including native selection, Undo/Cancel, read-only, theme/translation and custom context replacement.
+
+This is planned extraction, not delivered API. The 3,166-line candidate group plus
+parts of main.cpp is a starting inventory, not a mechanical whole-file move.
+Historical recovery codecs and host-level engine/PDF campaigns keep their own
+responsibilities. No second framework or document model is proposed.
+
+## Engine repository under FLTK (2026-12-13)
+
+The engine now lives at FLTK/turjan-docengine beside fltk-writer and Typelior.
+Source defaults, cross-repository links and active installed-package paths follow
+that location. The old full build is retained; a fresh engine build and explicit
+consumer reconfiguration replace its obsolete absolute CMake paths. Repository
+placement does not change engine independence, public API or feature qualification.
+See QUALITY for the executed relocation checks.
+
 ## First adjacent PDF/DOCX qualification (2026-12-13)
 
 - [x] Discover/test the twelve supplied adjacent pairs, preserve originals and inspect all thirteen reference pages/fonts.
@@ -2149,7 +2176,7 @@ percentage of "DOCX support" is reported: file structure, semantic content, layo
 agreement and editing are separate gates ([QUALITY.md](QUALITY.md)).
 
 Shared roadmap: [4.2](#shared-implementation-roadmap--three-levels). Engine contract:
-[DOCX-PROFILE.md](../../../turjan-docengine/docs/DOCX-PROFILE.md). Decision:
+[DOCX-PROFILE.md](../../turjan-docengine/docs/DOCX-PROFILE.md). Decision:
 [ADR 093](../../fltk-writer/docs/adr/093-docx-interchange-component.md). Table
 specifics: [table plan, section F](#tables-f-docx-table-interchange-status-2026-12-07).
 Corpora research: [DOCX-COMPATIBILITY-CORPORA.md](DOCX-COMPATIBILITY-CORPORA.md).
@@ -3277,7 +3304,7 @@ See [ADR-063](../../fltk-writer/docs/adr/063-native-formatting-and-dutch-chrome.
 - [ ] Full paragraph/table-row/glyph parity and large-book incremental/performance gates.
 
 See [ADR-064](../../fltk-writer/docs/adr/064-paragraph-pagination.md),
-[engine policy](../../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md) and
+[engine policy](../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md) and
 [remaining detailed tasks](#formatting-formatting-dialogs-delivery-plan).
 
 
@@ -3320,7 +3347,7 @@ placement, numbered captions/cross-references, accessibility and interoperabilit
 
 Current implementation uses fltk-writer 0.1.2 and Turjan SDK 0.9.0. See
 [ADR-066](../../fltk-writer/docs/adr/066-preferred-table-columns.md) and
-[engine contract](../../../turjan-docengine/docs/TABLE-WIDTHS.md).
+[engine contract](../../turjan-docengine/docs/TABLE-WIDTHS.md).
 
 
 <a id="shared-structural-selections-and-first-properties-2026-12-04"></a>
@@ -3504,7 +3531,7 @@ See [ADR 092](../../fltk-writer/docs/adr/092-shared-floating-placement.md) and [
 
 ### Initial DOCX import/export (SDK 0.20, 2026-12-07)
 
-- [x] Optional headless `turjan::docx`: bounded OPC/ZIP/XML import and export of the declared strict profile (text, styles, character/paragraph properties, one section, ordinary/nested/merged tables, bookmarks), with structured unsupported/normalization reports. See [ADR 093](../../fltk-writer/docs/adr/093-docx-interchange-component.md) and the [engine profile](../../../turjan-docengine/docs/DOCX-PROFILE.md).
+- [x] Optional headless `turjan::docx`: bounded OPC/ZIP/XML import and export of the declared strict profile (text, styles, character/paragraph properties, one section, ordinary/nested/merged tables, bookmarks), with structured unsupported/normalization reports. See [ADR 093](../../fltk-writer/docs/adr/093-docx-interchange-component.md) and the [engine profile](../../turjan-docengine/docs/DOCX-PROFILE.md).
 - [x] Semantic roundtrip, independent ZIP/XML, hostile-package, 400 deterministic damaged-XML mutation and pinned-fixture tests; 1200 mutations also clean under MSVC AddressSanitizer.
 - [x] Word 16.0.20625 opened, saved and PDF-exported two synthetic exports; the strict importer reads Word's resaved copies with equal semantics.
 - [x] Typelior Open/Save As with omission approval and atomic destination handling (D1); the D2 preservation/file-association review remains open.
@@ -4447,7 +4474,7 @@ Engine SDK/checkpoint/SQLite are unchanged. See the shared roadmap and
 
 ### Book character typography (2026-12-02)
 
-The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
 
 
 <a id="stage4-shared-paragraph-dialog-first-slice-2026-12-02"></a>

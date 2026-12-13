@@ -191,9 +191,9 @@ that today's engine is already Word-equivalent.
 
 ## 8. Source and evidence map
 
-- [Canonical model API](../../../turjan-docengine/include/turjan/document.h),
-  [table/cell structure](../../../turjan-docengine/include/turjan/structure.h),
-  [layout worker](../../../turjan-docengine/src/layout_session.cpp).
+- [Canonical model API](../../turjan-docengine/include/turjan/document.h),
+  [table/cell structure](../../turjan-docengine/include/turjan/structure.h),
+  [layout worker](../../turjan-docengine/src/layout_session.cpp).
 - [Paged widget public API](../../fltk-writer/include/fltk_writer/paged_view.h),
   [host commands/lifecycle](../src/main.cpp), [property workflow](../src/table_properties.cpp.design.md).
 - [Recovery codec](../src/checkpoint_codec.cpp.design.md), [qualification](QUALITY.md),

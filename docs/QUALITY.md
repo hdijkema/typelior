@@ -1,5 +1,32 @@
 # Word parity and improvement: qualification targets
 
+## Engine checkout moved under FLTK (2026-12-13)
+
+The engine is now C:/devel/zc5/FLTK/turjan-docengine, alongside fltk-writer and
+Typelior. Writer source discovery defaults to ../turjan-docengine. The additional
+utf8proc hint covers C:/devel/dependencies from this deeper directory without
+adding a GUI dependency or changing the engine API, ABI, wire formats or versions.
+All 291 checked cross-component documentation links resolve at the new location.
+
+The old full engine tree is retained at build/full-before-fltk-move. A fresh
+build/full uses the same external SDKs and installs into build/install-full at
+the new location. Active writer/host/DOCX/layout/viewport CMake configurations were
+explicitly regenerated; none retains an active old engine-prefix entry. Installed
+SDKs and generated source/configuration files were also checked for stale prefixes.
+A fresh source-only writer configure finds the sibling engine with no engine-path
+override or package-prefix provisioning. Current LibreOffice/user documents are
+untouched; this infrastructure delivery does not close their format/layout gaps.
+
+Relocation verification completed: fresh full engine build/install, installed-engine
+writer rebuild/install and rebuilt Typelior/render/native-input consumers succeed.
+Selected regressions pass **18/18**: engine core 1/1 (0.21 s), installed DOCX 13/13
+(109.68 s, headless alongside compilation), writer display contracts 2/2 (1.35 s),
+actual-host smoke/native DOCX workflows 2/2 (23.03 s). All display tests were serial
+after compilers completed. Logs: build/engine-fltk-*-build.log,
+build/engine-fltk-*-tests.log and engine-fltk-move-configure.log. Full layout/viewport
+suites were reconfigured but not claimed rerun. Engine 1db7983 and writer 8e94834 are committed/pushed;
+SDK 0.42.1 and writer 0.24.0 versions remain unchanged.
+
 ## Adjacent supplied PDF/DOCX qualification (2026-12-13)
 
 Twelve same-basename DOCX/PDF pairs were present in tests/libreoffice-tests/documents.
@@ -1749,7 +1776,7 @@ Writer 0.1.12 reuses existing geometry/input paths. Checkpoint v20 is unchanged.
 | Layout/PDF | 31/31 | build/layout/nested-qualified-tests.log |
 | Final nested sibling/output extension | 2/2 | build/layout/nested-final-tests.log |
 | Installed native viewport | 7/7 | build/viewport/nested-qualified-tests.log |
-| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/nested-qualified-tests.log |
+| Installed standalone core | 1/1 | ../turjan-docengine/build/consumer-full-core/nested-qualified-tests.log |
 
 The native nested test checks six child-data insert/Undo cycles in two views,
 independent child column resizing at .75/1/1.5 zoom, repeated child-header editing
@@ -1848,7 +1875,7 @@ Current completed runs:
 | Final installed host | 33/33 | build/installed-font-tab/span-final-tests.log |
 | Final layout/PDF | 33/33 | build/layout/span-final-tests.log |
 | Final installed native viewport, including exact frame edge | 8/8 | build/viewport/span-edge-tests.log |
-| Final installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/span-final-tests.log |
+| Final installed standalone core | 1/1 | ../turjan-docengine/build/consumer-full-core/span-final-tests.log |
 
 The source host was rebuilt after the final exact-edge hit adjustment. That input
 path is qualified by the complete native viewport run above; the full installed
@@ -1913,7 +1940,7 @@ Completed alignment campaigns:
 | Layout/PDF | 35/35 | build/layout/alignment-qualified-tests.log |
 | Final alignment/Word-observation/Undo subset | 2/2 | build/layout/alignment-final-reference-tests.log |
 | Installed native viewport | 9/9 | build/viewport/alignment-qualified-tests.log |
-| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/alignment-qualified-tests.log |
+| Installed standalone core | 1/1 | ../turjan-docengine/build/consumer-full-core/alignment-qualified-tests.log |
 
 Source host smoke/system-font variants took 49.77s/51.69s within their existing
 90s cumulative per-test budget. These contain many actions, not per-action latency
@@ -1956,7 +1983,7 @@ Final campaigns (GUI suites ran serially):
 | Installed host | 33/33 | build/installed-font-tab/row-cell-final-qualified-tests.log |
 | Layout/PDF/model width conversion | 38/38 | build/layout/row-cell-qualified-tests.log |
 | Installed native viewport | 9/9 | build/viewport/row-cell-final-qualified-tests.log |
-| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/row-cell-qualified-tests.log |
+| Installed standalone core | 1/1 | ../turjan-docengine/build/consumer-full-core/row-cell-qualified-tests.log |
 | Owned UI capture campaign | exit 0 | build/row-cell-ui/smoke-capture.log |
 
 Source/installed aggregate smoke and OS-font UI cases took 16.58/17.27 and
@@ -2009,7 +2036,7 @@ profile cases remain green. No SQLite schema/background-publication change.
 | Final installed host | 33/33 | build/installed-font-tab/cell-options-final-qualified-tests.log |
 | Final layout/PDF | 40/40 | build/layout/cell-options-final-qualified-tests.log |
 | Installed native viewport | 9/9 | build/viewport/cell-options-qualified-tests.log |
-| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/cell-options-qualified-tests.log |
+| Installed standalone core | 1/1 | ../turjan-docengine/build/consumer-full-core/cell-options-qualified-tests.log |
 | Owned UI capture | exit 0 | build/cell-options-ui/smoke-capture.log |
 
 GUI campaigns ran serially. Source/installed total test durations were 56.13s and
@@ -2058,7 +2085,7 @@ rounding, single-cluster/tab expansion and general DOCX mapping are not certifie
 | Full layout/PDF/reference | 42/42 | build/layout/word-options-qualified-tests.log |
 | Final option/reference subset after optional-target guard | 4/4 | build/layout/word-options-final-reference-tests.log |
 | Final installed viewport | 9/9 | build/viewport/word-options-final-qualified-tests.log |
-| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/word-options-qualified-tests.log |
+| Installed standalone core | 1/1 | ../turjan-docengine/build/consumer-full-core/word-options-qualified-tests.log |
 | Fresh layout-only profile, no renderer requested | 2/2 | build/layout-headless-only/tests.log |
 
 Source/installed total campaigns took 64.16s/79.71s with unchanged existing per-test
@@ -2126,8 +2153,8 @@ These fixture generators are not a production DOCX importer/exporter.
 | Full layout/PDF/reference | 45/45 | build/layout/nested-qualified-tests.log |
 | New nested-row focused subset | 3/3 | build/layout/nested-final-focused-tests.log |
 | Installed native viewport | 10/10 | build/viewport/nested-qualified-tests.log |
-| Installed standalone core | 1/1 | ../../turjan-docengine/build/consumer-full-core/nested-qualified-tests.log |
-| Engine contracts | 1/1 | ../../turjan-docengine/build/full/nested-qualified-tests.log |
+| Installed standalone core | 1/1 | ../turjan-docengine/build/consumer-full-core/nested-qualified-tests.log |
+| Engine contracts | 1/1 | ../turjan-docengine/build/full/nested-qualified-tests.log |
 | Renderer-free installed layout | 2/2 | build/layout-headless-only/nested-qualified-tests.log |
 
 GUI campaigns were serial, with unchanged existing per-test limits. Final source,
@@ -2174,8 +2201,8 @@ passed. Cache corruption, wrong expectations and escaping paths reject.
 | Standalone corpus fixture qualification | 4/4 | build/corpora/qualification-tests.log |
 | Existing canonical graph regression, source | 1/1 | build/Release/placement-structure-tests.log |
 | Existing canonical graph regression, installed | 1/1 | build/installed-font-tab/placement-structure-tests.log |
-| Installed core consumer with new symbol | 1/1 | ../../turjan-docengine/build/consumer-full-core/placement-tests.log |
-| Engine core contracts | 1/1 | ../../turjan-docengine/build/full/placement-tests.log |
+| Installed core consumer with new symbol | 1/1 | ../turjan-docengine/build/consumer-full-core/placement-tests.log |
+| Engine core contracts | 1/1 | ../turjan-docengine/build/full/placement-tests.log |
 
 These are focused core/persistence/fixture campaigns, not a newly completed full
 GUI/rendering suite. No per-test caps or assertions were relaxed. The original
@@ -2197,7 +2224,7 @@ user document, recovery store, clipboard, network or font file is read.
 
 | Campaign | Result | Log relative to this repository |
 | --- | --- | --- |
-| Engine core contracts with DOCX target | 1/1 | ../../turjan-docengine/build/docx/docx-engine-tests.log |
+| Engine core contracts with DOCX target | 1/1 | ../turjan-docengine/build/docx/docx-engine-tests.log |
 | Source engine: roundtrip, independent ZIP/XML, 400 mutations, three pinned fixtures | 4/4 | build/docx-source/docx-qualification.log |
 | Installed SDK consumer, same suite | 4/4 | build/docx-io/docx-qualification.log |
 | MSVC AddressSanitizer build: roundtrip, ZIP/XML, 400 mutations | 3/3 | build/docx-asan/docx-asan-tests.log |

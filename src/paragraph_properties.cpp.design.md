@@ -27,7 +27,7 @@ text-flow/outline/mirroring controls are not implemented here.
 Native app probes exercise all six line-spacing choices, cm/comma input, nested
 Tabs, child/parent cancellation, accepted patches and Undo, with light/dark captures.
 Headless/layout/PDF fixtures qualify the canonical rules separately. See
-[architecture](../docs/ARCHITECTURE.md) and [engine contract](../../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).
+[architecture](../docs/ARCHITECTURE.md) and [engine contract](../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).
 
 ## Compact property layout
 

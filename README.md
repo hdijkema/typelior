@@ -49,7 +49,7 @@ portable document-font packaging and full Word typography remain later work.
 - [Optional reference corpus](tests/reference/README.md)
 
 Application workflows/integration/reference tests live here. The standalone
-[Turjan++ engine](../../turjan-docengine/README.md) owns canonical state/commands/
+[Turjan++ engine](../turjan-docengine/README.md) owns canonical state/commands/
 layout; fltk-writer owns native widgets. Typelior's headless consumers link turjan
 packages directly, and native code uses the widget package. Source and installed
 modes remain supported. No Word process or network is required for normal builds.
@@ -110,7 +110,7 @@ through fltk-utils; document storage is unchanged.
 
 ## Book character typography (2026-12-02)
 
-The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
+The Font dialog now includes functional Advanced controls for horizontal scale, tracking, manual baseline and kerning policy/threshold. Shared native style/selection drafts resolve through Turjan 0.6 and the canonical preview; command routing, mixed state, typing and conditional v7 SQLite checkpoint payloads retain the same properties. See [contract, architecture, qualification and limits](../turjan-docengine/docs/BOOK-TYPOGRAPHY.md). Paragraph direct/style dialog convergence and canonical line spacing/text-flow are the next package.
 
 ## Shared Paragraph dialog, first slice (2026-12-02)
 

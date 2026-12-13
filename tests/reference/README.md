@@ -243,5 +243,5 @@ optimization/overflow policy remains an explicit open gate.
 
 The earlier external-corpus notes above describe their research-stage date. The
 current implemented interchange scope is maintained in the engine's
-[DOCX profile](../../../../turjan-docengine/docs/DOCX-PROFILE.md), with delivery
+[DOCX profile](../../../turjan-docengine/docs/DOCX-PROFILE.md), with delivery
 and remaining compatibility gates in the single Typelior roadmap.

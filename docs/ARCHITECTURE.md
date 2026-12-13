@@ -1,9 +1,87 @@
 # Current architecture
 
-Current source-backed assessment and diagrams: [7 December 2026 report](ARCHITECTURE-STATUS-2026-12-07.md). Earlier sections retain their dated scope.
+## Ownership audit (2026-12-13)
 
-Status: 2026-12-03. Start here for the current responsibilities; the development
-guide and roadmap also retain earlier experiments and delivery history.
+The intended boundary is engine -> reusable editor component -> application.
+The canonical model, layout, DOCX and history are correctly in turjan-docengine;
+fltk-writer correctly owns the native editable canvas, hit testing, selection,
+scrolling, painting and table gestures. However, reusable editor UI/controller
+work has accumulated in Typelior. This is an ownership gap, not an architectural
+goal: embedding a complete editor in Anathrion should not require copying Typelior
+Application methods and private dialogs.
+
+### Measured source size
+
+Own tracked C/C++ source/header files, counted as physical nonempty lines,
+**including comments**. src/include are production; tests are separate, with
+examples/poc grouped as examples/prototypes. Vendored third_party/vendor/external,
+generated/build output, documents, PDF/DOCX data and Markdown are excluded.
+This is a reproducible source-size measure, not logical SLOC or complexity.
+
+| Repository | Production C++ | Tests | Examples/prototypes | Total C++ |
+| --- | ---: | ---: | ---: | ---: |
+| turjan-docengine | 14,683 | 584 | 0 | 15,267 |
+| fltk-writer | 2,203 | 95 | 141 | 2,439 |
+| Typelior | 7,415 | 14,678 | 596 | 22,689 |
+| Total | 24,301 | 15,357 | 737 | 40,395 |
+
+Additional own support code in these three repositories: 4,596 nonempty Python
+lines and 1,799 CMake lines, largely tests/build integration. These figures exclude
+shared FLTK helper repositories, which contain another 8,737 nonempty C++ lines
+including their tests/examples; Penthario and unrelated applications are excluded.
+
+### What belongs where
+
+| Responsibility | Current implementation | Intended owner |
+| --- | --- | --- |
+| Canonical UTF-8 model, edits, styles, history, pagination, DOCX and rendering | turjan-docengine | Engine; keep independent of FLTK/application storage |
+| Native editing canvas, caret/selection, scroll/zoom, table pointer interaction | fltk-writer | Reusable writer component |
+| Font/paragraph/style/table property dialogs, style preview/pane and default formatting/context UI | Mostly Typelior src | Reusable optional writer editor UI, using existing FLTK libraries |
+| Selection-aware formatting queries/actions and default editor command state | Typelior formatting.cpp and parts of Application | Writer editor/controller layer over canonical engine commands |
+| OS font-resource catalog and preview provisioning | Typelior FontCatalog | Reusable resource adapter with an explicit host override; assess writer/fontchooser boundary during extraction |
+| Generic ribbon/dock/CSS/choosers/cells/popup/window utilities | Dedicated fltk-* libraries | Keep generic libraries; writer supplies document-specific behavior |
+| Application windows/documents, preferences, recent paths, file prompts, SQLite recovery and host integration | Typelior | Application |
+| Historical checkpoint payload codec | Typelior checkpoint_codec | Keep existing recovery compatibility; do not move it into a widget merely because it serializes canonical state |
+| Engine/widget/application integration tests and PDF campaigns | Mainly Typelior tests | Keep host qualification here as explicitly requested; extracted components also need focused library contracts |
+
+The 28 separate editor-related src files selected in this audit contain **3,166**
+nonempty C++ lines, plus editor-related portions of main.cpp/application.h. This is
+an extraction candidate set, not a claim that every line moves unchanged. It covers
+formatting, dialogs, styles/previews, table appearance/properties/toolbar/insertion,
+hyperlink/control/list editing and font-resource/chooser support. Application
+framing, storage and custom policies must be separated from their reusable parts.
+
+A second concrete issue: the main add_executable(typelior ...) currently lists
+13 test/smoke source files unconditionally, containing 2,823 nonempty C++ lines.
+This is source inclusion, not a measurement of linked machine-code size. Test
+probes should be built into an explicit test host/conditional test target rather
+than becoming normal application dependencies. This does not justify moving all
+14,678 test lines into fltk-writer: much of that code is correctly host-level proof.
+
+### Intended component shape
+
+```mermaid
+flowchart TD
+  T[Typelior application] --> U[Optional fltk-writer editor UI and actions]
+  A[Anathrion embedding] --> V[fltk-writer editable canvas]
+  A -. optional default UI .-> U
+  U --> V
+  V --> E[Independent turjan-docengine]
+  U --> G[Existing ribbon / CSS / chooser / cell / utils libraries]
+```
+
+Keep the basic canvas usable without ribbon, docking, SQLite or application
+preferences. The optional writer UI should expose concrete dialogs/actions/panels
+and accept the active view/document and host presentation hooks. Retain replaceable
+context menus, custom drawing/interactive markings and independent views. Avoid a
+second document model, universal command framework or application singleton.
+No extraction is claimed implemented by this audit. Its order/acceptance lives
+only in the shared ROADMAP; earlier architecture reports remain dated evidence.
+
+Earlier source-backed assessment and diagrams: [7 December 2026 report](ARCHITECTURE-STATUS-2026-12-07.md). Earlier sections retain their dated scope.
+
+Historical implementation baseline: 2026-12-03. The ownership audit above is
+the current assessment; the following sections retain their earlier scope.
 
 ```mermaid
 flowchart TD
@@ -108,8 +186,8 @@ There are still limits that matter for a Word-scale application:
 
 This is a sound component foundation, not a claim that the engine is already
 equivalent to Word. See the [roadmap](ROADMAP.md#shared-implementation-roadmap--three-levels),
-[qualification](QUALITY.md), [engine architecture](../../../turjan-docengine/docs/ARCHITECTURE.md)
-and [paragraph contract](../../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).
+[qualification](QUALITY.md), [engine architecture](../../turjan-docengine/docs/ARCHITECTURE.md)
+and [paragraph contract](../../turjan-docengine/docs/PARAGRAPH-FORMATTING.md).
 
 ## Formatting UI follow-up
 
@@ -126,7 +204,7 @@ Three inherited optional flags preserve mixed/keep versus explicit false. The
 host checkpoint codec conditionally emits v9; SQLite remains a host detail and
 old v1-v8 documents keep their former byte profile. Static packages rebuild with
 Turjan SDK 0.8; installed mode uses fltk-dock 0.3. See
-[engine policy](../../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md).
+[engine policy](../../turjan-docengine/docs/PARAGRAPH-PAGINATION.md).
 
 ## Ribbon presentation and table editing
 
@@ -151,7 +229,7 @@ preferred widths, nested minima and all text/cell/PDF geometry. Host codec v10
 conditionally stores widths; SQLite schema and exact old profiles remain intact.
 
 See the [complete table plan](ROADMAP.md#tables-table-editing-plan) and
-[engine contract](../../../turjan-docengine/docs/TABLE-WIDTHS.md). Floating wrap,
+[engine contract](../../turjan-docengine/docs/TABLE-WIDTHS.md). Floating wrap,
 spans/merge/split, header pagination, border/shading and captions remain distinct
 canonical features to implement, not cosmetic ribbon placeholders.
 
@@ -220,7 +298,7 @@ One LayoutCell per owner drives text, hits, selection, grid ink and PDF. Vertica
 connected spans remain indivisible page bands until later row-pagination work.
 Conditional v12 stores complete keyed extents; exact older profiles and the SQLite
 schema remain intact. Older applications reject unsupported v12. Static consumers
-must rebuild. See the [engine contract](../../../turjan-docengine/docs/TABLE-SPANS.md)
+must rebuild. See the [engine contract](../../turjan-docengine/docs/TABLE-SPANS.md)
 and [ADR-069](../../fltk-writer/docs/adr/069-cell-spans-merge-and-split.md).
 
 ## B.2 table split/join (2026-12-04)
@@ -236,7 +314,7 @@ Independent structural endpoint anchors resolve their current common table owner
 Endpoints on opposite sides of a split are inactive until history reunites them.
 The reusable API requires SDK 0.11.1/writer 0.1.5. Exact split/join eligibility,
 separator/history and persistence contracts are in
-[the engine table design](../../../turjan-docengine/docs/TABLE-SPANS.md) and
+[the engine table design](../../turjan-docengine/docs/TABLE-SPANS.md) and
 [ADR 070](../../fltk-writer/docs/adr/070-table-split-and-join.md).
 
 ## Vertical cell alignment
