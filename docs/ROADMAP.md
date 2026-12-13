@@ -12,6 +12,21 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## First adjacent PDF/DOCX qualification (2026-12-13)
+
+- [x] Discover/test the twelve supplied adjacent pairs, preserve originals and inspect all thirteen reference pages/fonts.
+- [x] Qualify strict preservation/editing for bnc773061 and xml_space, including shared native views, Undo and saved geometry.
+- [x] Reuse the local runner with --paired-only; keep all ten rejected imports as failures and full Word fidelity unqualified.
+- [ ] Resolve missing/default frame properties and named placement, signed table indents and legacy percentage sizing.
+- [ ] Define a reference default profile for documents without authored font/page setup and close observed baseline/line-metric drift.
+- [ ] Continue review, grouped shapes/connectors, nonrectangular shapes and legacy frame/wrap semantics using the supplied PDFs; reading/display/preservation targets remain even where native drawing authoring is not planned.
+
+Current supplied copies give **2/12 native preservation/editing passes, 10 import
+gaps**. Even the two admitted files have visible PDF differences; they are not
+Word-layout passes. Local detailed report: build/libreoffice-pdf-pairs-20261213/REPORT.md.
+One current source differs from its upstream pin; local-pair evidence and pinned
+corpus identity must remain distinct. See QUALITY for actual checks and artifacts.
+
 ## Word-authoritative OOXML imports and DOCM/Lua direction (2026-12-13)
 
 Local originals and Word references are grouped in

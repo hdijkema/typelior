@@ -7,7 +7,7 @@ and the single [roadmap](../../docs/ROADMAP.md).
 
 | Directory | Contents |
 | --- | --- |
-| [documents](documents/) | 164 pinned `lo-import-*.docx` originals, three older export-directory DOCX fixtures and the LibreOffice MPL notice |
+| [documents](documents/) | 164 `lo-import-*.docx` input copies (pins recorded separately), three older export-directory DOCX fixtures and the LibreOffice MPL notice |
 | [word-reference](word-reference/) | Four existing Word-exported PDFs, their four Word-resaved DOCX files and original capture receipts |
 | [word-inputs](word-inputs/) | Four owned input copies, capture cases and alias-to-original mapping |
 
@@ -25,11 +25,34 @@ converted checkpoints and CTest logs still belong under build, not here.
 | [lo-import-numbering-circle.docx](documents/lo-import-numbering-circle.docx) | [lo-numbering.pdf](word-reference/lo-numbering.pdf) |
 | [lo-import-table_width.docx](documents/lo-import-table_width.docx) | [lo-table-width.pdf](word-reference/lo-table-width.pdf) |
 
-All referenced PDF fonts were checked as embedded. These four are actual Word
-exports; the other 160 import fixtures do not yet have Word PDF references.
+The four original capture PDFs above have embedded fonts. Additional user-supplied
+Word/ClawPDF references can be placed directly beside their original DOCX in
+documents with the same basename. The first such local campaign includes twelve
+pairs (thirteen reference pages); all their used fonts were embedded. Current
+file counts grow as references are added and should be discovered from the directory.
 Additional manually exported/printed PDFs can go in word-reference using their
 original DOCX basename so they can be paired directly. Keep the existing capture
 files unchanged: their hashes bind the recorded observations.
+
+## Test adjacent DOCX/PDF pairs
+
+From the Typelior root, supply the existing built test binaries and a fresh output:
+
+```powershell
+C:/devel/dependencies/build-tools/Scripts/python.exe tests/docx/private_corpus.py --inputs tests/libreoffice-tests/documents --output build/lo-pdf-pairs-next --io build/docx-io/Release/typelior-docx-io.exe --renderer build/Release/table-spans/typelior-docx-render.exe --paired-only --native build/Release/table-spans/typelior-document-input.exe
+```
+
+This selects adjacent pairs only, snapshots source bytes and tests strict import,
+repeated semantic save/reopen, unchanged recovery/line geometry, isolated edits,
+Undo/Redo and optional serial native two-view input. Unsupported inputs are real
+failing targets in paired mode. No Word, printer, normal preferences or source
+mutation is involved. PDF page counts are a separate observation, not a layout
+pass; inspect rendered PDFs and record actual font resources as well.
+
+The local pair campaign deliberately tests the files currently supplied by the
+user. It does not silently substitute pristine upstream bytes. A file changed in
+Word will differ from its pinned inventory and the separate strict pinned corpus
+will correctly reject that byte mismatch until it is reconciled explicitly.
 
 ## Storage and reproduction
 

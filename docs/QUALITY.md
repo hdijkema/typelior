@@ -1,5 +1,47 @@
 # Word parity and improvement: qualification targets
 
+## Adjacent supplied PDF/DOCX qualification (2026-12-13)
+
+Twelve same-basename DOCX/PDF pairs were present in tests/libreoffice-tests/documents.
+All thirteen reference pages were rendered for review; all used PDF font programs
+were embedded. Installed SDK 0.42.1/writer 0.24.0, Windows x64 Release. Test tools
+use current supplied copies, not a lossy derivative or a name-specific import path.
+One supplied DOCX (btlr-frame-vml) differs from its pinned upstream bytes; it was
+preserved/tested as supplied. Do not silently update its pin or call the original
+164-case campaign qualified against that changed file.
+
+**2/12 native preservation/editing gates pass**: bnc773061 and xml_space. Both
+pass strict import/export, two semantic save/reopen cycles, unchanged native line
+geometry, exact recovery, isolated edit/Undo/Redo, edited save/reopen and native
+burst typing/Ctrl+A/replacement/Undo in two shared owned FLTK windows.
+**10 imports remain open**: nine structured unsupported reports and one parser
+rejection (textbox-wps-only, frame integer). Word-rendered input is not established
+invalid by that parser error. The repeatable paired runner exits nonzero for these
+cases; no expected-unsupported compatibility passes are introduced.
+
+Neither admitted document is certified Word-identical. Visual side-by-side review
+shows about 1.1 pt vertical text-box drift for bnc773061 despite both PDFs using
+Calibri. xml_space has no authored font/page defaults: Word reference uses Aptos,
+while native output embeds Times New Roman, with different margins/tabs/line metrics.
+Normalized extracted text matches and both have one page, which does not establish
+layout fidelity. No document-name fallback or automatic PDF-font extraction into
+the product was introduced.
+
+Detailed local report and comparisons: build/libreoffice-pdf-pairs-20261213/REPORT.md,
+reference-contact-sheet.png, case-000/comparison.png and case-009/comparison.png.
+The repeated maintained runner produces build/libreoffice-pdf-pairs-repeat2-20261213/report.json
+with the same 2 successes / 10 gaps. Both original DOCX and PDF hashes remain intact.
+No Word/printer, system mouse/keyboard/clipboard or normal recovery/preferences
+were used. These are native engine/widget tests, not a manual application-menu or
+all-DPI/IME qualification.
+
+The existing local runner adds --paired-only and optional --native to discover
+adjacent references, test edited checkpoints and qualify two-view native input.
+The test-only Ctrl+A assertion now checks real main-story/block boundaries, fixing
+its invalid multi-paragraph assumption. Existing native fixture campaign passes
+10/10 (4.28 s), and an isolated unpaired/default-runner control passes. Product
+selection behavior, engine/library ABI and application features are unchanged.
+
 ## Persistent LibreOffice fixture location (2026-12-13)
 
 The admitted originals now live in `tests/libreoffice-tests/documents/`: 164

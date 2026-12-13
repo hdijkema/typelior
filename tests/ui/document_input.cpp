@@ -93,7 +93,16 @@ int main(int argc,char** argv) {
         require(find_paragraph(*document->snapshot(),body).text=="xxxxxxxx"+before,"Burst typing lost characters while layout was pending");
         document->undo();ready(*left,*right);require(document->snapshot()->paragraphs==original->paragraphs,"Grouped typing Undo changed original source");
         phase="whole-document selection";click(*left,body);typelior_test::NativeEvents::key(*left->child(0),'a',FL_CTRL);
-        require(left->editor().selected_text().size()>before.size(),"Document Ctrl+A selected only the current paragraph");
+        // A one-paragraph document has no extra bytes to select. Verify actual
+        // main-story boundaries instead of assuming multiple paragraphs exist.
+        const auto& blocks=find_story(*original,body_story).blocks;
+        if(std::any_of(blocks.begin(),blocks.end(),[](const auto& block) {return block.kind==BlockKind::table;})) {
+            const auto selected=left->editor().block_selection();
+            require(selected && selected->story==body_story && selected->first==0 && selected->last==blocks.size()-1,"Document Ctrl+A did not select all body blocks");
+        } else {
+            const auto selected=left->selection();const auto& last=find_paragraph(*original,blocks.back().id);
+            require(selected.first.position.paragraph==blocks.front().id && selected.first.position.byte_offset==0 && selected.last.position.paragraph==last.id && selected.last.position.byte_offset==last.text.size(),"Document Ctrl+A did not select the complete main story");
+        }
         phase="whole-document replacement/Undo";left->insert_text("Owned replacement");ready(*left,*right);document->undo();ready(*left,*right);
         require(document->snapshot()->paragraphs==original->paragraphs && document->snapshot()->objects.size()==original->objects.size(),"Whole-document replacement Undo lost source objects");
         std::vector<StoryId> checked;

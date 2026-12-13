@@ -34,3 +34,15 @@ Click within the first visible glyph/atom advance and the visible vertical clip,
 The same explicit-path probe qualifies second-column pointer input and Up/Down crossing the column boundary, then burst typing, shared history and whole-document replacement/Undo. Only owned event payloads/windows are used.
 
 Column pointer probes select the requested retained column even when a paragraph spans both columns. A typed character is checked at the exact right-column source offset in the shared second view, followed by Undo and keyboard boundary navigation.
+
+## Single-paragraph and exact main-story selection
+
+The explicit-path probe now checks actual Ctrl+A boundaries. For a paragraph-only
+body, the selection must start at the first paragraph byte zero and end at the
+last paragraph's authored byte length. For a mixed body it must cover the complete
+main-story block range. The old selected-text-is-longer-than-one-paragraph premise
+incorrectly failed valid one-paragraph documents. This strengthens multi-paragraph
+and structural scope while allowing a real single paragraph; product selection
+behavior is unchanged. The local whitespace DOCX and existing book/report/science/
+margin/column native fixtures exercise these paths with the same two-view input,
+replacement, Undo and save/reopen checks.

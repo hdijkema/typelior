@@ -28,13 +28,18 @@ def run(command, log):
     return result
 
 
-def qualify(source, output, io, renderer):
+def qualify(source, output, io, renderer, paired_only=False, native_input=None):
+    """Capture explicit inputs; paired Word targets count import rejection as a gap."""
     if output.exists():
         raise FileExistsError('Choose a fresh output directory')
     output.mkdir(parents=True)
-    report = {'scope': 'Local strict DOCX/semantic/recovery gate; PDF differences reported separately', 'cases': []}
+    report = {'scope': 'Local strict DOCX/semantic/recovery gate; PDF differences reported separately',
+              'paired_only': paired_only, 'full_word_fidelity': 'unqualified', 'cases': []}
     errors = 0
     for index, original in enumerate(sorted(source.glob('*.docx'))):
+        reference = original.with_suffix('.pdf')
+        if paired_only and not reference.exists():
+            continue
         case = output / ('case-' + str(index).zfill(3))
         case.mkdir()
         imported = case / 'input.docx'
@@ -42,7 +47,6 @@ def qualify(source, output, io, renderer):
         with zipfile.ZipFile(imported) as archive:
             document = ET.fromstring(archive.read('word/document.xml'))
             record['features'] = {name: len(document.findall('.//' + W + name)) for name in ('p', 'tbl', 'sectPr', 'pict', 'drawing', 'instrText', 'ins', 'del')}
-        reference = original.with_suffix('.pdf')
         if reference.exists():
             record['reference_pdf_sha256'] = copy_input(reference, case / 'reference.pdf')
             record['reference_pages'] = len(PdfReader(case / 'reference.pdf').pages)
@@ -50,7 +54,9 @@ def qualify(source, output, io, renderer):
         record['import_exit'] = result.returncode
         record['issues'] = sorted({line.split(' | ')[0] for line in result.stdout.splitlines() if line.startswith(('INFO ', 'UNSUPPORTED '))})
         if result.returncode == 3:
-            record['status'] = 'unsupported'
+            record['status'] = 'import-gap' if paired_only else 'unsupported'
+            if paired_only:
+                errors += 1
         elif result.returncode:
             record['status'] = 'error'
             errors += 1
@@ -63,6 +69,14 @@ def qualify(source, output, io, renderer):
                 ([renderer, imported, case / 'native'], 'render.log'),
                 ([renderer, case / 'second.docx', case / 'native-second'], 'render-second.log'),
             ]
+            if paired_only:
+                commands.extend([
+                    ([renderer, imported, case / 'native-edited', '--edit'], 'edit.log'),
+                    ([io, 'inspect', case / 'native-edited/saved.docx', case / 'edited-second.docx'], 'edited-reopen.log'),
+                    ([io, 'compare', case / 'native-edited/saved.docx', case / 'edited-second.docx'], 'edited-compare.log'),
+                ])
+            if native_input:
+                commands.append(([native_input, imported, '--all-stories'], 'native-input.log'))
             for command, name in commands:
                 outcome = run(command, case / name)
                 if outcome.returncode:
@@ -86,14 +100,17 @@ def qualify(source, output, io, renderer):
                     record['same_page_count_as_word'] = native['pages'] == record['reference_pages']
         if hashlib.sha256(original.read_bytes()).hexdigest() != record['sha256']:
             raise RuntimeError('Original input changed during campaign: ' + original.name)
+        if 'reference_pdf_sha256' in record and hashlib.sha256(reference.read_bytes()).hexdigest() != record['reference_pdf_sha256']:
+            raise RuntimeError('Original reference PDF changed during campaign: ' + reference.name)
         report['cases'].append(record)
         print(original.name + ': ' + record['status'], flush=True)
     if not report['cases']:
-        raise RuntimeError('No DOCX inputs found')
+        raise RuntimeError('No adjacent DOCX/PDF pairs found' if paired_only else 'No DOCX inputs found')
     report['errors'] = errors
     (output / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print('Strictly preserved:', sum(c['status'] == 'preserved' for c in report['cases']),
-          'unsupported:', sum(c['status'] == 'unsupported' for c in report['cases']), 'errors:', errors)
+          'import gaps:', sum(c['status'] == 'import-gap' for c in report['cases']),
+          'unsupported outside paired mode:', sum(c['status'] == 'unsupported' for c in report['cases']), 'failed cases:', errors)
     print('PDF page-count/visual differences remain separate; this is not a full Word fidelity score.')
     return bool(errors)
 
@@ -104,5 +121,8 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--io', type=Path, required=True)
     parser.add_argument('--renderer', type=Path, required=True)
+    parser.add_argument('--paired-only', action='store_true', help='Only DOCX with adjacent PDF; unsupported imports are failing compatibility targets')
+    parser.add_argument('--native', type=Path, help='Optional built serial native two-view editing probe')
     args = parser.parse_args()
-    raise SystemExit(qualify(args.inputs.resolve(strict=True), args.output.resolve(), args.io.resolve(strict=True), args.renderer.resolve(strict=True)))
+    raise SystemExit(qualify(args.inputs.resolve(strict=True), args.output.resolve(), args.io.resolve(strict=True),
+                           args.renderer.resolve(strict=True), args.paired_only, args.native.resolve(strict=True) if args.native else None))
