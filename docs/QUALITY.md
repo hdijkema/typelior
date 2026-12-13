@@ -1,6 +1,61 @@
 # Word parity and improvement: qualification targets
 
 
+## Table selection and design controls (2026-12-13)
+
+Windows/MSVC Release, reusable writer and actual Typelior host. The engine is
+unchanged. The new installed table-controls fixture uses a synthetic 3x3 source,
+explicit pinned font, owned window and process-local events. It checks:
+
+- Whole-table corner, row/column gutters, modifier-free cells and rectangular drag.
+- Source/history invariance during selection, plus one row/column insertion and exact owner Undo.
+- Logical zoom 75/100/150 percent, owned-window resize and read-only rejection.
+- A replaceable corner context callback with whole-table scope.
+- Hidden merged separators, nested corner/column insertion in parent padding and nearby parent row insertion.
+- RTL corner ownership and cancellation of obsolete drag after concurrent source publication.
+
+An early inside-gutter hit rule incorrectly captured rounded first-caret positions
+in six existing repeated-header/fragment/alignment fixtures. The hit rule now
+protects actual text bounds and a 1.25-logical-pixel caret rounding allowance.
+Those assertions were preserved; all 18 installed native tests pass after the
+correction, including exact typing bytes, source occurrence and strict pixel checks.
+Custom selection pointers are separate from resize cursors and own static RGBA
+buffers; no desktop input, clipboard, private documents or user preferences are used.
+
+Actual host tests invoke the real border menu and color callback, checking dashed
+1-pt colored outside edges, selected-row fill, untouched unselected cells, explicit
+no-border removal, source selection, Undo and read-only rejection. Pen setup alone
+creates no revision. The existing detailed dialog still qualifies private pattern/
+style drafts, Cancel/OK and matching canonical preview. Captured table-design
+ribbon and insertion-control images were visually inspected. New local original
+MIT SVGs retain exact manifest hashes; normal builds remain offline.
+
+Ignored evidence: build/table-interaction-*.log, build/table-interaction-capture/
+and build/viewport/table-controls/. The source and graph formats, renderer, glyph
+geometry and normal screen/PDF antialias policy did not change. The corner control
+selects; moving/reordering a table and a floating mini-toolbar are not delivered.
+Qualification is local Windows display behavior, not arbitrary OS/device parity.
+
+Final matching Windows Release regression: **148/148 CTest entries pass**,
+serially after compilation. Core **1/1 (0.15 s)**, writer **2/2 (0.75 s)**, installed
+layout/renderer **60/60 (97.99 s)**, actual host/model/recovery **67/67 (72.42 s)**,
+installed native viewport **18/18 (17.98 s)**. Evidence logs are
+`build/table-interaction-{core,writer,layout,host,viewport}-delivery-tests.log`.
+The full captured host smoke also passes; the selected-row fill/design-ribbon
+image is `build/table-interaction-capture/app.png.table-design-ribbon.png`.
+
+The actual-host large-input typing regression records **992/1,000 below 10 ms**,
+median **3.5021 ms**, p90 **5.0632 ms**, p99 **8.4349 ms**, maximum
+**23.4657 ms**. Every event publishes current geometry; source identities/text/
+frontier and independent final cold geometry pass. This short control does not
+replace the previous 100,000-event SLO population. Its complete CSV and summary
+are in `build/table-interaction-typing/`.
+
+Writer delivery **bf25b11** is pushed before the host; engine **2c527df** is
+unchanged. The tested executable is copied, not launched automatically, to
+`build/preview-table-controls-20261213/typelior.exe`. SHA-256:
+`1be4e23b8bc4716cb433fd120a129dfe594317069adec50c394d8697117e3378`. Previous qualified previews remain separate.
+
 ## Cell-split structural latency (2026-12-13)
 
 Windows/MSVC Release, same frozen read-only large input with **26,497 paragraphs,

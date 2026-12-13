@@ -1117,3 +1117,13 @@ authored as one expected-revision command. No UI-owned cache or shadow model was
 added. The explicit headless phase probe and owned native --split-probe distinguish
 candidate work from post-OK current geometry/painting. ROADMAP and QUALITY record
 the measured scope and remaining structural work.
+
+## Selection-aware table appearance and affordances (2026-12-13)
+
+fltk-writer owns current-page corner handles, inner selection gutters, outer plus
+insertion seams and their pointer/paint behavior. Turjan++ retains canonical
+cell/band ranges, shared-edge borders, per-cell shading and atomic history. The
+Typelior design ribbon reuses those selections for direct line/weight/color/scope
+and fill actions; detailed inherited style and pattern editing remains in the
+existing private-draft dialog. There is no second table model or application
+ribbon stylesheet. ROADMAP and QUALITY record the qualified interaction profile.

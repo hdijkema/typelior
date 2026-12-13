@@ -169,3 +169,11 @@ The test-only split_probe uses an explicit read-only input and fresh isolated
 recovery directory. It measures the real split modal OK callback through current
 layout/painting at three table positions, followed by cold geometry and Undo
 checks; no desktop input, clipboard or user preferences are accessed.
+
+## Table design ribbon
+
+The host owns the last border scope, explicit removal flag, line/weight/color
+controls and last shading color. These are transient drawing choices, not shadow
+document state. apply_table_borders and apply_table_shading target the active
+view's structural range/current cell in one revision-checked engine command.
+Readonly/body contexts disable the controls and cannot mutate through callbacks.

@@ -12,6 +12,32 @@ are historical: an old "next" or "not implemented" statement describes its date,
 not today's priority or capability. Do not treat every historical unchecked item
 as a second current backlog.
 
+## Word-like table selection and appearance controls (2026-12-13)
+
+1. Make structural selection visible and predictable.
+   - [x] Hovered whole-table corner and terminal resize handles.
+   - [x] Cell padding, row/column gutters, drag/Shift extension and distinct selection cursors.
+   - [x] Context scope, nested/RTL ownership and actual text/caret hit priority.
+2. Edit the selected source range directly.
+   - [x] Outer-gutter row/column plus with visible seam guide, private preflight and one Undo.
+   - [x] Ribbon border style/weight/pen/scope/removal and cell fill.
+   - [x] Retain detailed patterns/style inheritance, shared CSS/palettes, Dutch labels and read-only guards.
+3. Qualify and deliver the reusable interaction.
+   - [x] Installed native interaction, current-layout/canonical-value and strict pixel regressions.
+   - [x] Per-source designs, module flow and ADR 118.
+   - [x] Final matching source/installed regression and fresh preview.
+
+Final Windows Release qualification: **148/148** CTest entries pass. The actual
+host 1,000-event typing control retains 992 below 10 ms and exact current/cold
+geometry. Fresh preview: `build/preview-table-controls-20261213/typelior.exe`.
+
+Writer **bf25b11** is committed/pushed before the host. Engine **2c527df** is unchanged.
+
+The engine/source file formats are unchanged. Corner selection does not imply
+table movement/reordering; the floating formatting mini-toolbar remains open.
+Shared-border/shading semantics already existed and now have direct host controls.
+See [QUALITY.md](QUALITY.md#table-selection-and-design-controls-2026-12-13).
+
 ## Cell-split structural latency increment (2026-12-13)
 
 1. Identify the large-document workflow cost.

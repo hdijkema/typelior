@@ -327,3 +327,8 @@ local paragraph patching and flow checkpoints remain private implementation modu
 The host adds cold-versus-incremental inline-flow qualification and a test-only
 actual-application typing probe with explicit isolated recovery. No new dependency
 or normal-build download is introduced.
+
+The installed table-controls consumer adds one serial display-dependent CTest
+using a pinned explicit font and isolated artifact directory. It links only the
+public paged-view/images targets. Native fixtures run after compilers finish and
+never read private documents or use OS input/clipboard.

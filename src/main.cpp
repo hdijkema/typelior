@@ -424,10 +424,41 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     sizing_more.add_control(*table_button("Fit contents",fit_contents,typelior::icons::layout_automatic_width));
     sizing_more.add_control(*table_button("Cell properties...",cell_properties,typelior::icons::layout_properties));
     table_design_page_=&ribbon_->add_page("Table &design");
-    auto& design=table_design_page_->add_group("Borders and headers"); design.collapse_priority(40);
-    auto& design_controls=design.add_column(150);
-    design_controls.add_control(*table_button("Borders and shading...",table_appearance,typelior::icons::table_appearance));
-    design_controls.add_control(*table_button("Header rows...",header_rows_settings,typelior::icons::repeat_header));
+    auto& design=table_design_page_->add_group("Borders"); design.collapse_priority(30);
+    auto& border_parameters=design.add_column(136);
+    table_border_line_=new Fl_Css_Widget<Fl_Choice>(presentation_.stylesheet(),0,0,136,20);
+    table_border_line_->tooltip("Border line style");
+    for(auto label:{"Solid","Dotted","Dashed","Double"}) table_border_line_->add(label);table_border_line_->value(0);
+    command_buttons_.push_back({table_border_line_,table_appearance});border_parameters.add_control(*table_border_line_);
+    table_border_weight_=new Fl_Css_Widget<Fl_Choice>(presentation_.stylesheet(),0,0,136,20);
+    table_border_weight_->tooltip("Border width");
+    for(auto label:{"0.25 pt","0.5 pt","0.75 pt","1 pt","1.5 pt","2.25 pt","3 pt","4.5 pt","6 pt"}) table_border_weight_->add(label);table_border_weight_->value(1);
+    command_buttons_.push_back({table_border_weight_,table_appearance});border_parameters.add_control(*table_border_weight_);
+    auto* pen=new Fl_Css_Widget<fltk_colorchooser::Button>(presentation_.stylesheet(),0,0,136,20,"Pen color");
+    pen->css_type("button");pen->css_classes({"ribbon"});pen->tooltip("Border color");pen->selected_color(0);
+    pen->translator([this](std::string_view key) {return presentation_.tr(key);});table_border_color_=pen;
+    command_buttons_.push_back({pen,table_appearance});border_parameters.add_control(*pen);
+    auto* borders_split=new fltk_ribbon::SplitButton(*table_button("Borders",table_border_apply,typelior::icons::table_borders,28,true),*ribbon_menu());
+    table_borders_menu_=&borders_split->menu();table_borders_menu_->tooltip("Table border options");
+    for(auto label:{"No borders","All borders","Outside borders","Inside borders","Top border","Right border","Bottom border","Left border","Inside horizontal","Inside vertical","Borders and shading..."})
+        table_borders_menu_->add(label,0,[](Fl_Widget* widget,void* context) {
+            auto& app=*static_cast<Application*>(context);const int index=static_cast<Fl_Menu_Button*>(widget)->value();
+            if(index==10) {app.execute(table_appearance);return;}
+            if(index<0 || index>9) return;
+            app.table_border_clear_=index==0;app.table_border_scope_=index==0 ? 0 : index-1;app.execute(table_border_apply);
+        },this);
+    design.add_column(78).add_control(*borders_split,3);
+    auto* border_dialog=new Fl_Css_Widget<fltk_ribbon::DialogLauncher>(presentation_.stylesheet(),0,0,16,16);
+    border_dialog->css_classes({"ribbon"});border_dialog->tooltip("Borders and shading...");
+    border_dialog->callback([](Fl_Widget*,void* context) {static_cast<Application*>(context)->execute(table_appearance);},this);
+    command_buttons_.push_back({border_dialog,table_appearance});design.launcher(*border_dialog);
+    auto& shading=table_design_page_->add_group("Shading");shading.collapse_priority(20);
+    auto* fill=new Fl_Css_Widget<fltk_colorchooser::Button>(presentation_.stylesheet(),0,0,1,1);
+    fill->css_type("button");fill->css_classes({"ribbon"});fill->tooltip("Cell fill");fill->selected_color(0xffff00);
+    fill->translator([this](std::string_view key) {return presentation_.tr(key);});table_fill_color_=fill;
+    fill->callback([](Fl_Widget*,void* context) {static_cast<Application*>(context)->execute(table_fill_set);},this);
+    auto* shade_split=new fltk_ribbon::SplitButton(*table_button("Shading",table_fill_set,typelior::icons::table_shading,28,true),*fill);
+    shading.add_column(86).add_control(*shade_split,3);
     auto& table_styles=table_design_page_->add_group("Table style");
     auto& style_controls=table_styles.add_column(160);
     table_style_choice_=new Fl_Css_Widget<Fl_Choice>(presentation_.stylesheet(),0,0,160,20);
@@ -435,6 +466,7 @@ Application::Application(bool smoke, std::filesystem::path recovery_override) : 
     for(const auto* name:{"Grid","Plain","Blue","Gray","Green"}) table_style_choice_->add(name);
     table_style_choice_->callback([](Fl_Widget*,void* p) { static_cast<Application*>(p)->execute(table_style_set); },this);
     command_buttons_.push_back({table_style_choice_,table_style_set}); style_controls.add_control(*table_style_choice_);
+    style_controls.add_control(*table_button("Header rows...",header_rows_settings,typelior::icons::repeat_header));
     auto& flags=table_design_page_->add_group("Table style options");
     fltk_ribbon::Column* flag_column=nullptr; int flag_index=0;
     for(auto [caption,command]:{std::pair{"Header row",table_style_header},{"Total row",table_style_total},{"Banded rows",table_style_rows},{"First column",table_style_first},{"Last column",table_style_last},{"Banded columns",table_style_columns}}) {
@@ -1273,10 +1305,13 @@ void Application::status() {
             const auto wanted=command==cell_top ? CellVerticalAlignment::top : command==cell_middle ? CellVerticalAlignment::center : CellVerticalAlignment::bottom;
             static_cast<Fl_Button*>(widget)->value(in_table && value==wanted);
         }
-        if(command==automatic_columns || command==distribute_columns || command==table_properties || command==row_height_settings || command==header_rows_settings || command==cell_properties || command==table_appearance || command==fit_contents || command==fit_window || command==fixed_columns || command==distribute_rows) enabled=in_table && active_->editable();
+        if(command==automatic_columns || command==distribute_columns || command==table_properties || command==row_height_settings || command==header_rows_settings || command==cell_properties || command==table_appearance || command==table_border_apply || command==table_fill_set || command==fit_contents || command==fit_window || command==fixed_columns || command==distribute_rows) enabled=in_table && active_->editable();
         if(command==table_remove || command==row_remove || command==column_remove || command==row_above || command==row_below || command==column_left || command==column_right || command==cells_merge || command==cells_split) enabled=enabled && active_->editable();
 #endif
         if(command==automatic_columns) if(auto* split=dynamic_cast<fltk_ribbon::SplitButton*>(widget->parent())) {
+            if(enabled) split->menu().activate(); else split->menu().deactivate();
+        }
+        if(command==table_border_apply || command==table_fill_set) if(auto* split=dynamic_cast<fltk_ribbon::SplitButton*>(widget->parent())) {
             if(enabled) split->menu().activate(); else split->menu().deactivate();
         }
         if(command==table_select_menu) enabled=in_table;
@@ -1461,6 +1496,8 @@ void Application::execute(Command command) {
         }
         if(command==table_properties || command==row_height_settings || command==header_rows_settings || command==cell_properties) { table_properties_dialog(command==row_height_settings || command==header_rows_settings ? 1 : command==cell_properties ? 2 : 0); return; }
         if(command==table_appearance) { table_appearance_dialog(); return; }
+        if(command==table_border_apply) {apply_table_borders();return;}
+        if(command==table_fill_set) {apply_table_shading();return;}
         if(command==fit_contents || command==fit_window) { active_->auto_fit_table(command==fit_contents); active_->focus_editor(); return; }
         if(command==distribute_rows) { active_->distribute_rows(); active_->focus_editor(); return; }
         if(command==select_cell || command==select_row || command==select_column || command==select_table_all) {

@@ -196,3 +196,7 @@ Adds Dutch labels for note navigation. Existing English source IDs, copied menu 
 
 
 Dutch labels/errors cover local control value editing, displayed text, explicit YYYY-MM-DD dates, invalid calendar values and declared-choice validation.
+
+The table-interaction increment adds Dutch pen/style/weight, border-option and
+no-border captions. Existing border scopes, shading and dialog labels are reused
+by both the ribbon and context/dialog workflows. Authored content is unchanged.

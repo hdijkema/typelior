@@ -617,6 +617,32 @@ void Application::test_table_selection(const char* capture) {
     require(document_->snapshot()==direction_probe.before,"Direction Cancel authored a value");
     active_->editable(false); execute(cell_properties);
     require(document_->snapshot()==direction_probe.before && !Fl::modal(),"Readonly direction opened a dialog or changed data"); active_->editable(true);
+    // Real design-ribbon controls apply only the structural range and preserve
+    // the selected owners. Pen configuration itself creates no history entry.
+    const auto quick_before=document_->snapshot();const auto owners=find_table(*quick_before,id).cells;
+    active_->select_cells(id,owners[0],owners[1],TableSelectionKind::rows);
+    table_border_line_->value(2);table_border_weight_->value(3);table_border_color_->selected_color(0x224466);
+    require(document_->snapshot()==quick_before,"Configuring the table pen authored state");
+    table_borders_menu_->value(2);table_borders_menu_->menu()[2].do_callback(table_borders_menu_);wait();
+    require(!find_table(*document_->snapshot(),id).borders.empty() && active_->table_selection()->kind==TableSelectionKind::rows,"Outside-border menu lost the selected row");
+    for(const auto& border_edge:find_table(*document_->snapshot(),id).borders) require(border_edge.style.line==BorderLine::dashed && border_edge.style.width==20 && border_edge.style.color==0x224466,"Ribbon pen style/weight/color did not reach shared edges");
+    document_->undo();wait();
+    table_fill_color_->selected_color(0xead6a4);table_fill_color_->do_callback();wait();
+    require(find_story(*document_->snapshot(),owners[0]).shading.background==0xead6a4 && find_story(*document_->snapshot(),owners[1]).shading.background==0xead6a4,"Ribbon shading did not cover the selected row");
+    require(find_story(*document_->snapshot(),owners[2]).shading==find_story(*quick_before,owners[2]).shading,"Ribbon shading changed an unselected cell");
+#ifdef TYPELIOR_TEST_CAPTURE
+    if(capture) {
+        active_->clear_table_selection();ribbon_->select(*table_design_page_);Fl::check();Fl::flush();
+        std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(&window_,0,0,window_.w(),window_.h()));
+        require(image && !fl_write_png((std::string(capture)+".table-design-ribbon.png").c_str(),image.get()),"Cannot capture table design ribbon");
+        active_->select_cells(id,owners[0],owners[1],TableSelectionKind::rows);
+    }
+#endif
+    document_->undo();wait();
+    table_borders_menu_->value(0);table_borders_menu_->menu()[0].do_callback(table_borders_menu_);wait();
+    for(const auto& border_edge:find_table(*document_->snapshot(),id).borders) require(border_edge.style.line==BorderLine::none,"No-borders menu used the current pen instead of explicit removal");
+    document_->undo();wait();active_->editable(false);const auto quick_readonly=document_->snapshot();
+    execute(table_fill_set);execute(table_border_apply);require(document_->snapshot()==quick_readonly,"Read-only ribbon appearance authored state");active_->editable(true);
     active_->select(old);
     ribbon_->select(*previous_page);
 #endif

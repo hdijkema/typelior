@@ -21,6 +21,32 @@ std::string color_label(std::uint32_t color,typelior::Presentation& text) {
     std::ostringstream value; value<<'#'<<std::hex<<std::setw(6)<<std::setfill('0')<<color; return value.str();
 }
 }
+// Border pen settings belong to the host; the engine authors only the selected
+// canonical shared edges. A closed structural range includes merged owners.
+void Application::apply_table_borders() {
+    if(!active_->editable()) return;
+    const auto state=document_->snapshot();const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
+    if(cell.kind!=StoryKind::table_cell) return;
+    const auto& table=find_table(*state,cell.owner);const auto selected=active_->table_selection();
+    const auto range=selected ? TableCellAddress{selected->row,selected->column,selected->rows,selected->columns} : table_cell_address(table,cell.id).value();
+    const Twips weights[]{5,10,15,20,30,45,60,90,120};
+    const auto width=table_border_weight_->value(),line=table_border_line_->value();
+    if(width<0 || width>=9 || line<0 || line>=4 || table_border_scope_<0 || table_border_scope_>8) throw std::invalid_argument("Invalid table border settings");
+    const CellBorder border{table_border_clear_ ? BorderLine::none : static_cast<BorderLine>(line+1),table_border_clear_ ? 0 : weights[width],table_border_color_->selected_color()};
+    document_->edit(state->revision,"Table borders",[&](Edit& edit) {edit.format_table_borders(table.id,range,static_cast<BorderScope>(table_border_scope_),border);});
+    active_->focus_editor();status();
+}
+// Change only the selected fill; mixed per-cell patterns and unselected/nested
+// owners retain their authored values. Selection/history share the normal model.
+void Application::apply_table_shading() {
+    if(!active_->editable()) return;
+    const auto state=document_->snapshot();const auto& cell=find_story(*state,paragraph_story(*state,active_->selected_paragraph()));
+    if(cell.kind!=StoryKind::table_cell) return;
+    auto targets=active_->editor().selected_cell_stories();if(targets.empty()) targets.push_back(cell.id);
+    const auto color=table_fill_color_->selected_color();
+    document_->edit(state->revision,"Cell shading",[&](Edit& edit) {for(auto id:targets) {auto shade=find_story(edit.state(),id).shading;shade.background=color;edit.set_cell_shading(id,shade);}});
+    active_->focus_editor();status();
+}
 // All controls edit local intent. Real and small sample documents reuse the same
 // canonical commands/rendering, while only accepted revision-checked OK publishes.
 void Application::table_appearance_dialog() {

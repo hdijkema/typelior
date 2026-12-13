@@ -47,3 +47,8 @@ The sizing/appearance increment adds two original MIT icons, table_appearance an
 Adds hash-checked original MIT repeat_header.svg. Offline registry now contains 56 drawings: 36 Fluent and 20 originals.
 
 See engine docs/TABLE-HEADERS.md and Typelior [table chapter](../../docs/ROADMAP.md#tables-table-editing-plan) for contracts, qualification and open flow limits.
+
+The direct table-design controls add two compact original MIT SVGs: table_borders
+and table_shading. They have explicit local provenance and SHA-256 values computed
+from their exact bytes. Existing .gitattributes preserves SVG bytes; no upstream
+asset or license is rewritten and configure still validates every hash offline.

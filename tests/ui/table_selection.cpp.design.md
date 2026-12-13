@@ -190,3 +190,12 @@ read from current canonical geometry. Compact auto rows may wrap First before
 its authored LF, so offset >=6 incorrectly rejected correct navigation to offset
 2. The complete event, unchanged snapshot, reverse/selection and failure-only
 diagnostics remain. No production key behavior was changed by this correction.
+
+## Direct table design ribbon controls
+
+The native application campaign configures real pen controls without an edit,
+invokes the real outside-border menu callback, verifies canonical style/width/color
+and retained row scope, applies fill through the actual color callback and checks
+unselected cells. Explicit no-border removal, one-step Undo and read-only callback
+rejection share the production command path. Existing dialog Cancel/pattern/style,
+context replacement and shared-view topology qualification remain in the campaign.

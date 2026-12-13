@@ -246,6 +246,7 @@ constexpr std::pair<std::string_view,std::string_view> dutch[]{
     {"Cell properties...","Celeigenschappen..."}, {"Set cell margins, alignment and text direction","Celmarges, uitlijning en tekstrichting instellen"},
     {"Invalid cell text direction","Ongeldige tekstrichting voor de cel"}, {"Text direction requires a table cell","Tekstrichting vereist een tabelcel"},
     {"Borders and shading","Randen en arcering"}, {"Borders and shading...","Randen en arcering..."}, {"Table design","Tabelontwerp"}, {"Table &design","Tabel&ontwerp"}, {"Table &layout","Tabel&indeling"}, {"Borders and headers","Randen en koprijen"}, {"Table style options","Opties voor tabelstijlen"},
+    {"Border line style","Randstijl"}, {"Border width","Randdikte"}, {"Pen color","Penkleur"}, {"Table border options","Opties voor tabelranden"}, {"No borders","Geen randen"},
     {"Borders","Randen"}, {"Shading","Arcering"}, {"Table style","Tabelstijl"},
     {"Change borders for the selected cells","Randen van de geselecteerde cellen wijzigen"}, {"Apply to","Toepassen op"},
     {"All borders","Alle randen"}, {"Outside borders","Buitenranden"}, {"Inside borders","Binnenranden"},

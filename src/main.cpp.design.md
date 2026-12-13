@@ -259,3 +259,12 @@ Test builds additionally expose --split-probe INPUT OUTPUT. Startup requires a
 fresh output directory, uses system fonts and isolated smoke-mode recovery, then
 calls the actual Application split command qualification. Normal startup is
 unchanged. No private test input is selected implicitly.
+
+## Direct table design commands
+
+The Borders ribbon group contains shared CSS choices for line/weight, the reusable
+color chooser for the pen and a split border action with explicit scope/removal
+items. Its launcher retains the detailed Borders and shading dialog. The Shading
+split action applies the last fill or opens the existing color palette. Header
+row controls remain beside table style. All menus/captions join the existing
+retranslation and command-enablement paths; ribbon CSS stays in shared libraries.

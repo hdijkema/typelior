@@ -57,7 +57,7 @@ public:
     int run(const char* capture=nullptr);
 private:
     int run_smoke(const char* capture);
-    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_picker, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_select_menu, table_delete_menu, table_properties, table_style_set, table_style_header, table_style_total, table_style_first, table_style_last, table_style_rows, table_style_columns, row_height_settings, header_rows_settings, distribute_columns, distribute_rows, fit_contents, fit_window, fixed_columns, cell_properties, table_appearance, clear_cells, cells_merge, cells_split, cell_top, cell_middle, cell_bottom, table_split, tables_join, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_formatting_marks, toggle_ribbon, focus_ribbon, list_bullets, list_numbered, list_none, list_restart, list_continue };
+    enum Command { append, prefix, underline, underline_none, underline_single, underline_double, strike, superscript, subscript, font_ink, font_highlight, clear_font, case_upper, case_lower, case_toggle, bold, italic, larger, smaller, align_left, align_center, align_right, align_justify, indent_less, indent_more, paragraph_settings, undo, redo, copy, cut, paste, all, table_insert, table_picker, table_remove, row_above, row_below, column_left, column_right, row_remove, column_remove, automatic_columns, select_cell, select_row, select_column, select_table_all, table_select_menu, table_delete_menu, table_properties, table_style_set, table_style_header, table_style_total, table_style_first, table_style_last, table_style_rows, table_style_columns, row_height_settings, header_rows_settings, distribute_columns, distribute_rows, fit_contents, fit_window, fixed_columns, cell_properties, table_appearance, table_border_apply, table_fill_set, clear_cells, cells_merge, cells_split, cell_top, cell_middle, cell_bottom, table_split, tables_join, zoom_in, zoom_out, fit_width, new_shared_window, toggle_dark, toggle_formatting_marks, toggle_ribbon, focus_ribbon, list_bullets, list_numbered, list_none, list_restart, list_continue };
     static void poll(void* context);
     void theme(bool dark);
     void retranslate();
@@ -117,6 +117,8 @@ private:
     void configure_table_context(fltk_writer::Fl_Paged_Writer_View& view);
     void table_properties_dialog(int page=0);
     void table_appearance_dialog();
+    void apply_table_borders(); // Current structural range or cell; one atomic edit.
+    void apply_table_shading(); // Preserve each target's pattern; change fill only.
     void split_cell_dialog();
     void insert_table(std::size_t rows, std::size_t columns);
     void create_table_picker(Fl_Button& action,fltk_ribbon::Group& group);
@@ -159,6 +161,13 @@ private:
     fltk_ribbon::Page* table_page_ = nullptr;
     fltk_ribbon::Page* table_design_page_=nullptr;
     Fl_Choice* table_style_choice_=nullptr;
+    Fl_Choice* table_border_line_=nullptr;
+    Fl_Choice* table_border_weight_=nullptr;
+    fltk_colorchooser::Button* table_border_color_=nullptr;
+    fltk_colorchooser::Button* table_fill_color_=nullptr;
+    Fl_Menu_Button* table_borders_menu_=nullptr;
+    int table_border_scope_=0;
+    bool table_border_clear_=false;
     Fl_Menu_Button* paste_menu_ = nullptr;
     Fl_Menu_Button* table_select_menu_ = nullptr;
     Fl_Menu_Button* table_delete_menu_ = nullptr;
