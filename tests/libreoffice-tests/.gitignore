@@ -1,0 +1,4 @@
+# Pinned local fixture bytes and Word-generated references; metadata lives in tests/corpora.
+/documents/
+/word-reference/
+/word-inputs/

@@ -1,5 +1,28 @@
 # Word parity and improvement: qualification targets
 
+## Persistent LibreOffice fixture location (2026-12-13)
+
+The admitted originals now live in `tests/libreoffice-tests/documents/`: 164
+import-directory DOCX files, three older export fixtures and the pinned notice.
+Four Word PDFs, Word-resaved DOCX files and original receipts moved intact to
+`tests/libreoffice-tests/word-reference/`; aliases/capture inputs live in
+`tests/libreoffice-tests/word-inputs/`. Binary data remains ignored locally;
+tracked inventory/test code stays in tests/corpora. No private testdocs changed.
+
+All admitted source bytes and capture DOCX/PDF hashes are rechecked after moving.
+The four maintained local CMake profiles (host, standalone DOCX, original fixture
+suite and 164-case import campaign) use the new explicit documents path. Current
+setup commands and PDF/original mapping are in tests/libreoffice-tests/README.md.
+Older delivery logs below may retain their original build paths.
+
+Relocation recheck: all 164 pipeline outcomes are unchanged (23 document passes,
+141 open import gaps); the separate CTest campaign has 24/165 passes including
+its harness guard, 59.92 s. Fixture guards pass 4/4, standalone corpus diagnostics
+1/1 and host fixture/harness checks 5/5. Logs: build/lo-relocate-import-tests.log,
+build/lo-relocate-fixture-tests.log, build/lo-relocate-diagnostic-tests.log and
+build/lo-relocate-host-tests.log. No product code or PDF content changed.
+
+
 ## Word-authoritative import targets and direct cell margins (2026-12-13)
 
 Windows x64 Release; installed Turjan SDK **0.42.1**, writer **0.24.0** and
@@ -38,7 +61,7 @@ remain separate diagnostic contracts, renamed/labelled `not-word-parity`.
 Four pinned inputs were opened read-only, saved and PDF-exported by an owned
 Word **16.0 build 16.0.20625** instance. Macros were disabled, source copies stayed
 unchanged, no existing Word session was attached and the owned instance closed.
-Capture artifacts remain ignored under `build/libreoffice-word-reference/`;
+Capture artifacts now live under ignored `tests/libreoffice-tests/word-reference/`;
 tracked `word-observations.json` retains only source/output hashes, counts and
 logical-text digests. The metadata recorder reproduces it byte-for-byte.
 

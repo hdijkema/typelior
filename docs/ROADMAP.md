@@ -14,6 +14,11 @@ as a second current backlog.
 
 ## Word-authoritative OOXML imports and DOCM/Lua direction (2026-12-13)
 
+Local originals and Word references are grouped in
+[tests/libreoffice-tests](../tests/libreoffice-tests/README.md), outside build cleanup.
+The strict campaign consumes its documents directory; generated results stay in build.
+
+
 - [x] Inventory all 164 direct DOCX fixtures from the pinned LibreOffice import directory, trace their actual C++ tests and retain byte/provenance guards.
 - [x] Register strict import/export/two-cycle model-roundtrip targets; rejection, unsupported reports, crash and timeout remain failing/open cases.
 - [x] Capture four actual owned Word read-only opens/saves/PDF exports and record exact logical main-story text hashes separately from model self-roundtrip.

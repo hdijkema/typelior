@@ -8,6 +8,8 @@ case. There is no expected-unsupported whitelist, lossy fallback or WILL_FAIL.
 Inputs whose Word behavior is not yet observed stay Word-unverified; an importer
 error alone cannot establish that an input is invalid.
 
+Local documents/PDFs are grouped under [tests/libreoffice-tests](../../libreoffice-tests/README.md).
+
 ## Inventory and explicit offline setup
 
 [manifest.json](manifest.json) admits all **164 DOCX** files directly under
@@ -21,8 +23,8 @@ The existing three export-directory diagnostic fixtures remain separate.
 From the Typelior repository, using the existing built standalone DOCX consumer:
 
 ```powershell
-python tests/corpora/fetch.py tests/corpora/ooxmlimport/manifest.json build/docx-corpus-cache
-cmake -S tests/corpora/ooxmlimport -B build/libreoffice-import-tests -DPython3_EXECUTABLE=C:/devel/dependencies/build-tools/Scripts/python.exe -DTYPELIOR_DOCX_CORPUS_DIR=C:/devel/zc5/FLTK/typelior/build/docx-corpus-cache -DTYPELIOR_DOCX_IO_EXECUTABLE=C:/devel/zc5/FLTK/typelior/build/docx-io/Release/typelior-docx-io.exe
+python tests/corpora/fetch.py tests/corpora/ooxmlimport/manifest.json tests/libreoffice-tests/documents
+cmake -S tests/corpora/ooxmlimport -B build/libreoffice-import-tests -DPython3_EXECUTABLE=C:/devel/dependencies/build-tools/Scripts/python.exe -DTYPELIOR_DOCX_CORPUS_DIR=C:/devel/zc5/FLTK/typelior/tests/libreoffice-tests/documents -DTYPELIOR_DOCX_IO_EXECUTABLE=C:/devel/zc5/FLTK/typelior/build/docx-io/Release/typelior-docx-io.exe
 ctest --test-dir build/libreoffice-import-tests -C Release --output-on-failure
 ```
 
@@ -64,11 +66,11 @@ An explicit JSON mapping binds alias to `upstream_filename`:
 ```json
 {"lo-space":"xml_space.docx","lo-table-font":"tdf141969-font_in_table_with_style.docx","lo-numbering":"numbering-circle.docx","lo-table-width":"table_width.docx"}
 ```
- For a completed
-capture, regenerate metadata without starting Word:
+
+For a completed capture, regenerate metadata without starting Word:
 
 ```powershell
-python tests/corpora/ooxmlimport/record_word.py tests/corpora/ooxmlimport/manifest.json build/libreoffice-word-reference build/libreoffice-word-inputs/mapping.json build/word-observations-new.json
+python tests/corpora/ooxmlimport/record_word.py tests/corpora/ooxmlimport/manifest.json tests/libreoffice-tests/word-reference tests/libreoffice-tests/word-inputs/mapping.json build/word-observations-new.json
 ```
 
 Review before replacing the tracked observations. The recorder verifies input

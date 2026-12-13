@@ -21,8 +21,8 @@ source pins and test-source provenance are documented per manifest.
 The original fixture suite can still be set up from this repository:
 
 ```powershell
-python tests/corpora/fetch.py tests/corpora/manifest.json build/docx-corpus-cache
-cmake -S tests/corpora -B build/corpora -DPython3_EXECUTABLE=C:/devel/dependencies/build-tools/Scripts/python.exe -DTYPELIOR_DOCX_CORPUS_DIR=C:/devel/zc5/FLTK/typelior/build/docx-corpus-cache
+python tests/corpora/fetch.py tests/corpora/manifest.json tests/libreoffice-tests/documents
+cmake -S tests/corpora -B build/corpora -DPython3_EXECUTABLE=C:/devel/dependencies/build-tools/Scripts/python.exe -DTYPELIOR_DOCX_CORPUS_DIR=C:/devel/zc5/FLTK/typelior/tests/libreoffice-tests/documents
 ctest --test-dir build/corpora -C Release --output-on-failure
 ```
 
